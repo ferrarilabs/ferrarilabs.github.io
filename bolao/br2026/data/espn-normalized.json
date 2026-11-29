@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.1",
   "provider": "espn",
-  "generatedAt": "2026-11-29T22:50:54Z",
-  "sourceUpdatedAt": "2026-11-29T22:50:54Z",
+  "generatedAt": "2026-11-29T23:10:53Z",
+  "sourceUpdatedAt": "2026-11-29T23:10:53Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "3af396d1ba2829538aaa7f822fe4dab6089516faec640c8c5e0cee7d372df2c0",
+  "payloadHash": "754729d5e0d3c9195eb942e8758d49320cb61131b3a18ebf2a8d5744dddfc0e3",
   "matches": [
     {
       "id": "401840808",
@@ -62249,8 +62249,8 @@
       "state": "in",
       "statusName": "STATUS_SECOND_HALF",
       "statusDescription": "Second Half",
-      "statusShortDetail": "53'",
-      "statusDetail": "53'",
+      "statusShortDetail": "72'",
+      "statusDetail": "72'",
       "completed": false,
       "homeTeam": "Corinthians",
       "awayTeam": "Grêmio",
@@ -62262,8 +62262,8 @@
       "awayWinner": false,
       "venue": "Neo Química Arena",
       "city": "Sao Paulo",
-      "clockSec": 3180.0,
-      "clockStr": "53'",
+      "clockSec": 4320.0,
+      "clockStr": "72'",
       "period": 2,
       "details": [
         {
@@ -62436,6 +62436,44 @@
               "shortName": "D. Barbosa"
             }
           ]
+        },
+        {
+          "type": {
+            "text": "Red Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "6273"
+          },
+          "clock": {
+            "value": 3170.0,
+            "displayValue": "53'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Wallace",
+              "shortName": "Wallace"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "874"
+          },
+          "clock": {
+            "value": 4217.0,
+            "displayValue": "71'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Kaio",
+              "shortName": "Kaio"
+            }
+          ]
         }
       ]
     },
@@ -62445,8 +62483,8 @@
       "state": "in",
       "statusName": "STATUS_SECOND_HALF",
       "statusDescription": "Second Half",
-      "statusShortDetail": "56'",
-      "statusDetail": "56'",
+      "statusShortDetail": "75'",
+      "statusDetail": "75'",
       "completed": false,
       "homeTeam": "Internacional",
       "awayTeam": "Red Bull Bragantino",
@@ -62458,8 +62496,8 @@
       "awayWinner": false,
       "venue": "Estadio Beira-Rio",
       "city": "Porto Alegre",
-      "clockSec": 3360.0,
-      "clockStr": "56'",
+      "clockSec": 4500.0,
+      "clockStr": "75'",
       "period": 2,
       "details": [
         {
@@ -62499,6 +62537,25 @@
               "shortName": "Gustavinho"
             }
           ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "6079"
+          },
+          "clock": {
+            "value": 4334.0,
+            "displayValue": "73'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Lucas Barbosa",
+              "shortName": "L. Barbosa"
+            }
+          ]
         }
       ]
     },
@@ -62508,21 +62565,21 @@
       "state": "in",
       "statusName": "STATUS_SECOND_HALF",
       "statusDescription": "Second Half",
-      "statusShortDetail": "60'",
-      "statusDetail": "60'",
+      "statusShortDetail": "81'",
+      "statusDetail": "81'",
       "completed": false,
       "homeTeam": "Mirassol",
       "awayTeam": "Athletico Paranaense",
       "homeTeamId": "9169",
       "awayTeamId": "3458",
-      "homeScore": 2,
+      "homeScore": 3,
       "awayScore": 0,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Estadio Municipal José Maria de Campos Maia",
       "city": "Mirassol",
-      "clockSec": 3600.0,
-      "clockStr": "60'",
+      "clockSec": 4860.0,
+      "clockStr": "81'",
       "period": 2,
       "details": [
         {
@@ -62619,6 +62676,44 @@
               "shortName": "Jádson"
             }
           ]
+        },
+        {
+          "type": {
+            "text": "Own Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "9169"
+          },
+          "clock": {
+            "value": 3747.0,
+            "displayValue": "63'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Luiz Gustavo",
+              "shortName": "Luiz Gustavo"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "9169"
+          },
+          "clock": {
+            "value": 3987.0,
+            "displayValue": "67'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Igor Marques",
+              "shortName": "I. Marques"
+            }
+          ]
         }
       ]
     },
@@ -62628,23 +62723,62 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "20'",
-      "statusDetail": "20'",
+      "statusShortDetail": "41'",
+      "statusDetail": "41'",
       "completed": false,
       "homeTeam": "Atlético-MG",
       "awayTeam": "Vasco da Gama",
       "homeTeamId": "7632",
       "awayTeamId": "3454",
       "homeScore": 0,
-      "awayScore": 0,
+      "awayScore": 1,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Arena MRV",
       "city": "Belo Horizonte",
-      "clockSec": 1200.0,
-      "clockStr": "20'",
+      "clockSec": 2460.0,
+      "clockStr": "41'",
       "period": 1,
-      "details": []
+      "details": [
+        {
+          "type": {
+            "text": "Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "3454"
+          },
+          "clock": {
+            "value": 1654.0,
+            "displayValue": "28'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Bruno Duarte",
+              "shortName": "B. Duarte"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "3454"
+          },
+          "clock": {
+            "value": 2320.0,
+            "displayValue": "39'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Lucas Freitas",
+              "shortName": "Lucas Freitas"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "401841338",
