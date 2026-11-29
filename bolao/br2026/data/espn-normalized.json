@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.1",
   "provider": "espn",
-  "generatedAt": "2026-11-29T01:10:56Z",
-  "sourceUpdatedAt": "2026-11-29T01:10:56Z",
+  "generatedAt": "2026-11-29T01:30:55Z",
+  "sourceUpdatedAt": "2026-11-29T01:30:55Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "146fcec8901f34c218f02addd898149367d2b83411c64cd73171539451d9d27f",
+  "payloadHash": "63548e8eabc60e803cbe5c5f0b93524108c143090c868177a4358e0eaa251d0a",
   "matches": [
     {
       "id": "401840808",
@@ -61737,21 +61737,21 @@
       "state": "in",
       "statusName": "STATUS_SECOND_HALF",
       "statusDescription": "Second Half",
-      "statusShortDetail": "50'",
-      "statusDetail": "50'",
+      "statusShortDetail": "71'",
+      "statusDetail": "71'",
       "completed": false,
       "homeTeam": "Botafogo",
       "awayTeam": "Bahia",
       "homeTeamId": "6086",
       "awayTeamId": "9967",
-      "homeScore": 0,
+      "homeScore": 1,
       "awayScore": 1,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Joao Havelange Stadium",
       "city": "Rio de Janeiro",
-      "clockSec": 3000.0,
-      "clockStr": "50'",
+      "clockSec": 4260.0,
+      "clockStr": "71'",
       "period": 2,
       "details": [
         {
@@ -61770,6 +61770,44 @@
             {
               "displayName": "Rodrigo Nestor",
               "shortName": "R. Nestor"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Penalty - Scored"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "6086"
+          },
+          "clock": {
+            "value": 3697.0,
+            "displayValue": "62'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Alex Telles",
+              "shortName": "A. Telles"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "6086"
+          },
+          "clock": {
+            "value": 3962.0,
+            "displayValue": "67'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Arthur Chaves",
+              "shortName": "A. Chaves"
             }
           ]
         }
