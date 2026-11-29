@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.1",
   "provider": "espn",
-  "generatedAt": "2026-11-29T19:31:01Z",
-  "sourceUpdatedAt": "2026-11-29T19:31:01Z",
+  "generatedAt": "2026-11-29T19:51:01Z",
+  "sourceUpdatedAt": "2026-11-29T19:51:01Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "6eee607244a99c712e1fb8b436fddeb899ed3e015124da3c1b057ddd32056b67",
+  "payloadHash": "c847f95fe25cf66097d9a680fed9b30592b0d250066137069dfc706fead9bc4f",
   "matches": [
     {
       "id": "401840808",
@@ -61857,21 +61857,21 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "28'",
-      "statusDetail": "28'",
+      "statusShortDetail": "45'+3'",
+      "statusDetail": "45'+3'",
       "completed": false,
       "homeTeam": "Coritiba",
       "awayTeam": "Flamengo",
       "homeTeamId": "3456",
       "awayTeamId": "819",
       "homeScore": 1,
-      "awayScore": 0,
+      "awayScore": 1,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Couto Pereira",
       "city": "Curitiba",
-      "clockSec": 1680.0,
-      "clockStr": "28'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+3'",
       "period": 1,
       "details": [
         {
@@ -61892,6 +61892,63 @@
               "shortName": "J. Pesqueira"
             }
           ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "3456"
+          },
+          "clock": {
+            "value": 1856.0,
+            "displayValue": "31'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Sebastián Gómez",
+              "shortName": "S. Gómez"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "3456"
+          },
+          "clock": {
+            "value": 2700.0,
+            "displayValue": "45'+2'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Bruno Melo",
+              "shortName": "B. Melo"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Penalty - Scored"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "819"
+          },
+          "clock": {
+            "value": 2700.0,
+            "displayValue": "45'+3'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Pedro",
+              "shortName": "Pedro"
+            }
+          ]
         }
       ]
     },
@@ -61899,23 +61956,23 @@
       "id": "401841332",
       "date": "2026-11-29T19:00Z",
       "state": "in",
-      "statusName": "STATUS_IN_PROGRESS",
-      "statusDescription": "In Progress",
-      "statusShortDetail": "29'",
-      "statusDetail": "29'",
+      "statusName": "STATUS_FIRST_HALF",
+      "statusDescription": "First Half",
+      "statusShortDetail": "45'+4'",
+      "statusDetail": "45'+4'",
       "completed": false,
       "homeTeam": "Vitória",
       "awayTeam": "Santos",
       "homeTeamId": "3457",
       "awayTeamId": "2674",
-      "homeScore": 0,
+      "homeScore": 1,
       "awayScore": 1,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Estadio Manoel Barradas",
       "city": "Salvador",
-      "clockSec": 1740.0,
-      "clockStr": "29'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+4'",
       "period": 1,
       "details": [
         {
@@ -61953,6 +62010,44 @@
             {
               "displayName": "Gabriel Bontempo",
               "shortName": "G. Bontempo"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "2674"
+          },
+          "clock": {
+            "value": 1977.0,
+            "displayValue": "33'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Gonzalo Escobar",
+              "shortName": "G. Escobar"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "3457"
+          },
+          "clock": {
+            "value": 2509.0,
+            "displayValue": "42'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Gabriel Baralhas",
+              "shortName": "G. Baralhas"
             }
           ]
         }
