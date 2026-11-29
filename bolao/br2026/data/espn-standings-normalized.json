@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.1",
   "provider": "espn",
-  "generatedAt": "2026-11-28T01:10:39Z",
-  "sourceUpdatedAt": "2026-11-28T01:10:39Z",
+  "generatedAt": "2026-11-29T02:10:55Z",
+  "sourceUpdatedAt": "2026-11-29T02:10:55Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "9326630f123116ddf56ddb4cd8df2ccd7e3142f6f793f8d05360f17732fce533",
+  "payloadHash": "59b96c41b7812b6fd28a5fdffe1294bb39905d449aef2811c3857ae2e041329f",
   "matches": [
     {
       "name": "Flamengo",
@@ -83,14 +83,14 @@
       "abbr": "BAH",
       "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9967.png",
       "rank": 6.0,
-      "points": 54.0,
-      "played": 36.0,
-      "wins": 14.0,
+      "points": 57.0,
+      "played": 37.0,
+      "wins": 15.0,
       "draws": 12.0,
       "losses": 10.0,
-      "gf": 50.0,
-      "ga": 46.0,
-      "gd": 4.0
+      "gf": 52.0,
+      "ga": 47.0,
+      "gd": 5.0
     },
     {
       "name": "Atlético-MG",
@@ -196,13 +196,13 @@
       "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/6086.png",
       "rank": 14.0,
       "points": 43.0,
-      "played": 36.0,
+      "played": 37.0,
       "wins": 11.0,
       "draws": 10.0,
-      "losses": 15.0,
-      "gf": 47.0,
-      "ga": 58.0,
-      "gd": -11.0
+      "losses": 16.0,
+      "gf": 48.0,
+      "ga": 60.0,
+      "gd": -12.0
     },
     {
       "name": "Corinthians",
