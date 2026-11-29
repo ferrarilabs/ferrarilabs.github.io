@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.1",
   "provider": "espn",
-  "generatedAt": "2026-11-29T01:30:55Z",
-  "sourceUpdatedAt": "2026-11-29T01:30:55Z",
+  "generatedAt": "2026-11-29T01:42:13Z",
+  "sourceUpdatedAt": "2026-11-29T01:42:13Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "63548e8eabc60e803cbe5c5f0b93524108c143090c868177a4358e0eaa251d0a",
+  "payloadHash": "9868ac019f3407efeddd7029ca07da49af2dd30e77052974666e4a5ae24c6767",
   "matches": [
     {
       "id": "401840808",
@@ -61737,8 +61737,8 @@
       "state": "in",
       "statusName": "STATUS_SECOND_HALF",
       "statusDescription": "Second Half",
-      "statusShortDetail": "71'",
-      "statusDetail": "71'",
+      "statusShortDetail": "82'",
+      "statusDetail": "82'",
       "completed": false,
       "homeTeam": "Botafogo",
       "awayTeam": "Bahia",
@@ -61750,8 +61750,8 @@
       "awayWinner": false,
       "venue": "Joao Havelange Stadium",
       "city": "Rio de Janeiro",
-      "clockSec": 4260.0,
-      "clockStr": "71'",
+      "clockSec": 4920.0,
+      "clockStr": "82'",
       "period": 2,
       "details": [
         {
