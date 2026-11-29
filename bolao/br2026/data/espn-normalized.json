@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.1",
   "provider": "espn",
-  "generatedAt": "2026-11-29T21:50:57Z",
-  "sourceUpdatedAt": "2026-11-29T21:50:57Z",
+  "generatedAt": "2026-11-29T22:10:56Z",
+  "sourceUpdatedAt": "2026-11-29T22:10:56Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "ff738ede68b9d9add7911001e2e1e955c0f43fa4e13fc4d108e6fc3bd130f556",
+  "payloadHash": "ea03a6efeeaeaaaccc6ada04a946ed79758ea1a22dddb8327c900e2309cc8092",
   "matches": [
     {
       "id": "401840808",
@@ -62249,21 +62249,21 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "18'",
-      "statusDetail": "18'",
+      "statusShortDetail": "38'",
+      "statusDetail": "38'",
       "completed": false,
       "homeTeam": "Corinthians",
       "awayTeam": "Grêmio",
       "homeTeamId": "874",
       "awayTeamId": "6273",
-      "homeScore": 2,
+      "homeScore": 3,
       "awayScore": 0,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Neo Química Arena",
       "city": "Sao Paulo",
-      "clockSec": 1080.0,
-      "clockStr": "18'",
+      "clockSec": 2280.0,
+      "clockStr": "38'",
       "period": 1,
       "details": [
         {
@@ -62341,6 +62341,44 @@
               "shortName": "Kaio"
             }
           ]
+        },
+        {
+          "type": {
+            "text": "Own Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "874"
+          },
+          "clock": {
+            "value": 1009.0,
+            "displayValue": "17'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Fabián Balbuena",
+              "shortName": "F. Balbuena"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "874"
+          },
+          "clock": {
+            "value": 1636.0,
+            "displayValue": "28'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Memphis Depay",
+              "shortName": "M. Depay"
+            }
+          ]
         }
       ]
     },
@@ -62350,8 +62388,8 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "19'",
-      "statusDetail": "19'",
+      "statusShortDetail": "39'",
+      "statusDetail": "39'",
       "completed": false,
       "homeTeam": "Internacional",
       "awayTeam": "Red Bull Bragantino",
@@ -62363,8 +62401,8 @@
       "awayWinner": false,
       "venue": "Estadio Beira-Rio",
       "city": "Porto Alegre",
-      "clockSec": 1140.0,
-      "clockStr": "19'",
+      "clockSec": 2340.0,
+      "clockStr": "39'",
       "period": 1,
       "details": [
         {
@@ -62394,21 +62432,21 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "20'",
-      "statusDetail": "20'",
+      "statusShortDetail": "41'",
+      "statusDetail": "41'",
       "completed": false,
       "homeTeam": "Mirassol",
       "awayTeam": "Athletico Paranaense",
       "homeTeamId": "9169",
       "awayTeamId": "3458",
-      "homeScore": 1,
+      "homeScore": 2,
       "awayScore": 0,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Estadio Municipal José Maria de Campos Maia",
       "city": "Mirassol",
-      "clockSec": 1200.0,
-      "clockStr": "20'",
+      "clockSec": 2460.0,
+      "clockStr": "41'",
       "period": 1,
       "details": [
         {
@@ -62427,6 +62465,44 @@
             {
               "displayName": "Carlos Eduardo",
               "shortName": "Carlos Eduardo"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "9169"
+          },
+          "clock": {
+            "value": 1335.0,
+            "displayValue": "23'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Edson Carioca",
+              "shortName": "E. Carioca"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "9169"
+          },
+          "clock": {
+            "value": 1658.0,
+            "displayValue": "28'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Lucas Oliveira",
+              "shortName": "L. Oliveira"
             }
           ]
         }
