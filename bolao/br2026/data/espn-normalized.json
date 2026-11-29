@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.1",
   "provider": "espn",
-  "generatedAt": "2026-11-29T22:10:56Z",
-  "sourceUpdatedAt": "2026-11-29T22:10:56Z",
+  "generatedAt": "2026-11-29T22:31:04Z",
+  "sourceUpdatedAt": "2026-11-29T22:31:04Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "ea03a6efeeaeaaaccc6ada04a946ed79758ea1a22dddb8327c900e2309cc8092",
+  "payloadHash": "cb12a4a9f886aa3ae90ecd560e33d9644fe8102938159d7ca08ebe2f0ea33b23",
   "matches": [
     {
       "id": "401840808",
@@ -62247,23 +62247,23 @@
       "id": "401841334",
       "date": "2026-11-29T21:30Z",
       "state": "in",
-      "statusName": "STATUS_FIRST_HALF",
-      "statusDescription": "First Half",
-      "statusShortDetail": "38'",
-      "statusDetail": "38'",
+      "statusName": "STATUS_HALFTIME",
+      "statusDescription": "Halftime",
+      "statusShortDetail": "HT",
+      "statusDetail": "HT",
       "completed": false,
       "homeTeam": "Corinthians",
       "awayTeam": "Grêmio",
       "homeTeamId": "874",
       "awayTeamId": "6273",
       "homeScore": 3,
-      "awayScore": 0,
+      "awayScore": 1,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Neo Química Arena",
       "city": "Sao Paulo",
-      "clockSec": 2280.0,
-      "clockStr": "38'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+7'",
       "period": 1,
       "details": [
         {
@@ -62379,6 +62379,44 @@
               "shortName": "M. Depay"
             }
           ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "874"
+          },
+          "clock": {
+            "value": 2700.0,
+            "displayValue": "45'+1'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "André Carrillo",
+              "shortName": "A. Carrillo"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "6273"
+          },
+          "clock": {
+            "value": 2700.0,
+            "displayValue": "45'+2'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Francis Amuzu",
+              "shortName": "F. Amuzu"
+            }
+          ]
         }
       ]
     },
@@ -62386,10 +62424,10 @@
       "id": "401841331",
       "date": "2026-11-29T21:30Z",
       "state": "in",
-      "statusName": "STATUS_FIRST_HALF",
-      "statusDescription": "First Half",
-      "statusShortDetail": "39'",
-      "statusDetail": "39'",
+      "statusName": "STATUS_HALFTIME",
+      "statusDescription": "Halftime",
+      "statusShortDetail": "HT",
+      "statusDetail": "HT",
       "completed": false,
       "homeTeam": "Internacional",
       "awayTeam": "Red Bull Bragantino",
@@ -62401,8 +62439,8 @@
       "awayWinner": false,
       "venue": "Estadio Beira-Rio",
       "city": "Porto Alegre",
-      "clockSec": 2340.0,
-      "clockStr": "39'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+7'",
       "period": 1,
       "details": [
         {
@@ -62423,6 +62461,25 @@
               "shortName": "M. Bahia"
             }
           ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "6079"
+          },
+          "clock": {
+            "value": 2450.0,
+            "displayValue": "41'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Gustavinho",
+              "shortName": "Gustavinho"
+            }
+          ]
         }
       ]
     },
@@ -62430,10 +62487,10 @@
       "id": "401841330",
       "date": "2026-11-29T21:30Z",
       "state": "in",
-      "statusName": "STATUS_FIRST_HALF",
-      "statusDescription": "First Half",
-      "statusShortDetail": "41'",
-      "statusDetail": "41'",
+      "statusName": "STATUS_HALFTIME",
+      "statusDescription": "Halftime",
+      "statusShortDetail": "HT",
+      "statusDetail": "HT",
       "completed": false,
       "homeTeam": "Mirassol",
       "awayTeam": "Athletico Paranaense",
@@ -62445,8 +62502,8 @@
       "awayWinner": false,
       "venue": "Estadio Municipal José Maria de Campos Maia",
       "city": "Mirassol",
-      "clockSec": 2460.0,
-      "clockStr": "41'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+3'",
       "period": 1,
       "details": [
         {
@@ -62505,17 +62562,36 @@
               "shortName": "L. Oliveira"
             }
           ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "9169"
+          },
+          "clock": {
+            "value": 2700.0,
+            "displayValue": "45'+3'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Zé Roberto",
+              "shortName": "Zé Roberto"
+            }
+          ]
         }
       ]
     },
     {
       "id": "401841328",
       "date": "2026-11-29T22:30Z",
-      "state": "pre",
-      "statusName": "STATUS_SCHEDULED",
-      "statusDescription": "Scheduled",
-      "statusShortDetail": "Scheduled",
-      "statusDetail": "Sun, November 29th at 5:30 PM EST",
+      "state": "in",
+      "statusName": "STATUS_FIRST_HALF",
+      "statusDescription": "First Half",
+      "statusShortDetail": "1'",
+      "statusDetail": "1'",
       "completed": false,
       "homeTeam": "Atlético-MG",
       "awayTeam": "Vasco da Gama",
@@ -62527,9 +62603,9 @@
       "awayWinner": false,
       "venue": "Arena MRV",
       "city": "Belo Horizonte",
-      "clockSec": 0.0,
-      "clockStr": "0'",
-      "period": null,
+      "clockSec": 60.0,
+      "clockStr": "1'",
+      "period": 1,
       "details": []
     },
     {
