@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.1",
   "provider": "espn",
-  "generatedAt": "2026-11-29T01:42:13Z",
-  "sourceUpdatedAt": "2026-11-29T01:42:13Z",
+  "generatedAt": "2026-11-29T02:10:56Z",
+  "sourceUpdatedAt": "2026-11-29T02:10:56Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "9868ac019f3407efeddd7029ca07da49af2dd30e77052974666e4a5ae24c6767",
+  "payloadHash": "de02bad0a188d1581ea0e66265b30c2c68f0598347bbadd9a686ae7f7bdbd467",
   "matches": [
     {
       "id": "401840808",
@@ -61734,24 +61734,24 @@
     {
       "id": "401841336",
       "date": "2026-11-29T00:00Z",
-      "state": "in",
-      "statusName": "STATUS_SECOND_HALF",
-      "statusDescription": "Second Half",
-      "statusShortDetail": "82'",
-      "statusDetail": "82'",
-      "completed": false,
+      "state": "post",
+      "statusName": "STATUS_FULL_TIME",
+      "statusDescription": "Full Time",
+      "statusShortDetail": "FT",
+      "statusDetail": "FT",
+      "completed": true,
       "homeTeam": "Botafogo",
       "awayTeam": "Bahia",
       "homeTeamId": "6086",
       "awayTeamId": "9967",
       "homeScore": 1,
-      "awayScore": 1,
+      "awayScore": 2,
       "homeWinner": false,
-      "awayWinner": false,
+      "awayWinner": true,
       "venue": "Joao Havelange Stadium",
       "city": "Rio de Janeiro",
-      "clockSec": 4920.0,
-      "clockStr": "82'",
+      "clockSec": 5400.0,
+      "clockStr": "90'+7'",
       "period": 2,
       "details": [
         {
@@ -61808,6 +61808,44 @@
             {
               "displayName": "Arthur Chaves",
               "shortName": "A. Chaves"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "9967"
+          },
+          "clock": {
+            "value": 5057.0,
+            "displayValue": "85'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Michel Araújo",
+              "shortName": "M. Araújo"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "9967"
+          },
+          "clock": {
+            "value": 5400.0,
+            "displayValue": "90'+4'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Éverton Ribeiro",
+              "shortName": "É. Ribeiro"
             }
           ]
         }
