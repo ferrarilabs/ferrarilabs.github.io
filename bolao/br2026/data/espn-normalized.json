@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.1",
   "provider": "espn",
-  "generatedAt": "2026-11-29T19:11:00Z",
-  "sourceUpdatedAt": "2026-11-29T19:11:00Z",
+  "generatedAt": "2026-11-29T19:31:01Z",
+  "sourceUpdatedAt": "2026-11-29T19:31:01Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "c447e4c1fba3b85a7280df49f3373f1a25c477b6d73145f2c2c494e83dbdfedc",
+  "payloadHash": "6eee607244a99c712e1fb8b436fddeb899ed3e015124da3c1b057ddd32056b67",
   "matches": [
     {
       "id": "401840808",
@@ -61857,23 +61857,43 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "8'",
-      "statusDetail": "8'",
+      "statusShortDetail": "28'",
+      "statusDetail": "28'",
       "completed": false,
       "homeTeam": "Coritiba",
       "awayTeam": "Flamengo",
       "homeTeamId": "3456",
       "awayTeamId": "819",
-      "homeScore": 0,
+      "homeScore": 1,
       "awayScore": 0,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Couto Pereira",
       "city": "Curitiba",
-      "clockSec": 480.0,
-      "clockStr": "8'",
+      "clockSec": 1680.0,
+      "clockStr": "28'",
       "period": 1,
-      "details": []
+      "details": [
+        {
+          "type": {
+            "text": "Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "3456"
+          },
+          "clock": {
+            "value": 1124.0,
+            "displayValue": "19'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Josué Pesqueira",
+              "shortName": "J. Pesqueira"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "401841332",
@@ -61881,23 +61901,62 @@
       "state": "in",
       "statusName": "STATUS_IN_PROGRESS",
       "statusDescription": "In Progress",
-      "statusShortDetail": "10'",
-      "statusDetail": "10'",
+      "statusShortDetail": "29'",
+      "statusDetail": "29'",
       "completed": false,
       "homeTeam": "Vitória",
       "awayTeam": "Santos",
       "homeTeamId": "3457",
       "awayTeamId": "2674",
       "homeScore": 0,
-      "awayScore": 0,
+      "awayScore": 1,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Estadio Manoel Barradas",
       "city": "Salvador",
-      "clockSec": 600.0,
-      "clockStr": "10'",
+      "clockSec": 1740.0,
+      "clockStr": "29'",
       "period": 1,
-      "details": []
+      "details": [
+        {
+          "type": {
+            "text": "Goal - Header"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "2674"
+          },
+          "clock": {
+            "value": 1465.0,
+            "displayValue": "25'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Willian Arão",
+              "shortName": "W. Arão"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "2674"
+          },
+          "clock": {
+            "value": 1557.0,
+            "displayValue": "26'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Gabriel Bontempo",
+              "shortName": "G. Bontempo"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "401841334",
