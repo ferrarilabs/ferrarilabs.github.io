@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sourceModel": "EPG_CORROBORATED_WITH_CURATED_OVERRIDE",
   "_comment": "Fonte de dados de 'Onde assistir' (bolao/shared/js/where_to_watch.js). Modelo EPG_CORROBORATED_WITH_CURATED_OVERRIDE (#431): registros sem 'origin' são curadoria humana e sempre vencem; registros 'origin: epg' são gerados por bolao/shared/scripts/sync_epg_broadcasts.mjs a partir da grade de TV — não edite esses à mão. Ver docs/bolao/BROADCAST_OPERATIONS.md antes de editar este arquivo.",
-  "updatedAt": "2026-11-29T07:28:35Z",
+  "updatedAt": "2026-11-30T00:17:27Z",
   "entries": [
     {
       "espnId": "401909114",
@@ -40,81 +40,6 @@
       "channels": ["Globo (TV aberta — consulte sua região)", "sportv", "Premiere", "Amazon Prime Video"],
       "confirmedAt": "2026-09-02",
       "source": "maquinadoesporte.com.br + cnnbrasil.com.br + vavel.com (Globo regional: RJ, BA, ES, SE, RN, PB, MA, Santarém-PA, Juiz de Fora-MG)"
-    },
-    {
-      "espnId": "401841318",
-      "kickoffUtc": "2026-11-22T19:00Z",
-      "home": "Athletico Paranaense",
-      "away": "Remo",
-      "channels": ["Premiere"],
-      "origin": "epg",
-      "source": "EPG XMLTV epgshare01 (BR1/BR2) — corroboração automática: programa cita os dois clubes no horário do kickoff",
-      "confirmedAt": "2026-11-20",
-      "collectedAt": "2026-11-20T02:19:41Z",
-      "evidence": [
-        {
-          "channel": "Premiere",
-          "source": "epgshare-br2",
-          "epgChannelId": "Premiere.Clubes.br",
-          "programmeTitle": "Athletico-PR x Remo - Ao Vivo",
-          "programmeSubTitle": null,
-          "programmeCategories": ["Esporte", "Futebol"],
-          "programmeStart": "2026-11-22T18:30:00Z",
-          "programmeStop": "2026-11-22T21:00:00Z",
-          "matchedTeams": ["athletico-pr", "remo"],
-          "collectedAt": "2026-11-20T02:19:41Z"
-        }
-      ]
-    },
-    {
-      "espnId": "401841324",
-      "kickoffUtc": "2026-11-22T21:30Z",
-      "home": "Fluminense",
-      "away": "Mirassol",
-      "channels": ["Record (TV aberta — consulte sua região)"],
-      "origin": "epg",
-      "source": "EPG XMLTV epgshare01 (BR1/BR2) — corroboração automática: programa cita os dois clubes no horário do kickoff",
-      "confirmedAt": "2026-11-20",
-      "collectedAt": "2026-11-20T02:19:41Z",
-      "evidence": [
-        {
-          "channel": "Record (TV aberta — consulte sua região)",
-          "source": "epgshare-br2",
-          "epgChannelId": "Record.TV.br",
-          "programmeTitle": "Fluminense x Mirassol - Ao Vivo",
-          "programmeSubTitle": null,
-          "programmeCategories": ["Esporte", "Futebol"],
-          "programmeStart": "2026-11-22T21:20:00Z",
-          "programmeStop": "2026-11-22T23:30:00Z",
-          "matchedTeams": ["fluminense", "mirassol"],
-          "collectedAt": "2026-11-20T02:19:41Z"
-        }
-      ]
-    },
-    {
-      "espnId": "401841321",
-      "kickoffUtc": "2026-11-22T22:30Z",
-      "home": "Red Bull Bragantino",
-      "away": "Vasco da Gama",
-      "channels": ["Premiere"],
-      "origin": "epg",
-      "source": "EPG XMLTV epgshare01 (BR1/BR2) — corroboração automática: programa cita os dois clubes no horário do kickoff",
-      "confirmedAt": "2026-11-20",
-      "collectedAt": "2026-11-20T02:19:41Z",
-      "evidence": [
-        {
-          "channel": "Premiere",
-          "source": "epgshare-br2",
-          "epgChannelId": "Premiere.Clubes.br",
-          "programmeTitle": "Bragantino x Vasco - Ao Vivo",
-          "programmeSubTitle": null,
-          "programmeCategories": ["Esporte", "Futebol"],
-          "programmeStart": "2026-11-22T22:00:00Z",
-          "programmeStop": "2026-11-23T00:40:00Z",
-          "matchedTeams": ["bragantino", "vasco"],
-          "collectedAt": "2026-11-20T02:19:41Z"
-        }
-      ]
     },
     {
       "espnId": "401841323",
@@ -557,6 +482,31 @@
           "programmeStop": "2026-11-30T00:40:00Z",
           "matchedTeams": ["atletico-mg", "vasco"],
           "collectedAt": "2026-11-27T12:22:14Z"
+        }
+      ]
+    },
+    {
+      "espnId": "401841338",
+      "kickoffUtc": "2026-12-03T00:30Z",
+      "home": "Athletico Paranaense",
+      "away": "São Paulo",
+      "channels": ["Record (TV aberta — consulte sua região)"],
+      "origin": "epg",
+      "source": "EPG XMLTV epgshare01 (BR1/BR2) — corroboração automática: programa cita os dois clubes no horário do kickoff",
+      "confirmedAt": "2026-11-30",
+      "collectedAt": "2026-11-30T00:17:27Z",
+      "evidence": [
+        {
+          "channel": "Record (TV aberta — consulte sua região)",
+          "source": "epgshare-br2",
+          "epgChannelId": "Record.TV.br",
+          "programmeTitle": "Athletico-PR x São Paulo - Ao Vivo",
+          "programmeSubTitle": null,
+          "programmeCategories": ["Esporte", "Futebol"],
+          "programmeStart": "2026-12-03T00:20:00Z",
+          "programmeStop": "2026-12-03T02:30:00Z",
+          "matchedTeams": ["athletico-pr", "sao-paulo"],
+          "collectedAt": "2026-11-30T00:17:27Z"
         }
       ]
     }
