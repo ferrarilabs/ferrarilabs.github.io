@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.1",
   "provider": "espn",
-  "generatedAt": "2026-11-30T00:10:54Z",
-  "sourceUpdatedAt": "2026-11-30T00:10:54Z",
+  "generatedAt": "2026-11-30T00:27:33Z",
+  "sourceUpdatedAt": "2026-11-30T00:27:33Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "db8a73cb413a6c8100c221eb5bcdd59d3523a313b8bc04a3aff36efb1bbacb18",
+  "payloadHash": "0f78f1e3f84897127e36028e277da21a084cfacd05f34086084404cb5e1ebd1d",
   "matches": [
     {
       "id": "401840808",
@@ -62799,21 +62799,21 @@
       "state": "in",
       "statusName": "STATUS_SECOND_HALF",
       "statusDescription": "Second Half",
-      "statusShortDetail": "79'",
-      "statusDetail": "79'",
+      "statusShortDetail": "90'+6'",
+      "statusDetail": "90'+6'",
       "completed": false,
       "homeTeam": "Atlético-MG",
       "awayTeam": "Vasco da Gama",
       "homeTeamId": "7632",
       "awayTeamId": "3454",
       "homeScore": 0,
-      "awayScore": 1,
+      "awayScore": 2,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Arena MRV",
       "city": "Belo Horizonte",
-      "clockSec": 4740.0,
-      "clockStr": "79'",
+      "clockSec": 5400.0,
+      "clockStr": "90'+6'",
       "period": 2,
       "details": [
         {
@@ -62889,6 +62889,44 @@
             {
               "displayName": "Renan Lodi",
               "shortName": "R. Lodi"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "3454"
+          },
+          "clock": {
+            "value": 4781.0,
+            "displayValue": "80'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Alan Lescano",
+              "shortName": "A. Lescano"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "7632"
+          },
+          "clock": {
+            "value": 4911.0,
+            "displayValue": "82'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Alan Franco",
+              "shortName": "A. Franco"
             }
           ]
         }
