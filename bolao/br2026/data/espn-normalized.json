@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.1",
   "provider": "espn",
-  "generatedAt": "2026-11-29T23:50:55Z",
-  "sourceUpdatedAt": "2026-11-29T23:50:55Z",
+  "generatedAt": "2026-11-30T00:50:55Z",
+  "sourceUpdatedAt": "2026-11-30T00:50:55Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "6ff1b488e038daf518cb38f67daf5e47e3804985c72e6c8e6bc3e14b5bd7a072",
+  "payloadHash": "89a28d3e5c8eb139b3a77f8b73e7145892b4794eee255cdb58f54465f761a2e9",
   "matches": [
     {
       "id": "401840808",
@@ -62796,24 +62796,24 @@
     {
       "id": "401841328",
       "date": "2026-11-29T22:30Z",
-      "state": "in",
-      "statusName": "STATUS_SECOND_HALF",
-      "statusDescription": "Second Half",
-      "statusShortDetail": "59'",
-      "statusDetail": "59'",
-      "completed": false,
+      "state": "post",
+      "statusName": "STATUS_FULL_TIME",
+      "statusDescription": "Full Time",
+      "statusShortDetail": "FT",
+      "statusDetail": "FT",
+      "completed": true,
       "homeTeam": "Atlético-MG",
       "awayTeam": "Vasco da Gama",
       "homeTeamId": "7632",
       "awayTeamId": "3454",
       "homeScore": 0,
-      "awayScore": 1,
+      "awayScore": 2,
       "homeWinner": false,
-      "awayWinner": false,
+      "awayWinner": true,
       "venue": "Arena MRV",
       "city": "Belo Horizonte",
-      "clockSec": 3540.0,
-      "clockStr": "59'",
+      "clockSec": 5400.0,
+      "clockStr": "90'+6'",
       "period": 2,
       "details": [
         {
@@ -62889,6 +62889,44 @@
             {
               "displayName": "Renan Lodi",
               "shortName": "R. Lodi"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "3454"
+          },
+          "clock": {
+            "value": 4781.0,
+            "displayValue": "80'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Alan Lescano",
+              "shortName": "A. Lescano"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "7632"
+          },
+          "clock": {
+            "value": 4911.0,
+            "displayValue": "82'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Alan Franco",
+              "shortName": "A. Franco"
             }
           ]
         }
