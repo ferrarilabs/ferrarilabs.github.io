@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T22:52:43Z",
+  "generatedAt": "2026-12-01T20:55:00Z",
   "threshold": {
     "minJackpotCents": 50000000000,
     "comparison": "strictly_greater",
@@ -10,14 +10,14 @@
     "powerball": {
       "game": "powerball",
       "label": "Powerball",
-      "advertisedAnnuityCents": 6000000000,
-      "cashValueCents": 2570000000,
-      "nextDrawDate": "2026-11-30",
-      "nextDrawAt": "2026-12-01T03:59:00Z",
+      "advertisedAnnuityCents": 7600000000,
+      "cashValueCents": 3250000000,
+      "nextDrawDate": "2026-12-02",
+      "nextDrawAt": "2026-12-03T03:59:00Z",
       "source": "https://www.powerball.com/",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-11-30T22:52:43Z",
-      "sourceHash": "d7896bcd3e1d1c6b",
+      "fetchedAt": "2026-12-01T20:55:00Z",
+      "sourceHash": "3e05883c8c076812",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
       "error": null
@@ -31,7 +31,7 @@
       "nextDrawAt": "2026-12-02T04:00:00Z",
       "source": "https://www.megamillions.com/cmspages/utilservice.asmx/GetLatestDrawData",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-11-30T22:52:43Z",
+      "fetchedAt": "2026-12-01T20:55:00Z",
       "sourceHash": "ab72d3bf071cb7f7",
       "eligible": true,
       "state": "ELIGIBLE",
@@ -62,8 +62,8 @@
   "currentDraw": {
     "id": "2026-12-01",
     "game": "megamillions",
-    "lifecycleState": "OPEN",
-    "reason": "recolhendo contribuições",
+    "lifecycleState": "LOCKED",
+    "reason": "bilhetes comprados; entradas encerradas",
     "result": null
   },
   "autoPurchase": false,
