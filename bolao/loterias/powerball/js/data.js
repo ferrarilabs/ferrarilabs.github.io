@@ -1770,13 +1770,32 @@ window.POWERBALL_DRAWS = [
       { name: "Marcelo G de Jesus", cotas: 1, valor: 10, metodo: "Zelle", data: "30/11/2026", hora: "8:01:35 PM", status: "verificado", state: "FL" }
     ],
 
-    // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
-    // de ja existirem jogos.
     sharedTickets: {
-      compradoPor: null,
-      dataComprovante: null,
-      valorPorTicket: 5,
-      series: []
+      compradoPor: "Eduardo Ferrari (organizador)",
+      dataComprovante: "01/12/2026",
+      valorPorTicket: 5, // multiplicador embutido em cada aposta
+      series: [
+        {
+          serial: "2E68F2BDFD0505408", qtd: 20, jogos: "1–20",
+          numeros: [
+            "02-08-09-22-29 — MB 03 — 2X", "02-11-28-41-53 — MB 15 — 3X", "02-19-23-26-47 — MB 18 — 5X",
+            "02-19-26-28-53 — MB 23 — 2X", "03-35-43-55-57 — MB 21 — 3X", "05-13-17-46-59 — MB 05 — 2X",
+            "06-07-41-50-58 — MB 10 — 3X", "06-08-30-50-59 — MB 19 — 10X", "06-19-33-41-57 — MB 01 — 4X",
+            "08-14-32-39-69 — MB 12 — 5X", "08-28-31-38-61 — MB 24 — 3X", "08-28-32-34-57 — MB 17 — 5X",
+            "10-11-36-66-67 — MB 07 — 3X", "10-12-22-36-69 — MB 15 — 4X", "11-26-28-50-57 — MB 04 — 2X",
+            "12-18-45-50-54 — MB 01 — 2X", "13-15-36-56-60 — MB 14 — 3X", "13-35-37-65-69 — MB 18 — 2X",
+            "14-26-44-49-59 — MB 09 — 2X", "16-47-48-57-63 — MB 06 — 2X"
+          ]
+        },
+        {
+          serial: "22765FAB8EC114638", qtd: 9, jogos: "21–29",
+          numeros: [
+            "17-20-28-43-68 — MB 11 — 3X", "20-21-33-44-58 — MB 18 — 2X", "20-42-52-66-67 — MB 01 — 4X",
+            "23-33-47-50-53 — MB 08 — 2X", "24-39-46-64-65 — MB 18 — 2X", "30-36-46-56-60 — MB 23 — 4X",
+            "31-43-48-50-64 — MB 13 — 3X", "36-44-59-60-63 — MB 04 — 3X", "54-55-66-68-69 — MB 18 — 5X"
+          ]
+        }
+      ]
     },
 
     finance: {
@@ -1784,8 +1803,8 @@ window.POWERBALL_DRAWS = [
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
       creditoSorteioAnterior: 15,
-      valorUtilizado: 0,
-      valorGuardadoProximoSorteio: 0,
+      valorUtilizado: 145, // 29 x US$5
+      valorGuardadoProximoSorteio: 0, // 130 + 15 - 145
       ajustesPendentes: 0
     },
 
