@@ -1756,25 +1756,55 @@ window.POWERBALL_DRAWS = [
     // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
     participants: [
       { name: "Thiago Locatelli", cotas: 1, valor: 10, metodo: "Zelle", data: "25/11/2026", hora: "10:45:52 AM", status: "verificado", state: "TX" },
-      { name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "28/11/2026", hora: "7:11:16 AM", status: "organizador", state: "NC" }
+      { name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "28/11/2026", hora: "7:11:16 AM", status: "organizador", state: "NC" },
+      { name: "Gustavo Bossle", cotas: 1, valor: 10, metodo: "Zelle", data: "28/11/2026", hora: "8:03:01 AM", status: "verificado", state: "NC" },
+      { name: "Ewerton Gruba Silva", cotas: 1, valor: 10, metodo: "Zelle", data: "28/11/2026", hora: "9:05:32 AM", status: "verificado", state: "NC" },
+      { name: "Samuel Huller", cotas: 1, valor: 10, metodo: "Zelle", data: "28/11/2026", hora: "9:19:49 AM", status: "verificado", state: "NC" },
+      { name: "Camila Ribeiro", cotas: 1, valor: 10, metodo: "Zelle", data: "28/11/2026", hora: "12:29:27 PM", status: "verificado", state: "NC" },
+      { name: "Leandro Augustineli", cotas: 1, valor: 10, metodo: "Zelle", data: "28/11/2026", hora: "1:03:24 PM", status: "verificado", state: "NC" },
+      { name: "Marcelo Minghetti Pereira", cotas: 1, valor: 10, metodo: "Zelle", data: "28/11/2026", hora: "1:11:59 PM", status: "verificado", state: "NC" },
+      { name: "Alan Rech", cotas: 1, valor: 10, metodo: "Cash App", data: "29/11/2026", hora: "1:43:56 PM", status: "verificado", state: "FL" },
+      { name: "Marcelo Barsotti", cotas: 1, valor: 10, metodo: "Pix", data: "30/11/2026", hora: "6:39:19 AM", status: "verificado", state: "ON" },
+      { name: "Marcus Steffenon", cotas: 1, valor: 10, metodo: "Zelle", data: "30/11/2026", hora: "10:13:17 AM", status: "verificado", state: "NC" },
+      { name: "Marcelo Moreira", cotas: 1, valor: 10, metodo: "Zelle", data: "30/11/2026", hora: "11:07:36 AM", status: "verificado", state: "NC" },
+      { name: "Marcelo G de Jesus", cotas: 1, valor: 10, metodo: "Zelle", data: "30/11/2026", hora: "8:01:35 PM", status: "verificado", state: "FL" }
     ],
 
-    // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
-    // de ja existirem jogos.
     sharedTickets: {
-      compradoPor: null,
-      dataComprovante: null,
-      valorPorTicket: 5,
-      series: []
+      compradoPor: "Eduardo Ferrari (organizador)",
+      dataComprovante: "01/12/2026",
+      valorPorTicket: 5, // multiplicador embutido em cada aposta
+      series: [
+        {
+          serial: "2E68F2BDFD0505408", qtd: 20, jogos: "1–20",
+          numeros: [
+            "02-08-09-22-29 — MB 03 — 2X", "02-11-28-41-53 — MB 15 — 3X", "02-19-23-26-47 — MB 18 — 5X",
+            "02-19-26-28-53 — MB 23 — 2X", "03-35-43-55-57 — MB 21 — 3X", "05-13-17-46-59 — MB 05 — 2X",
+            "06-07-41-50-58 — MB 10 — 3X", "06-08-30-50-59 — MB 19 — 10X", "06-19-33-41-57 — MB 01 — 4X",
+            "08-14-32-39-69 — MB 12 — 5X", "08-28-31-38-61 — MB 24 — 3X", "08-28-32-34-57 — MB 17 — 5X",
+            "10-11-36-66-67 — MB 07 — 3X", "10-12-22-36-69 — MB 15 — 4X", "11-26-28-50-57 — MB 04 — 2X",
+            "12-18-45-50-54 — MB 01 — 2X", "13-15-36-56-60 — MB 14 — 3X", "13-35-37-65-69 — MB 18 — 2X",
+            "14-26-44-49-59 — MB 09 — 2X", "16-47-48-57-63 — MB 06 — 2X"
+          ]
+        },
+        {
+          serial: "22765FAB8EC114638", qtd: 9, jogos: "21–29",
+          numeros: [
+            "17-20-28-43-68 — MB 11 — 3X", "20-21-33-44-58 — MB 18 — 2X", "20-42-52-66-67 — MB 01 — 4X",
+            "23-33-47-50-53 — MB 08 — 2X", "24-39-46-64-65 — MB 18 — 2X", "30-36-46-56-60 — MB 23 — 4X",
+            "31-43-48-50-64 — MB 13 — 3X", "36-44-59-60-63 — MB 04 — 3X", "54-55-66-68-69 — MB 18 — 5X"
+          ]
+        }
+      ]
     },
 
     finance: {
-      totalArrecadado: 20, // 2 participante(s), soma das contribuicoes no banco
+      totalArrecadado: 130, // 13 participante(s), soma das contribuicoes no banco
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
       creditoSorteioAnterior: 15,
-      valorUtilizado: 0,
-      valorGuardadoProximoSorteio: 0,
+      valorUtilizado: 145, // 29 x US$5
+      valorGuardadoProximoSorteio: 0, // 130 + 15 - 145
       ajustesPendentes: 0
     },
 
