@@ -414,6 +414,8 @@ def build_html(info):
             f'<td style="padding:7px 10px;text-align:right;color:#16a34a;font-weight:700">'
             f'{"$" + _money(prize["amount"]) if prize else ""}</td></tr>')
     th = 'style="padding:8px 10px;text-align:left;font-weight:600;color:#374151"'
+    th_c = th.replace("text-align:left", "text-align:center")
+    th_r = th.replace("text-align:left", "text-align:right")
     tbl = ('style="width:100%;border-collapse:collapse;background:white;border:1px solid #e2e8f0;'
            'border-radius:8px;overflow:hidden;font-size:13px;margin-bottom:20px"')
     f = info["final"]
@@ -432,8 +434,8 @@ def build_html(info):
     </div>
     <div style="font-size:12px;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">🏅 Classificação final</div>
     <table {tbl}>
-      <thead><tr style="background:#f1f5f9"><th {th} style="text-align:center">#</th><th {th}>Entrada</th>
-      <th {th} style="text-align:center">Total</th><th {th} style="text-align:right">Prêmio</th></tr></thead>
+      <thead><tr style="background:#f1f5f9"><th {th_c}>#</th><th {th}>Entrada</th>
+      <th {th_c}>Total</th><th {th_r}>Prêmio</th></tr></thead>
       <tbody>{rows_html}</tbody>
     </table>
     <div style="font-size:11px;color:#9ca3af;margin-top:-14px;margin-bottom:20px">
