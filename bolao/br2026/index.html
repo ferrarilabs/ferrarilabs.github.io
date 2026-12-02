@@ -90,7 +90,7 @@
       <div>
         <div class="hero-eyebrow" data-i18n="heroEyebrow">Bolão Brasileirão 2026</div>
         <h1 data-i18n="heroTitle">Quem vai terminar o campeonato no G4 e no Z4?</h1>
-        <p class="hero-sub" data-i18n="heroText">Valor: US$ 5 por entrada. Pontuação provisória atualizada em tempo real!</p>
+        <p id="heroTextEl" class="hero-sub" data-i18n="heroText">Valor: US$ 5 por entrada. Pontuação provisória atualizada em tempo real!</p>
       </div>
       <div class="count-card">
         <div id="cutoffCountdown" aria-label="Contagem regressiva para o encerramento das apostas"></div>
@@ -145,11 +145,12 @@
 
   <!-- ── Ranking / Projeção do Bolão ── -->
   <section id="ranking" class="page active">
+    <div id="podiumBanner" class="hidden"></div>
     <div class="section-head section-head-row">
       <div>
-        <h2 data-i18n="rankingTitle">Projeção do Bolão</h2>
-        <p class="muted" data-i18n="rankingSubtitle">Se o Brasileirão terminasse hoje</p>
-        <p class="muted small-text projection-disclaimer" data-i18n="projectionDisclaimer">Esta classificação é uma projeção baseada na tabela atual do Brasileirão. A pontuação oficial e os vencedores serão definidos somente após o encerramento da competição.</p>
+        <h2 id="rankingTitleEl" data-i18n="rankingTitle">Projeção do Bolão</h2>
+        <p id="rankingSubtitleEl" class="muted" data-i18n="rankingSubtitle">Se o Brasileirão terminasse hoje</p>
+        <p id="projectionDisclaimerEl" class="muted small-text projection-disclaimer" data-i18n="projectionDisclaimer">Esta classificação é uma projeção baseada na tabela atual do Brasileirão. A pontuação oficial e os vencedores serão definidos somente após o encerramento da competição.</p>
       </div>
       <div class="pot-box">
         <span class="muted">Pot</span>

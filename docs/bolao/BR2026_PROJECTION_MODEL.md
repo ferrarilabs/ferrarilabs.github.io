@@ -19,6 +19,19 @@ documento formaliza o que já estava implementado e adiciona o índice de precis
   classificação final — G4 = 4 primeiros colocados, SA6 = posições 7-12, Z4 = 4 últimos. Isso é
   literalmente "se o Brasileirão terminasse hoje".
 
+- **Classificação final (v1.139, 2026-12-02)**: sem depender do admin. Quando a tabela em uso
+  (`standingsInUse()`) tem os 20 clubes com 38 jogos e não resta partida não adiada agendada/ao
+  vivo (`isSeasonComplete()`; calendário ausente = não final), o Ranking troca para "Classificação
+  final do Bolão"/"Pontuação final", esconde precisão/movimento e mostra o banner de pódio
+  (`#podiumBanner`, mesmo componente da Copa) com pontos e prêmio. Necessário porque a leitura
+  pública força `results = NULL` para o br2026 e o botão de travar do admin está desabilitado.
+  Exceção: sorteio CBF pendente que muda o bolão (`drawAffectsRanking()`) mantém tudo como
+  projeção e o banner em "aguardando sorteio". Antes disso, nada é apresentado como final.
+- **Premiação**: pote = entradas pagas × US$ 5; 70/20/10. Só entradas pagas concorrem
+  (`splitPrizeEligible()`; não pagas listadas no fim, marcadas "não paga"). Empate total (mesmo
+  `rank` de `rankEntries()`): os empatados dividem igualmente a soma dos prêmios das posições que
+  ocupam juntos (`prizeAllocation()`).
+
 ## Fórmula (uma só, nunca duplicada)
 
 **A fórmula oficial de pontuação (`scoreEntry()`, `bolao/br2026/js/app.js`) é usada nos dois
