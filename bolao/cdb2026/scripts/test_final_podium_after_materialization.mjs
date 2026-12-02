@@ -238,6 +238,59 @@ try {
   });
   await c.page.close();
 
+  // 4) FORMA DE PRODUÇÃO DA FINAL (2026-12-02). `materialize-derived-phase` -> create-tie gravou a
+  //    final com `first` (Grêmio em casa) + uma `second` FANTASMA (Palmeiras em casa), kickoff nulo;
+  //    save-leg só aceita first/second, então o placar do domingo fica em `first`. Antes do patch:
+  //    nenhum card da final na aba Jogos, nenhum pódio e nenhum ponto da final no ranking.
+  const fantasma = { homeTeam: "Palmeiras", awayTeam: "Grêmio", kickoff: null, status: "SCHEDULED",
+                     goalsHome: null, goalsAway: null };
+  const prodHoje = clone(aposSemi);
+  prodHoje.phases.final.ties = { "espn-gremio_palmeiras": { teamA: "Grêmio", teamB: "Palmeiras", qualifiedTeamId: null,
+    matches: { first: { homeTeam: "Grêmio", awayTeam: "Palmeiras", kickoff: null, status: "SCHEDULED",
+                        goalsHome: null, goalsAway: null }, second: clone(fantasma) } } };
+  const prodDecidida = clone(prodHoje);
+  Object.assign(prodDecidida.phases.final.ties["espn-gremio_palmeiras"], { qualifiedTeamId: "A" });
+  Object.assign(prodDecidida.phases.final.ties["espn-gremio_palmeiras"].matches.first,
+    { kickoff: "2026-12-06T19:00:00+00:00", goalsHome: 2, goalsAway: 1, status: "FINAL" });
+
+  async function jogosEPodio(estado) {
+    const r = await openState(estado);
+    const out = await r.page.evaluate(() => {
+      document.querySelector('[data-section="games"]')?.click();
+      // Só os cards Grêmio × Palmeiras (a aba também lista as fases curadas de data.js).
+      const cards = [...document.querySelectorAll("#gamesList .game-card")]
+        .filter(c => /Grêmio/.test(c.textContent) && /Palmeiras/.test(c.textContent));
+      const banner = document.getElementById("podiumBanner");
+      return {
+        cards: cards.map(c => ({ cls: c.className, text: (c.textContent || "").replace(/\s+/g, " ").trim() })),
+        podium: banner && !banner.classList.contains("hidden") ? (banner.textContent || "").replace(/\s+/g, " ") : null,
+      };
+    });
+    await r.page.close();
+    return { ...out, errors: r.errors, rows: r.rows };
+  }
+
+  const d = await jogosEPodio(prodHoje);
+  test("PRODUCAO_HOJE: a final aparece UMA vez em Jogos, sem 'volta' fantasma", () => {
+    assert(d.errors.length === 0, JSON.stringify(d.errors));
+    assert(d.cards.length === 1, `esperado 1 card (a final), veio ${d.cards.length}: ${JSON.stringify(d.cards)}`);
+    assert(!/second-leg|first-leg/.test(d.cards[0].cls), `final renderizada como perna de ida/volta: ${d.cards[0].cls}`);
+    assert(!d.cards[0].text.includes("volta") && !d.cards[0].text.includes("ida"), d.cards[0].text);
+  });
+  test("PRODUCAO_HOJE: sem pódio antes de a final ter placar", () => assert(d.podium === null, d.podium));
+
+  const e = await jogosEPodio(prodDecidida);
+  test("PRODUCAO_DECIDIDA: card único da final com o placar gravado em 'first' (2 × 1)", () => {
+    assert(e.errors.length === 0, JSON.stringify(e.errors));
+    assert(e.cards.length === 1 && e.cards[0].text.includes("2 × 1"), JSON.stringify(e.cards));
+  });
+  test("PRODUCAO_DECIDIDA: pódio do bolão aparece com Grêmio campeão", () =>
+    assert(e.podium && e.podium.includes("Grêmio") && e.podium.includes("2 × 1"), `pódio: ${e.podium}`));
+  test("PRODUCAO_DECIDIDA: 'Ver palpites' pontua o jogo único da final (não fica sem resultado)", () => {
+    const row = e.rows?.find(r => r[0] === "Grêmio (Internacional)" && r[2] === "Palmeiras");
+    assert(row && row[3] === "2 × 1", `linha da final sem o placar real: ${JSON.stringify(e.rows)}`);
+  });
+
   // Evidência estrutural: a entrada original continua intacta no fixture.
   test("fixture usa os IDs/topologia reais: Internacional nas quartas, sf-1 A, final-1 A", () =>
     assert(ESTADO.entries[0].picks.qualified["espn-gremio_internacional"] === "A" &&

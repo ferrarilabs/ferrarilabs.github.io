@@ -73,7 +73,8 @@ function extrairConst(src, nome) {
 }
 
 const FUNCOES = [
-  "matchPoints", "scoreEntry", "explainScore", "legsForFormat", "legTeams",
+  "matchPoints", "scoreEntry", "explainScore", "legsForFormat", "matchHasScore", "singleMatchOf",
+  "tieLegMatch", "legTeams",
   "tieQualifiedTeam", "resolveParticipant", "resolveParticipantPredicted",
   "DERIVED_PHASES_PREDECESSOR_OF_TIE", "legacyDerivedTieIds", "pickByTieId", "virtualDerivedTies",
   "derivedPhaseView", "topologyProvenanceIsValid", "finalTieEntry", "officialPodium",
@@ -194,6 +195,19 @@ function finalDecidida(s, gh, ga, q, pen) {
   return s;
 }
 const comSinteticas = s => { s.entries.push(...entradasSinteticas(s)); return s; };
+// FORMA DE PRODUCAO da final (2026-12-02): create-tie grava o jogo unico como "first" e cria uma
+// "second" FANTASMA (mando invertido, sem kickoff); save-leg so aceita first/second, entao o placar
+// do domingo fica em "first". Os dois lados tem de pontuar o jogo unico a partir dela e ignorar a
+// fantasma -- sem isso a final nao pontuaria em lugar nenhum.
+function finalFormaProducao(s, gh, ga, q) {
+  const t = s.phases.final.ties[FINAL_ID];
+  const m = { ...t.matches.single, kickoff: null };
+  if (gh != null) Object.assign(m, { goalsHome: gh, goalsAway: ga, status: "FINAL" });
+  t.matches = { first: m, second: { homeTeam: t.teamB, awayTeam: t.teamA, kickoff: null,
+    status: "SCHEDULED", goalsHome: null, goalsAway: null } };
+  t.qualifiedTeamId = q ?? null;
+  return s;
+}
 const corrigido = () => aplicaPlano(base(), PLANO);
 
 const CENARIOS = {
@@ -205,6 +219,9 @@ const CENARIOS = {
   "c3-final-decidida-normal": comSinteticas(finalDecidida(finalMaterializada(semisDecididas(corrigido())), 2, 1, "A")),
   "c4-final-decidida-penaltis": comSinteticas(finalDecidida(finalMaterializada(semisDecididas(corrigido())), 1, 1, "B", [2, 4])),
   "c5-final-invertida-decidida": comSinteticas(finalDecidida(finalMaterializada(semisDecididas(corrigido()), true), 0, 2, "B")),
+  "c7-final-producao-sem-placar": comSinteticas(finalFormaProducao(finalMaterializada(semisDecididas(corrigido())))),
+  "c8-final-producao-decidida": comSinteticas(finalFormaProducao(finalMaterializada(semisDecididas(corrigido())), 2, 1, "A")),
+  "c9-final-producao-penaltis": comSinteticas(finalFormaProducao(finalMaterializada(semisDecididas(corrigido())), 1, 1, "B")),
   "c6-sem-topologia": (() => {
     const s = comSinteticas(finalDecidida(finalMaterializada(semisDecididas(corrigido())), 2, 1, "A"));
     delete s.phases.semifinal.topology; delete s.phases.final.topology;
@@ -220,7 +237,9 @@ function pernasComPlacar(s) {
     const legs = p.format === "TWO_LEG" ? ["first", "second"] : ["single"];
     for (const [tieId, tie] of Object.entries(s.phases?.[p.id]?.ties || {})) {
       for (const leg of legs) {
-        const m = tie.matches?.[leg];
+        const m = leg === "single"
+          ? ([tie.matches?.single, tie.matches?.first].find(x => x && x.goalsHome != null && x.goalsAway != null))
+          : tie.matches?.[leg];
         if (m && m.goalsHome != null && m.goalsAway != null) out.push([p.id, tieId, leg]);
       }
     }
@@ -292,6 +311,8 @@ for nome, s in json.load(sys.stdin).items():
     for x in ents:
         x["rank"] = rank[x["id"]]
     emails = {}
+    s = AS.canonical_single_match_state(s)   # o sender sempre trabalha sobre o estado canonico
+    ph = s["phases"]
     for pid, fmt in AS.SITE_PHASES:
         for tid, tie in (ph.get(pid, {}).get("ties") or {}).items():
             for leg in AS.legs_for_format(fmt):
@@ -395,6 +416,21 @@ T("o e-mail de resultado mostra o time PREVISTO entre parênteses quando difere 
   const mail = PYR["b-corrigido+sinteticas"];
   const item = mail.emails[`semifinal|${SF_PV}|first`].items.find(x => x.name === "Sintetica Vitoria-Inter-Cruzeiro");
   A(item.pick_teams === "Vasco (Vitória) × Palmeiras", `pick_teams=${JSON.stringify(item.pick_teams)}`);
+});
+
+T("final na FORMA DE PRODUÇÃO (first + second fantasma) pontua IGUAL à forma single — site e e-mail", () => {
+  for (const [prod, single] of [["c8-final-producao-decidida", "c3-final-decidida-normal"],
+                                ["c9-final-producao-penaltis", "c4-final-decidida-penaltis"]]) {
+    const sp = lado_site(CENARIOS[prod]), ss = lado_site(CENARIOS[single]);
+    sp.entries.forEach((e, i) => {
+      A(e.total === ss.entries[i].total, `${prod} ${e.name}: site ${e.total} != forma single ${ss.entries[i].total}`);
+      A(PYR[prod].entries[i].total === PYR[single].entries[i].total, `${prod} ${e.name}: e-mail diverge da forma single`);
+    });
+    A(sp.entries.some(e => e.detail.matches[`${FINAL_ID}:single`]), `${prod}: nenhuma entrada pontuou o jogo único`);
+    A(!sp.entries.some(e => e.detail.matches[`${FINAL_ID}:second`] || e.detail.matches[`${FINAL_ID}:first`]),
+      `${prod}: a perna do servidor/fantasma virou jogo pontuado`);
+    A(PYR[prod].emails[`final|${FINAL_ID}|single`], `${prod}: o e-mail da final (perna single) não foi montado`);
+  }
 });
 
 console.log(`\n${fail ? "✗" : "✓"} ${ok} ok, ${fail} falha(s)`);

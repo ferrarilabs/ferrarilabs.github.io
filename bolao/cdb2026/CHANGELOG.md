@@ -1,5 +1,75 @@
 # Bolão Copa do Brasil 2026 — CHANGELOG
 
+## v3.156 — a final (jogo único) gravada como "first" pontua em todo lugar; vigias e timeout da final (2026-12-02)
+
+Defeito confirmado em produção, a 4 dias da final (Grêmio × Palmeiras, 2026-12-06 19:00Z / 16h de
+Brasília, Mané Garrincha; ESPN 401913106). Eduardo autorizou: "faz o necessário e já corrige tudo
+sem autorização... precisa estar tudo perfeito".
+
+**O defeito.** A final foi criada por `operator_cli materialize-derived-phase` → mutação de servidor
+`create-tie`, que SEMPRE cria duas mãos: o banco tem `matches = {first (Grêmio em casa), second
+(Palmeiras em casa)}`, ambas com `kickoff: null`. O servidor (`save-leg`/`clear-leg`/
+`backfill-kickoff`) só aceita `first`/`second`, e a vista pública devolve a perna 1 como `first`.
+Todos os leitores de jogo único (site, `send_winners_email.py`, `send_result_email.py`) liam
+`matches.single`. Consequências no domingo: o `--auto` gravaria a final com leg `single` e o
+servidor recusaria (HTTP 400, nenhum e-mail); se gravada como `first`, nada a pontuaria (sem pódio no
+site, sem pontos da final no ranking, e-mail de vencedores recusando com `STATE_FINAL_NO_SCORE`). E
+a aba Jogos não mostrava a final (o card procurava `single`).
+
+**A correção (só código, sem migração).** Regra canônica única nos dois lados — `singleMatchOf()`
+(app.js) e `audit_scoring.single_match_of()` (Python): o jogo único é `single` se tiver placar,
+senão `first` se tiver placar, senão o que existir; a `second` de um confronto de jogo único é
+FANTASMA e é ignorada.
+- Site: `canonicalizeSingleMatchTies()` normaliza na leitura (`state()`) e no merge
+  (`mergeStates()`) — só em memória, o navegador não grava estado remoto. `scoreEntry()`,
+  `finalDecided()`, `explainScore()`, "Ver palpites", comprovante e ordenação por kickoff usam
+  `tieLegMatch()` diretamente, para o dinheiro não depender só da normalização. Resultado: a final
+  aparece UMA vez em Jogos/admin/calendário/hero/ao vivo, sem "volta"; o pódio e os pontos saem do
+  placar gravado em `first`.
+- `send_result_email.py`: lê o estado canônico (`sb_fetch_canonical()`), raciocina em `single`
+  (ledger `final:<tie>:single`) e traduz para a perna do servidor só na escrita
+  (`single → first` em `sb_save_leg`/`sb_clear_leg`/`sb_backfill_schedule`). O mando de `first` no
+  servidor é home=teamA (Grêmio)/away=teamB (Palmeiras), a mesma orientação do jogo único; o casamento
+  com a ESPN continua por PAR de times e traduz o placar pelo nome. `--update` em fase de jogo único
+  aceita `single`/`first` e recusa `second`.
+- Pênaltis: o servidor não guarda placar de pênaltis; quem vence entra por `lock-tie`
+  (`qualifiedTeamId`), que o `--auto` só grava com status final de pênaltis da ESPN em duas leituras
+  (#598). Site, e-mail automático e e-mail de vencedores tiram o campeão de `qualifiedTeamId`.
+- `send_winners_email.py` e `winners_independent_scoring.py` (as duas implementações) e
+  `audit_integrity.py` leem o jogo único pela mesma regra.
+- `should_kick_result_emails.py` e `detect_missed_result_emails.py` leem o estado canônico: a final
+  aciona/é vigiada como `single` assim que tiver kickoff, e a entrega registrada como `single` não
+  vira GAP de `first`. Sem kickoff nada aciona — o horário oficial precisa ser gravado pelo operador
+  (plano `data/corrections/2026-12-06-final-kickoff.json`, `apply-correction`).
+- Prazo da fase (`effectivePhaseCutoffMs`): o horário do jogo agora só ANTECIPA um `cutoffAt` manual,
+  nunca o adia (salvo `cutoffOffsetMs` explícito, a reabertura autorizada de 2026-08-01). Sem isso,
+  gravar o kickoff oficial da final (19:00Z) faria o prazo derivado (kickoff − 1h = 18:00Z de 06/12)
+  passar por cima do prazo manual da final (2026-11-01T22:00Z) e o formulário mostraria o palpite da
+  final ABERTO. Para todas as fases já passadas o resultado é o mesmo de antes (derivado ≤ manual).
+- `cdb2026_result_emails.yml`: `timeout-minutes` 100 → 190. Era MENOR que o laço ao vivo (kickoff +
+  130 min); o laço passou a `LIVE_WAIT_MINUTES = 160` porque a final empatada vai direto aos pênaltis.
+  Teste garante timeout ≥ laço + 15.
+
+**E-mail de vencedores — medalhas da tabela.** A tabela de classificação dava 🥇🥈🥉 pela posição no
+ranking, inclusive a entrada não paga; agora a medalha e o destaque seguem o prêmio (só pagas), igual
+aos cartões do pódio.
+
+**Pontuação: regra inalterada.** A forma de produção pontua exatamente como a forma `single`
+(provado em `test_email_scoring_parity.mjs` c7–c9 e `test_winners_email.py`). Repetidos os 9
+cenários do auditor independente com o placar gravado em `first` (forma de produção): pódios e
+rateio (US$60 → 42/12/6) idênticos aos resultados anteriores, no e-mail de vencedores, no pontuador
+independente e no pódio do site.
+
+**Perna fantasma.** Não há mutação de servidor que remova uma perna (`remove-tie` apaga o confronto
+inteiro e `create-tie` recriaria as duas mãos); por isso ela fica no banco e o código a ignora.
+
+**Testes novos (forma real de produção: first + second, kickoff nulo, palpites em `final-1.single`):**
+`test_result_email_auto_flow.py` (servidor falso recusa `single` como produção; Grêmio 2-1,
+Palmeiras 0-2, 0-0 Grêmio nos pênaltis, forma antiga, timeout × laço), `test_winners_email.py` (5),
+`test_email_scoring_parity.mjs` (c7–c9 + equivalência de formas), `test_final_podium_after_materialization.mjs`
+(Jogos/pódio/"Ver palpites" no navegador), `test_should_kick_result_emails.py` (5),
+`test_result_email_ledger.py` (3).
+
 ## v3.155 — tela de resultado final, e-mail de vencedores verificado, e-mail automático da final sem prêmio (2026-12-02)
 
 Auditoria antes da final (Grêmio × Palmeiras, jogo único, 2026-12-06 16h de Brasília, Mané

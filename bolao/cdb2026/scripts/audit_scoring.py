@@ -245,6 +245,69 @@ def legs_for_format(fmt):
     return ["first", "second"] if fmt == "TWO_LEG" else ["single"]
 
 
+# ── JOGO UNICO GRAVADO COMO "first" (final de 2026-12-06) ───────────────────────────────────────
+#
+# O servidor so conhece "first"/"second": `create-tie` (usado por materialize-derived-phase) cria
+# SEMPRE as duas maos, `save-leg`/`clear-leg`/`backfill-kickoff` recusam qualquer outra, e a vista
+# publica devolve a perna 1 como "first". Na final real de producao o confronto saiu com
+# `matches = {first, second}`, enquanto todo leitor de SINGLE_MATCH lia `matches.single` -- o placar
+# da final nunca seria pontuado. A regra canonica, igual no site (singleMatchOf em app.js):
+#   o jogo unico e `single` se ele tiver placar, senao `first` se ele tiver placar, senao o que
+#   existir (`single` primeiro). A `second` de um confronto de jogo unico e FANTASMA e e ignorada.
+SERVER_LEG = {"single": "first"}
+
+
+def _has_score(m):
+    return isinstance(m, dict) and m.get("goalsHome") is not None and m.get("goalsAway") is not None
+
+
+def single_match_of(matches):
+    """O jogo unico de um confronto SINGLE_MATCH, venha gravado como `single` ou como `first`."""
+    if not isinstance(matches, dict):
+        return None
+    s, f = matches.get("single"), matches.get("first")
+    if _has_score(s):
+        return s
+    if _has_score(f):
+        return f
+    return s if isinstance(s, dict) else (f if isinstance(f, dict) else None)
+
+
+def leg_match(tie, leg):
+    """`tie.matches[leg]`, com `single` resolvido por single_match_of()."""
+    matches = _get(tie, "matches")
+    if leg == "single":
+        return single_match_of(matches)
+    return _get(matches, leg)
+
+
+def canonical_single_match_state(state):
+    """Copia do estado com cada confronto de fase SINGLE_MATCH reduzido a `matches = {single}`.
+
+    Nao muta a entrada. Fases de ida e volta ficam intactas. Usado por todo leitor deste app que
+    itera `matches` (e-mail de resultado, vencedores, vigias), para que a perna fantasma `second`
+    da final nunca vire jogo e o jogo unico tenha sempre o nome `single`."""
+    import copy
+    if not isinstance(state, dict):
+        return state
+    out = copy.deepcopy(state)
+    phases = out.get("phases")
+    if not isinstance(phases, dict):
+        return out
+    for phase_id, fmt in SITE_PHASES:
+        if fmt == "TWO_LEG":
+            continue
+        ties = _get(phases.get(phase_id), "ties")
+        if not isinstance(ties, dict):
+            continue
+        for tie in ties.values():
+            if not isinstance(tie, dict) or not isinstance(tie.get("matches"), dict):
+                continue
+            m = single_match_of(tie["matches"])
+            tie["matches"] = {"single": m} if m is not None else {}
+    return out
+
+
 def match_points_site(pick, result):
     """matchPoints() de app.js, com a coercao do JS (o `match_points()` acima assume inteiros)."""
     if not _truthy(pick) or not _truthy(result) or _get(result, "goalsHome") is None \
@@ -523,7 +586,7 @@ def score_entry_site(entry, phases):
             if not _truthy(pick_matches):
                 pick_matches = {}
             for leg in legs_for_format(fmt):
-                r = match_points_site(_get(pick_matches, leg), _get(_get(tie, "matches"), leg))
+                r = match_points_site(_get(pick_matches, leg), leg_match(tie, leg))
                 if not r:
                     continue
                 detail["matches"][f"{tie_id}:{leg}"] = r
@@ -588,7 +651,7 @@ def explain_score_site(entry, phases):
                 d = detail["matches"].get(f"{tie_id}:{leg}")
                 if not d:
                     continue
-                m = _get(_get(tie, "matches"), leg)
+                m = leg_match(tie, leg)
                 lt = leg_teams(tie, leg, m)
                 leg_name = "" if leg == "single" else " (ida)" if leg == "first" else " (volta)"
                 breakdown.append({

@@ -258,6 +258,23 @@ def sb_fetch():
     return linhas[0]["state"]
 
 
+def sb_fetch_canonical():
+    """sb_fetch() com cada confronto de jogo unico reduzido a `matches = {single}`.
+
+    O servidor guarda o jogo unico da final como "first" (create-tie cria first + uma "second"
+    fantasma; save-leg so aceita first/second). Todo o fluxo deste script raciocina em "single"
+    (legs_for_format, scoring, ledger); a traducao para a perna do servidor e so na escrita
+    (SERVER_LEG em sb_save_leg/sb_clear_leg/sb_backfill_schedule). sb_fetch() continua CRU para
+    quem precisa da forma do servidor (apply_correction.py, detector de lacunas)."""
+    return audit_scoring.canonical_single_match_state(sb_fetch())
+
+
+def _server_leg(leg):
+    """Perna como o servidor a conhece: "single" -> "first" (save-leg/clear-leg/backfill-kickoff
+    recusam "single"). Mando: "first" grava home=teamA/away=teamB, a mesma orientacao do jogo unico."""
+    return audit_scoring.SERVER_LEG.get(leg, leg)
+
+
 def _sb_rpc(tipo, payload, client_ref):
     """Mutacao ESTREITA no servidor. NAO existe mais gravacao de documento inteiro aqui.
 
@@ -298,7 +315,7 @@ def sb_save_leg(phase_id, tie_id, leg, goals_home, goals_away, source="espn-auto
     {"applied": false} a um ref repetido)."""
     partes = [phase_id, tie_id, leg, int(goals_home), int(goals_away)] + ([event_key] if event_key else [])
     status, _ = _sb_rpc("save-leg", {
-        "phaseId": phase_id, "tieId": tie_id, "leg": leg,
+        "phaseId": phase_id, "tieId": tie_id, "leg": _server_leg(leg),
         "goalsHome": int(goals_home), "goalsAway": int(goals_away), "resultSource": source,
     }, _ref("save-leg", *partes))
     return status, None
@@ -312,7 +329,7 @@ def sb_backfill_schedule(espn_candidates):
         if not (c.get("phaseId") and c.get("tieId") and c.get("leg") and c.get("dateISO")):
             continue
         _sb_rpc("backfill-kickoff", {
-            "phaseId": c["phaseId"], "tieId": c["tieId"], "leg": c["leg"], "kickoff": c["dateISO"],
+            "phaseId": c["phaseId"], "tieId": c["tieId"], "leg": _server_leg(c["leg"]), "kickoff": c["dateISO"],
         }, _ref("kickoff", c["phaseId"], c["tieId"], c["leg"], c["dateISO"]))
         aplicados += 1
     return aplicados
@@ -329,7 +346,7 @@ def sb_lock_tie(phase_id, tie_id, qualified_side, source="espn-auto"):
 def sb_clear_leg(phase_id, tie_id, leg):
     """Retrata o placar E destrava o confronto -- os dois juntos, porque limpar o resultado sem
     destravar deixaria um classificado apoiado num placar que nao existe mais."""
-    status, _ = _sb_rpc("clear-leg", {"phaseId": phase_id, "tieId": tie_id, "leg": leg},
+    status, _ = _sb_rpc("clear-leg", {"phaseId": phase_id, "tieId": tie_id, "leg": _server_leg(leg)},
                         _ref("clear", phase_id, tie_id, leg))
     print(f"{tie_id}:{leg} limpo e confronto destravado. Status: {status}")
 
@@ -1035,6 +1052,11 @@ def _maybe_decide_tie(state, phase_id, tie_id, espn_candidates):
     return "A" if vencedor == tie["teamA"] else "B"
 
 
+# Prazo do laco ao vivo, contado do kickoff real. Tem de caber em `timeout-minutes` do
+# cdb2026_result_emails.yml com folga (o teste test_result_email_auto_flow.py confere).
+LIVE_WAIT_MINUTES = 160
+
+
 def run_auto():
     print("AUTO — running scoring/ranking self-audit before touching anything...")
     audit_ok, _ = audit_scoring.run_static_audit(verbose=True)
@@ -1044,7 +1066,7 @@ def run_auto():
     print("✓ Self-audit passed.\n")
 
     print("AUTO — fetching Supabase state...")
-    state = sb_fetch()
+    state = sb_fetch_canonical()
 
     print("AUTO — fetching ESPN candidates...")
     try:
@@ -1074,7 +1096,7 @@ def run_auto():
         patched = sb_backfill_schedule(espn)
         if patched:
             print(f"AUTO — backfilled kickoff/venue for {patched} leg(s) missing schedule info.")
-            state = sb_fetch()  # re-fetch so downstream logic sees the patched kickoff fields
+            state = sb_fetch_canonical()  # re-fetch so downstream logic sees the patched kickoff fields
     except Exception as ex:
         print(f"Schedule backfill failed: {ex} — continuing with result check.")
 
@@ -1095,9 +1117,13 @@ def run_auto():
                 # minutes late (routine — cron fires on a 10-minute grid, kickoff doesn't) was
                 # silently eating into a fixed run-relative window instead of the actual match
                 # duration. 130min = 90 regulation + ~15 halftime + ~10 stoppage + margin.
+                # 2026-12-02: LIVE_WAIT_MINUTES = 160 -- a final (jogo unico) vai direto aos penaltis
+                # em caso de empate, e a disputa soma ~15-20 min ao fim do jogo; com 130 o laco
+                # podia desistir no meio dela. O timeout do job (cdb2026_result_emails.yml) e
+                # maior que este prazo, para o laco nunca ser morto pelo Actions antes de terminar.
                 try:
                     anchor_iso = min(c["dateISO"] for c in live_now if c.get("dateISO"))
-                    deadline = datetime.fromisoformat(anchor_iso.replace("Z", "+00:00")).timestamp() + 130 * 60
+                    deadline = datetime.fromisoformat(anchor_iso.replace("Z", "+00:00")).timestamp() + LIVE_WAIT_MINUTES * 60
                 except (ValueError, TypeError, KeyError):
                     deadline = time.time() + 80 * 60  # dateISO missing/unparseable — old behavior as a fallback, not the norm
                 print(f"Jogo ao vivo detectado — monitorando até terminar (poll a cada 2 min, prazo ancorado no kickoff real)...")
@@ -1200,7 +1226,7 @@ def run_auto():
         # Buscar aqui nao e leitura redundante: e a leitura que ja existia logo abaixo, movida para
         # ANTES da primeira decisao que depende do estado. A mutacao continua estreita e do lado do
         # servidor; o que muda e de onde o processo aprende o resultado dela.
-        state = sb_fetch()
+        state = sb_fetch_canonical()
 
         qualified = _maybe_decide_tie(state, phase_id, tie_id, espn)
         tie_just_decided = False
@@ -1211,7 +1237,7 @@ def run_auto():
             # So relemos de novo quando o travamento mudou o documento -- o ranking e o bloco de
             # campeao precisam enxergar `qualifiedTeamId`. Sem travamento, o estado acima ja e o
             # posterior a gravacao desta perna.
-            state = sb_fetch()
+            state = sb_fetch_canonical()
 
         tie = state["phases"][phase_id]["ties"][tie_id]
         html = build_html(state, phase_id, tie_id, leg, tie_just_decided)
@@ -1300,7 +1326,7 @@ def _send_leg(args):
         raise SystemExit("--send-leg exige --note-file e exatamente um entre --only-entry <nome> e --all")
     nota = Path(note_file).read_text(encoding="utf-8")
 
-    state = sb_fetch()
+    state = sb_fetch_canonical()
     tie = (state.get("phases", {}).get(phase_id, {}).get("ties", {}) or {}).get(tie_id)
     if not tie:
         raise SystemExit(f"confronto {phase_id}/{tie_id} inexistente")
@@ -1354,6 +1380,7 @@ def render_from_file(phase_id, tie_id, leg, state_file, out_path, tie_decided=No
     with open(state_file, encoding="utf-8") as f:
         doc = json.load(f)
     state = doc["state"] if isinstance(doc, dict) and isinstance(doc.get("state"), dict) else doc
+    state = audit_scoring.canonical_single_match_state(state)
     if phase_id not in PHASE_BY_ID:
         raise SystemExit(f"fase desconhecida: {phase_id!r}")
     ties = (state.get("phases", {}).get(phase_id, {}) or {}).get("ties", {}) or {}
@@ -1426,7 +1453,7 @@ def main():
         except IndexError:
             print("Usage: --clear-leg <tieId> <leg>")
             sys.exit(1)
-        state = sb_fetch()
+        state = sb_fetch_canonical()
         phase_id = next((p["id"] for p in PHASES if tie_id in (state.get("phases", {}).get(p["id"], {}).get("ties", {}) or {})), None)
         if not phase_id:
             print(f"Tie {tie_id} not found in any phase.")
@@ -1441,12 +1468,19 @@ def main():
         except IndexError:
             print("Usage: --update <tieId> <leg> <goalsHome> <goalsAway>")
             sys.exit(1)
-        state = sb_fetch()
+        state = sb_fetch_canonical()
         phase_id = next((p["id"] for p in PHASES if tie_id in (state.get("phases", {}).get(p["id"], {}).get("ties", {}) or {})), None)
         if not phase_id:
             print(f"Tie {tie_id} not found in any phase.")
             sys.exit(1)
         tie = state["phases"][phase_id]["ties"][tie_id]
+        if PHASE_BY_ID[phase_id]["format"] != "TWO_LEG":
+            # Jogo unico: "single" e "first" sao a MESMA partida no servidor; "second" seria a perna
+            # fantasma que create-tie cria e nenhum leitor pontua.
+            if leg not in ("single", "first"):
+                print(f"{phase_id} e jogo unico: leg precisa ser single (ou first), veio {leg!r}")
+                sys.exit(1)
+            leg = "single"
         home = tie["teamB"] if leg == "second" else tie["teamA"]
         away = tie["teamA"] if leg == "second" else tie["teamB"]
         print(f"Saving {tie_id}:{leg}: {home} {gh}–{ga} {away}...")
@@ -1456,7 +1490,7 @@ def main():
 
     # Default: send about the latest leg result already in Supabase
     print("Fetching state from Supabase...")
-    state = sb_fetch()
+    state = sb_fetch_canonical()
     latest = None
     for phase in PHASES:
         for tie_id, tie in (state.get("phases", {}).get(phase["id"], {}).get("ties", {}) or {}).items():

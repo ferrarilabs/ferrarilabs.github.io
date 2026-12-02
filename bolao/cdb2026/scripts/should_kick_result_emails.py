@@ -25,6 +25,10 @@ import json
 import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import audit_scoring  # noqa: E402  canonical_single_match_state (jogo único gravado como "first")
 
 SUPABASE = "https://cmhqkkfczotdnssupkni.supabase.co"
 ANON = "sb_publishable_9eJsJzMcROuj9SFOMVUTvA_mWVz0fG5"
@@ -41,7 +45,11 @@ def _dt(iso):
 
 
 def pending_legs(state, now):
-    """Pernas sem placar com kickoff em [now-4h, now+5min]. Função pura."""
+    """Pernas sem placar com kickoff em [now-4h, now+5min]. Função pura.
+
+    Jogo único (a final) é lido pela forma canônica: o servidor guarda a partida como "first" e
+    cria uma "second" fantasma, sem kickoff, que nunca vira jogo. O nome devolvido é "single"."""
+    state = audit_scoring.canonical_single_match_state(state)
     out = []
     for phase_id, phase in (state.get("phases") or {}).items():
         ties = (phase or {}).get("ties") or {}

@@ -800,6 +800,7 @@ function state() {
     // contaminado deixa de renderizar confronto fabricado já no primeiro reload — sem depender de
     // um save acontecer antes. Só em memória; a limpeza é persistida no primeiro saveState().
     enforceDrawLifecycle(s);
+    canonicalizeSingleMatchTies(s);
     return s;
   } catch { return emptyState(); }
 }
@@ -1368,6 +1369,7 @@ function mergeStates(local, remote, opts = {}) {
   // fantasma era reenviado para a produção). Saneando a saída do merge, as duas direções ficam
   // cobertas de uma vez, sem precisar inventar semântica de tombstone para ties agora.
   enforceDrawLifecycle(merged);
+  canonicalizeSingleMatchTies(merged);
   return merged;
 }
 
@@ -1774,12 +1776,20 @@ function firstKnownKickoffMs(s, phaseId) {
 // no estado, sem mexer em nenhuma outra fase.
 function effectivePhaseCutoffMs(s, phaseId) {
   const firstKickoff = firstKnownKickoffMs(s, phaseId);
-  if (firstKickoff !== null) {
-    const offsetMs = s.phases?.[phaseId]?.cutoffOffsetMs ?? 3600000;
-    return firstKickoff - offsetMs;
-  }
   const manual = s.phases?.[phaseId]?.cutoffAt;
-  return manual ? new Date(manual).getTime() : null;
+  const manualMs = manual ? new Date(manual).getTime() : NaN;
+  if (firstKickoff !== null) {
+    const override = s.phases?.[phaseId]?.cutoffOffsetMs;
+    const derived = firstKickoff - (override ?? 3600000);
+    // PRAZO MANUAL MAIS CEDO PREVALECE (2026-12-02). A final teve o prazo gravado em 2026-11-01
+    // (palpite da final feito antes das semifinais, por VAGA). Gravar o horário oficial do jogo
+    // (06/12 19:00Z) faria o prazo derivado (kickoff - 1h) REABRIR o palpite da final até 18:00Z.
+    // O horário do jogo só pode ANTECIPAR um prazo manual, nunca adiá-lo. Exceção deliberada:
+    // `cutoffOffsetMs` explícito é a reabertura pontual autorizada (hotfix 2026-08-01) e manda.
+    if (override == null && Number.isFinite(manualMs)) return Math.min(manualMs, derived);
+    return derived;
+  }
+  return Number.isFinite(manualMs) ? manualMs : null;
 }
 function entryCutoffMs() {
   const s = state();
@@ -1985,6 +1995,48 @@ function zelleQrHtml(method) {
 // ─── Phase / tie / match helpers ────────────────────────────────────────────
 function getPhaseDef(phaseId) { return DATA.phases.find(p => p.id === phaseId); }
 function legsForFormat(format) { return format === "TWO_LEG" ? ["first", "second"] : ["single"]; }
+
+// ─── JOGO ÚNICO GRAVADO COMO "first" (final de 2026-12-06) ──────────────────────────────────
+// O servidor só conhece "first"/"second": `create-tie` (materialize-derived-phase) cria SEMPRE as
+// duas mãos, `save-leg` recusa "single" e a vista pública devolve a perna 1 como "first". A final
+// real saiu com `matches = {first, second}` enquanto todo leitor de SINGLE_MATCH lia `.single` —
+// o placar da final nunca pontuaria, não haveria pódio e o jogo apareceria com uma "volta".
+// Regra canônica (a MESMA de audit_scoring.single_match_of() nos scripts): o jogo único é
+// `single` se tiver placar, senão `first` se tiver placar, senão o que existir (`single` antes).
+// A `second` de um confronto de jogo único é FANTASMA e é descartada.
+function matchHasScore(m) { return !!m && m.goalsHome != null && m.goalsAway != null; }
+function singleMatchOf(matches) {
+  const s = matches?.single, f = matches?.first;
+  if (matchHasScore(s)) return s;
+  if (matchHasScore(f)) return f;
+  return s || f || null;
+}
+// `tie.matches[leg]` com "single" resolvido por singleMatchOf(). Usado onde há dinheiro em jogo
+// (pontuação e pódio), para não depender só da normalização de leitura abaixo.
+function tieLegMatch(tie, leg) {
+  return leg === "single" ? singleMatchOf(tie?.matches) : tie?.matches?.[leg];
+}
+// Normalização de LEITURA, em memória: cada confronto de fase SINGLE_MATCH passa a ter só
+// `matches.single`. Com isso jogos, admin, calendário, hero, ao vivo e ranking enxergam UMA
+// partida, sem "volta" fantasma. Nunca é escrita no servidor (o navegador não grava estado
+// remoto); o próximo load autoritativo substitui o confronto inteiro pelo remoto e esta função
+// normaliza de novo. Idempotente.
+function canonicalizeSingleMatchTies(s) {
+  if (!s || !s.phases) return s;
+  DATA.phases.forEach(p => {
+    if (p.format !== "SINGLE_MATCH") return;
+    const ties = s.phases[p.id]?.ties;
+    if (!ties || typeof ties !== "object") return;
+    Object.values(ties).forEach(tie => {
+      if (!tie || !tie.matches || typeof tie.matches !== "object") return;
+      const keys = Object.keys(tie.matches);
+      if (keys.length === 1 && keys[0] === "single") return;
+      const m = singleMatchOf(tie.matches);
+      tie.matches = m ? { single: m } : {};
+    });
+  });
+  return s;
+}
 function emptyMatch() { return { homeTeam: null, awayTeam: null, kickoff: null, venue: null, city: null, goalsHome: null, goalsAway: null, status: "SCHEDULED" }; }
 
 // Fonte única de "quem é mandante nesta perna". No mata-mata de ida e volta o mandante se
@@ -2825,7 +2877,7 @@ function scoreEntry(entry, s) {
       const legs = legsForFormat(phase.format);
       const pickMatches = pickByTieId(entry.picks?.matches, tieId, legado) || {};
       legs.forEach(leg => {
-        const r = matchPoints(pickMatches[leg], tie.matches?.[leg]);
+        const r = matchPoints(pickMatches[leg], tieLegMatch(tie, leg));
         if (!r) return;
         detail.matches[`${tieId}:${leg}`] = r;
         total += r.pts;
@@ -2906,7 +2958,7 @@ function explainScore(entry, s) {
       legsForFormat(phase.format).forEach(leg => {
         const d = detail.matches?.[`${tieId}:${leg}`];
         if (!d) return; // sem palpite ou sem resultado -> não pontua e não entra na explicação
-        const { home, away } = legTeams(tie, leg, tie.matches?.[leg]);
+        const { home, away } = legTeams(tie, leg, tieLegMatch(tie, leg));
         const legName = leg === "single" ? "" : leg === "first" ? " (ida)" : " (volta)";
         breakdown.push({
           ruleId: `match.${d.type}`,
@@ -2914,7 +2966,7 @@ function explainScore(entry, s) {
           entityId: `${tieId}:${leg}`,
           label: `${home} × ${away}${legName}`,
           expected: fmt(pickByTieId(entry.picks?.matches, tieId, legado)?.[leg]),
-          actual: fmt(tie.matches?.[leg]),
+          actual: fmt(tieLegMatch(tie, leg)),
           points: d.pts,
           explanation: {
             exact:  `Placar exato — ${sc.match.exact} pts`,
@@ -3039,7 +3091,7 @@ function receiptHtml(entry, s) {
       if (!pickMatches) return;
       const pick = pickMatches[leg];
       if (!pick) return;
-      const { home: rHome, away: rAway } = legTeams(tie, leg, tie.matches?.[leg]);
+      const { home: rHome, away: rAway } = legTeams(tie, leg, tieLegMatch(tie, leg));
       rows.push(`<tr><td>${esc(rHome)} × ${esc(rAway)}</td><td><b>${pick.goalsHome} × ${pick.goalsAway}</b></td></tr>`);
     });
   });
@@ -3304,7 +3356,7 @@ function rankEntriesBy(entries, scoreFn) {
 function finalDecided(s) {
   const f = finalTieEntry(s);
   if (!f || !(f.tie.qualifiedTeamId === "A" || f.tie.qualifiedTeamId === "B")) return null;
-  const m = f.tie.matches?.single;
+  const m = tieLegMatch(f.tie, "single");
   if (!m || m.goalsHome == null || m.goalsAway == null || String(m.status || "").toUpperCase() !== "FINAL") return null;
   return { tieId: f.tieId, tie: f.tie, match: m };
 }
@@ -3521,13 +3573,13 @@ function renderPickDisplay(entry, detail) {
       const pick = pickMatches[leg];
       if (pick) {
         const d = detail?.matches?.[`${tieId}:${leg}`];
-        const { home: pHome, away: pAway } = legTeams(tie, leg, tie.matches?.[leg]);
+        const { home: pHome, away: pAway } = legTeams(tie, leg, tieLegMatch(tie, leg));
         const display = derivedTieDisplayLabels(s, phase.id, tieId, tie, entry.picks || {});
         const pHomeDisplay = pHome === tie.teamA ? display.teamA
           : pHome === tie.teamB ? display.teamB : pHome;
         const pAwayDisplay = pAway === tie.teamA ? display.teamA
           : pAway === tie.teamB ? display.teamB : pAway;
-        const rm = tie.matches?.[leg];
+        const rm = tieLegMatch(tie, leg);
         const realScore = (rm && rm.goalsHome != null && rm.goalsAway != null) ? `${rm.goalsHome} × ${rm.goalsAway}` : "—";
         rows.push(`<tr><td>${esc(pHomeDisplay)}</td><td><b>${pick.goalsHome} × ${pick.goalsAway}</b></td><td>${esc(pAwayDisplay)}</td><td>${esc(realScore)}</td><td style="text-align:center">${ptsCell(d)}</td></tr>`);
       }
@@ -3907,13 +3959,15 @@ function countdownTimerHtml(diffMs) {
 // cronológica (pedido do Eduardo, 2026-07-14), nunca para decidir nada de pontuação/cutoff.
 function firstLegKickoffMs(tie, format) {
   const firstLeg = legsForFormat(format)[0];
-  const ms = tie.matches?.[firstLeg]?.kickoff ? new Date(tie.matches[firstLeg].kickoff).getTime() : NaN;
+  const k = tieLegMatch(tie, firstLeg)?.kickoff;
+  const ms = k ? new Date(k).getTime() : NaN;
   return Number.isFinite(ms) ? ms : null;
 }
 
 // Kickoff de UMA perna específica (não sempre a ida, ao contrário de firstLegKickoffMs acima).
 function legKickoffMs(tie, leg) {
-  const ms = tie.matches?.[leg]?.kickoff ? new Date(tie.matches[leg].kickoff).getTime() : NaN;
+  const k = tieLegMatch(tie, leg)?.kickoff;
+  const ms = k ? new Date(k).getTime() : NaN;
   return Number.isFinite(ms) ? ms : null;
 }
 
@@ -5789,7 +5843,8 @@ async function autoSyncEspn(s) {
 //     esperando o admin escolher manualmente no select + "Salvar resultado".
 function aggregateOrSingleTotals(format, matches) {
   if (format === "TWO_LEG") { const agg = aggregateFromMatches(matches); return [agg.totalA, agg.totalB]; }
-  return [matches.single.goalsHome, matches.single.goalsAway];
+  const single = singleMatchOf(matches);
+  return [single.goalsHome, single.goalsAway];
 }
 
 // Achado real em produção (2026-07-14, Eduardo: "CDB2026 continua dizendo fechado, sem o contador
@@ -6244,7 +6299,8 @@ function renderAdminResultsForTie(phase, tieId, tie) {
       const agg = aggregateFromMatches(tie.matches);
       totalA = agg.totalA; totalB = agg.totalB;
     } else {
-      totalA = tie.matches.single.goalsHome; totalB = tie.matches.single.goalsAway;
+      const single = singleMatchOf(tie.matches);
+      totalA = single.goalsHome; totalB = single.goalsAway;
     }
     const tied = totalA === totalB;
     aggregateBlock = `<div class="admin-tie-aggregate">
@@ -6484,7 +6540,7 @@ function exportCsv() {
         const pick = pickMatches[leg];
         if (!pick) return;
         const legLabel = leg === "single" ? "" : leg === "first" ? " (ida)" : " (volta)";
-        const { home: cHome, away: cAway } = legTeams(tie, leg, tie.matches?.[leg]);
+        const { home: cHome, away: cAway } = legTeams(tie, leg, tieLegMatch(tie, leg));
         lines.push(`${cHome} ${pick.goalsHome}x${pick.goalsAway} ${cAway}${legLabel}`);
       });
     });

@@ -172,10 +172,24 @@ def leg_points(pick, goals_home, goals_away):
     return p, ("side" if p else "miss")
 
 
+def _result_leg(tie, leg):
+    """A perna gravada. O jogo unico da final pode estar gravado como "first": o servidor so aceita
+    first/second (create-tie cria as duas maos; save-leg recusa "single"). Vale a que tiver placar,
+    "single" antes de "first"; a "second" de um jogo unico e fantasma e nunca e lida."""
+    ms = tie.get("matches") or {}
+    if leg != "single":
+        return ms.get(leg) or {}
+    for k in ("single", "first"):
+        m = ms.get(k) or {}
+        if m.get("goalsHome") is not None and m.get("goalsAway") is not None:
+            return m
+    return ms.get("single") or ms.get("first") or {}
+
+
 def _goals_by_side(tie, leg):
     """(gols do mandante nominal, gols do visitante nominal) — mandante nominal = lado A na
     ida/jogo único e lado B na volta, traduzido pelo NOME do time gravado na perna."""
-    m = ((tie.get("matches") or {}).get(leg)) or {}
+    m = _result_leg(tie, leg)
     gh, ga = m.get("goalsHome"), m.get("goalsAway")
     if gh is None or ga is None:
         return None, None

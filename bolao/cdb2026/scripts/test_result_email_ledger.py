@@ -248,5 +248,36 @@ class Elegibilidade(unittest.TestCase):
         self.assertEqual(det.expected_emails(st, now=NOW), [])
 
 
+class FinalFormaDeProducao(unittest.TestCase):
+    """A final como está no banco (2026-12-02): `first` + `second` FANTASMA, gravada pelo servidor
+    como "first" (save-leg recusa "single"), enquanto o sender registra a entrega como "single"."""
+
+    def _final(self, kickoff, goals=(2, 1)):
+        return {"phases": {"final": {"ties": {"espn-gremio_palmeiras": {
+            "teamA": "Grêmio", "teamB": "Palmeiras", "qualifiedTeamId": "A",
+            "matches": {
+                "first": {"homeTeam": "Grêmio", "awayTeam": "Palmeiras", "kickoff": kickoff,
+                          "goalsHome": goals[0], "goalsAway": goals[1], "status": "FINAL"},
+                "second": {"homeTeam": "Palmeiras", "awayTeam": "Grêmio", "kickoff": None,
+                           "goalsHome": None, "goalsAway": None, "status": "SCHEDULED"}}}}}},
+            "entries": [], "deletedIds": []}
+
+    def test_final_esperada_na_identidade_single(self):
+        st = self._final(_iso(NOW - timedelta(hours=10)))
+        esperados = det.expected_emails(st, now=NOW)
+        self.assertEqual([e["entityId"] for e in esperados],
+                         [rel.entity_id("final", "espn-gremio_palmeiras", "single")])
+
+    def test_entrega_single_e_healthy_nao_gap_de_first(self):
+        st = self._final(_iso(NOW - timedelta(hours=10)))
+        res = det.classify(det.expected_emails(st, now=NOW),
+                           {rel.entity_id("final", "espn-gremio_palmeiras", "single")},
+                           adopted_at="2026-01-01T00:00:00Z")
+        self.assertEqual([r["state"] for r in res], [det.HEALTHY])
+
+    def test_final_sem_kickoff_continua_ignorada(self):
+        self.assertEqual(det.expected_emails(self._final(None), now=NOW), [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

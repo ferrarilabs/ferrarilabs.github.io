@@ -142,6 +142,11 @@ class Cenario:
     # ── bordas ────────────────────────────────────────────────────────────────────────────────
     def _sb_rpc(self, op, payload, client_ref):
         self.rpc.append((op, payload, client_ref))
+        # COMO PRODUCAO (cdb_apply_operator_mutation): save-leg/clear-leg/backfill-kickoff so aceitam
+        # first/second -- "single" levanta, e o _sb_rpc real transforma o HTTP 400 em sys.exit(2).
+        if op in ("save-leg", "clear-leg", "backfill-kickoff") and payload.get("leg") not in ("first", "second"):
+            print(f"🛑 HTTP 400: {op}: leg precisa ser first ou second, veio {payload.get('leg')}")
+            raise SystemExit(2)
         # O SERVIDOR aplica a mutacao; e daqui que o processo tem de reaprender o estado.
         tie = self.state["phases"][payload["phaseId"]]["ties"][payload["tieId"]]
         if op == "save-leg":
@@ -323,7 +328,7 @@ def _controle_negativo():
         'sb_status, state = sb_save_leg(phase_id, tie_id, leg, gh, ga, source="espn-auto", event_key=event_key)', 1)
     _assert(mutado != _FONTE, "a mutacao nao alterou a chamada — o alvo do controle negativo mudou de forma")
     # E remove a releitura que a correcao introduziu, restaurando o comportamento de producao quebrada.
-    marca = "        state = sb_fetch()\n\n        qualified = _maybe_decide_tie("
+    marca = "        state = sb_fetch_canonical()\n\n        qualified = _maybe_decide_tie("
     _assert(marca in mutado, "a releitura pos-gravacao sumiu do fonte — reveja este controle negativo")
     mutado = mutado.replace(marca, "        qualified = _maybe_decide_tie(", 1)
 
@@ -362,15 +367,22 @@ print("\nE. FINAL (v3.155, 2026-12-02) — achada mesmo com a fase ativa ainda n
 FINAL_KICK = "2026-12-06T19:00:00Z"
 
 
-def estado_final(single=None, qualified=None):
+def estado_final(single=None, qualified=None, kickoff=None, forma="producao"):
+    """`forma="producao"`: a final COMO ESTA no banco (2026-12-02) -- criada por create-tie, com
+    `first` (Gremio em casa) e uma `second` FANTASMA (Palmeiras em casa), ambas sem kickoff.
+    `forma="single"`: a forma antiga que os leitores esperavam (`matches.single`)."""
     sf = {"teamA": "Vasco", "teamB": "Palmeiras", "qualifiedTeamId": "B", "matches": {
         "first": {"kickoff": "2026-11-01T19:00:00Z", "homeTeam": "Vasco", "awayTeam": "Palmeiras",
                   "goalsHome": 0, "goalsAway": 1, "status": "FINAL"},
         "second": {"kickoff": "2026-11-08T20:00:00Z", "homeTeam": "Palmeiras", "awayTeam": "Vasco",
                    "goalsHome": 1, "goalsAway": 2, "status": "FINAL"}}}
-    m = {"kickoff": None, "homeTeam": "Grêmio", "awayTeam": "Palmeiras"}
+    m = {"kickoff": kickoff, "homeTeam": "Grêmio", "awayTeam": "Palmeiras",
+         "goalsHome": None, "goalsAway": None, "status": "SCHEDULED"}
     if single:
         m.update({"goalsHome": single[0], "goalsAway": single[1], "status": "FINAL"})
+    fantasma = {"kickoff": None, "homeTeam": "Palmeiras", "awayTeam": "Grêmio",
+                "goalsHome": None, "goalsAway": None, "status": "SCHEDULED"}
+    matches = {"single": m} if forma == "single" else {"first": m, "second": fantasma}
     return {
         "espnSync": {"activePhaseId": "semifinal"},   # operador materializou, mas nao rodou open-picks
         "entries": [dict(e, entryName=n) for e, n in zip(ENTRADAS, ['<b>Um</b> & "x"', "Dois"])],
@@ -378,7 +390,7 @@ def estado_final(single=None, qualified=None):
         "phases": {"semifinal": {"ties": {"espn-palmeiras_vasco": sf}},
                    "final": {"ties": {"espn-gremio_palmeiras": {
                        "teamA": "Grêmio", "teamB": "Palmeiras", "qualifiedTeamId": qualified,
-                       "matches": {"single": m}}}}},
+                       "matches": matches}}}},
     }
 
 
@@ -413,7 +425,11 @@ def _final_nos_penaltis():
                     [cand_final(1, 1, "STATUS_FINAL_PEN", False, True)])
     c.rodar()
     ops = [(o, p.get("phaseId"), p.get("leg") or p.get("qualifiedTeamId")) for o, p, _ in c.rpc]
-    _assert(("save-leg", "final", "single") in ops, f"a final nao foi gravada: {ops}")
+    _assert(("save-leg", "final", "first") in ops, f"a final nao foi gravada na perna do servidor: {ops}")
+    fin = c.state["phases"]["final"]["ties"]["espn-gremio_palmeiras"]["matches"]
+    _assert(fin["first"]["goalsHome"] == 1 and fin["first"]["goalsAway"] == 1
+            and fin["first"]["homeTeam"] == "Grêmio", f"placar/mando gravado errado: {fin['first']}")
+    _assert(fin["second"]["goalsHome"] is None, "a perna fantasma recebeu placar")
     _assert(("lock-tie", "final", "B") in ops, f"campeao errado/ausente (Palmeiras = B): {ops}")
     _assert(len(c.enviados) == 2, f"esperados 2 e-mails, saiu {len(c.enviados)}")
     assunto = c.enviados[0][1]
@@ -426,6 +442,54 @@ def _final_nos_penaltis():
     _assert("é campeão da Copa do Brasil 2026" in html, "linha de campeão ausente")
 
 test("final nos pênaltis com fase ativa = semifinal: grava, trava Palmeiras, e-mail sem prêmio", _final_nos_penaltis)
+
+
+def _final_producao_com_kickoff(gh, ga, status, hw, aw, campeao):
+    def _t():
+        c = CenarioHtml(carregar(), estado_final(kickoff="2026-12-06T19:00:00+00:00"),
+                        [cand_final(gh, ga, status, hw, aw)])
+        c.rodar()
+        ops = [(o, p.get("phaseId"), p.get("leg") or p.get("qualifiedTeamId")) for o, p, _ in c.rpc]
+        _assert(("save-leg", "final", "first") in ops, f"final nao gravada: {ops}")
+        _assert(("lock-tie", "final", campeao) in ops, f"campeao errado/ausente ({campeao}): {ops}")
+        _assert(len(c.enviados) == 2, f"esperados 2 e-mails, saiu {len(c.enviados)}")
+        idents = {i for ev, i, *_ in c.ledger.eventos if ev == "reserve"}
+        _assert(idents == {"final:espn-gremio_palmeiras:single"},
+                f"ledger fora da identidade single (o vigia de lacunas procura single): {idents}")
+        html = c.htmls[0]
+        _assert("Grêmio × Palmeiras (volta)" not in html and "Palmeiras × Grêmio" not in html,
+                "o e-mail mostrou a perna fantasma da final")
+    return _t
+
+test("final em produção (first + second fantasma, kickoff 19:00Z): Grêmio 2-1 → grava 'first', trava A",
+     _final_producao_com_kickoff(2, 1, "STATUS_FULL_TIME", True, False, "A"))
+test("final em produção: Palmeiras 0-2 → trava B",
+     _final_producao_com_kickoff(0, 2, "STATUS_FULL_TIME", False, True, "B"))
+test("final em produção: 0-0, Grêmio nos pênaltis → trava A",
+     _final_producao_com_kickoff(0, 0, "STATUS_FINAL_PEN", True, False, "A"))
+
+
+def _final_forma_single_legada():
+    c = CenarioHtml(carregar(), estado_final(forma="single"), [cand_final(3, 0, "STATUS_FULL_TIME", True, False)])
+    c.rodar()
+    ops = [(o, p.get("phaseId"), p.get("leg") or p.get("qualifiedTeamId")) for o, p, _ in c.rpc]
+    _assert(("save-leg", "final", "first") in ops and ("lock-tie", "final", "A") in ops, f"{ops}")
+
+test("final na forma antiga (matches.single): continua gravando pela perna aceita pelo servidor",
+     _final_forma_single_legada)
+
+
+def _prazo_do_laco_cabe_no_job():
+    import re as _re
+    S = carregar()
+    wf = (AQUI.parents[2] / ".github" / "workflows" / "cdb2026_result_emails.yml").read_text(encoding="utf-8")
+    tmo = int(_re.search(r"timeout-minutes:\s*(\d+)", wf).group(1))
+    # o job pode comecar no kickoff (o vigia acorda 5 min antes) e ainda precisa reler e enviar
+    _assert(tmo >= S.LIVE_WAIT_MINUTES + 15,
+            f"timeout-minutes={tmo} nao cabe o laco ao vivo (kickoff + {S.LIVE_WAIT_MINUTES} min) + envio")
+    _assert(S.LIVE_WAIT_MINUTES >= 150, "laco ao vivo curto demais para final com penaltis")
+
+test("timeout do job > prazo do laço ao vivo (kickoff + LIVE_WAIT_MINUTES)", _prazo_do_laco_cabe_no_job)
 
 
 def _final_sem_penaltis_confirmados_espera():

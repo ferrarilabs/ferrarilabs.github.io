@@ -131,7 +131,9 @@ def final_from_state(state):
         raise VerificationError("STATE_FINAL_MISSING",
                                 f"a fase final tem {len(ties)} confronto(s) gravado(s); esperado 1")
     tie_id, tie = next(iter(ties.items()))
-    m = (tie.get("matches") or {}).get("single") or {}
+    # Jogo unico gravado como "single" OU como "first" (o servidor so aceita first/second; a final
+    # de producao foi criada por create-tie com first + uma "second" fantasma, que e ignorada).
+    m = audit_scoring.single_match_of(tie.get("matches")) or {}
     if m.get("goalsHome") is None or m.get("goalsAway") is None:
         raise VerificationError("STATE_FINAL_NO_SCORE", "o jogo único da final não tem placar gravado")
     if (m.get("status") or "").upper() != "FINAL":
@@ -404,9 +406,11 @@ def build_html(info):
     prize_by_id = {p["id"]: p for p in info["money"]["payouts"]}
     rows_html = ""
     for r in info["rows"]:
-        medal = MEDAL.get(r["position"], f"{r['position']}.")
-        bg = "#fffbe6" if r["position"] <= 3 else "white"
         prize = prize_by_id.get(r["id"])
+        # Medalha e destaque seguem o PRÊMIO (só entradas pagas concorrem), igual aos cartões do
+        # pódio: uma entrada não paga no top 3 aparece com a posição numérica, sem medalha.
+        medal = MEDAL.get(prize["place"], f"{r['position']}.") if prize else f"{r['position']}."
+        bg = "#fffbe6" if prize else "white"
         rows_html += (
             f'<tr style="background:{bg}"><td style="padding:7px 10px;text-align:center">{medal}</td>'
             f'<td style="padding:7px 10px">{esc(r["entryName"])}</td>'

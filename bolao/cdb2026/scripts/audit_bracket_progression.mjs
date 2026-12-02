@@ -79,6 +79,9 @@ const sb = new Function(`
   ${extractFn("drawLifecycle")}
   ${extractFn("phaseDrawIsOfficial")}
   ${extractFn("enforceDrawLifecycle")}
+  ${extractFn("matchHasScore")}
+  ${extractFn("singleMatchOf")}
+  ${extractFn("canonicalizeSingleMatchTies")}
   ${extractFn("qualifiedTeamsForQuartas")}
   ${extractFn("drawIngestError")}
   ${extractFn("normalizeCbfDraw")}

@@ -68,6 +68,9 @@ function build(frozen = true) {
     ${extractSet("DRAW_GATED_PHASES")}
     ${extractFn("phaseDrawIsOfficial")}
     ${extractFn("enforceDrawLifecycle")}
+    ${extractFn("matchHasScore")}
+    ${extractFn("singleMatchOf")}
+    ${extractFn("canonicalizeSingleMatchTies")}
     ${extractFn("mergeEntriesTombstonesAuditLog")}
     ${extractFn("mergeStates")}
     return { mergeStates };
