@@ -375,6 +375,10 @@ const UNSCHEDULED = new Map([
    "organizador depois da rodada 38 e das verificacoes do dry-run. Agendar isto poria o anuncio de " +
    "quem recebe o dinheiro do pote nas maos de um relogio; o ledger impede o segundo envio, o " +
    "cron nem deve existir."],
+  ["cdb2026_winners_email.yml",
+   "E-mail FINAL de vencedores e premios do CDB2026 (2026-12-02). Acontece UMA vez, depois da final, " +
+   "por decisao humana com segunda fonte informada no formulario. Agendar seria mandar premio por " +
+   "relogio; o ledger duravel recusa a segunda vez de qualquer forma."],
   ["cdb2026_operator.yml",
    "Operacao de operador do CDB2026 (snapshot, sorteio oficial, abertura de palpites). E disparada " +
    "por uma DECISAO humana -- aplicar um sorteio oficial nao tem cadencia. Agendar isto seria " +

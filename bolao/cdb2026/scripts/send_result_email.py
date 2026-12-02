@@ -420,7 +420,12 @@ def _all_ties(state):
 
 
 def compute_final_payouts(state):
-    """Only returns a result once the Final phase's tie is locked -- before that the bolão's own
+    """NAO E A AUTORIDADE DO PREMIO (v3.155). Nao e mais chamado por nenhum caminho de envio; fica
+    so porque o gate `test_email_scoring_parity.mjs` o usa para provar que o RANK do e-mail e o do
+    site. O rateio que vale (so entradas pagas; empatados dividem a soma das posicoes que ocupam)
+    esta em send_winners_email.compute_prizes() e em finalPodiumPayouts() de app.js.
+
+    Only returns a result once the Final phase's tie is locked -- before that the bolão's own
     standings don't exist yet (mirrors Copa's gate on M103+M104 both being locked; CDB2026 has no
     3rd-place match, so there's only the one gate here)."""
     all_ties = _all_ties(state)
@@ -464,51 +469,16 @@ def compute_final_payouts(state):
     return {"pot": pot, "payouts": payouts, "podium": podium}
 
 
-def build_podium_html(payouts_info):
-    """PT-only podium reveal — same visual treatment as Copa's build_podium_html(), minus the
-    3rd/4th-place team congrats (CDB2026 has no 3rd-place match, only champion/runnerUp) and
-    minus the English half (Eduardo, 2026-08-01: "Não precisa versão em inglês")."""
-    medal = {1: "🥇", 2: "🥈", 3: "🥉"}
-    label_pt = {1: "Campeão", 2: "Vice-campeão", 3: "3º lugar"}
-    team_for_rank = {1: payouts_info["podium"].get("champion"), 2: payouts_info["podium"].get("runnerUp"), 3: None}
-
-    def _amount(a):
-        s = f"{a:.2f}"
-        return s[:-3] if s.endswith(".00") else s
-
-    def _congrats(item):
-        team = team_for_rank.get(item["rank"])
-        if not team:
-            return ""
-        name = item["entryName"]
-        text = f"Parabéns, {name}! Assim como {team}, você também é {label_pt[item['rank']]} — só que do nosso bolão! 🏆"
-        return f'<div style="font-size:11px;color:#374151;margin-top:6px;font-style:italic">{text}</div>'
-
-    def _card(item):
-        note = '<div style="font-size:11px;color:#9ca3af;margin-top:4px">Empate — valor dividido entre os empatados</div>' if item["tied"] else ""
-        return f"""<div style="background:white;border:1px solid #e2e8f0;border-radius:12px;padding:16px;text-align:center">
-      <div style="font-size:30px;line-height:1;margin-bottom:6px">{medal[item['rank']]}</div>
-      <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:4px">{label_pt[item['rank']]}</div>
-      <div style="font-size:15px;font-weight:700;margin-bottom:4px">{item['entryName']}</div>
-      <div style="font-size:22px;font-weight:900;color:#16a34a">${_amount(item['amount'])}</div>
-      {note}
-      {_congrats(item)}
-    </div>"""
-
-    cards_pt = "".join(_card(p) for p in payouts_info["payouts"])
-
-    return f"""
-  <div style="background:linear-gradient(135deg,#78350f,#451a03);border:2px solid #f59e0b;border-radius:14px;padding:22px 18px;margin-bottom:22px;text-align:center">
-    <div style="font-size:20px;font-weight:900;color:white;margin-bottom:16px">🏆 Resultado Final do Bolão!</div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
-      {cards_pt}
-    </div>
-    <div style="font-size:13px;color:#fde68a;margin-bottom:14px">
-      Obrigado a todos que participaram! Foi um prazer acompanhar a Copa do Brasil com vocês.
-    </div>
-    <div style="font-size:11px;color:#fbbf2480">Pote total: ${_amount(payouts_info['pot'])}</div>
-  </div>
-"""
+def _final_followup_note():
+    """Aviso no topo do e-mail automático da final (v3.155). O pódio e os prêmios do BOLÃO não saem
+    daqui: saem do send_winners_email.py, depois de verificação em duas fontes e pontuação dupla."""
+    return (
+        '<div style="max-width:620px;margin:0 auto 14px;background:#fffbeb;border:1px solid #f59e0b;'
+        'border-radius:10px;padding:12px 16px;font-family:sans-serif;font-size:13px;color:#78350f">'
+        '🏆 A final terminou! Este e-mail traz o placar e o ranking. O <b>resultado oficial do bolão</b>, '
+        'com vencedores e prêmios, vem em um e-mail separado assim que a conferência for concluída.'
+        '</div>'
+    )
 
 
 # ── Email HTML builder ────────────────────────────────────────────────────────
@@ -631,7 +601,7 @@ def build_html(state, phase_id, tie_id, leg, tie_just_decided):
             # previu outro clube naquele lado da vaga.
             pick_cell += f'<div style="font-size:10px;color:#6b7280;margin-top:2px">{_html.escape(b["pick_teams"])}</div>'
         breakdown_rows_pt += (
-            f'<tr><td style="padding:6px 10px">{b["name"]}</td>'
+            f'<tr><td style="padding:6px 10px">{_html.escape(b["name"])}</td>'
             f'<td style="padding:6px 10px;text-align:center">{pick_cell}</td>'
             f'<td style="padding:6px 10px;text-align:center;font-weight:700;color:{color}">{b["pts"]}</td>'
             f'<td style="padding:6px 10px;font-size:11px;color:#6b7280">{b["det_pt"]}</td></tr>'
@@ -651,7 +621,7 @@ def build_html(state, phase_id, tie_id, leg, tie_just_decided):
         ranking_rows += (
             f'<tr style="background:{bg}">'
             f'<td style="padding:7px 10px;text-align:center">{medal}</td>'
-            f'<td style="padding:7px 10px">{item["e"].get("entryName","?")}</td>'
+            f'<td style="padding:7px 10px">{_html.escape(item["e"].get("entryName") or "?")}</td>'
             f'<td style="padding:7px 10px;text-align:center;font-weight:700;color:{pts_color(item["total"])}">{item["total"]}</td></tr>'
         )
 
@@ -659,6 +629,8 @@ def build_html(state, phase_id, tie_id, leg, tie_just_decided):
     phase_name = PHASE_BY_ID[phase_id]["name"]
     label_pt = f"{phase_name} — {tie['teamA']} × {tie['teamB']}{leg_label_pt}"
     winner_line_pt = f'✓ {winner_name} avança' if winner_name else ""
+    if winner_name and phase_id == "final":
+        winner_line_pt = f'🏆 {winner_name} é campeão da Copa do Brasil 2026'
 
     thead_style = 'style="background:#f1f5f9"'
     th = 'style="padding:8px 10px;text-align:left;font-weight:600;color:#374151"'
@@ -676,12 +648,12 @@ def build_html(state, phase_id, tie_id, leg, tie_just_decided):
   <div style="background:#f8fafc;padding:20px 24px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 12px 12px">
 
     <div style="background:white;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin-bottom:16px">
-      <div style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">{label_pt}</div>
-      <div style="font-size:16px;font-weight:700">{result_str}</div>
-      <div style="font-size:13px;color:#16a34a;margin-top:4px">{winner_line_pt}</div>
+      <div style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">{_html.escape(label_pt)}</div>
+      <div style="font-size:16px;font-weight:700">{_html.escape(result_str)}</div>
+      <div style="font-size:13px;color:#16a34a;margin-top:4px">{_html.escape(winner_line_pt)}</div>
     </div>
 
-    <div style="font-size:12px;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Pontuação — {label_pt}</div>
+    <div style="font-size:12px;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Pontuação — {_html.escape(label_pt)}</div>
     <table {tbl}>
       <thead><tr {thead_style}>
         <th {th}>Entrada</th>
@@ -955,9 +927,23 @@ def _find_new_legs(state, espn_candidates):
     """Scans ONLY the active phase's ties (mirrors autoSyncEspnResults()' own scope in app.js —
     the phase the admin/ESPN sync currently considers 'live'), returns a list of
     (phase_id, tie_id, leg, goalsHome, goalsAway, event) for legs not yet saved."""
-    phase_id = state.get("espnSync", {}).get("activePhaseId")
-    if not phase_id or phase_id not in PHASE_BY_ID:
+    active = state.get("espnSync", {}).get("activePhaseId")
+    if not active or active not in PHASE_BY_ID:
         return []
+    # v3.155 (2026-12-02): a FINAL e varrida tambem quando ja foi materializada mas a fase ativa
+    # ainda e a semifinal. Materializar (`materialize-derived-phase`) e avancar a fase (`open-picks`)
+    # sao dois comandos separados de operador; sem isto, esquecer o segundo deixava o resultado da
+    # final sem gravacao e sem e-mail. So entra a final com confronto gravado: nada e inventado.
+    scan = [active]
+    if active == "semifinal" and (state.get("phases", {}).get("final", {}).get("ties") or {}):
+        scan.append("final")
+    found = []
+    for phase_id in scan:
+        found.extend(_find_new_legs_in_phase(state, espn_candidates, phase_id))
+    return found
+
+
+def _find_new_legs_in_phase(state, espn_candidates, phase_id):
     fmt = PHASE_BY_ID[phase_id]["format"]
     legs = legs_for_format(fmt)
     ties = state.get("phases", {}).get(phase_id, {}).get("ties", {}) or {}
@@ -1233,12 +1219,16 @@ def run_auto():
         subj = f"Resultado Parcial — {tie_before['teamA']} × {tie_before['teamB']}: {result_line}"
 
         if phase_id == "final" and tie_just_decided:
-            payouts_info = compute_final_payouts(state)
-            if payouts_info:
-                html = build_podium_html(payouts_info) + html
-                champion = tie["teamA"] if tie["qualifiedTeamId"] == "A" else tie["teamB"]
-                subj = f"🏆 Resultado Final do Bolão! · Final Bolão Result! — Campeão: {champion}"
-                print(f"  🏆 Tournament complete — including podium/prize block ({len(payouts_info['payouts'])} payouts, pot ${payouts_info['pot']})")
+            # v3.155 (2026-12-02): o e-mail automático da final NÃO leva mais pódio nem prêmios.
+            # Antes, este bloco anexava build_podium_html() (nomes sem escape, rateio de empate que
+            # deixava uma posição sem dono, entradas não pagas concorrendo) a partir de UMA leitura
+            # da ESPN, sem segunda fonte. Dinheiro agora sai só pelo send_winners_email.py, que
+            # verifica a final em duas fontes, pontua com duas implementações e tem idempotência
+            # durável. Este e-mail continua saindo (placar da final + ranking), com o assunto de
+            # campeão da política e um aviso de que o resultado oficial do bolão vem em seguida.
+            subj = subject_for(phase_id, tie)
+            html = _final_followup_note() + html
+            print("  🏆 Final decidida — e-mail da partida enviado; vencedores/prêmios saem pelo send_winners_email.py")
 
         sent, errors = _send_to_all(state, html, subj, ledger_ref=(phase_id, tie_id, leg))
         print(f"  → {sent} sent, {len(errors)} errors")

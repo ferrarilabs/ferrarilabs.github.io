@@ -2,10 +2,42 @@
   "declarations": [
     {
       "surface_id": "NOTIFICATION_WORKFLOWS",
-      "affected_workflows": ["BR2026_FINAL_EMAIL"],
+      "affected_workflows": [
+        "BR2026_FINAL_EMAIL"
+      ],
       "reason": "Auditoria independente de 2026-12-02 do e-mail de rodada do BR2026 e fim do Brasileirao 2026 (rodada 38 em 03/12 UTC). (1) br2026_round_emails.yml: o comentario 'DESARMAR = trocar --auto por --dry-run' era enganoso, porque o --dry-run gravava no ledger de producao (A4, corrigido neste PR). (2) Nao existia e-mail final de vencedores do BR2026 (A1); o organizador pediu um, copiando o e-mail final da Copa 2026, com verificacoes fortes antes de qualquer envio.",
       "expected_behavior_change": "br2026_round_emails.yml: SO comentario muda (instrucao de desarme correta); gatilhos, cron, guard, comando e passos identicos -- o workflow continua desabilitado por decisao do organizador. NOVO .github/workflows/br2026_final_email.yml: somente workflow_dispatch (sem cron), input mode = dry-run (padrao, sem BOLAO_ALLOW_REAL_SEND, zero escrita/envio, HTML como artefato) | preview-to-owner (so o organizador, sem ledger) | send (exige confirm = ENVIAR PARA TODOS, BOLAO_ALLOW_REAL_SEND e o ledger duravel br2026:final-results:v1 com reserva atomica; segunda execucao recusa). Input opcional confirm_table_sha validado como sha256 hex. Registrado no manifesto notification_workflows.json (BR2026_FINAL_EMAIL).",
-      "tests_required": ["cron-coverage", "email-send-safety", "br-final-email", "br-round-email-guards", "br-recipient-completeness", "br-round-close-preflight", "br-delivery-loop"]
+      "tests_required": [
+        "cron-coverage",
+        "email-send-safety",
+        "br-final-email",
+        "br-round-email-guards",
+        "br-recipient-completeness",
+        "br-round-close-preflight",
+        "br-delivery-loop"
+      ]
+    },
+    {
+      "surface_id": "NOTIFICATION_WORKFLOWS",
+      "reason": "Final da Copa do Brasil 2026 em 2026-12-06. O Eduardo pediu (2026-12-02) o e-mail de vencedores do CDB2026 copiado do da Copa do Mundo, com verificacao forte. Ate aqui o unico caminho de premio era o --auto anexar um bloco de podio a partir de UMA leitura da ESPN, com nomes sem escape, rateio de empate que deixava uma posicao sem dono e entradas nao pagas concorrendo.",
+      "expected_behavior_change": "Workflow NOVO .github/workflows/cdb2026_winners_email.yml, somente workflow_dispatch (sem cron). Modo dry-run: job sem BOLAO_ALLOW_REAL_SEND, estruturalmente incapaz de enviar, so verifica e renderiza o HTML como artefato. Modos preview (um e-mail, so o organizador) e send (todos, exige digitar ENVIAR) carregam o guard. O script recusa sem a final decidida no estado e na ESPN, sem segunda fonte independente concordando, sem as duas implementacoes de pontuacao concordando, ou com o ledger ilegivel/ja contendo registro deste e-mail. Nenhum workflow existente muda: cdb2026_result_emails.yml continua igual (o script dele deixou de anexar podio/premios na final).",
+      "tests_required": [
+        "cron-coverage",
+        "email-send-safety",
+        "powerball-workflow-arming"
+      ]
+    },
+    {
+      "surface_id": "REAL_SEND_GUARDS",
+      "reason": "Registrar o novo sender Python (bolao/cdb2026/scripts/send_winners_email.py) no inventario PYTHON_SENDERS de scripts/audit_email_send_safety.mjs, para que as verificacoes de fail-closed, autorizacao positiva, deteccao de teste e endereco cru em log valham para ele tambem.",
+      "expected_behavior_change": "Uma linha a mais em PYTHON_SENDERS. Nenhuma verificacao removida ou afrouxada; o gate passa a cobrir um arquivo a mais.",
+      "tests_required": [
+        "email-send-safety",
+        "python-sender-failclosed",
+        "powerball-email-safety",
+        "powerball-email-gates",
+        "no-real-email-in-verification"
+      ]
     }
   ]
 }
