@@ -1,5 +1,25 @@
 # Bolão Brasileirão 2026 — CHANGELOG
 
+## v1.140 — pódio pendente quando a ordem é decidida só nos cartões — 2026-12-02
+
+Segunda auditoria independente antes da rodada 38 (autorizado pelo Eduardo: "faz o necessário e já
+corrige tudo"). Scoring e regras de pontuação inalterados.
+
+- **Cartões → "conferindo com a CBF", também no pódio.** As contagens de cartões da ESPN divergem
+  entre as próprias fontes dela (boxscore, lances do resumo e `details` do scoreboard: vermelho
+  anulado pelo VAR, vermelho de comissão técnica). Caso real: se o Grêmio vencer o Mirassol por um
+  gol, os dois empatam até o confronto direto (3×3) e a ordem depende dos cartões — e muda o pódio
+  do bolão em algumas combinações da rodada 38. O e-mail final já abortava nesse caso
+  (`CARD_COUNT_DISAGREEMENT`) e só segue com a tabela da CBF confirmada; o site, porém, declarava o
+  pódio com a contagem do `details`. Agora `pendingDrawGroups()` inclui grupos separados só pelos
+  cartões (ou com cartões indisponíveis) e, se a ordem deles mudar pontuação/posição de alguém, o
+  pódio fica "em conferência com a CBF" até o resultado oficial ser travado pelo admin. Empate
+  resolvido por confronto direto continua definitivo.
+- **Texto quebrado no banner de sorteio:** a linha usava a chave `podiumPendingDrawLine`, que não
+  existe no i18n (a chave é `podiumPendingLine`), e exibiria o nome da chave. Corrigido; um teste
+  agora confere que toda chave `podiumPending*` usada no app existe no i18n.
+- Testes: `tests/test_final_standings.mjs` 35 casos (5 novos).
+
 ## E-mail de rodada endurecido + e-mail FINAL de vencedores (sem bump de siteVersion) — 2026-12-02
 
 Auditoria independente do pipeline de e-mail no último dia da temporada. Autorizado pelo Eduardo

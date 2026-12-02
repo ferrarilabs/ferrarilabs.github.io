@@ -310,11 +310,37 @@ const ent = [
 ];
 caso("sorteio pendente entre 12º e 13º (fronteira Sul-Americana) → muda o bolão → pódio pendente", () => {
   const rows = comSorteio(12, 13);
-  assert.deepEqual(F.pendingDrawGroups(rows), [{ positions: [12, 13], names: ["T12", "T13"] }]);
+  assert.deepEqual(F.pendingDrawGroups(rows), [{ positions: [12, 13], names: ["T12", "T13"], kind: "draw" }]);
   assert.equal(F.drawAffectsRanking(rows, ent), true);
 });
 caso("sorteio pendente entre 9º e 10º (dentro da Sul-Americana) → não muda o bolão → final", () => {
   assert.equal(F.drawAffectsRanking(comSorteio(9, 10), ent), false);
+});
+// v1.140: ordem decidida SÓ nos cartões também fica pendente (as contagens da ESPN divergem entre
+// boxscore, lances e details — caso real Grêmio × Mirassol), igual ao e-mail final.
+const comCartoes = (a, b, tb = "cards") => tabela(T).map(r => (r.pos === a || r.pos === b)
+  ? { ...r, points: 1, tiebreak: tb, cards: tb === "cards-unavailable" ? undefined : { red: r.pos === a ? 6 : 7, yellow: 90 } } : r);
+caso("decidido nos cartões entre 16º e 17º (fronteira do Z4) → muda o bolão → pódio pendente (conferindo CBF)", () => {
+  const rows = comCartoes(16, 17);
+  assert.deepEqual(F.pendingDrawGroups(rows), [{ positions: [16, 17], names: ["T16", "T17"], kind: "cards" }]);
+  assert.equal(F.drawAffectsRanking(rows, ent), true);
+});
+caso("cartões indisponíveis entre 12º e 13º → pendente", () => {
+  assert.deepEqual(F.pendingDrawGroups(comCartoes(12, 13, "cards-unavailable")), [{ positions: [12, 13], names: ["T12", "T13"], kind: "cards" }]);
+  assert.equal(F.drawAffectsRanking(comCartoes(12, 13, "cards-unavailable"), ent), true);
+});
+caso("decidido nos cartões entre 9º e 10º → não muda o bolão → final", () => {
+  assert.equal(F.drawAffectsRanking(comCartoes(9, 10), ent), false);
+});
+caso("confronto direto NÃO fica pendente", () => {
+  assert.deepEqual(F.pendingDrawGroups(comCartoes(16, 17, "h2h")), []);
+});
+caso("todas as chaves de texto do banner pendente existem no i18n", () => {
+  const i18nSrc = readFileSync(new URL("../js/i18n.js", import.meta.url), "utf8");
+  const appSrc = readFileSync(new URL("../js/app.js", import.meta.url), "utf8");
+  const keys = [...appSrc.matchAll(/"(podiumPending[A-Za-z]*)"/g)].map(m => m[1]);
+  assert.ok(keys.length >= 6);
+  for (const k of keys) assert.ok(new RegExp(`\\b${k}:`).test(i18nSrc), `chave ausente: ${k}`);
 });
 caso("sem sorteio pendente → nada a segurar", () => assert.equal(F.drawAffectsRanking(tabela(T), ent), false));
 
