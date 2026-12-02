@@ -3284,7 +3284,101 @@ function rankEntriesBy(entries, scoreFn) {
   });
 }
 
+// ─── Pódio do BOLÃO depois da final (v3.155, 2026-12-02) ─────────────────────────────────────
+// Copiado da Copa do Mundo (finalPodiumPayouts()/renderPodiumBanner() em bolao/copa2026/js/app.js),
+// que é a referência visual canônica: mesmo #podiumBanner, mesmos cartões. Antes disto o CDB2026 não
+// tinha NENHUMA tela de resultado final: depois da final o Ranking continuaria igual a qualquer
+// outra rodada, sem vencedores nem prêmios.
+//
+// Só aparece quando a final está OFICIALMENTE decidida no estado: um confronto na fase final, placar
+// do jogo único gravado, status FINAL e classificado travado. Nada é mostrado como final antes disso.
+//
+// Diferenças deliberadas em relação à Copa (TOURNAMENT_SPECIFIC):
+//   - classificação = rankEntriesBy() (total, campeão, vice, exatos) — a MESMA do Ranking exibido;
+//   - só entradas PAGAS concorrem a prêmio e o pote é (pagas × entryFee);
+//   - empate (Eduardo, 2026-12-02): os empatados dividem igualmente a SOMA dos prêmios das posições
+//     que ocupam juntos. A Copa dava a um grupo empatado só o prêmio da primeira posição e deixava a
+//     posição seguinte sem dono; isso não foi copiado.
+// O e-mail de vencedores (scripts/send_winners_email.py) calcula o mesmo rateio e só sai depois de
+// verificação independente; esta tela é a mesma conta sobre o mesmo estado.
+function finalDecided(s) {
+  const f = finalTieEntry(s);
+  if (!f || !(f.tie.qualifiedTeamId === "A" || f.tie.qualifiedTeamId === "B")) return null;
+  const m = f.tie.matches?.single;
+  if (!m || m.goalsHome == null || m.goalsAway == null || String(m.status || "").toUpperCase() !== "FINAL") return null;
+  return { tieId: f.tieId, tie: f.tie, match: m };
+}
+
+function finalPodiumPayouts(s) {
+  const decided = finalDecided(s);
+  if (!decided) return null;
+  const deleted = new Set(s.deletedIds || []);
+  const paid = s.paid || {};
+  const entries = (s.entries || []).filter(e => !deleted.has(e.id) && paid[e.id]);
+  const pot = entries.length * (C.entryFee || 5);
+  if (!pot) return null;
+  const prizes = [C.prizes.first, C.prizes.second, C.prizes.third];
+  const ranked = rankEntriesBy(entries, e => scoreEntry(e, s));
+  const keyOf = it => `${it.total}:${hitChampion(it.detail)}:${hitRunnerUp(it.detail)}:${countExactMatches(it.detail)}`;
+  const groups = [];
+  ranked.forEach(it => {
+    const last = groups[groups.length - 1];
+    if (last && keyOf(last[0]) === keyOf(it)) last.push(it); else groups.push([it]);
+  });
+  const payouts = [];
+  let place = 1;
+  for (const g of groups) {
+    if (place > prizes.length) break;
+    let pct = 0;
+    for (let p = place; p < place + g.length; p++) if (p <= prizes.length) pct += prizes[p - 1];
+    const amount = Math.round((pot * pct / g.length) * 100) / 100;
+    g.forEach(it => payouts.push({ id: it.e.id, entryName: it.e.entryName || "?", place, amount, tied: g.length > 1 }));
+    place += g.length;
+  }
+  const { tie, match } = decided;
+  const champion = tie.qualifiedTeamId === "A" ? tie.teamA : tie.teamB;
+  const runnerUp = tie.qualifiedTeamId === "A" ? tie.teamB : tie.teamA;
+  return { pot, payouts, champion, runnerUp,
+           home: match.homeTeam || tie.teamA, away: match.awayTeam || tie.teamB,
+           goalsHome: match.goalsHome, goalsAway: match.goalsAway,
+           penalties: match.goalsHome === match.goalsAway };
+}
+
+function renderPodiumBanner() {
+  const el = $("podiumBanner");
+  if (!el) return;
+  const info = finalPodiumPayouts(state());
+  if (!info) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+  const meta = {
+    1: { medal: "🥇", labelKey: "podiumChampion" },
+    2: { medal: "🥈", labelKey: "podiumRunnerUp" },
+    3: { medal: "🥉", labelKey: "podiumThird" },
+  };
+  const cards = info.payouts.map(p => {
+    const m = meta[p.place] || { medal: "🏅", labelKey: "podiumThird" };
+    const tiedNote = p.tied ? `<div class="podium-tied-note">${esc(t("podiumTiedNote"))}</div>` : "";
+    return `<div class="podium-card">
+      <div class="podium-medal">${m.medal}</div>
+      <div class="podium-place">${esc(t(m.labelKey))}</div>
+      <div class="podium-name">${esc(p.entryName)}</div>
+      <div class="podium-amount">${esc(window.BOLAO_MONEY.usd(p.amount))}</div>
+      ${tiedNote}
+    </div>`;
+  }).join("");
+  const placar = `${info.home} ${info.goalsHome} × ${info.goalsAway} ${info.away}`;
+  const finalLine = `${t("podiumFinalLabel")}: ${placar}${info.penalties ? ` (${t("podiumOnPenalties")})` : ""} — 🏆 ${info.champion}`;
+  el.innerHTML = `
+    <div class="podium-title">${esc(t("podiumTitle"))}</div>
+    <div class="podium-final-line">${esc(finalLine)}</div>
+    <div class="podium-grid">${cards}</div>
+    <div class="podium-thanks">${esc(t("podiumThanks"))}</div>
+    <div class="podium-pot muted">${esc(t("podiumPotLabel"))}: ${esc(window.BOLAO_MONEY.usd(info.pot))}</div>
+  `;
+  el.classList.remove("hidden");
+}
+
 function renderRanking() {
+  renderPodiumBanner();
   const box = $("rankingList");
   if (!box) return;
   const s       = state();
@@ -3601,6 +3695,7 @@ function renderRules() {
         <li>${esc(t("tbRunnerUp"))}</li>
         <li>${esc(t("tbExactTies"))}</li>
       </ol>
+      <p class="muted small-text">${esc(t("tbPrizeSplit"))}</p>
     </div>
     <div class="card">
       <h3>${esc(t("rulesFormat"))}</h3>

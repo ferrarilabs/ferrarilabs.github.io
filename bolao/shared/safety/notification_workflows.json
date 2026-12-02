@@ -262,6 +262,26 @@
       "required_gates": [
         "cdb-qf-reminder"
       ]
+    },
+    {
+      "id": "CDB2026_WINNERS_EMAIL",
+      "file": ".github/workflows/cdb2026_winners_email.yml",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "cron": [],
+      "cron_intent": "Sem cron por design: o e-mail de premio sai uma unica vez, depois da final, por decisao humana com a segunda fonte digitada no formulario. Um cron mandaria premio por relogio.",
+      "real_send_guard": "BOLAO_ALLOW_REAL_SEND",
+      "armed": true,
+      "command": "python3 send_winners_email.py --send",
+      "recipient_resolver": "bolao/cdb2026/scripts/send_winners_email.py",
+      "dedupe_family": "cdb2026:WINNERS_EMAIL:final:winners:<entryId>",
+      "provider_path": "EmailJS via sender Python, depois de verificacao em duas fontes e pontuacao dupla",
+      "why_critical": "E o e-mail que anuncia quem recebe dinheiro. Um vencedor errado, um rateio errado ou um segundo envio chegam a 12 pessoas reais e nao se desfazem. Por isso o ledger aqui falha FECHADO (diferente do e-mail de perna) e o modo dry-run e estruturalmente incapaz de enviar.",
+      "required_gates": [
+        "cdb-winners-email",
+        "email-send-safety"
+      ]
     }
   ]
 }

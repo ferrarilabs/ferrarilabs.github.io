@@ -1,5 +1,53 @@
 # Bolão Copa do Brasil 2026 — CHANGELOG
 
+## v3.155 — tela de resultado final, e-mail de vencedores verificado, e-mail automático da final sem prêmio (2026-12-02)
+
+Auditoria antes da final (Grêmio × Palmeiras, jogo único, 2026-12-06 16h de Brasília, Mané
+Garrincha; empate vai direto aos pênaltis, sem prorrogação). Eduardo autorizou: "faz o necessário e
+já corrige tudo que precisar" e "email de vencedor copia o da copa do mundo e já faz essas
+alterações para a copa do brasil também".
+
+**Pontuação auditada, nada muda.** As 12 entradas foram repontuadas por uma implementação nova e
+independente, com os resultados tirados da ESPN (não do banco), e conferidas contra `scoreEntry()`
+de app.js (executado) e `audit_scoring.score_entry_site()`: 0 divergência hoje e 0 em 30 placares
+simulados da final (0×0 a 4×4, com pênaltis para os dois lados). Placares de oitavas, quartas e
+semifinal conferem com a ESPN por time; as semifinais conferem também com uma segunda fonte. A
+semifinal Palmeiras × Vasco está gravada com o mando NOMINAL do bolão (Vasco "em casa" na ida),
+invertido em relação ao real; os gols por time estão certos e a pontuação também, por isso nada foi
+corrigido (é a convenção documentada em `espn_event_for_leg()`).
+
+**Tela de resultado final (app.js, index.html, styles.css, i18n.js).** Não existia: depois da final
+o Ranking ficaria igual a qualquer rodada. Agora `#podiumBanner`, copiado da Copa do Mundo, mostra o
+placar da final, o campeão e os três prêmios do bolão — só quando a final está oficialmente decidida
+no estado (confronto da final, placar do jogo único, status FINAL e campeão travado). Antes disso
+nada é mostrado como final. A classificação é a mesma `rankEntriesBy()` do Ranking. Só entradas
+pagas concorrem; empatados dividem igualmente a SOMA dos prêmios das posições que ocupam (a Copa dava
+ao grupo empatado só o prêmio da primeira posição e deixava a seguinte sem dono — não copiado). A aba
+Regras passou a dizer isso.
+
+**E-mail de vencedores novo (`scripts/send_winners_email.py`, workflow
+`cdb2026_winners_email.yml`).** Mesmo bloco de pódio do e-mail da Copa do Mundo, só em português.
+Recusa, com código, se: a final não estiver decidida no estado; a ESPN não disser que o jogo acabou
+(empate exige status de pênaltis, um vencedor e o placar dos pênaltis) ou discordar do placar/campeão;
+a segunda fonte (não ESPN, informada no formulário com URL) discordar; as duas implementações de
+pontuação divergirem em qualquer entrada; a auditoria estática falhar; o rateio não fechar com o
+pote. Modos: `--dry-run` (sem gravação nem envio), `--preview-to-owner` (só o organizador) e
+`--send` (todos; exige `BOLAO_ALLOW_REAL_SEND` e ledger legível sem nenhum registro deste e-mail —
+aqui o ledger falha FECHADO). Workflow só `workflow_dispatch`. Testes:
+`test_winners_email.py` (45, um por ramo de recusa).
+
+**E-mail automático da final (`send_result_email.py --auto`).** Deixou de anexar pódio e prêmios:
+aquele bloco saía de uma leitura da ESPN, com nomes sem escape, a regra de empate errada acima e
+entradas não pagas concorrendo. O e-mail da partida continua saindo, com o assunto de campeão da
+política (🏆) e um aviso de que o resultado oficial do bolão vem em seguida. Nomes de entrada passaram
+a ser escapados no HTML. O `--auto` também varre a final quando ela já foi materializada mas a fase
+ativa ainda é a semifinal (antes, esquecer o `open-picks` deixava o resultado da final sem gravação e
+sem e-mail). Testes novos em `test_result_email_auto_flow.py`.
+
+Nenhuma pontuação, palpite, pagamento ou dado de produção é alterado por esta versão. Propagação: a
+Copa do Mundo está arquivada (o defeito de rateio de empate dela fica registrado, sem correção num
+torneio já pago); o BR2026 é de outro time e não foi tocado.
+
 ## v3.154 — confronto empatado só trava quando a ESPN confirma os pênaltis (#598)
 
 Causa raiz da semifinal de 2026-11-08: Vasco 2 × 1 Palmeiras na volta, agregado 2 × 2, Palmeiras

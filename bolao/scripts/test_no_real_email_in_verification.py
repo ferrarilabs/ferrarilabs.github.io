@@ -75,6 +75,10 @@ REMETENTES = {
     "bolao/copa2026/scripts/send_bracket_correction_email.py": "correcao de chaveamento (Copa)",
     "bolao/cdb2026/scripts/send_invitation_email.py":         "convite das quartas",
     "bolao/cdb2026/scripts/send_result_email.py":             "resultado do CDB",
+    # E-mail FINAL de vencedores e premios do CDB2026 (2026-12-02, workflow cdb2026_winners_email.yml,
+    # so workflow_dispatch). Duas travas dentro de send_email: BOLAO_ALLOW_REAL_SEND (fail-closed) e
+    # o disjuntor EMAIL_KILL_SWITCH; alem disso recusa sem verificacao em duas fontes e ledger legivel.
+    "bolao/cdb2026/scripts/send_winners_email.py":           "vencedores/premios da final do CDB",
     # Consumidor do comprovante de "entrada salva" (workflow cdb2026_entry_saved_confirmation.yml,
     # cron */5). Existia desde 2026-08-12 e NUNCA esteve nesta lista -- um remetente de producao,
     # com cron proprio, que ninguem tinha declarado. Obedece as duas travas: BOLAO_ALLOW_REAL_SEND
