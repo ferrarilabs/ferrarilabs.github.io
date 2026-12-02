@@ -1491,7 +1491,9 @@ function overlayObservedOnSchedule(matches) {
       // v1.139: o overlay passou a alimentar a tabela fora da janela ao vivo
       // (resolveStandingsInUse) — um adiado observado (post + completed:false) nunca pode
       // virar 0×0 nela.
-      if (m.state === "post" && typeof m.completed === "boolean") _schedule[idx].postponed = !m.completed;
+      if (typeof m.completed === "boolean" && (window.BOLAO_FOOTBALL_LIVE.isFinalMatch(m) || window.BOLAO_FOOTBALL_LIVE.isPostponedMatch(m))) {
+          _schedule[idx] = { ..._schedule[idx], postponed: !m.completed };
+        }
     }
   });
 }
@@ -1663,7 +1665,7 @@ function headToHeadPoints(teamA, teamB, matches) {
   let a = 0, b = 0;
   const seen = new Set();
   for (const m of matches || []) {
-    if (!m || m.postponed) continue;
+    if (!m || window.BOLAO_FOOTBALL_LIVE.isPostponedMatch(m)) continue;
     if (m.id != null) { if (seen.has(String(m.id))) continue; seen.add(String(m.id)); }
     const hg = Number(m.homeScore), ag = Number(m.awayScore);
     if (m.homeScore == null || m.awayScore == null || !Number.isFinite(hg) || !Number.isFinite(ag)) continue;
@@ -1700,7 +1702,7 @@ function seasonCardsByTeam(matches, playedByTeam) {
   const tot = new Map(), count = new Map(), unknown = new Set();
   const seen = new Set();
   for (const m of matches || []) {
-    if (!m || m.postponed || !m.homeTeam || !m.awayTeam) continue;
+    if (!m || window.BOLAO_FOOTBALL_LIVE.isPostponedMatch(m) || !m.homeTeam || !m.awayTeam) continue;
     if (m.id != null) { if (seen.has(String(m.id))) continue; seen.add(String(m.id)); }
     for (const [team, side] of [[m.homeTeam, "home"], [m.awayTeam, "away"]]) {
       count.set(team, (count.get(team) || 0) + 1);
@@ -1820,7 +1822,8 @@ function liveStandingsNow() {
 // Resultados da temporada que o app conhece, para o confronto direto: partidas encerradas do
 // calendário (já com o overlay das observações ao vivo) + placares ao vivo agora.
 function headToHeadFrom(schedule, liveMatches) {
-  const done = (schedule || []).filter(g => g && g.state === "post" && !g.postponed);
+  // Encerradas = predicado canônico (FINAL e não adiada), nunca uma comparação de estado local.
+  const done = (schedule || []).filter(g => window.BOLAO_FOOTBALL_LIVE.isFinalMatch(g));
   const ids = new Set(done.map(g => String(g.id)));
   return [...done, ...(liveMatches || []).filter(m => m && !ids.has(String(m.id)))];
 }
@@ -1898,9 +1901,11 @@ function isSeasonComplete({ rows, schedule, liveMatches, now }) {
   const nowMs = now ?? Date.now();
   const STALE_PRE_MS = 6 * 3600 * 1000;
   return !schedule.some(g => {
-    if (!g || g.postponed) return false;
-    if (g.state === "in") return true;
-    if (g.state === "pre") {
+    // Predicados canônicos (football_live_store.js): adiada/encerrada não é partida restante.
+    const L = window.BOLAO_FOOTBALL_LIVE;
+    if (!g || L.isPostponedMatch(g) || L.isFinalMatch(g)) return false;
+    if (L.isLiveMatch(g)) return true;
+    if (L.isScheduledMatch(g)) {
       const k = Date.parse(g.dateISO || "");
       return !(Number.isFinite(k) && k < nowMs - STALE_PRE_MS);
     }

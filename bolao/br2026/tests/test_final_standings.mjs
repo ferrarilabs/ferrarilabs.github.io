@@ -62,7 +62,9 @@ const fonte = [
   ...NOMES.map(recortar),
   `return { ${NOMES.join(", ")} };`,
 ].join("\n");
-const F = new Function("C", fonte)(C);
+// Predicados canônicos de estado (o app usa window.BOLAO_FOOTBALL_LIVE, nunca comparação local).
+new Function("window", readFileSync(join(ROOT, "..", "shared", "js", "football_live_store.js"), "utf8"))(window);
+const F = new Function("C", "window", fonte)(C, window);
 
 let ok = 0;
 function caso(nome, fn) {
