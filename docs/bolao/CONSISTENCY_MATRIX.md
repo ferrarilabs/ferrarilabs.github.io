@@ -2620,3 +2620,22 @@ snapshot da Copa não está sendo refrescado por nenhum caminho de qualquer form
 desde que o torneio terminou. Corrigir código morto num app congelado é risco sem benefício visível.
 Se o Copa voltar a ser consultado por qualquer motivo, aplicar a mesma troca (`scoreboard_window_urls`
 + `source_urls`) em `bolao/copa2026/scripts/sync_espn.py` antes.
+
+## Pódio/prêmio do bolão depois da final — CDB2026 ganha o equivalente da Copa (2026-12-02, cdb2026 v3.155)
+
+A nota de 2026-07-18 acima registrava o banner de prêmio + e-mail como "COPA APENAS". O CDB2026 agora
+tem o equivalente: `#podiumBanner`/`.podium-*` copiados da Copa (referência visual canônica) e o e-mail
+de vencedores `bolao/cdb2026/scripts/send_winners_email.py` (bloco de pódio do e-mail da Copa, só em
+português, por decisão do CDB2026 de 2026-08-01).
+
+| | copa2026 | cdb2026 | br2026 |
+|---|---|---|---|
+| banner de pódio com prêmio | sim (v4.148) | sim (v3.155), só com a final travada | fora do escopo desta mudança |
+| quem concorre | todas as entradas não-demo | **só pagas** | — |
+| empate no prêmio | grupo recebe o prêmio da 1ª posição dividido; a posição seguinte fica sem dono | **INTENTIONALLY_DIFFERENT**: empatados dividem a SOMA das posições que ocupam (Eduardo, 2026-12-02) | — |
+| e-mail de prêmio | anexado ao e-mail automático do M104 | e-mail próprio, `workflow_dispatch`, verificação em duas fontes + pontuação dupla + ledger que falha fechado; o e-mail automático da final NÃO leva mais prêmio | — |
+
+**Não propagado à Copa.** A regra de empate da Copa tem o defeito acima, mas o torneio está
+encerrado, pago e arquivado; corrigir agora poderia mudar um resultado histórico já pago (não
+verificado nesta mudança se houve empate no pódio real). Fica registrado.
+

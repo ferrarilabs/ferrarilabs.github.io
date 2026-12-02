@@ -357,6 +357,96 @@ def _fonte_nao_confia_no_retorno():
 test("nenhum chamador atribui `state` a partir de um gravador de mutacao estreita", _fonte_nao_confia_no_retorno)
 
 
+print("\nE. FINAL (v3.155, 2026-12-02) — achada mesmo com a fase ativa ainda na semifinal; e-mail sem prêmio:")
+
+FINAL_KICK = "2026-12-06T19:00:00Z"
+
+
+def estado_final(single=None, qualified=None):
+    sf = {"teamA": "Vasco", "teamB": "Palmeiras", "qualifiedTeamId": "B", "matches": {
+        "first": {"kickoff": "2026-11-01T19:00:00Z", "homeTeam": "Vasco", "awayTeam": "Palmeiras",
+                  "goalsHome": 0, "goalsAway": 1, "status": "FINAL"},
+        "second": {"kickoff": "2026-11-08T20:00:00Z", "homeTeam": "Palmeiras", "awayTeam": "Vasco",
+                   "goalsHome": 1, "goalsAway": 2, "status": "FINAL"}}}
+    m = {"kickoff": None, "homeTeam": "Grêmio", "awayTeam": "Palmeiras"}
+    if single:
+        m.update({"goalsHome": single[0], "goalsAway": single[1], "status": "FINAL"})
+    return {
+        "espnSync": {"activePhaseId": "semifinal"},   # operador materializou, mas nao rodou open-picks
+        "entries": [dict(e, entryName=n) for e, n in zip(ENTRADAS, ['<b>Um</b> & "x"', "Dois"])],
+        "deletedIds": [],
+        "phases": {"semifinal": {"ties": {"espn-palmeiras_vasco": sf}},
+                   "final": {"ties": {"espn-gremio_palmeiras": {
+                       "teamA": "Grêmio", "teamB": "Palmeiras", "qualifiedTeamId": qualified,
+                       "matches": {"single": m}}}}},
+    }
+
+
+def cand_final(hs, aws, status, home_win, away_win):
+    return {"homeTeam": "Grêmio", "awayTeam": "Palmeiras", "homeScore": hs, "awayScore": aws,
+            "dateISO": FINAL_KICK, "state": "post", "postponed": False, "statusName": status,
+            "homeWinner": home_win, "awayWinner": away_win}
+
+
+class CenarioHtml(Cenario):
+    def rodar(self):
+        self.htmls = []
+        orig = Cenario.rodar
+
+        def captura(addr, subject, html):
+            self.enviados.append((addr, subject))
+            self.htmls.append(html)
+            return "200"
+        # `Cenario.rodar` instala o proprio send_email; reinstalamos o nosso logo depois dele.
+        S = self.S
+        real_run = S.run_auto
+
+        def run_auto_com_captura():
+            S.send_email = captura
+            return real_run()
+        S.run_auto = run_auto_com_captura
+        orig(self)
+
+
+def _final_nos_penaltis():
+    c = CenarioHtml(carregar(), estado_final(),
+                    [cand_final(1, 1, "STATUS_FINAL_PEN", False, True)])
+    c.rodar()
+    ops = [(o, p.get("phaseId"), p.get("leg") or p.get("qualifiedTeamId")) for o, p, _ in c.rpc]
+    _assert(("save-leg", "final", "single") in ops, f"a final nao foi gravada: {ops}")
+    _assert(("lock-tie", "final", "B") in ops, f"campeao errado/ausente (Palmeiras = B): {ops}")
+    _assert(len(c.enviados) == 2, f"esperados 2 e-mails, saiu {len(c.enviados)}")
+    assunto = c.enviados[0][1]
+    _assert(assunto.startswith("🏆") and "Palmeiras campeão" in assunto, f"assunto da final: {assunto}")
+    html = c.htmls[0]
+    _assert("resultado oficial do bolão" in html, "faltou o aviso de que vencedores/prêmios vêm depois")
+    _assert("Pote total" not in html and "Resultado Final do Bolão" not in html,
+            "o e-mail automático voltou a anexar pódio/prêmios sem a verificação do send_winners_email.py")
+    _assert("<b>Um</b>" not in html and "&lt;b&gt;Um&lt;/b&gt;" in html, "nome de entrada sem escape no HTML")
+    _assert("é campeão da Copa do Brasil 2026" in html, "linha de campeão ausente")
+
+test("final nos pênaltis com fase ativa = semifinal: grava, trava Palmeiras, e-mail sem prêmio", _final_nos_penaltis)
+
+
+def _final_sem_penaltis_confirmados_espera():
+    c = CenarioHtml(carregar(), estado_final(), [cand_final(1, 1, "STATUS_FULL_TIME", False, False)])
+    c.rodar()
+    _assert(not c.rpc and not c.enviados, f"gravou/enviou empate sem pênaltis confirmados: {c.rpc}")
+
+test("final empatada sem status de pênaltis: não grava nem envia (espera o próximo ciclo)",
+     _final_sem_penaltis_confirmados_espera)
+
+
+def _sem_final_materializada_nada_muda():
+    st = estado_final()
+    st["phases"]["final"]["ties"] = {}
+    c = CenarioHtml(carregar(), st, [cand_final(2, 0, "STATUS_FULL_TIME", True, False)])
+    c.rodar()
+    _assert(not c.rpc and not c.enviados, "sem confronto da final gravado, nada pode ser inventado")
+
+test("final não materializada: o --auto não inventa confronto", _sem_final_materializada_nada_muda)
+
+
 print(f"\n  {ok} passed, {fail} failed\n")
 if fail:
     print("✗ FLUXO DO --auto REPROVADO\n")
