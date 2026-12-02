@@ -413,6 +413,24 @@ def t_real_send_blocked_in_test():
     raise AssertionError("envio real não foi bloqueado")
 
 
+def t_kill_switch():
+    d = Path(tempfile.mkdtemp()) / "EMAIL_KILL_SWITCH"
+    d.write_text("on", encoding="utf-8")
+    orig = W.KILL_SWITCH
+    W.KILL_SWITCH = d
+    calls = []
+    W._TRANSPORT = lambda *a: calls.append(a) or 200
+    try:
+        W.send_email("x@example.invalid", "s", "h")
+    except RuntimeError as ex:
+        assert "KILL_SWITCH" in str(ex) and calls == []
+        return
+    finally:
+        W.KILL_SWITCH, W._TRANSPORT = orig, None
+    raise AssertionError("disjuntor ativo e o e-mail saiu")
+
+
+T("disjuntor EMAIL_KILL_SWITCH presente: send_email recusa antes do provedor", t_kill_switch)
 T("envio: um e-mail por endereço, apagadas fora, ledger reservado e liquidado", t_send_happy)
 T("ledger já tem registro -> ALREADY_SENT_OR_ATTEMPTED, zero envios", t_send_already)
 T("ledger ilegível -> LEDGER_UNAVAILABLE, zero envios (falha fechado)", t_send_ledger_down)

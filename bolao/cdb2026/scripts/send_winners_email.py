@@ -469,7 +469,13 @@ def real_send_allowed():
     return False, f"sem autorizacao explicita ({_ALLOW_ENV})"
 
 
+KILL_SWITCH = HERE.parent / "EMAIL_KILL_SWITCH"
+
+
 def send_email(addr, subject, html):
+    # Disjuntor do CDB (o mesmo arquivo que os outros senders do app respeitam): presente = nada sai.
+    if KILL_SWITCH.exists():
+        raise RuntimeError("CDB_EMAIL_KILL_SWITCH ativo. Nenhuma mensagem enviada.")
     if _TRANSPORT is None:
         allowed, why = real_send_allowed()
         if not allowed:
