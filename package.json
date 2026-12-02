@@ -42,6 +42,8 @@
     "test:br-round-close-preflight": "python3 bolao/br2026/scripts/test_round_close_preflight.py",
     "test:br-round-email-durable-ledger": "python3 bolao/br2026/scripts/test_round_email_durable_ledger.py",
     "test:br-historical-ledger-epoch-guard": "python3 bolao/br2026/scripts/test_historical_ledger_epoch_guard.py",
+    "test:br-round-email-guards": "python3 bolao/br2026/scripts/test_round_email_guards.py",
+    "test:br-final-email": "python3 bolao/br2026/scripts/test_final_email.py",
     "test:powerball-open-draw": "node bolao/loterias/powerball/scripts/test_open_draw_metadata.mjs",
     "test:powerball-live-participants": "node bolao/loterias/powerball/scripts/test_live_participants.mjs",
     "test:powerball-add-contribution": "python3 bolao/loterias/powerball/scripts/test_manifest_add_contribution.py",

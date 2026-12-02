@@ -1,5 +1,61 @@
 # Bolão Brasileirão 2026 — CHANGELOG
 
+## E-mail de rodada endurecido + e-mail FINAL de vencedores (sem bump de siteVersion) — 2026-12-02
+
+Auditoria independente do pipeline de e-mail no último dia da temporada. Autorizado pelo Eduardo
+(2026-12-02: "faz o necessário e já corrige tudo que precisar"). Nenhum arquivo do site mudou
+(`app.js`/`config.js`/`index.html` intocados); scoring e regras de pontuação inalterados —
+`audit_scoring.py` passa nos três apps.
+
+**`send_round_email.py`**
+- **A2 — classificação defasada:** antes de montar/enviar a rodada N, `gamesPlayed` de CADA time na
+  classificação da ESPN tem de ser igual ao número de jogos FINAIS (não adiados) desse time no
+  calendário (snapshot `data/espn-normalized.json` sobreposto pela leitura ao vivo). Divergência →
+  `STANDINGS_STALE`, zero escrita (nem job, nem ledger, nem auditoria) e a próxima execução tenta de
+  novo. Foi o que mandou a tabela da rodada anterior em 30/08.
+- **A3 — assentamento:** a janela de 5 min "após o fim" contava do INÍCIO do jogo. Agora o fim é
+  início + 2h15 (`ESTIMATED_MATCH_SPAN`; a ESPN não expõe o apito final no scoreboard).
+- **A4 — `--dry-run` gravava em produção** (criava a linha da rodada e podia recuperar lease). Agora
+  usa `DryRunOverlayRepo`: lê o ledger real, grava só em memória, recusa claim. O comentário do
+  workflow foi corrigido. `AtomicRoundLedgerRepo.list_by_prefix` passou a filtrar por prefixo (a
+  tabela agora também guarda o job do e-mail final).
+- **A9:** todo valor dinâmico do HTML é escapado. Na última rodada (20 times com 38 jogos) o rodapé
+  deixa de dizer "pontuação provisória" e avisa que o e-mail de vencedores vem em seguida.
+
+**NOVO `send_final_email.py` + `.github/workflows/br2026_final_email.yml` (só manual)** — mesmo
+layout/tom/estrutura do e-mail final da Copa 2026 (cabeçalho, pódio com cards, ranking, rodapé), em
+português. Só envia se TUDO passar; senão aborta com código de motivo e nada sai:
+temporada completa (20 times = `DATA.teams`, 38 jogos cada, nenhum jogo aberto, adiado só se
+rejogado, turno+returno exato de 380 jogos); V/E/D/GP/GC recalculados dos placares == ESPN; ordem
+ESPN coerente com pontos > vitórias > saldo > gols pró; **todos os critérios da CBF** nos empates que
+mudam pontuação (confronto direto só entre dois clubes, menos vermelhos, menos amarelos; sorteio →
+`TIEBREAK_REQUIRES_DRAW`, nunca envia — regra do bolão para esse caso ainda a definir pelo
+organizador); 2ª fonte (Sofascore, temporada 87678 conferida como 2026) idêntica em ordem, pontos e
+jogos, ou `--confirm-table-sha` do operador conferido na CBF; duas implementações independentes de
+pontuação/desempate concordando entrada a entrada; palpites válidos (mesma regra de
+`validatePicks()`); resultado oficial travado no site (se houver) igual à tabela verificada.
+
+Cartões: contados de duas formas a partir do resumo ESPN de cada jogo (eventos, com o amarelo do
+jogador expulso no mesmo jogo fora da conta; e o boxscore). **Medido em jogos reais: as duas formas
+não batem jogo a jogo** (o boxscore ora conta o amarelo anterior à expulsão, ora não; há expulsão no
+boxscore sem evento). Por isso exige-se que as duas levem à MESMA ordem; divergência →
+`CARD_COUNT_DISAGREEMENT`, resolvível só pela ordem confirmada pelo operador (sha).
+
+**Prêmios:** pote = entradas pagas × US$5; 70/20/10 entre as entradas PAGAS. **Regra de empate
+completo adotada (não havia regra escrita):** os empatados dividem igualmente a SOMA dos prêmios das
+posições que ocupam juntos (ex.: dois em 1º dividem 70%+20%; o 3º leva 10%). Diferença deliberada
+em relação à Copa (`compute_final_payouts()` dava a cada grupo só o prêmio da posição inicial e
+podia deixar parte do pote sem dono). Centavo indivisível é reportado no resumo.
+
+Modos: `--dry-run` (HTML+texto em arquivo, zero escrita/envio), `--preview-to-owner` (só o
+organizador, sem ledger), `--send` (exige `BOLAO_ALLOW_REAL_SEND`, conjunto de destinatários
+completo e o ledger durável `br2026:final-results:v1` com reserva atômica — nunca envia duas vezes;
+um e-mail por endereço). Testes: `test_round_email_guards.py` e `test_final_email.py` (fixtures
+sintéticas em `final_email_fixtures.py`, sem rede).
+
+Não propagado: Copa 2026 arquivada (sem envio); CDB2026 recebe o seu e-mail de vencedores em
+paralelo por outro engenheiro.
+
 ## v1.139 — última rodada: desempate CBF completo, tabela sem regressão, classificação final e pódio (2026-12-02)
 
 Autorizado pelo Eduardo em 2026-12-02 ("faz o necessário e já corrige tudo que precisar sem

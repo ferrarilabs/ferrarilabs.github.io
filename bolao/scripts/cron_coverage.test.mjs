@@ -370,6 +370,11 @@ const UNSCHEDULED = new Map([
   ["cdb2026_result_correction.yml",
    "E-mail de CORRECAO de uma perna ja gravada (2026-11-01). So existe por decisao humana depois de " +
    "um dado corrigido; agendar isto seria reenviar e-mail a participantes por relogio."],
+  ["br2026_final_email.yml",
+   "E-mail FINAL de vencedores do BR2026 (2026-12-02). Evento unico por temporada, disparado pelo " +
+   "organizador depois da rodada 38 e das verificacoes do dry-run. Agendar isto poria o anuncio de " +
+   "quem recebe o dinheiro do pote nas maos de um relogio; o ledger impede o segundo envio, o " +
+   "cron nem deve existir."],
   ["cdb2026_winners_email.yml",
    "E-mail FINAL de vencedores e premios do CDB2026 (2026-12-02). Acontece UMA vez, depois da final, " +
    "por decisao humana com segunda fonte informada no formulario. Agendar seria mandar premio por " +
