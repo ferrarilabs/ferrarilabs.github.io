@@ -1914,18 +1914,29 @@ function isSeasonComplete({ rows, schedule, liveMatches, now }) {
 }
 
 /**
- * Grupos de clubes empatados ATÉ nos cartões (sorteio pendente), na tabela em uso. PURA.
- * Devolve [{ positions: [n..], names: [..] }].
+ * Grupos de clubes cuja ordem ainda NÃO é definitiva, na tabela em uso. PURA.
+ *   kind "draw"  — empatados até nos cartões: sorteio pendente.
+ *   kind "cards" — separados só pelos cartões (ou cartões indisponíveis). v1.140: a contagem de
+ *                  cartões da ESPN diverge entre as próprias fontes dela (boxscore × lances ×
+ *                  details; ex.: vermelho anulado pelo VAR, vermelho de comissão técnica), então a
+ *                  ordem fica "conferindo com a CBF" — mesmo critério do e-mail final, que aborta
+ *                  com CARD_COUNT_DISAGREEMENT e só segue com a tabela da CBF confirmada.
+ * Devolve [{ positions: [n..], names: [..], kind }].
  */
 function pendingDrawGroups(rows) {
   const sorted = [...(rows || [])].sort((a, b) => a.pos - b.pos);
-  const key = r => `${r.points}|${r.wins}|${r.gd}|${r.gf}|${r.cards ? r.cards.red + "/" + r.cards.yellow : "?"}`;
+  const pending = r => r.tiebreak === "draw" || r.tiebreak === "cards" || r.tiebreak === "cards-unavailable";
+  const key = r => `${r.points}|${r.wins}|${r.gd}|${r.gf}`;
   const groups = [];
   for (let i = 0; i < sorted.length;) {
     let j = i + 1;
-    if (sorted[i].tiebreak === "draw") {
-      while (j < sorted.length && sorted[j].tiebreak === "draw" && key(sorted[j]) === key(sorted[i])) j++;
-      if (j - i > 1) groups.push({ positions: sorted.slice(i, j).map(r => r.pos), names: sorted.slice(i, j).map(r => r.name) });
+    if (pending(sorted[i])) {
+      while (j < sorted.length && pending(sorted[j]) && key(sorted[j]) === key(sorted[i])) j++;
+      if (j - i > 1) {
+        const g = sorted.slice(i, j);
+        groups.push({ positions: g.map(r => r.pos), names: g.map(r => r.name),
+                      kind: g.some(r => r.tiebreak === "draw") ? "draw" : "cards" });
+      }
     }
     i = j;
   }
@@ -3510,14 +3521,15 @@ function renderPodiumBanner(final, ranked, alloc, pendingDraws) {
   const el = $("podiumBanner");
   if (!el) return;
   if (pendingDraws && pendingDraws.length) {
+    const anyDraw = pendingDraws.some(g => g.kind === "draw");
     const lines = pendingDraws.map(g =>
-      `<div class="podium-pending-line">${esc(t("podiumPendingDrawLine")
+      `<div class="podium-pending-line">${esc(t(g.kind === "draw" ? "podiumPendingLine" : "podiumPendingCardsLine")
         .replace("{teams}", g.names.join(" × "))
         .replace("{positions}", g.positions.map(p => p + "º").join("/")))}</div>`).join("");
     el.innerHTML = `
-      <div class="podium-title">⏳ ${esc(t("podiumPendingTitle"))}</div>
+      <div class="podium-title">⏳ ${esc(t(anyDraw ? "podiumPendingTitle" : "podiumPendingCardsTitle"))}</div>
       ${lines}
-      <div class="podium-thanks">${esc(t("podiumPendingNote"))}</div>`;
+      <div class="podium-thanks">${esc(t(anyDraw ? "podiumPendingNote" : "podiumPendingCardsNote"))}</div>`;
     el.dataset.state = "pending-draw";
     el.classList.remove("hidden");
     return;

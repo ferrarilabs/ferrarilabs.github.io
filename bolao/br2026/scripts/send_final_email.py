@@ -471,6 +471,14 @@ def resolve_cbf_order(rows, finais, fetch_summary, confirm_sha=None):
                                      f"ordens diferentes — " + "; ".join(
                                          f"{n}: eventos={c['events']} boxscore={c['boxscore']}"
                                          for n, c in cartoes.items()))
+                if confirm_sha:
+                    # A contagem OFICIAL de cartões é a da CBF, e ela difere da ESPN (medido em
+                    # 2026-12-02 na tabela da CBF: Grêmio 10V/96A e Mirassol 10V/95A, contra 6-7V e
+                    # 90-97A nas contagens da ESPN). Com a tabela da CBF conferida pelo operador, a
+                    # ordem dos clubes separados SÓ pelos cartões é a que reproduz o sha confirmado,
+                    # mesmo quando as duas contagens da ESPN concordam entre si.
+                    raise FinalAbort("CARDS_CBF_CONFIRMATION",
+                                     f"posições {posicoes}: ordem decidida nos cartões — vale a da CBF")
                 grupo = ord_bx
                 reds = [cartoes[t["name"]]["boxscore"][0] for t in grupo]
                 reds_ev = [cartoes[t["name"]]["events"][0] for t in grupo]

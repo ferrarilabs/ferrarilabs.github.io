@@ -622,6 +622,26 @@ class CbfTiebreakCriteria(unittest.TestCase):
             F.resolve_cbf_order(rows, finais, self._fetch(summ), "0" * 64)
         self.assertEqual(cm.exception.code, "CARD_COUNT_DISAGREEMENT")
 
+    def test_cartoes_da_espn_concordam_mas_a_cbf_decide_pela_ordem_confirmada(self):
+        # As duas contagens da ESPN põem o Grêmio à frente (menos vermelhos), mas a contagem oficial
+        # da CBF é outra (medido 2026-12-02). Com o sha da tabela da CBF, vale a ordem da CBF.
+        rows = _tie_pair(_rows(), 16, "Mirassol", "Grêmio")
+        finais = [_g("gm1", "Grêmio", "Mirassol", 1, 1), _g("gm2", "Mirassol", "Grêmio", 2, 2)]
+        summaries = {"gm1": _summary({"Grêmio": (1, 40), "Mirassol": (3, 30)}),
+                     "gm2": _summary({"Grêmio": (0, 20), "Mirassol": (0, 25)})}
+        nomes = [t["name"] for t in rows]
+        cbf = nomes[:15] + ["Mirassol", "Grêmio"] + nomes[17:]
+        out, dec = F.resolve_cbf_order(rows, finais, self._fetch(summaries), F.table_sha(cbf))
+        self.assertEqual([t["name"] for t in out], cbf)
+        self.assertEqual(dec[0]["decidedBy"], "CONFIRMADO_PELO_OPERADOR_CBF")
+        # a ordem da ESPN também é aceita se for a confirmada
+        espn = nomes[:15] + ["Grêmio", "Mirassol"] + nomes[17:]
+        out, _ = F.resolve_cbf_order(rows, finais, self._fetch(summaries), F.table_sha(espn))
+        self.assertEqual([t["name"] for t in out], espn)
+        # sha de outra tabela inteira: recusa
+        with self.assertRaises(F.FinalAbort):
+            F.resolve_cbf_order(rows, finais, self._fetch(summaries), "0" * 64)
+
     def test_cartoes_indisponiveis_com_confirmacao_do_operador(self):
         rows = _tie_pair(_rows(), 16, "Mirassol", "Grêmio")
         finais = [_g("gm1", "Grêmio", "Mirassol", 1, 1), _g("gm2", "Mirassol", "Grêmio", 2, 2)]
@@ -735,11 +755,19 @@ class CbfTiebreakCriteria(unittest.TestCase):
                                        fetch_summary=self._fetch(summaries))
             self.assertEqual(rep["table"], resolvida)
             self.assertEqual(rep["zones"]["z4"][0], a)
-            self.assertEqual(rep["cbfTiebreaks"][0]["decidedBy"], "CARTOES_VERMELHOS")
-            with self.assertRaises(F.FinalAbort) as cm:   # sha da ordem CRUA da ESPN não serve
-                F.verify_and_compute(d["state"], espn, {}, None, "403",
-                                     F.table_sha([t["name"] for t in rows]), fetch_summary=self._fetch(summaries))
-            self.assertEqual(cm.exception.code, "CONFIRMED_TABLE_SHA_MISMATCH")
+            # Decidido só nos cartões: com a tabela da CBF conferida, vale a ordem confirmada (a
+            # contagem oficial de cartões é a da CBF, não a da ESPN).
+            self.assertEqual(rep["cbfTiebreaks"][0]["decidedBy"], "CONFIRMADO_PELO_OPERADOR_CBF")
+            crua = [t["name"] for t in rows]
+            rep2 = F.verify_and_compute(d["state"], espn, {}, None, "403", F.table_sha(crua),
+                                        fetch_summary=self._fetch(summaries))
+            self.assertEqual(rep2["table"], crua)
+            outra = list(resolvida)
+            outra[0], outra[1] = outra[1], outra[0]           # tabela diferente FORA do empate
+            with self.assertRaises(F.FinalAbort) as cm:
+                F.verify_and_compute(d["state"], espn, {}, None, "403", F.table_sha(outra),
+                                     fetch_summary=self._fetch(summaries))
+            self.assertIn(cm.exception.code, ("CARDS_CBF_CONFIRMATION", "CONFIRMED_TABLE_SHA_MISMATCH"))
         finally:
             F.verify_season_complete, F.verify_results_table = orig
 
