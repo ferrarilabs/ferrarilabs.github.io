@@ -799,3 +799,5 @@
 }
 .tb-tag.tb-draw { color: var(--gold, #f59e0b); border-color: var(--gold, #f59e0b); }
 .podium-pending-line { font-size: 13px; margin-bottom: 8px; }
+@media (max-width: 600px) { .standings-table .tb-tag { display: none; } }
+.tb-legend { color: var(--gold, #f59e0b); }

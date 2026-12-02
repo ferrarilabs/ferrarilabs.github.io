@@ -3213,7 +3213,7 @@ function renderStandingsCard() {
       : (row.tiebreak === "cards" || row.tiebreak === "cards-unavailable")
         ? `<span class="tb-tag tb-cards" title="${esc(t("tbCardsTitle"))}">${esc(t("tbCardsTag"))}</span>` : "";
     return `<tr class="${zoneClass}${isDraw ? " tb-draw-row" : ""}" data-tiebreak="${esc(row.tiebreak || "")}">
-      <td class="td-pos">${isDraw ? "?" : pos}</td>
+      <td class="td-pos">${isDraw ? "?" : tbTag ? pos + "*" : pos}</td>
       <td class="td-mov">${standingsMovementHtml(row.mv)}</td>
       <td class="td-team"><span class="td-team-name" title="${esc(row.name)}">${esc(row.name)}</span>${badge}${tbTag}</td>
       <td class="td-pts">${Math.round(row.points)}</td>
@@ -3226,6 +3226,12 @@ function renderStandingsCard() {
       <td>${gd > 0 ? "+" + gd : gd}</td>
     </tr>`;
   }).join("");
+  // Legenda dos desempates fora do comum — visível também no celular, onde a etiqueta na célula
+  // do time é cortada pela largura fixa da coluna.
+  const cardsNames = rowsSource.filter(r => r.tiebreak === "cards" || r.tiebreak === "cards-unavailable").map(r => r.name);
+  const drawNames  = rowsSource.filter(r => r.tiebreak === "draw").map(r => r.name);
+  const tbLegend = (cardsNames.length ? `<p class="footer-note tb-legend" data-tb-legend="cards">* ${esc(cardsNames.join(", "))}: ${esc(t("tbCardsTag"))}.</p>` : "")
+    + (drawNames.length ? `<p class="footer-note tb-legend" data-tb-legend="draw">? ${esc(drawNames.join(", "))}: ${esc(t("tbDrawTag"))}.</p>` : "");
   const disclaimer = live
     ? `<p class="footer-note live-standings-disclaimer">${esc(t("liveTableDisclaimer"))}</p>`
     : (inUse && inUse.source === "patched")
@@ -3242,6 +3248,7 @@ function renderStandingsCard() {
         <tbody>${rows}</tbody>
       </table>
     </div>
+    ${tbLegend}
     ${disclaimer}
     <p class="footer-note">${esc(t("standingsSource"))}</p>`;
 }
