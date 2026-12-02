@@ -18,7 +18,17 @@ corrige tudo"). Scoring e regras de pontuação inalterados.
 - **Texto quebrado no banner de sorteio:** a linha usava a chave `podiumPendingDrawLine`, que não
   existe no i18n (a chave é `podiumPendingLine`), e exibiria o nome da chave. Corrigido; um teste
   agora confere que toda chave `podiumPending*` usada no app existe no i18n.
-- Testes: `tests/test_final_standings.mjs` 35 casos (5 novos).
+- **E-mail final: a ordem nos cartões é a da CBF.** A tabela oficial da CBF publica a contagem de
+  cartões de cada clube, e ela difere da ESPN (2026-12-02: Grêmio 10V/96A e Mirassol 10V/95A na CBF,
+  contra 6-7V e 90-97A nas contagens da ESPN — a CBF poria o Mirassol à frente; o `details` do site,
+  o Grêmio). `send_final_email.py` só aceitava o sha confirmado se ele reproduzisse a ordem das
+  contagens da ESPN quando as duas concordavam — então, se a CBF discordasse, o e-mail travaria sem
+  saída (`CONFIRMED_TABLE_SHA_MISMATCH`). Agora, com `--confirm-table-sha` (tabela da CBF conferida),
+  todo empate em fronteira decidido nos cartões segue a ordem confirmada. Sem sha nada muda; sorteio
+  (`TIEBREAK_REQUIRES_DRAW`) continua não contornável. 15 cenários reais (rodada 38 hipotética, palpites
+  reais) refeitos: e-mails idênticos aos de antes da mudança.
+- Testes: `tests/test_final_standings.mjs` 35 casos (5 novos); `scripts/test_final_email.py` 68 (1
+  novo, 1 ajustado para a regra acima).
 
 ## E-mail de rodada endurecido + e-mail FINAL de vencedores (sem bump de siteVersion) — 2026-12-02
 
