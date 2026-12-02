@@ -59,22 +59,40 @@ Positivo = subiu. Negativo = caiu. Zero = permaneceu. A mesma fórmula vale para
 (`previousPosition`/`livePosition`) e para participante (`previousRank`/`rank`, no output de
 `calculateRankingMovement`).
 
-## Critérios de classificação (desempate)
+## Critérios de classificação (desempate) — cadeia CBF completa (v1.139, 2026-12-02)
 
-`calculateLiveStandings()` reordena os times a cada partida da janela usando, por padrão,
-`["points", "goalDifference"]`. Esses são exatamente os dois critérios já usados em outro lugar
-deste mesmo app (`runMonteCarlo()`'s comparador de simulação) — **não foi inventado nenhum
-critério novo**. Um terceiro critério opcional (`goalsFor`) existe na função mas não é usado pelo
-pipeline ao vivo por padrão, porque não há nenhuma implementação anterior no código que o use como
-critério de desempate real (só o `goalsFor` do array `tieBreakRules` explícito, para quem quiser
-testá-lo).
+`sortStandingsCbf()` (chamada por `calculateLiveStandings()` e por `resolveStandingsInUse()`)
+aplica a ordem oficial do regulamento: **pontos → vitórias → saldo de gols → gols pró → confronto
+direto (só entre DOIS clubes) → menos cartões vermelhos → menos cartões amarelos → sorteio**.
+Até a v1.138 o recálculo usava só pontos e saldo — na 38ª rodada isso trocava o 12º lugar
+(Palmeiras 0×0 Coritiba + Vasco 0×1 Vitória: a Vitória fica à frente por vitórias) e o campeão do
+bolão.
 
-**Limitação documentada**: o app não implementa a cadeia completa de desempate oficial da CBF
-(confronto direto, cartões, sorteio, etc.) em nenhum lugar — nem na tabela oficial (que apenas
-reflete a ordem já resolvida pela ESPN), nem aqui. Quando `points` e `goalDifference` empatam, a
-função preserva a ordem da baseline (determinística, estável) em vez de usar `Math.random()` (que
-existe em `runMonteCarlo()`, mas ali é ruído intencional de simulação, não uma regra de
-classificação, e usá-lo aqui produziria uma ordem diferente a cada render).
+- **Confronto direto**: pontos nos jogos entre os dois clubes, a partir das partidas encerradas do
+  calendário + placares ao vivo (`headToHeadFrom()`); três ou mais empatados pulam para os cartões.
+- **Cartões**: contados dos lances (`details`, "Yellow Card"/"Red Card" por `team.id`) que o
+  snapshot `espn-normalized.json` e o gateway já trazem (`cardsFromDetails()`,
+  `seasonCardsByTeam()`). Um clube só tem total conhecido se todas as suas partidas tiverem lances
+  e a contagem bater com `played`; senão `cards-unavailable` e vale a ordem do provedor. Como a
+  contagem é derivada, a linha mostra **"decidido nos cartões – conferindo"**.
+- **Sorteio**: empate até nos amarelos → `tiebreak: "draw"`, ordem do provedor, posição exibida
+  como **"a definir (sorteio)"** — nunca declarada. Se algum ordenamento possível do sorteio muda a
+  pontuação ou a posição de algum participante (`drawAffectsRanking()`, testa todas as
+  permutações), o bolão NÃO vira final: o banner do pódio fica "aguardando sorteio".
+- Cada linha carrega `tiebreak` (`null`/`h2h`/`cards`/`cards-unavailable`/`draw`).
+
+## Tabela em uso (`standingsInUse()` / `resolveStandingsInUse()`, v1.139)
+
+1. janela ao vivo → recálculo ao vivo;
+2. fora da janela, se o snapshot de classificação (publicado por PR com aprovação) não contém
+   resultados ENCERRADOS que o app já conhece (`completedMatchesMissingFromBaseline()` contra o
+   próprio snapshot), aplica-os por cima com a mesma cadeia CBF (`source: "patched"`) — a tabela e
+   o ranking não regridem para antes da rodada quando os jogos acabam;
+3. senão, o snapshot reordenado pela cadeia CBF (só muda dentro de grupos empatados).
+
+O overlay das observações ao vivo sobre o calendário (`overlayObservedOnSchedule()`) é reaplicado
+depois que o calendário carrega: numa carga de página após o fim dos jogos, a primeira observação
+chegava antes do calendário e, sem jogo ao vivo, o próximo poll só vinha em 120 s.
 
 ## Ranking dos participantes
 

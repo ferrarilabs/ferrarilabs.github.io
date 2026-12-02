@@ -1,5 +1,39 @@
 # Bolão Brasileirão 2026 — CHANGELOG
 
+## v1.139 — última rodada: desempate CBF completo, tabela sem regressão, classificação final e pódio (2026-12-02)
+
+Autorizado pelo Eduardo em 2026-12-02 ("faz o necessário e já corrige tudo que precisar sem
+autorização"), inclusive a mudança de exibição de ranking. **Valores de pontuação e desempate de
+participantes não mudaram** (`scoreEntry()`/`rankEntries()` intocados; `audit_scoring.py` limpo).
+
+- **Desempate dos clubes (Médio, decisivo na 38ª)**: o recálculo ao vivo desempatava só por pontos e
+  saldo. Com Palmeiras 0×0 Coritiba e Vasco 0×1 Vitória o app punha o Coritiba em 12º; pela CBF a
+  Vitória é 12ª por vitórias — e isso troca o líder do bolão. Agora
+  `sortStandingsCbf()` aplica a cadeia inteira: pontos, vitórias, saldo, gols pró, confronto direto
+  (dois clubes), menos vermelhos, menos amarelos, sorteio. Cartões contados dos lances da ESPN que o
+  snapshot/gateway já trazem — linha marcada "decidido nos cartões – conferindo"; empate até nos
+  cartões fica "a definir (sorteio)", nunca declarado.
+- **Tabela não regride ao fim dos jogos (Médio)**: fora da janela ao vivo o app voltava ao snapshot
+  de classificação do repositório, que chega por PR com aprovação e podia continuar com 37 jogos.
+  `resolveStandingsInUse()` aplica por cima os resultados ENCERRADOS que o app conhece e o snapshot
+  ainda não contém. Junto: o overlay das observações ao vivo é reaplicado quando o calendário
+  carrega (achado no QA: numa carga após o fim dos jogos a observação chegava antes do calendário e
+  o próximo poll era em 120 s), e um adiado observado (`post` + `completed:false`) nunca vira 0×0.
+- **Classificação final (Alto)**: sem mudança de banco. Quando os 20 clubes têm 38 jogos na tabela
+  em uso e não resta partida agendada/ao vivo não adiada (`isSeasonComplete()`), o Ranking vira
+  "Classificação final do Bolão"/"Pontuação final", a tabela vira "Classificação final do
+  Brasileirão 2026" e aparece o banner de pódio (campeão, vice, 3º com pontos e prêmio) — mesmo
+  componente/tokens do `#podiumBanner` da Copa (golden master; `.podium-points` é
+  TOURNAMENT_SPECIFIC). Sorteio CBF pendente que muda o bolão segura o pódio em "aguardando
+  sorteio". Antes do fim, tudo continua projeção.
+- **Premiação**: regra de empate total definida e exibida em Regras — os empatados dividem
+  igualmente a soma dos prêmios das posições que ocupam juntos. Entradas não pagas ficam fora da
+  premiação (listadas no fim, marcadas "não paga"); hoje as 11 estão pagas, sem mudança visível.
+- Testes: `bolao/br2026/tests/test_final_standings.mjs` (30 casos, fixtures congeladas da 37ª
+  rodada; registrado em `verify.mjs`, `gate_registry.json` e `test:node`).
+- Propagação: CDB2026 não tem tabela de pontos corridos nem pódio de pontos corridos; Copa arquivada
+  já tem o pódio — nada a propagar (registrado aqui).
+
 ## Jogos congelados no snapshot (sem bump de siteVersion) — 2026-11-05
 
 24 jogos de 18 a 30/10 ficaram parados no snapshot, porque a janela de 2 dias do sync não volta a
