@@ -94,9 +94,15 @@ class LacoDeEntrega(unittest.TestCase):
         os.environ["BOLAO_TEST_RUN"] = "1"
         self._orig = S.fetch_standings
         S.fetch_standings = lambda: TABELA
+        # Portao de completude da classificacao (A2, 2026-12-02) isolado aqui: este arquivo testa OUTRA
+        # regra e as tabelas sinteticas nao tem `played`. O portao tem testes proprios em
+        # test_round_email_guards.py.
+        self._orig_guard = S.check_standings_complete
+        S.check_standings_complete = lambda standings, live: (True, [])
 
     def tearDown(self):
         S.fetch_standings = self._orig
+        S.check_standings_complete = self._orig_guard
         S._TRANSPORT = None
 
     # ── o caso feliz ───────────────────────────────────────────────────────────────────────

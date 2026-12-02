@@ -112,6 +112,10 @@ class Harness:
         setattr(S, _ESCRITOR, lambda st: (self.saved_states.append(json.loads(json.dumps(st, default=str))), 200)[1])
         S.fetch_scoreboard_window = lambda a, b: dict(self.games)
         S.fetch_standings = lambda: list(STANDINGS)
+        # Portao de completude da classificacao (A2, 2026-12-02) isolado aqui: este arquivo testa OUTRA
+        # regra e as tabelas sinteticas nao tem `played`. O portao tem testes proprios em
+        # test_round_email_guards.py.
+        S.check_standings_complete = lambda standings, live: (True, [])
         S.time.sleep = lambda *_: None
         # Fronteira do ledger atômico (F8): sem isto `AtomicRoundLedgerRepo` tentaria RPC de
         # verdade. Um dublê fiel, não um mock que sempre diz "disponível" -- ver
@@ -234,7 +238,7 @@ class RecipientCompleteness(unittest.TestCase):
         self._orig = {k: getattr(S, k) for k in
                       ["sb_fetch", *_escritores, "fetch_scoreboard_window", "fetch_standings",
                        "_TRANSPORT", "_ROUND_RPC_CALLER", "notification_states_from_atomic",
-                       "EARLIEST_DURABLE_LEDGER_ROUND", "datetime"]}
+                       "EARLIEST_DURABLE_LEDGER_ROUND", "datetime", "check_standings_complete"]}
         self._sleep = S.time.sleep
 
     def tearDown(self):
@@ -297,6 +301,12 @@ class RecipientCompleteness(unittest.TestCase):
         self._dry_run(h)
         self.assertEqual(h.saved_states, [],
                          "DRY-RUN nao pode gravar no Supabase")
+        # A4 (2026-12-02): o teste acima so olhava a auditoria. O dry-run criava a linha da
+        # rodada no ledger de producao (upsert) sem que nada aqui percebesse.
+        escritas = [n for n, _ in h.round_notif_store.rpc_calls
+                    if n in ("upsert_bolao_notif_round_job", "claim_bolao_notif_round_job")]
+        self.assertEqual(escritas, [], "DRY-RUN nao pode gravar no ledger de rodada")
+        self.assertEqual(h.round_notif_store.rows, {}, "DRY-RUN nao pode criar linha de rodada")
 
     def test_nenhum_endereco_de_email_nos_eventos_operacionais(self):
         h = Harness([_entry("e1", "segredo@privado.invalid"), _entry("e2", "b@example.invalid")])

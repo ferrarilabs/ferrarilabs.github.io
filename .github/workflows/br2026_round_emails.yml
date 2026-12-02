@@ -39,7 +39,11 @@ jobs:
       # (leitura, sem escrita): rodadas 22/23 permanecem SENT/attempt_count=1/11 aceitos, rodada 21
       # continua sem nenhuma linha em nenhuma fonte, nenhuma linha nova inesperada apareceu.
       #
-      # DESARMAR = trocar --auto por --dry-run e remover/alterar o valor de BOLAO_ALLOW_REAL_SEND.
+      # DESARMAR (2026-12-02): o jeito imediato e reversivel e `gh workflow disable` neste workflow.
+      # Em codigo, trocar --auto por --dry-run E remover BOLAO_ALLOW_REAL_SEND. Ate 2026-12-02 o
+      # --dry-run NAO era inerte: criava a linha da rodada no ledger de producao (upsert) e podia
+      # recuperar lease no banco. Desde entao ele le o ledger real e grava so numa camada em memoria
+      # (DryRunOverlayRepo) -- zero escrita de job, ledger ou auditoria (test_round_email_guards.py).
       - name: Reconciliar rodadas (envio real de rodada completa)
         working-directory: bolao/br2026/scripts
         env:

@@ -176,12 +176,18 @@ def entrega(ledger, rd, entries, transporte, dry_run=False, tabela=None):
     obs = todas_terminais(rd)
     state = {"entries": entries, "deletedIds": []}
     orig = S.fetch_standings
+    orig_guard = S.check_standings_complete
     S.fetch_standings = lambda: (tabela or TABELA)
+    # Portao de completude da classificacao (A2, 2026-12-02) isolado aqui: este arquivo testa OUTRA
+    # regra e as tabelas sinteticas nao tem `played`. O portao tem testes proprios em
+    # test_round_email_guards.py.
+    S.check_standings_complete = lambda standings, live: (True, [])
     S._TRANSPORT = transporte
     try:
         return S._process_round(cand, {"rounds": [rd]}, obs, state, ledger, dry_run)
     finally:
         S.fetch_standings = orig
+        S.check_standings_complete = orig_guard
         S._TRANSPORT = None
 
 
