@@ -34,7 +34,7 @@ pontuação divergirem em qualquer entrada; a auditoria estática falhar; o rate
 pote. Modos: `--dry-run` (sem gravação nem envio), `--preview-to-owner` (só o organizador) e
 `--send` (todos; exige `BOLAO_ALLOW_REAL_SEND` e ledger legível sem nenhum registro deste e-mail —
 aqui o ledger falha FECHADO). Workflow só `workflow_dispatch`. Testes:
-`test_winners_email.py` (44, um por ramo de recusa).
+`test_winners_email.py` (45, um por ramo de recusa).
 
 **E-mail automático da final (`send_result_email.py --auto`).** Deixou de anexar pódio e prêmios:
 aquele bloco saía de uma leitura da ESPN, com nomes sem escape, a regra de empate errada acima e
