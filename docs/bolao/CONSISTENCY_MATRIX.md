@@ -2636,6 +2636,6 @@ português, por decisão do CDB2026 de 2026-08-01).
 | e-mail de prêmio | anexado ao e-mail automático do M104 | e-mail próprio, `workflow_dispatch`, verificação em duas fontes + pontuação dupla + ledger que falha fechado; o e-mail automático da final NÃO leva mais prêmio | — |
 
 **Não propagado à Copa.** A regra de empate da Copa tem o defeito acima, mas o torneio está
-encerrado, pago e arquivado, e nenhum empate ocorreu no pódio real; corrigir agora mudaria um
-resultado histórico sem benefício. Fica registrado.
+encerrado, pago e arquivado; corrigir agora poderia mudar um resultado histórico já pago (não
+verificado nesta mudança se houve empate no pódio real). Fica registrado.
 
