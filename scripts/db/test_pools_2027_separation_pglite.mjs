@@ -273,5 +273,76 @@ await test("nada de 2026 mudou depois de todo o exercício", async () => {
   }
 });
 
+// ── ESCRITAS REAIS DO CDB2026 PASSAM INTOCADAS PELAS GUARDAS NOVAS (pergunta do coordenador) ──
+//
+// Os caminhos de dia de jogo do cdb2026 — `cdb_apply_operator_mutation` (create-tie, save-leg,
+// lock-tie, clear-leg, set-payment), que grava public.bolao_state e, via cdb_mirror_phase,
+// bolao.ties/matches/match_results e bolao.entry_payment_confirmation; e o salvamento de palpite
+// do participante (`cdb_mirror_entry_picks`), que grava bolao.predictions — rodam DUAS vezes sobre
+// o mesmo fixture: com as seis guardas LIGADAS e com elas DESLIGADAS. O resultado tem de ser
+// idêntico linha a linha, e nenhuma guarda pode recusar nada.
+await test("A/B: save-leg/lock-tie/clear-leg/create-tie/set-payment/palpite do cdb2026 — guardas ligadas == desligadas", async () => {
+  const E = "6f1c1d1e-0000-4000-8000-000000000001";
+  await db.exec(`
+    insert into bolao.competitions (slug, name, kind) values ('copa-do-brasil-teste','CDB','knockout') on conflict do nothing;
+    insert into bolao.competition_editions (competition_id, season_label, season_start_year)
+      select competition_id, '2026', 2026 from bolao.competitions where slug = 'copa-do-brasil-teste'
+      on conflict do nothing;
+    insert into bolao.pools (competition_edition_id, slug, name)
+      select ce.competition_edition_id, 'cdb2026', 'CDB 2026' from bolao.competition_editions ce
+        join bolao.competitions c using (competition_id) where c.slug = 'copa-do-brasil-teste' and ce.season_start_year = 2026
+      on conflict do nothing;
+    insert into bolao.competition_edition_phases (competition_edition_id, slug, ordinal)
+      select competition_edition_id, 'final', 9 from bolao.pools where slug = 'cdb2026';
+    insert into bolao.participants (display_name) values ('P26');
+    insert into bolao.pool_entries (pool_id, participant_id, entry_label, expected_fee_amount, expected_fee_currency, legacy_entry_id, display_label, submitted_at)
+      select (select pool_id from bolao.pools where slug='cdb2026'), participant_id, 'main', 5, 'USD', '${E}', 'P26', now()
+        from bolao.participants where display_name = 'P26';
+    update public.bolao_state set state = '{"entries":[{"id":"${E}","entryName":"P26"}],"paid":{},"deletedIds":[],
+      "phases":{"final":{"ties":{}}},"espnSync":{"activePhaseId":"final"}}' where id = 'cdb2026';`);
+  const cenario = `
+    select public.cdb_apply_operator_mutation('create-tie', '{"phaseId":"final","tieId":"final-1","teamA":"819","teamB":"6086"}', 'op', 'c1');
+    select public.cdb_apply_operator_mutation('save-leg', '{"phaseId":"final","tieId":"final-1","leg":"first","goalsHome":1,"goalsAway":0}', 'op', 'c2');
+    select public.cdb_apply_operator_mutation('save-leg', '{"phaseId":"final","tieId":"final-1","leg":"second","goalsHome":2,"goalsAway":2}', 'op', 'c3');
+    select public.cdb_apply_operator_mutation('lock-tie', '{"phaseId":"final","tieId":"final-1","qualifiedTeamId":"A"}', 'op', 'c4');
+    select public.cdb_apply_operator_mutation('set-payment', '{"entryId":"${E}","value":true}', 'op', 'c5');
+    select bolao.cdb_mirror_entry_picks((select pool_entry_id from bolao.pool_entries where legacy_entry_id = '${E}'),
+      '{"matches":{"final-1":{"first":{"goalsHome":1,"goalsAway":0},"second":{"goalsHome":1,"goalsAway":1}}},"qualified":{"final-1":"A"}}', now());
+    select public.cdb_apply_operator_mutation('clear-leg', '{"phaseId":"final","tieId":"final-1","leg":"second"}', 'op', 'c6');
+    update public.bolao_state set updated_at = updated_at where id = 'cdb2026';`;
+  const foto = async () => JSON.stringify({
+    ties: await q(`select ti.slug, ti.team_a, ti.team_b, ti.qualified_side, ti.locked_by from bolao.ties ti
+                     join bolao.competition_edition_phases ph using (competition_edition_phase_id)
+                     join bolao.pools pl on pl.competition_edition_id = ph.competition_edition_id and pl.slug = 'cdb2026' order by 1`),
+    legs: await q(`select ti.slug, m.leg, m.home_team, m.away_team, m.status::text, mr.goals_home, mr.goals_away
+                     from bolao.matches m join bolao.ties ti using (tie_id) left join bolao.match_results mr using (match_id)
+                    where ti.slug = 'final-1' order by 1, 2`),
+    preds: await q(`select coalesce(ti.slug, t2.slug) s, m.leg, p.predicted_goals_home, p.predicted_goals_away, p.predicted_qualified_side
+                      from bolao.predictions p left join bolao.matches m using (match_id) left join bolao.ties ti on ti.tie_id = m.tie_id
+                      left join bolao.ties t2 on t2.tie_id = p.tie_id
+                      join bolao.pool_entries pe using (pool_entry_id) where pe.legacy_entry_id = '${E}' order by 1, 2 nulls last`),
+    paid: await q(`select source_entry_key::text, entry_disposition from bolao.entry_payment_confirmation c
+                     join bolao.pools pl using (pool_id) where pl.slug = 'cdb2026'`),
+    doc: (await one(`select (state - 'auditLog') s, jsonb_array_length(state->'auditLog') n from public.bolao_state where id = 'cdb2026'`)),
+  });
+  const GUARDAS = [["bolao.predictions", "predictions_pool_scope_guard"],
+    ["bolao.entry_payment_confirmation", "entry_payment_confirmation_pool_scope_guard"],
+    ["bolao.ties", "ties_slug_isolation_guard"], ["bolao.pool_entries", "pool_entries_pool_immutable_guard"],
+    ["public.bolao_state", "bolao_state_pool2027_fence"], ["bolao.pool_entry_access", "pool_entry_access_scope_guard"]];
+  const roda = async () => { await db.exec("begin"); try { await db.exec(cenario); return await foto(); } finally { await db.exec("rollback"); } };
+  const ligadas = await roda();
+  for (const [t, g] of GUARDAS) await db.exec(`alter table ${t} disable trigger ${g}`);
+  let desligadas;
+  try { desligadas = await roda(); } finally { for (const [t, g] of GUARDAS) await db.exec(`alter table ${t} enable trigger ${g}`); }
+  const L = JSON.parse(ligadas);
+  // clear-leg (último passo) retira o classificado, como no app; por isso não se exige qualified_side.
+  assert(L.ties.length === 1 && L.legs.length === 2 && L.preds.length === 3 && L.paid.length === 1
+      && L.legs[0].goals_home === 1 && L.legs[1].goals_home === null,
+    `o cenário não exercitou as tabelas: ${ligadas.slice(0, 300)}`);
+  assert(ligadas === desligadas, `resultado difere com as guardas:\n ligadas   ${ligadas}\n desligadas ${desligadas}`);
+  assert((await q(`select tgname from pg_trigger where tgname = any($1) and tgenabled = 'O'`, [GUARDAS.map((g) => g[1])])).length === 6,
+    "alguma guarda ficou desligada");
+});
+
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

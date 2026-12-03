@@ -5,6 +5,10 @@ ser separado"). Plano de origem: `docs/bolao/2027_PLAN.md` §4 e o `docs/DATABAS
 app. A integração Supabase–GitHub aplica as migrações no merge em `main`, antes do deploy de
 funções; por isso todas são reaplicáveis (gate `migration-idempotency` e teste executado).
 
+**Janela de merge:** decisão do coordenador — NÃO antes da final do CDB2026 (2026-12-06); alvo
+2026-12-07, depois do e-mail de vencedores, porque as guardas são gatilhos em tabelas do caminho
+de escrita vivo do cdb2026.
+
 ## O que foi aplicado (5 migrações)
 
 | Migração | O que faz |
@@ -49,7 +53,11 @@ houver dado real de 2027.
   teto de literais 2026, ids 2026 nas pastas dos apps 2027, guardas presentes);
 - `scripts/db/test_pools_2027_separation_pglite.mjs` (local, executa a cadeia de DDL real num
   PostgreSQL 16 efêmero — PGlite — e exercita cada guarda, a ativação simulada, reaplicação e a
-  imutabilidade de br2026/cdb2026/main). Instruções no cabeçalho. Último resultado: 15/15.
+  imutabilidade de br2026/cdb2026/main). Inclui um teste A/B: as escritas reais de dia de jogo do
+  cdb2026 (`cdb_apply_operator_mutation` create-tie/save-leg/lock-tie/clear-leg/set-payment, que
+  grava `bolao_state`, `ties`, `matches`, `match_results`, `entry_payment_confirmation`; e o
+  palpite via `cdb_mirror_entry_picks`, que grava `predictions`) rodam com as seis guardas ligadas
+  e desligadas e produzem linhas idênticas. Instruções no cabeçalho. Último resultado: 16/16.
 - guardas "não publicado" dos apps: `copafem2027`, `lib2027`, `cdb2027` (todos estreitados igual: migração
   pode nomear o pool; `submit_entry` não pode aceitá-lo) e `br2027` (allowlist sem `br2027` ⇔
   `database.enabled:false`).
