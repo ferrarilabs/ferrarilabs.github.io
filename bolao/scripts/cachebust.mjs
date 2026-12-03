@@ -98,6 +98,15 @@ const APP_SHARED_FILES = {
   copa2026: [],
   br2026: ["../shared/js/where_to_watch.js"],
   cdb2026: ["../shared/js/where_to_watch.js"],
+  // Copa do Mundo Feminina - 2027 — NÃO PUBLICADO e fora de `APPS` de propósito (o default e o
+  // sync_version.yml continuam cobrindo só os três apps no ar). Só é exercido por
+  // `cachebust.mjs write --app=copafem2027`. O componente de bracket compartilhado entra aqui,
+  // não em SHARED_FILES, porque nenhum dos três apps no ar o carrega (mesma regra de admissão).
+  copafem2027: [
+    "../shared/bracket/bracket.css",
+    "../shared/bracket/bracket_core.js",
+    "../shared/bracket/bracket_view.js",
+  ],
 };
 
 // Lista de COMPATIBILIDADE, não a lista real de qualquer app específico. Continua sendo

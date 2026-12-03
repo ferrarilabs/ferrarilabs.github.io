@@ -281,6 +281,13 @@ const CHECKS = [
   { id: "scoring-cdb", group: "scoring", cmd: ["python3", "bolao/cdb2026/scripts/audit_scoring.py"], why: "CDB2026 scoring self-test" },
   { id: "scoring-br2027", group: "scoring", cmd: ["python3", "bolao/br2027/scripts/audit_scoring.py"], why: "BR2027 (esboco nao publicado) scoring self-test, incluindo config.js == transcricao" },
   { id: "integrity-cdb", group: "scoring", cmd: ["python3", "bolao/cdb2026/scripts/audit_integrity.py"], why: "CDB2026 integrity" },
+  // Copa do Mundo Feminina - 2027 (bolao/copafem2027) — app NÃO publicado; regras propostas iguais
+  // a Copa 2026, pendentes de aprovacao. Mesmo assim o motor e auditado desde o primeiro commit:
+  // dois motores independentes (Python aqui, JS em copafem-scoring-parity) contra UM fixture.
+  { id: "scoring-copafem", group: "scoring", cmd: ["python3", "bolao/copafem2027/scripts/audit_scoring.py"],
+    why: "copafem2027 scoring self-test: constantes = proposta (Copa 2026), topologia FIFA M49-M64, fixture compartilhado com o core JS" },
+  { id: "copafem-scoring-parity", group: "scoring", cmd: ["node", "bolao/copafem2027/scripts/test_scoring_parity.mjs"],
+    why: "o caminho JS (bracket_core + config/data reais) reproduz o MESMO fixture que o audit_scoring.py — licao de julho/2026: dois motores que discordam em silencio" },
 
   // ── application invariants ───────────────────────────────────────────────────
   { id: "test-isolation", group: "app", cmd: ["node", "bolao/scripts/audit_test_isolation.mjs"], why: "tests do not touch production origins" },
@@ -322,6 +329,12 @@ const CHECKS = [
     why: "#428 (2026-09-10): depois que materialize-derived-phase grava a semifinal com ids REAIS (nao mais sf-1/sf-2), predictedPodium() parava de achar o palpite de campeao/vice de qualquer participante -- silenciosamente, inclusive no bonus real de scoreEntry(). Prova tambem que o palpite mostrado em \"Ver palpites\" sobrevive a um resultado real que discorda dele (Eduardo: \"mesmo que incorreto, time nao avancou\")" },
   { id: "cdb-legacy-derived-pick-continuity", group: "browser", cmd: ["node", "bolao/cdb2026/scripts/test_legacy_derived_pick_continuity.mjs"],
     why: "#428 (2026-09-10, achado contra dado real de producao -- 0 de 12 entradas mostravam a semifinal): as 12 entradas reais palpitaram a semifinal ANTES da materializacao, sob o id de SLOT da topologia (sf-1/sf-2), nunca sob o id real do confronto -- o unico caminho que existiu de verdade neste torneio. Sem legacyDerivedTieIds()/pickByTieId(), renderPickDisplay/scoreEntry/explainScore procuravam so pelo id novo e nao achavam nada: \"Ver palpites\" ficava sem a semifinal e scoreEntry() teria pontuado ZERO nos jogos e no bonus de classificacao quando o resultado saisse, silenciosamente" },
+  { id: "bracket-core", group: "app", cmd: ["node", "bolao/shared/bracket/test_bracket_core.mjs"],
+    why: "componente de bracket compartilhado (bolao/shared/bracket): propagacao, invalidacao em cascata, palpite adormecido, pontuacao/desempate/rateio identicos a Copa 2026" },
+  { id: "copafem-unpublished-guard", group: "security", cmd: ["node", "bolao/copafem2027/scripts/test_unpublished_guard.mjs"],
+    why: "copafem2027 e previa: noindex, CSP connect-src 'self', sem cliente de banco/e-mail, nada linka para ele, nenhum workflow/supabase o menciona — publicar exige um PR deliberado" },
+  { id: "copafem-bracket-browser", group: "browser", cmd: ["node", "bolao/copafem2027/scripts/test_bracket_browser.mjs"],
+    why: "o bracket da Copa Feminina no navegador REAL, desktop e mobile: propagacao, palpites apagados/destacados, revisao de adversaria, teclado/ARIA, salvar local, zero requisicao externa" },
   { id: "cdb-bracket-propagation", group: "app", cmd: ["node", "bolao/cdb2026/scripts/test_bracket_propagation.mjs"],
     why: "a semifinal reage ao palpite das quartas SEM salvar; e nao inventa vaga sem o mapeamento oficial da CBF" },
   { id: "cdb-schedule-reconciler", group: "app", cmd: ["python3", "bolao/cdb2026/scripts/test_schedule_reconciler.py"],
