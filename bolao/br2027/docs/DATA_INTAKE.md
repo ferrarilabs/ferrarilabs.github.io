@@ -63,7 +63,21 @@ Datas aceitas: 27/01/2027 a 01/12/2027 (1ª e 38ª rodadas do calendário oficia
 18/11 e 24/11 estão dentro). Tabela parcial (só algumas rodadas) é aceita com aviso; rodada pela
 metade não.
 
-## 3. Fonte ESPN (somente leitura)
+## 3. Fonte CBF direta (página salva)
+
+`--source cbf-html PAGINA.html` lê a página da tabela da CBF **salva à mão** (Ctrl+S). As páginas de
+tabela da CBF são Next.js: os dados vêm no JSON dos blocos `self.__next_f.push`, e os jogos, quando
+a página os traz, numa lista `"data":[{"id_jogo", "num_jogo", "rodada", "mandante":{"nome"},
+"visitante":{"nome"}, "local":"Estádio - Cidade - UF", "data":" DD/MM/AAAA", "hora":"HH:MM"}]` —
+formato **real** visto na página da Copa do Brasil 2026 em 03/12/2026 (a da Série A 2026, depois da
+última rodada, só trazia a classificação). `--source cbf-json` aceita essa mesma lista em JSON.
+Nomes da CBF que diferem do app ("Atlético Mineiro", "Santos FC", "Vasco da Gama Saf", "Coritiba
+SAF") já vêm mapeados; `hora` vazia = horário a definir. **DESCONHECIDO:** se a página da Série A
+2027 vai trazer a tabela inteira ou só a rodada atual — por isso o contrato da §2 continua sendo o
+caminho garantido. Sem blocos `__next_f` ou sem lista de jogos = código 3 ("publicado mas formato
+mudou").
+
+## 4. Fonte ESPN (somente leitura)
 
 - `--source espn-file A.json [B.json ...]`: payloads salvos de
   `https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard?dates=AAAAMMDD`.
@@ -77,7 +91,7 @@ metade não.
   da ESPN para os promovidos (ex.: "Vila Nova FC") → `--alias "Vila Nova FC=Vila Nova"`. O
   importador recusa e mostra a sugestão em vez de adivinhar.
 
-## 4. O que o importador grava
+## 5. O que o importador grava
 
 `data/espn-normalized.json`, no MESMO formato do snapshot que o app já lê (`schemaVersion 1`,
 `matches[]` com `state: "pre"`, `homeTeam`/`awayTeam`, `venue`/`city`), mais `round` e `timeTbd`
@@ -91,14 +105,15 @@ dry-run não escreve nada; rodar de novo com a mesma fonte não muda nenhum byte
 Códigos de saída: `0` ok · `2` fonte inválida · `3` formato não reconhecido ("publicado mas
 formato mudou") · `4` recusado por proteção. Em `2`/`3`/`4` nada é gravado.
 
-## 5. Runbook — quando a CBF publicar
+## 6. Runbook — quando a CBF publicar
 
 O vigia local do organizador (fora do repo) avisa por e-mail quando a página da CBF ganha a
 competição 2027 ou a ESPN passa a ter jogos de `bra.1` em 2027.
 
 1. Worktree própria a partir de `origin/main` (nunca a árvore principal).
 2. Obter a tabela:
-   - CBF: salvar o PDF/página e transcrever para o contrato da §2 (fora do repo enquanto rascunho);
+   - CBF: salvar a página e tentar `--source cbf-html`; se não trouxer a tabela inteira, transcrever
+     o PDF "Tabela Detalhada" para o contrato da §2 (fora do repo enquanto rascunho);
    - ou ESPN: `--source espn-live` (ou salvar os payloads e usar `espn-file`).
 3. Conferir sem gravar (padrão):
    `python3 bolao/br2027/scripts/import_official.py fixtures --source official tabela.json`

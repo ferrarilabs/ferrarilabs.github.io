@@ -150,6 +150,31 @@ def _():
     assert any(m["homeTeam"] == "Athletico Paranaense" for m in snap["matches"])  # alias padrão do BR2026
 
 
+@caso("CBF (página salva, formato real `id_jogo` nos blocos __next_f): nomes da CBF mapeados, horário vazio = a definir")
+def _():
+    root = app_copy()
+    rc, out = run(root, "--source", "cbf-html", str(FIX / "cbf_page_r1.html"), "--apply")
+    assert rc == 0, out
+    snap = json.loads((root / "data/espn-normalized.json").read_text(encoding="utf-8"))
+    assert len(snap["matches"]) == 10 and snap["provider"] == "cbf"
+    m = next(x for x in snap["matches"] if x["id"] == "cbf-2027-002")
+    assert m["awayTeam"] == "Atlético-MG" and m["date"] == "2027-01-27T22:00Z" and m["venue"] == "OBA" and m["city"] == "Goiânia", m
+    assert next(x for x in snap["matches"] if x["id"] == "cbf-2027-010")["timeTbd"] is True
+    rc, out = run(root, "--source", "cbf-html", str(FIX / "cbf_page_r1.html"), "--apply")
+    assert rc == 0 and "sem mudança" in out, out
+
+
+@caso("CBF publicada sem lista de jogos -> código 3 (publicado mas formato mudou), nada gravado")
+def _():
+    root = app_copy()
+    before = tree_hash(root)
+    rc, out = run(root, "--source", "cbf-html", str(FIX / "cbf_page_no_games.html"), "--apply")
+    assert rc == 3 and "sem lista de jogos" in out, out
+    rc, out = run(root, "--source", "cbf-html", str(FIX / "official_r1_r2.json"))
+    assert rc == 3 and "__next_f" in out, out
+    assert tree_hash(root) == before
+
+
 def recusa(nome, mutate, esperado, code=2):
     @caso(f"recusa: {nome}")
     def _():

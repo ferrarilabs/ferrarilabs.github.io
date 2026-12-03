@@ -10,12 +10,13 @@ o app continua lendo o mesmo `data/espn-normalized.json`, hoje vazio).
 
 - **Contrato de dados** `docs/DATA_INTAKE.md`: tabela (`br2027.fixtures.v1`), estádios, prazo e os
   20 clubes; sorteio e ida e volta não existem no BR (documentado).
-- **Importador** `scripts/import_official.py fixtures --source official|espn-file|espn-live`:
+- **Importador** `scripts/import_official.py fixtures --source official|cbf-html|cbf-json|espn-file|espn-live`
+  (`cbf-html` lê a página da CBF salva, no formato real `id_jogo` dos blocos `__next_f`):
   valida (clube existe em `data.js`, sem duplicata, rodada completa, jogo único — R1, data dentro
   da temporada 27/01–01/12/2027, horário com fuso, só jogos não iniciados), `--dry-run` padrão sem
   escrita (R11), `--apply` idempotente, diff impresso, e o `cutoffIso` só ANTECIPA (R3). Leitura da
   ESPN educada (uma consulta por dia, pausa, recuo). Sem e-mail, sem banco, sem workflow.
-- **Gate** `tests/test_import_official.py` (22 casos; amostras sintéticas no formato real da ESPN e
+- **Gate** `tests/test_import_official.py` (24 casos; amostras sintéticas no formato real da ESPN e
   no contrato, mais fontes malformadas), registrado em `verify.mjs` (`br2027-import-official`),
   `npm test` e `gate_registry.json` (só acréscimos).
 - Comentários de "onde preencher" em `js/data.js` e `js/config.js` apontam para o runbook.

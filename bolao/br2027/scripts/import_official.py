@@ -22,6 +22,7 @@ O que faz (e o que NÃO faz):
 
 Uso:
   python3 bolao/br2027/scripts/import_official.py fixtures --source official ARQUIVO.json
+  python3 bolao/br2027/scripts/import_official.py fixtures --source cbf-html PAGINA_SALVA.html   (ou cbf-json)
   python3 bolao/br2027/scripts/import_official.py fixtures --source espn-file P1.json [P2.json ...]
   python3 bolao/br2027/scripts/import_official.py fixtures --source espn-live [--dates 20270127,...]
   ... [--apply] [--alias "Nome ESPN=Nome do bolão"] [--app-root DIR]
@@ -61,6 +62,11 @@ BRT = timezone(timedelta(hours=-3))
 # Mesmo alias do BR2026 (bolao/br2026/scripts/sync_espn.py, produção 2026-07-14). Copiado, não
 # importado: os apps não compartilham código mutável.
 DEFAULT_ALIASES = {"Athletico-PR": "Athletico Paranaense"}
+# Nomes da própria CBF (classificação embutida na página serie-a/2026, lida em 2026-12-03) que
+# diferem de js/data.js. Nome novo da CBF para um promovido -> `--alias`, nunca adivinhação.
+CBF_ALIASES = {"Atlético Mineiro": "Atlético-MG", "Coritiba SAF": "Coritiba", "Santos FC": "Santos",
+               "Vasco da Gama Saf": "Vasco da Gama", "Vasco da Gama SAF": "Vasco da Gama"}
+CBF_TABLE_URL = "https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/2027"
 
 ESPN_SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard"
 # A ESPN devolve 403 para UA de navegador falsificado e para UA "custom"; aceita o do curl
@@ -188,6 +194,55 @@ def canonical_from_espn(payloads: list) -> tuple[list[dict], dict]:
                 "espnState": state,
             })
     return out, {"provider": "espn", "sourceUrl": ESPN_SCOREBOARD, "retrievedAt": None}
+
+
+def cbf_games_from_html(text: str) -> list:
+    """Página da tabela da CBF salva (Next.js): os jogos vêm embutidos no JSON dos blocos
+    `self.__next_f.push`, como listas `"data":[{"id_jogo": ...}]` — formato REAL visto na página da
+    Copa do Brasil 2026 em 2026-12-03 (a da Série A 2026, depois da última rodada, só trazia a
+    classificação). Sem esses blocos ou sem lista de jogos = formato mudou (código 3)."""
+    parts = re.findall(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', text)
+    if not parts:
+        raise IntakeError(EXIT_FORMAT, ["página da CBF sem os blocos `__next_f` (o site mudou de tecnologia?)"])
+    flight = "".join(json.loads(x) for x in parts)
+    games, dec = [], json.JSONDecoder()
+    for m in re.finditer(r'"data":\[\{"id_jogo"', flight):
+        try:
+            arr, _ = dec.raw_decode(flight, m.start() + len('"data":'))
+        except ValueError as exc:
+            raise IntakeError(EXIT_FORMAT, [f"lista de jogos da CBF ilegível: {exc}"])
+        games += arr
+    if not games:
+        raise IntakeError(EXIT_FORMAT, ["página da CBF sem lista de jogos (`id_jogo`) — publicado mas formato mudou, "
+                                        "ou a página ainda não traz a tabela"])
+    return games
+
+
+def canonical_from_cbf(games: list) -> tuple[list[dict], dict]:
+    out = []
+    for i, g in enumerate(games):
+        if not isinstance(g, dict) or not isinstance(g.get("mandante"), dict) or not isinstance(g.get("visitante"), dict):
+            raise IntakeError(EXIT_FORMAT, [f"jogo CBF #{i + 1} sem mandante/visitante (formato mudou?)"])
+        d = str(g.get("data") or "").strip()
+        h = str(g.get("hora") or "").strip()
+        md = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", d)
+        if d and not md:
+            raise IntakeError(EXIT_FORMAT, [f"jogo CBF {g.get('num_jogo')}: data {d!r} fora do formato DD/MM/AAAA"])
+        date_iso = f"{md.group(3)}-{md.group(2)}-{md.group(1)}" if md else None
+        kickoff = f"{date_iso}T{h}:00-03:00" if date_iso and re.fullmatch(r"\d{2}:\d{2}", h) and h != "00:00" else None
+        local = [x.strip() for x in str(g.get("local") or "").split(" - ")]
+        try:
+            rnd = int(g.get("rodada")) if g.get("rodada") not in (None, "") else None
+            num = int(g.get("num_jogo")) if g.get("num_jogo") not in (None, "") else None
+        except (TypeError, ValueError):
+            raise IntakeError(EXIT_FORMAT, [f"jogo CBF #{i + 1}: rodada/num_jogo não numéricos"])
+        out.append({
+            "idx": i, "round": rnd, "matchNumber": num, "kickoff": kickoff, "date": date_iso,
+            "home": g["mandante"].get("nome"), "away": g["visitante"].get("nome"),
+            "venue": local[0] if local and local[0] else None, "city": local[1] if len(local) > 1 else None,
+            "shape": "single", "legs": None, "espnId": None, "homeId": None, "awayId": None,
+        })
+    return out, {"provider": "cbf", "sourceUrl": CBF_TABLE_URL, "retrievedAt": None}
 
 
 # ─── validação ───────────────────────────────────────────────────────────────────────────────
@@ -374,7 +429,7 @@ def espn_live_payloads(dates: list[str] | None, *, delay_s: float = 1.0, max_req
 def run(argv=None, *, out=sys.stdout) -> int:
     ap = argparse.ArgumentParser(prog="import_official.py", description=__doc__.split("\n")[1])
     ap.add_argument("dataset", choices=["fixtures"], help="BR2027 só tem a tabela (fixtures + estádios)")
-    ap.add_argument("--source", required=True, choices=["official", "espn-file", "espn-live"])
+    ap.add_argument("--source", required=True, choices=["official", "cbf-html", "cbf-json", "espn-file", "espn-live"])
     ap.add_argument("inputs", nargs="*", help="arquivo(s) da fonte (official: 1; espn-file: 1+)")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", default=True, help="padrão: só mostra o diff")
@@ -404,6 +459,21 @@ def run(argv=None, *, out=sys.stdout) -> int:
             except (OSError, ValueError) as exc:
                 raise IntakeError(EXIT_FORMAT, [f"não consegui ler JSON de {a.inputs[0]}: {exc}"])
             rows, meta = canonical_from_official(doc)
+        elif a.source in ("cbf-html", "cbf-json"):
+            if len(a.inputs) != 1:
+                raise IntakeError(EXIT_INVALID, [f"--source {a.source} recebe exatamente 1 arquivo salvo"])
+            try:
+                raw = Path(a.inputs[0]).read_text(encoding="utf-8")
+                games = cbf_games_from_html(raw) if a.source == "cbf-html" else json.loads(raw)
+            except (OSError, ValueError) as exc:
+                raise IntakeError(EXIT_FORMAT, [f"não consegui ler {a.inputs[0]}: {exc}"])
+            if isinstance(games, dict):
+                games = games.get("data") or games.get("jogos")
+            if not isinstance(games, list):
+                raise IntakeError(EXIT_FORMAT, ["JSON da CBF não é lista de jogos (`id_jogo`) — formato mudou?"])
+            aliases = {**CBF_ALIASES, **aliases}
+            rows, meta = canonical_from_cbf(games)
+            meta["retrievedAt"] = datetime.fromtimestamp(Path(a.inputs[0]).stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         else:
             if a.source == "espn-file":
                 if not a.inputs:
