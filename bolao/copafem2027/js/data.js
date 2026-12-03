@@ -12,7 +12,14 @@
  *      `a`/`b` position where `pairingTbc: true`, set `timeBRT`, then delete `pairingTbc`.
  *   3. `knockoutMatches`: fill `timeBRT` (kickoff times are published after the draw).
  *   4. After the group stage (8 Jul 2027): the admin sets the 16 qualifiers (1A..2H) — or fill
- *      `officialSeeds` here — and that seeds the bracket for everyone.
+ *      `officialSeeds` here — and that seeds the bracket for everyone (and opens stage 2).
+ *   5. Kickoff of the opening match (`groupMatches` A-1, 24 Jun 2027, Maracanã) and of M49 are
+ *      DESCONHECIDO until FIFA publishes the times: then set config.js `stages.groupCutoffIso` /
+ *      `stages.knockoutCutoffIso` (1h before each kickoff, the copa2026 pattern).
+ *
+ * The pool is COMPLETE (Eduardo, 2026-12-03): every match in `groupMatches` gets a score pick
+ * (stage 1, before the opening match) and `knockoutMatches` is the bracket (stage 2). Group-match
+ * ids ("A-1".."H-6") are the pick keys — never renumber them once entries exist.
  *
  * Sources (accessed 2026-12-02):
  *   - FIFA, "Women's World Cup 2027 Brazil: Maracanã match schedule unveiled" (2026-08-20)
@@ -199,6 +206,7 @@ window.BOLAO_DATA = {
     { id: "63", round: "3P", a: "Loser Match 61", b: "Loser Match 62", date: "2027-07-24", venue: "SAO", timeBRT: "" },
     { id: "64", round: "F", a: "Winner Match 61", b: "Winner Match 62", date: "2027-07-25", venue: "RIO", timeBRT: "16:00" },
   ],
+  openingMatch: "A-1",
   finalMatch: "64",
   thirdPlaceMatch: "63",
 

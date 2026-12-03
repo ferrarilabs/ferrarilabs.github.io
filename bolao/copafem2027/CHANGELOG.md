@@ -1,5 +1,98 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.2.0-preview — bolão COMPLETO: fase de grupos + mata-mata em bracket (2026-12-03)
+
+Decisões do Eduardo (2026-12-03): "mesmas regras de 2026 ... para todas competições" e
+"competições completas em 2027" — a Copa Feminina cobre **fase de grupos + mata-mata**; US$ 5 por
+entrada, uma entrada e uma taxa para as duas fases; 70/20/10 **só entre entradas pagas**; empate
+no prêmio = soma das posições ocupadas; mesmo grupo de WhatsApp e mesmos meios de pagamento.
+
+**Continua prévia local e inerte** (noindex, CSP `connect-src 'self'`, sem banco, sem e-mail, sem
+link de nenhum app no ar; `test_unpublished_guard.mjs` verde).
+
+### Como funciona
+
+| Fase | O quê | Abre | Fecha (PROVISÓRIO — horários FIFA DESCONHECIDOS) |
+|---|---|---|---|
+| 1ª — grupos | placar dos 48 jogos (A-1..H-6); inscrição + taxa; gera o código do comprovante | já | antes da abertura (A-1, Maracanã, 24/06/2027) — `stages.groupCutoffIso` |
+| 2ª — mata-mata | bracket M49–M64 com o componente compartilhado | quando as 16 classificadas OFICIAIS forem lançadas (fim dos grupos, 08/07) | antes do M49 (10/07/2027) — `stages.knockoutCutoffIso` |
+
+Na 2ª fase o participante digita o **código do comprovante** e completa a MESMA entrada
+(padrão "editar por código" da Copa 2026, janela das oitavas): os palpites de grupos ficam
+travados, o bracket é gravado na entrada e o código não muda.
+
+### Regras (decididas) e o que NÃO tem precedente em 2026
+
+- Mata-mata: idêntico à Copa 2026 (10 / 5 / 1, bônus 25/15/10/5, regra `slot`). Marcador
+  "PENDENTE DE APROVAÇÃO" removido de config, regras e audit.
+- Empate no prêmio: `payoutTieRule: "sumPositions"` (decidido). Prêmio só entre pagos (regra do
+  CDB2026, que é como o Eduardo descreveu os 2027).
+- **SEM PRECEDENTE — fase de grupos:** a Copa 2026 não teve palpites de grupos. Análogo mais
+  próximo: a MESMA fórmula `matchPoints()` da Copa 2026 com "quem avança" lido como "resultado"
+  (vitória/empate/derrota): placar exato 10 OU 1 por time com gols exatos, MAIS 5 pelo resultado
+  (máximo 15 por jogo, igual ao mata-mata). Em `config.groupScoring` + `rules.groupCombine:
+  "copa2026"`; `audit_scoring.py` trava `result == scoring.advance`. A alternativa seria a regra
+  "exclusiva" do CDB2026 (10 OU 5 OU 1); está implementada no core (`combine: "exclusive"`) e não é
+  usada aqui.
+- **SEM PRECEDENTE DIRETO — desempate:** "placares exatos" soma grupos + mata-mata; acertos de pódio
+  só do bracket (como 2026).
+- **Precedente Copa 2026, sinalizado — entrada nova na janela do mata-mata:** permitida
+  (`stages.lateKnockoutEntries: true`), mesma taxa, 0 ponto na fase de grupos. `false` fecha as
+  inscrições na abertura.
+- **PENDENTE (não inventado):** regra do bolão se a FIFA decidir uma posição de grupo por sorteio.
+  Hoje não afeta pontuação — nenhum palpite é sobre classificação de grupo e o bracket usa as
+  classificadas oficiais —, mas fica listado em "Itens a confirmar".
+
+### Bracket: classificadas oficiais (escolhido) × semeado pelos palpites de grupos (descartado)
+
+Escolha: **`seedMode: "official"`** — o bracket abre depois dos grupos com as 16 reais.
+
+- Mantém a pontuação do mata-mata IDÊNTICA à de 2026: todo mundo parte das mesmas 16 seleções, e a
+  regra `slot` (time real herda a posição) continua justa.
+- O modo `groupPicks` (bracket montado antes da Copa a partir dos palpites de grupo) exigiria
+  trocar a regra para `team` (só pontua se a seleção certa avançar) — o que muda a pontuação de
+  2026 — ou aceitar que alguém que errou as classificadas pontue "por posição". Também
+  multiplica o peso dos grupos: um erro no grupo derruba o bracket inteiro duas vezes.
+- Custo aceito: janela curta (08/07 → 10/07) para preencher o bracket. Mitigação: código do
+  comprovante, simulador e aviso na 1ª fase.
+- O seletor manual "1º/2º de cada grupo" da v0.1 saiu do app (num bolão completo seria um terceiro
+  palpite sobre a mesma fase). `seedsFromGroupPicks` continua no core para outros apps.
+
+### UI
+
+- Etapas no topo ("1ª fase aberta / 2ª fase abre depois dos grupos"), 48 jogos em cartões por
+  grupo (posição do sorteio "A2" até o sorteio de 11/12/2026), progresso x/48, simuladores por fase.
+- Cartão "Completar minha entrada (código do comprovante)" na 2ª fase; botão de salvar muda de
+  rótulo por fase; fases encerradas travam tudo.
+- Ranking: total = grupos + mata-mata + bônus, com a divisão na linha, selo "não pago" e detalhe
+  com os 48 palpites (pontos por jogo) + bracket somente leitura. Pódio só entre pagos.
+- Comprovante: tabela dos 48 jogos + bracket (ou "abre depois da fase de grupos").
+- Admin local: resultados dos 48 jogos de grupos, classificadas, resultados do mata-mata, e
+  **"Fase simulada"** (só na prévia) para testar as duas janelas sem esperar as datas.
+
+### Componente compartilhado — API (só acréscimos, retrocompatível)
+
+- NOVO `bolao/shared/bracket/fixture_core.js` (`window.BolaoFixtures`): `parseScore`, `outcome`,
+  `validateScorePick`, `pendingFixtures`, `scoreFixture`, `scoreFixtures`, `combine`, `rankTotals`.
+  `combine: "copa2026"` (padrão) = `matchPoints()` da Copa 2026; `"exclusive"` = `matchPoints()`
+  do CDB2026. `bracket_core.js`, `bracket_view.js` e `bracket.css` **não mudaram**.
+- `test_bracket_core.mjs`: +5 testes (fixtures, as duas combinações, soma, `combine`,
+  `rankTotals` = `rankEntries`). README §5.
+- `bolao/scripts/cachebust.mjs`: `fixture_core.js` acrescentado a `APP_SHARED_FILES.copafem2027`
+  (append-only; nenhum app no ar afetado).
+
+### Gates
+
+- `audit_scoring.py`: 12 checks (eram 8) — constantes = Copa 2026 + análogo de grupos,
+  `sumPositions`/`official`/`groupCombine`, calendário de grupos (8 turnos, abertura A-1 no
+  Maracanã), janelas das fases, tabela de pontos de grupo, pool perfeito 48×15 + 16×15 + 55,
+  empate `sumPositions`, fixture compartilhado.
+- `scoring_fixtures.json`: 48 resultados de grupo; 7 entradas (inclui empate total, entrada tardia
+  e entrada NÃO paga no topo do ranking); prêmios só entre pagos com empate `sumPositions`.
+- `test_scoring_parity.mjs`: 14 testes; `test_bracket_browser.mjs`: 26 (desktop + mobile, as duas
+  fases, código do comprovante, entrada tardia, fase encerrada); `test_unpublished_guard.mjs`:
+  também varre `fixture_core.js` por API de rede.
+
 ## v0.1.0-preview — prévia NÃO PUBLICADA com bracket de mata-mata (2026-12-02)
 
 Pedido do Eduardo: "já vai preparando o próximo (Copa Feminina)... Vamos tentar fazer estilo
