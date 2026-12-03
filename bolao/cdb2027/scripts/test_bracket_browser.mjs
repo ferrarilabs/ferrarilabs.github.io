@@ -24,7 +24,7 @@ import { startStaticServer } from "../../scripts/static_server.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..", "..", "..");
-const PORT = 8327;   // único: ver bolao/scripts/test_harness_ports_unique.mjs
+const PORT = 8337;   // único: ver bolao/scripts/test_harness_ports_unique.mjs
 const URL_APP = `http://127.0.0.1:${PORT}/bolao/cdb2027/`;
 const SHOTS = process.env.CDB2027_SHOTS_DIR || "";
 
