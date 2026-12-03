@@ -2,7 +2,7 @@
  * Copa do Brasil - 2027 — bolão app (PRÉVIA NÃO PUBLICADA, INERTE).
  *
  * Shell, seções, ranking, pódio e comprovante seguem o golden master (bolao/copa2026) pelo mesmo
- * caminho do copafem2027. Regras e motor: js/engine.js (transcrição do CDB2026). Palpites do
+ * caminho do app da Copa Feminina 2027. Regras e motor: js/engine.js (transcrição do CDB2026). Palpites do
  * mata-mata em CHAVE (bolao/shared/bracket/, modo "winner") — a chave decide quem avança e
  * propaga; os placares de cada perna ficam no painel de placares logo abaixo, porque um confronto
  * da Copa do Brasil pode ter uma ou duas pernas (o componente guarda um placar só por jogo).
