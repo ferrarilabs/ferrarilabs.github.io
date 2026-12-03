@@ -98,6 +98,9 @@ const APP_SHARED_FILES = {
   copa2026: [],
   br2026: ["../shared/js/where_to_watch.js"],
   cdb2026: ["../shared/js/where_to_watch.js"],
+  // br2027 (não publicado) carrega o mesmo where_to_watch.js; sem esta linha a tag dele não
+  // mudaria quando o arquivo compartilhado mudasse (achado da auditoria de separação, 2026-12-03).
+  br2027: ["../shared/js/where_to_watch.js"],
   // Copa do Mundo Feminina - 2027 — NÃO PUBLICADO e fora de `APPS` de propósito (o default e o
   // sync_version.yml continuam cobrindo só os três apps no ar). Só é exercido por
   // `cachebust.mjs write --app=copafem2027`. O componente de bracket compartilhado entra aqui,

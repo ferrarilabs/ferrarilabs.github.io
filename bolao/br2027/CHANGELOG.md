@@ -1,5 +1,15 @@
 # Bolão Brasileirão - 2027 — CHANGELOG
 
+## v0.3 — separação dos bolões (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "tudo deve ser separado". Dois achados da auditoria de separação:
+- a cópia do e-mail de nova entrada para o admin passa a ter o nome do bolão no assunto
+  ("Nova entrada (Brasileirão - 2027) — …"), para não confundir com BR2026/CDB2026 quando houver
+  vários bolões abertos;
+- `cachebust.mjs` `APP_SHARED_FILES` ganha `br2027` (carrega `../shared/js/where_to_watch.js`); sem
+  isso a tag `?v=` do br2027 não mudaria com o arquivo compartilhado. br2027 continua fora de `APPS`.
+Continua não publicado e inerte (EmailJS desligado).
+
 ## v0.2 — sorteio da CBF segue a classificação oficial (2026-12-03)
 
 Decisão do Eduardo (2026-12-03): "sorteio da cbf segue a classificação oficial da cbf". Quando o
