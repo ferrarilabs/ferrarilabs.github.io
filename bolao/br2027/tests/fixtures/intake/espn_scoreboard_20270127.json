@@ -1,0 +1,360 @@
+{
+ "leagues": [
+  {
+   "id": "630",
+   "slug": "bra.1",
+   "season": {
+    "year": 2027
+   },
+   "calendar": [
+    "2027-01-27T08:00Z",
+    "2027-01-28T08:00Z"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "401900001",
+   "date": "2027-01-27T22:00Z",
+   "name": "Vitória at Athletico Paranaense",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "401900001",
+     "date": "2027-01-27T22:00Z",
+     "venue": {
+      "fullName": "Ligga Arena",
+      "address": {
+       "city": "Curitiba",
+       "country": "Brazil"
+      }
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0'",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Wed, January 27th at 7:00 PM EST",
+       "shortDetail": "1/27 - 7:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "id": "9000",
+       "homeAway": "home",
+       "team": {
+        "id": "9000",
+        "displayName": "Athletico-PR",
+        "abbreviation": "ATH"
+       },
+       "score": "0"
+      },
+      {
+       "id": "9001",
+       "homeAway": "away",
+       "team": {
+        "id": "9001",
+        "displayName": "Vitória",
+        "abbreviation": "VIT"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401900002",
+   "date": "2027-01-27T22:00Z",
+   "name": "Atlético-MG at Vila Nova",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "401900002",
+     "date": "2027-01-27T22:00Z",
+     "venue": {
+      "fullName": "OBA",
+      "address": {
+       "city": "Goiânia",
+       "country": "Brazil"
+      }
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0'",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Wed, January 27th at 7:00 PM EST",
+       "shortDetail": "1/27 - 7:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "id": "9002",
+       "homeAway": "home",
+       "team": {
+        "id": "9002",
+        "displayName": "Vila Nova FC",
+        "abbreviation": "VIL"
+       },
+       "score": "0"
+      },
+      {
+       "id": "9003",
+       "homeAway": "away",
+       "team": {
+        "id": "9003",
+        "displayName": "Atlético-MG",
+        "abbreviation": "ATL"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401900003",
+   "date": "2027-01-27T22:30Z",
+   "name": "Vasco da Gama at Bahia",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "401900003",
+     "date": "2027-01-27T22:30Z",
+     "venue": {
+      "fullName": "Arena Fonte Nova",
+      "address": {
+       "city": "Salvador",
+       "country": "Brazil"
+      }
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0'",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Wed, January 27th at 7:00 PM EST",
+       "shortDetail": "1/27 - 7:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "id": "9004",
+       "homeAway": "home",
+       "team": {
+        "id": "9004",
+        "displayName": "Bahia",
+        "abbreviation": "BAH"
+       },
+       "score": "0"
+      },
+      {
+       "id": "9005",
+       "homeAway": "away",
+       "team": {
+        "id": "9005",
+        "displayName": "Vasco da Gama",
+        "abbreviation": "VAS"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401900004",
+   "date": "2027-01-27T23:00Z",
+   "name": "Corinthians at São Paulo",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "401900004",
+     "date": "2027-01-27T23:00Z",
+     "venue": {
+      "fullName": "MorumBIS",
+      "address": {
+       "city": "São Paulo",
+       "country": "Brazil"
+      }
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0'",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Wed, January 27th at 7:00 PM EST",
+       "shortDetail": "1/27 - 7:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "id": "9006",
+       "homeAway": "home",
+       "team": {
+        "id": "9006",
+        "displayName": "São Paulo",
+        "abbreviation": "SÃO"
+       },
+       "score": "0"
+      },
+      {
+       "id": "9007",
+       "homeAway": "away",
+       "team": {
+        "id": "9007",
+        "displayName": "Corinthians",
+        "abbreviation": "COR"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401900005",
+   "date": "2027-01-28T00:30Z",
+   "name": "Santos at Coritiba",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "401900005",
+     "date": "2027-01-28T00:30Z",
+     "venue": {
+      "fullName": "Couto Pereira",
+      "address": {
+       "city": "Curitiba",
+       "country": "Brazil"
+      }
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0'",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Wed, January 27th at 7:00 PM EST",
+       "shortDetail": "1/27 - 7:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "id": "9008",
+       "homeAway": "home",
+       "team": {
+        "id": "9008",
+        "displayName": "Coritiba",
+        "abbreviation": "COR"
+       },
+       "score": "0"
+      },
+      {
+       "id": "9009",
+       "homeAway": "away",
+       "team": {
+        "id": "9009",
+        "displayName": "Santos",
+        "abbreviation": "SAN"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401900006",
+   "date": "2027-01-28T00:30Z",
+   "name": "Cruzeiro at Red Bull Bragantino",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "401900006",
+     "date": "2027-01-28T00:30Z",
+     "venue": {
+      "fullName": "Nabi Abi Chedid",
+      "address": {
+       "city": "Bragança Paulista",
+       "country": "Brazil"
+      }
+     },
+     "status": {
+      "clock": 0.0,
+      "displayClock": "0'",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Wed, January 27th at 7:00 PM EST",
+       "shortDetail": "1/27 - 7:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "id": "9010",
+       "homeAway": "home",
+       "team": {
+        "id": "9010",
+        "displayName": "Red Bull Bragantino",
+        "abbreviation": "RED"
+       },
+       "score": "0"
+      },
+      {
+       "id": "9011",
+       "homeAway": "away",
+       "team": {
+        "id": "9011",
+        "displayName": "Cruzeiro",
+        "abbreviation": "CRU"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "_note": "AMOSTRA SINTÉTICA no formato real do scoreboard da ESPN (site.api.espn.com .../bra.1/scoreboard?dates=20270127); confrontos INVENTADOS."
+}

@@ -5,6 +5,9 @@
  * Everything below that depends on the draw is a PLACEHOLDER and is marked as such.
  *
  * HOW TO FILL AFTER THE DRAW (11 Dec 2026)
+ *   AUTOMATED: `node bolao/copafem2027/scripts/import_official.mjs --source official <fifa.json>`
+ *   (or --source espn-file/espn-live) validates and writes steps 1-5 below — contract and runbook in
+ *   bolao/copafem2027/docs/DATA_INTAKE.md. The manual steps stay valid as a fallback.
  *   1. `groups`: replace each null with the team drawn into that position (A1..H4). Brazil is
  *      fixed at A1 by FIFA. Play-off winners are unknown until Feb/Mar 2027 — keep their
  *      placeholder string (e.g. "Play-off 1") until then.

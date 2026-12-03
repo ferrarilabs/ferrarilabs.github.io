@@ -1,0 +1,813 @@
+/* Copa do Mundo Feminina - 2027 — copied VERBATIM from the golden master bolao/copa2026/css/styles.css
+ * (2026-12-02, origin/main f2c3ac0b), then an app-specific block at the END of the file.
+ * Bracket styles live in bolao/shared/bracket/bracket.css. */
+/* ============================================================
+   Bolão do Ferrari — v4.0-clean
+   Dark/green theme
+   ============================================================ */
+
+/* Reset, tokens, body base, buttons, topbar, brand, whatsapp-btn,
+   bolao-switcher, lang-links, nav, main, card, h1-h3 base rules moved to
+   bolao/shared/css/{tokens,reset,shell,navigation,forms}.css (phase 2 of
+   the platform visual-framework migration) — Copa's own styles.css now
+   only carries Copa-specific rules and overrides. See
+   docs/bolao/CANONICAL_VISUAL_COMPONENT_CATALOG.md for the full inventory. */
+
+/* ── Hero ── */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 16px;
+  align-items: start;
+  position: relative;
+}
+.hero-toggle {
+  position: absolute;
+  top: 0; right: 0;
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  line-height: 1;
+  opacity: 0.6;
+  transition: opacity .15s;
+}
+.hero-toggle:hover { opacity: 1; }
+#heroBody {
+  display: contents;
+  transition: none;
+}
+.hero.collapsed #heroBody { display: none; }
+.hero.collapsed #heroLive { display: none !important; }
+.hero.collapsed { grid-template-columns: 1fr; padding: 10px 16px; }
+.hero-live-grid {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hero-live-card {
+  background: var(--bg3);
+  border: 1px solid #ff6b6b;
+  border-radius: 14px;
+  padding: 14px 12px;
+  min-width: 260px;
+  flex: 1;
+}
+.hero-live-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.hero-live-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+.hero-live-points {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border2);
+}
+.hero-live-points p.muted { margin: 0; text-align: center; }
+.goal-scorers {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+}
+.goal-scorer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.goal-scorer-col.right { align-items: flex-end; }
+.goal-scorer-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+  max-width: 100%;
+}
+.goal-scorer-col.right .goal-scorer-row { flex-direction: row-reverse; }
+.goal-scorer-name {
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.goal-scorer-minute { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+
+/* NOT WIRED INTO PRODUCTION YET — see extractMatchPlays/livePlaysHtml in
+   app.js. Fixed height caps the box at ~3 visible rows regardless of how
+   many plays exist — older ones scroll inside their own box instead of
+   growing the card. */
+.live-plays {
+  margin-top: 8px;
+  padding: 2px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  max-height: 100px;
+  overflow-y: auto;
+}
+.live-plays-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+}
+.live-plays-row:last-child { border-bottom: none; }
+.live-plays-minute {
+  flex-shrink: 0;
+  min-width: 26px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.live-plays-icon, .live-plays-flag { flex-shrink: 0; }
+.live-plays-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-weight: 600;
+}
+.hero-live-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.hero-live-flag {
+  font-size: 30px;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+}
+.hero-live-team-name {
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+}
+.hero-live-score {
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--text);
+  min-width: 28px;
+  text-align: center;
+}
+.hero-live-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 0 4px;
+}
+.hero-live-badge {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: #ff6b6b;
+  background: #4a0e0e;
+  padding: 4px 10px;
+  border-radius: 999px;
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+.hero-live-clock {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  border-bottom: 2px solid #ff6b6b;
+  padding-bottom: 1px;
+}
+.hero-live-wrap {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.next-match-live-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.next-match-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.next-match-info { flex: 1; min-width: 160px; }
+.next-match-teams {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 4px 0 2px;
+}
+.next-match-countdown { flex-shrink: 0; }
+.next-match-timer { grid-template-columns: repeat(3, 1fr); }
+.next-match-timer.four { grid-template-columns: repeat(4, 1fr); }
+.hero-next-label {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--green);
+  margin-bottom: 6px;
+}
+.hero-next-teams {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.hero-next-time {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.hero-next-venue {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.hero-next-live {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ff6b6b;
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+.eyebrow {
+  color: var(--green);
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  margin-bottom: 4px;
+}
+/* Hero card ("Bolão Copa 2026" intro text, America250 badge, countdown
+   box) — Eduardo asked to hide the intro text and badge, then pointed out
+   the now-empty outer card shell was still showing as a hollow box, so the
+   whole card is hidden. */
+#heroCard {
+  display: none;
+}
+.warning {
+  background: #fff4cc;
+  color: #392d00;
+  border: 1px solid #e8c65b;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-top: 10px;
+}
+.count-card {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+.count-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.count-grid div {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 10px 6px;
+  text-align: center;
+  min-width: 52px;
+}
+.count-grid b {
+  display: block;
+  color: var(--green);
+  font-size: 26px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.5px;
+  min-width: 2ch;
+  margin: 0 auto;
+}
+.count-grid span { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+#cutoffLabel { display: block; margin-top: 10px; font-size: 11px; color: var(--muted); }
+
+/* ── Sections ── */
+.page { display: none; }
+.page.active { display: block; }
+.section-head { margin-bottom: 14px; }
+.section-head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pot-box { text-align: right; flex-shrink: 0; }
+.pot-box span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.pot-box strong { display: block; font-size: 26px; font-weight: 800; color: var(--green); line-height: 1.1; }
+
+.audit-report-link {
+  /* ALVO DE TOQUE GARANTIDO (2026-08-11).
+     Era `inline-block` com altura derivada só da métrica da fonte (12.5px + padding). Em 414px o
+     gate de acessibilidade reprovava este alvo como <24px de forma INTERMITENTE: passava numa
+     execução e falhava na seguinte, porque a altura dependia de a webfont já ter carregado no
+     instante da medição. Um alvo de toque que depende de timing de fonte é pequeno de verdade
+     parte do tempo — o intermitente era o sintoma, não o defeito.
+     `min-height` + flex tira a altura das mãos da fonte. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-decoration: none;
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 6px 12px;
+  margin-bottom: 14px;
+}
+.audit-report-link:hover, .audit-report-link:focus-visible { color: var(--text); border-color: var(--green); }
+
+/* ── Podium banner (final bolão result) — shown once M103+M104 are locked, see
+   finalPodiumPayouts()/renderPodiumBanner() in app.js ── */
+#podiumBanner {
+  background: linear-gradient(135deg, #1a1400, var(--bg3));
+  border: 1px solid var(--gold, #f5b400);
+  border-radius: 16px;
+  padding: 20px 18px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+#podiumBanner.hidden { display: none; }
+.podium-title { font-size: 18px; font-weight: 900; margin-bottom: 16px; }
+.podium-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.podium-card {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 14px 10px;
+}
+.podium-medal { font-size: 30px; line-height: 1; margin-bottom: 6px; }
+.podium-place {
+  font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--muted); margin-bottom: 4px;
+}
+.podium-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.podium-amount { font-size: 22px; font-weight: 900; color: var(--green); }
+.podium-tied-note { font-size: 10px; color: var(--muted); margin-top: 4px; }
+.podium-thanks { font-size: 13px; color: var(--muted); }
+@media (max-width: 500px) {
+  .podium-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Form ──
+   .form-grid / label / input / select base rules moved to
+   bolao/shared/css/forms.css (phase 2 migration). Mesmo padrão de
+   label/input do BR2026/CDB2026 (2 dos 3 apps já usavam este formato
+   antes desta migração) — ver DESIGN_SYSTEM.md "Input". */
+
+.payment-box { margin-top: 10px; }
+
+/* ── Simulator ── */
+.simulator { border-left: 3px solid var(--green); }
+.button-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* ── Progress ── */
+.progress { display: flex; align-items: center; gap: 12px; }
+.progress strong { font-size: 14px; white-space: nowrap; }
+.bar { flex: 1; height: 9px; background: var(--bg3); border-radius: 999px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: var(--green); transition: width .3s; }
+
+/* ── Bracket ── */
+.bracket {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+/* .match-card / .match-head / .match-badge / .phase / .match-meta /
+   .pill / .teams / .team / .vs base rules moved to
+   bolao/shared/css/components.css (phase 2 migration). */
+.score-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.score-inputs label span { display: block; font-size: 12px; min-height: 1.3em; color: var(--text); font-weight: 700; }
+.score-inputs input { text-align: center; font-size: 20px; font-weight: 900; }
+.auto-note { margin-top: 7px; color: var(--muted); font-size: 12px; min-height: 1.2em; }
+
+/* ── Sticky submit ──
+   Was `position: sticky` with `pointer-events: none` on the container (clicks pass through to
+   whatever's underneath, only the button itself is clickable) -- that makes the button
+   clickable, but does nothing about VISUAL overlap: a sticky-positioned box still occupies
+   screen space on top of normal-flow siblings scrolled underneath it. Confirmed via an
+   automated cross-app audit (2026-08, propagating the CDB2026 Fase 2.2 fix): this exact
+   pattern visually covered form content (headings, labels, selects) at several viewport/scroll
+   combinations, same defect class CDB2026 had. Fixed the same way: normal document flow, no
+   floating position at all -- structurally impossible to overlap a sibling.
+   Base .sticky-submit rules moved to bolao/shared/css/forms.css. */
+
+/* ── Receipt box ── */
+.receipt-ready { border-color: var(--green); }
+.receipt-code {
+  font-family: ui-monospace, "Cascadia Code", monospace;
+  color: #9fffc0;
+  font-size: 13px;
+  letter-spacing: .03em;
+  margin: 8px 0;
+}
+.receipt-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+/* ── Ranking / Participants ──
+   .rank-row / .rank-pos / .rank-arrow / .points / .muted base rules
+   moved to bolao/shared/css/components.css (phase 2 migration). */
+
+/* ── Edit-by-code mode ── */
+/* ── Match-end notification banner ── */
+.match-end-banner {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  background: linear-gradient(135deg, #14532d, #166534);
+  color: #fff;
+  padding: 12px 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+.match-end-banner-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 860px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+}
+.match-end-banner-icon { font-size: 1.6rem; flex-shrink: 0; }
+.match-end-banner-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.match-end-banner-text strong { font-size: 15px; }
+.match-end-banner-text small { opacity: .8; font-size: 12px; }
+.match-end-banner-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.banner-btn-primary {
+  background: #fff;
+  color: #14532d;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.banner-btn-primary:hover { background: #dcfce7; }
+.banner-btn-secondary {
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.4);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.banner-btn-secondary:hover { background: rgba(255,255,255,.25); }
+.banner-btn-dismiss {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,.7);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 6px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.banner-btn-dismiss:hover { color: #fff; }
+
+.edit-mode-banner {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #fff9c4;
+  border-left: 4px solid #f9a825;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5d4037;
+}
+.match-card.r32-locked {
+  opacity: 0.55;
+  position: relative;
+}
+.match-card.r32-locked::after {
+  content: "🔒 R32";
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: .04em;
+}
+input[readonly] {
+  background: var(--bg);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.picks-detail { overflow-x: auto; margin-bottom: 10px; }
+.picks-detail table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.picks-detail th, .picks-detail td { border-bottom: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+.picks-detail th { color: var(--muted); font-weight: 700; }
+.pick-pts { color: var(--muted); }
+.pick-pts.pos { color: var(--green); }
+.live-pick-team { display: block; font-size: 11px; color: var(--green); white-space: nowrap; }
+.picks-podium { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; font-weight: 700; }
+.picks-podium span { opacity: 0.9; }
+.teams-changed-chip { background: #7a4f00; color: #ffd166; font-size: 11px; font-weight: 700; }
+.rank-arrow-n { font-size: 0.8em; font-weight: 700; margin-left: 1px; vertical-align: middle; }
+
+/* ── Payment ── */
+.pay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pay-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+}
+.pay-icon { font-size: 36px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pay-method-icon { width: 40px; height: 40px; object-fit: contain; display: block; }
+.pay-card a { color: var(--green); font-size: 13px; }
+
+/* ── Games ──
+   .game-card / .game-top / .game-meta / .status-chip / @keyframes
+   live-pulse / .game-teams / .game-team / .game-score base rules moved
+   to bolao/shared/css/components.css (phase 2 migration). Badge/status
+   treatment shared with .game-status (BR2026/CDB2026) and
+   .paid-badge/.unpaid-badge (BR2026/CDB2026) — ver DESIGN_SYSTEM.md
+   "Badge / Status indicator". Class names kept per-app (renaming JS
+   cost > benefit); convergence is visual only, now enforced via the
+   shared stylesheet instead of copy-pasted values. */
+
+/* ── Rules / Admin / Misc ──
+   .rules-table / .rules-list / .footer-note / .admin-entry /
+   .admin-toolbar / .hidden base rules moved to
+   bolao/shared/css/{components,admin,reset}.css (phase 2 migration). */
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+/* Copa-specific responsive rules only — shared topbar/brand/nav/
+   rank-row/form-grid/game-teams/prob-bar/sticky-submit responsive
+   rules moved to bolao/shared/css/responsive.css (phase 2 migration).
+   Kept here: .hero/.bracket/.pay-grid/.count-grid/.next-match-* which
+   don't exist in the canonical shared component set (Copa-only
+   markup). */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .bracket { grid-template-columns: 1fr; }
+  .pay-grid { grid-template-columns: 1fr; }
+  .count-grid { grid-template-columns: repeat(4, 1fr); }
+  .receipt-actions button { flex: 1 0 auto; }
+}
+
+@media (max-width: 500px) {
+  .count-grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* "Próximo jogo" card: stack instead of squeezing the countdown next to
+     long team names, and keep its 3/4-cell timer from inheriting the
+     2-column .count-grid override meant for the 4-cell entry countdown. */
+  .next-match-row { flex-direction: column; align-items: stretch; }
+  .next-match-info { min-width: 0; }
+  .next-match-countdown { width: 100%; }
+  .next-match-timer { grid-template-columns: repeat(3, 1fr); }
+  .next-match-timer.four { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Accessibility: focus-visible ring and h2/h3 focus-outline suppression
+   moved to bolao/shared/css/reset.css and shell.css (phase 2 migration). */
+
+/* Demo entry badge in ranking */
+.demo-badge {
+  font-size: 10px;
+  background: #3d1520;
+  color: #ffdbe1;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+/* ── Site footer — version + last sync ── */
+.site-footer-bar {
+  margin-top: 32px;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  border-top: 1px solid var(--border2);
+  opacity: .6;
+  user-select: none;
+}
+.site-footer-bar a { color: inherit; text-decoration: none; }
+.site-footer-bar a:hover { text-decoration: underline; }
+/* Archive mode's discreet admin link (renderFooterBar, CONFIG.archived) — a real <button>
+   for keyboard/AT access, styled to read as plain footer text, not a UI control. */
+.footer-admin-link {
+  background: none; border: none; margin: 0;
+  font: inherit; color: inherit; cursor: pointer; text-decoration: underline;
+  /* Alvo de toque: o link media 33x17px, abaixo do minimo de 24px (achado da matriz de 14
+     larguras, 2026-08-10). O padding cresce a area tocavel sem mudar a aparencia -- o link
+     continua lendo como texto de rodape, que e a intencao do design arquivado. */
+  padding: 6px 4px;
+  display: inline-block;
+  min-height: 24px;
+}
+
+/* ── Probability bars / championship table / per-match hint ──
+   .prob-bars / .prob-bar / .prob-table / .prob-champ-bar / .prob-pct-*
+   / .poly-bar / .prob-disclaimer / .game-prob-hint base rules moved to
+   bolao/shared/css/components.css (phase 2 migration). */
+
+/* ── Reopen banner (closed site, awaiting M88) ── */
+#reopenBanner { margin: 0 auto 16px; max-width: 680px; }
+.reopen-inner {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 20px 24px;
+  color: #e2e8f0;
+}
+.reopen-header {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #f59e0b;
+  margin-bottom: 14px;
+}
+.reopen-games { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.reopen-game {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.04);
+}
+.reopen-game.done { opacity: 0.55; }
+.reopen-game.live { background: rgba(239,68,68,0.14); color: #fca5a5; }
+.reopen-countdown {
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  color: #e2e8f0;
+  margin-bottom: 8px;
+}
+.reopen-cta {
+  font-size: 12px;
+  text-align: center;
+  color: #94a3b8;
+}
+.reopen-cta.highlight { color: #86efac; font-weight: 600; }
+.reopen-cta button.small { font-size: 12px; padding: 4px 12px; margin-left: 8px; }
+
+/* ── America 250 badge (July 4, 2026) ──
+   Uses the actual official America250 logo (US Semiquincentennial
+   Commission), supplied directly by Eduardo — background removed and
+   cropped to the mark, assets/america250-logo.png. Earlier attempts to
+   fetch it from Wikimedia Commons were blocked by this sandbox's network
+   policy, and a CSS-only recreation was tried first but couldn't match the
+   real ribbon artwork at badge scale, so this replaced both. */
+.america250-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 4px 10px;
+  background: linear-gradient(135deg, #04214f, #001845);
+  border: 1px solid rgba(191,10,48,0.55);
+  border-radius: 10px;
+  cursor: default;
+}
+.america250-badge img { height: 34px; width: auto; display: block; }
+
+/* Audit log */
+.audit-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.audit-row:last-child { border-bottom: none; }
+.audit-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.audit-changes { margin: 2px 0 0 16px; padding: 0; font-size: 12px; list-style: disc; }
+.audit-changes li { margin-bottom: 2px; }
+
+/* Toast notifications — .bolao-toasts / .bolao-toast / @keyframes
+   toast-in and their max-width:480px responsive override moved to
+   bolao/shared/css/{components,responsive}.css (phase 2 migration). */
+
+/* ── lib2027-specific (TOURNAMENT_SPECIFIC; preview-only affordances). Bloco copiado da prévia da
+   Copa Feminina 2027 + regras próprias da Libertadores (janelas por fase, pernas, chave). ── */
+.preview-banner {
+  background: #2a1f00; color: #ffcc66; border-bottom: 1px solid var(--gold);
+  text-align: center; font-size: 13px; font-weight: var(--font-weight-bold); padding: var(--space-3) var(--space-7);
+}
+.preview-note { color: #ffcc66; }
+.card.preview-note { border-color: var(--gold); }
+.pending-approval { border-color: var(--gold); }
+.pending-approval strong { color: var(--gold); }
+.champion-preview { margin: var(--space-4) 0 0; font-weight: var(--font-weight-black); color: var(--green); }
+.champion-preview:empty { display: none; }
+.group-pick-grid, .group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-5); }
+.group-pick { display: grid; gap: var(--space-3); }
+.group-teams { margin: 0 0 var(--space-4); padding-left: 18px; }
+.game-row { padding: var(--space-3) 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.game-row:last-child { border-bottom: none; }
+.section-sub { margin: var(--space-7) 0 var(--space-4); }
+.admin-seeds { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.admin-result { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--border); }
+.admin-result input { width: 60px; }
+.admin-entry { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding: var(--space-3) 0; }
+.admin-entry .inline { display: inline-flex; gap: var(--space-2); align-items: center; }
+
+/* Libertadores - 2027: janelas de palpite por fase, placar por perna, chave do mata-mata */
+.example-banner { background: #102a1a; color: #9be7b4; border-color: var(--green); }
+.window-card { display: grid; gap: var(--space-3); }
+.window-card.is-closed { opacity: .75; }
+.window-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.window-head h3 { margin: 0; }
+.window-meta { margin: 0; }
+.lc-pill { font-size: 12px; }
+.lc-picks_open { border-color: var(--green); color: var(--green); }
+.lc-picks_closed { opacity: .8; }
+.entry-select { display: grid; gap: var(--space-2); max-width: 420px; }
+.editing-note { font-weight: var(--font-weight-bold); }
+.payment-box { margin-top: var(--space-4); font-size: 13px; }
+.tie-card { display: grid; gap: var(--space-3); margin: var(--space-4) 0; }
+.tie-title { font-weight: var(--font-weight-bold); }
+.leg-row, .group-pick-row { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 1.4fr) 56px auto 56px minmax(0, 1.4fr); align-items: center; gap: var(--space-3); }
+.group-pick-row { grid-template-columns: auto minmax(0, 1.4fr) 56px auto 56px minmax(0, 1.4fr) auto; }
+.leg-row input, .group-pick-row input { width: 56px; text-align: center; }
+.leg-label { font-size: 12px; color: var(--muted); }
+.leg-team { overflow-wrap: anywhere; }
+.tie-advance { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; font-size: 13px; }
+.tie-advance .ok, .ok { color: var(--green); font-weight: var(--font-weight-bold); }
+.ko-round h5 { margin: var(--space-5) 0 var(--space-2); }
+.is-waiting { opacity: .7; }
+.small { font-size: 12px; }
+.qualified-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); font-size: 14px; }
+.picks-table { font-size: 13px; }
+.detail-bracket { margin-top: var(--space-5); }
+#drawJson { width: 100%; font-family: ui-monospace, monospace; font-size: 12px; }
+@media (max-width: 640px) {
+  .leg-row { grid-template-columns: minmax(0, 1fr) 48px auto 48px minmax(0, 1fr); }
+  .leg-row .leg-label { grid-column: 1 / -1; }
+  .group-pick-row { grid-template-columns: minmax(0, 1fr) 48px auto 48px minmax(0, 1fr); }
+  .group-pick-row .pill, .group-pick-row .small { grid-column: 1 / -1; }
+  .leg-row input, .group-pick-row input { width: 48px; }
+  .picks-table { display: block; overflow-x: auto; }
+}

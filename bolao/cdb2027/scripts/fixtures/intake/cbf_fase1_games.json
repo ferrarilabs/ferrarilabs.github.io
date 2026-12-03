@@ -1,0 +1,366 @@
+[
+ {
+  "id_jogo": "800001",
+  "num_jogo": "1",
+  "rodada": "1",
+  "grupo": "GRUPO 101",
+  "mandante": {
+   "id": "0",
+   "nome": "Abaeté",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Águia de Marabá",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Belém - PA",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "16:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800002",
+  "num_jogo": "2",
+  "rodada": "1",
+  "grupo": "GRUPO 102",
+  "mandante": {
+   "id": "0",
+   "nome": "Altos",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Amazonas",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Teresina - PI",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "19:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800003",
+  "num_jogo": "3",
+  "rodada": "1",
+  "grupo": "GRUPO 103",
+  "mandante": {
+   "id": "0",
+   "nome": "América-RN",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Anápolis",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Manaus - AM",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "19:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800004",
+  "num_jogo": "4",
+  "rodada": "1",
+  "grupo": "GRUPO 104",
+  "mandante": {
+   "id": "0",
+   "nome": "Aparecidense",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Atlético-AC",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Natal - RN",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800005",
+  "num_jogo": "5",
+  "rodada": "1",
+  "grupo": "GRUPO 105",
+  "mandante": {
+   "id": "0",
+   "nome": "Atlético-BA",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Ferroviário",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Goiânia - GO",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "21:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800006",
+  "num_jogo": "6",
+  "rodada": "1",
+  "grupo": "GRUPO 106",
+  "mandante": {
+   "id": "0",
+   "nome": "Botafogo-PB",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Brasiliense",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Recife - PE",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "16:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800007",
+  "num_jogo": "7",
+  "rodada": "1",
+  "grupo": "GRUPO 107",
+  "mandante": {
+   "id": "0",
+   "nome": "Caxias",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Ceilândia",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Curitiba - PR",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "19:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800008",
+  "num_jogo": "8",
+  "rodada": "1",
+  "grupo": "GRUPO 108",
+  "mandante": {
+   "id": "0",
+   "nome": "CRB",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "CSA",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - São Paulo - SP",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "19:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800009",
+  "num_jogo": "9",
+  "rodada": "1",
+  "grupo": "GRUPO 109",
+  "mandante": {
+   "id": "0",
+   "nome": "Cuiabá",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Floresta",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Belém - PA",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800010",
+  "num_jogo": "10",
+  "rodada": "1",
+  "grupo": "GRUPO 110",
+  "mandante": {
+   "id": "0",
+   "nome": "Gama",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Goiás",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Teresina - PI",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "21:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800011",
+  "num_jogo": "11",
+  "rodada": "1",
+  "grupo": "GRUPO 111",
+  "mandante": {
+   "id": "0",
+   "nome": "Guarani",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Iguatu",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Manaus - AM",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "16:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800012",
+  "num_jogo": "12",
+  "rodada": "1",
+  "grupo": "GRUPO 112",
+  "mandante": {
+   "id": "0",
+   "nome": "Ituano",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Jacuipense",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Natal - RN",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "19:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800013",
+  "num_jogo": "13",
+  "rodada": "1",
+  "grupo": "GRUPO 113",
+  "mandante": {
+   "id": "0",
+   "nome": "Joinville",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Juazeirense",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Goiânia - GO",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "19:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800014",
+  "num_jogo": "14",
+  "rodada": "1",
+  "grupo": "GRUPO 114",
+  "mandante": {
+   "id": "0",
+   "nome": "Londrina",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Luverdense",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Recife - PE",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ }
+]

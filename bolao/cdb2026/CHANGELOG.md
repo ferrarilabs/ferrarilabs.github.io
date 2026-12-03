@@ -1,13 +1,13 @@
 # Bolão Copa do Brasil 2026 — CHANGELOG
 
-## v3.158 — guarda de temporada no sync da ESPN (CDB2026 nunca recebe jogo de outra edição) — 2026-12-03
+## v3.159 — guarda de temporada no sync da ESPN (CDB2026 nunca recebe jogo de outra edição) — 2026-12-03
 
 Uma auditoria de separação achou que o sync pedia `bra.copa_do_brazil` SEM temporada e mesclava por
 id tudo o que a ESPN devolvesse: a partir de fev/2027 os jogos da Copa do Brasil 2027 entrariam em
 `data/espn-normalized.json` deste bolão. Princípio do Eduardo: cada bolão é completamente separado.
 
 - `js/config.js` ganha `espn.season: 2026` (lido SÓ pelo `scripts/sync_espn.py`; o navegador não
-  usa). Único arquivo do app servido ao navegador que mudou, daí o bump e o cache-bust.
+  usa). Único arquivo do app servido ao navegador que mudou, daí o bump e o cache-bust (v3.159: a v3.158 foi para a correção da final ao vivo, #849).
 - `scripts/sync_espn.py` lê essa temporada, pede `season=2026` na URL e a passa ao provider, que
   descarta qualquer evento cuja `season.year` não seja 2026 ou cuja data caia fora de 2026
   (falha fechada: temporada desconhecida = descartado e logado). Ver "GUARDA DE TEMPORADA" em
@@ -21,6 +21,34 @@ id tudo o que a ESPN devolvesse: a partir de fev/2027 os jogos da Copa do Brasil
 - Propagação: mesma guarda no BR2026 (standings + scoreboard). Copa2026 (arquivado, fora do cron,
   URL de intervalo já recusada pela ESPN desde #465) não declara `espn.season`, então o sync dele
   falha fechado (stale), o mesmo desfecho que já tinha.
+
+## v3.158 — a final ao vivo aparece e o ranking ao vivo conta o palpite da final (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "checagem frenética de bugs para tentar se antecipar ... os jogos
+ao vivo precisam estar 100%". A caça a bugs antes da final de 06/12 (Grêmio × Palmeiras, 19:00Z,
+Mané Garrincha) reproduziu, com o estado público de produção e um gateway simulado, dois defeitos
+só do navegador:
+
+- **F1 — final ao vivo invisível.** `fetchLiveTies()` varria só `espnSync.activePhaseId`, que em
+  produção é `semifinal` (open-picks não roda na final). Durante o jogo o hero dizia "próxima
+  partida ainda não disponível", sem placar, sem "Ranking ao vivo"; Jogos mostrava "Agendado".
+  Agora, com a fase ativa na semifinal e a final materializada, a final também é varrida — a mesma
+  regra de `_find_new_legs()` nos scripts (v3.155). Fases sem final materializada não mudam.
+- **F2 — ranking ao vivo sem a final.** `liveScoreEntry()` lia o palpite só pelo id real
+  (`espn-gremio_palmeiras`), mas todos os palpites da final estão no slot `final-1`. Agora lê pelo
+  mesmo `pickByTieId()` + `legacyDerivedTieIds()` que `scoreEntry()` já usa no placar oficial: com
+  o mesmo placar, total ao vivo = total oficial.
+
+Não muda: pontuação oficial, pódio, prêmio, e-mail de resultado (`--auto` já varria a final),
+palpites continuam fechados. `open-picks --phase final` NÃO foi rodado. Regressão:
+`test_live_final_during_semifinal.mjs` (gate `cdb-live-final-during-semifinal`), que falha no
+código anterior.
+
+Fica para depois da final (cosmético): na disputa de pênaltis a lista de lances mostra as
+cobranças como gols (91'+). A ESPN marca cada cobrança com `shootout: true`, mas a whitelist de
+`details` do gateway (`normalize.js`) e do provider Python descarta o campo; corrigir exige mexer
+na Edge Function, fora do escopo a três dias da final. Placar, pontuação e pódio não usam essa
+lista.
 
 ## v3.157 — nome com o ano: "Copa do Brasil - 2026" — 2026-12-03
 

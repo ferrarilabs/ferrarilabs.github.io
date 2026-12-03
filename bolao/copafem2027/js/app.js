@@ -763,12 +763,12 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
         <li>${escapeHtml(t("rulesStandingsTie"))}</li>
         <li>${escapeHtml(t("rulesPrizeTie"))}</li>
         <li>${escapeHtml(t("rulesCutoff"))}</li>
+        <li>${escapeHtml(t("rulesDrawOfficial"))}</li>
         <li>${escapeHtml(t("rulesInformal"))}</li>
       </ul><p class="footer-note">${escapeHtml(CONFIG.transparency.disclaimer)}</p></div>
       <div class="card pending-approval" role="note"><strong>${escapeHtml(t("rulesOpenTitle"))}</strong><ul class="rules-list">
         <li>${escapeHtml(t("rulesOpenGroupRule"))}</li>
         <li>${escapeHtml(t("rulesOpenLate"))}</li>
-        <li>${escapeHtml(t("rulesOpenDraw"))}</li>
         <li>${escapeHtml(t("rulesOpenTimes"))}</li>
       </ul></div>`;
   }

@@ -2672,3 +2672,37 @@ Continua **não publicado** e fora dos três apps no ar. Atualiza a nota anterio
 | empate no prêmio | grupo divide a posição; a seguinte fica sem dono | `sumPositions` (decisão 2027) | `INTENTIONALLY_DIFFERENT` (regra 2027 para todos os pools; Copa 2026 arquivada não muda) |
 | prêmio | todas as entradas | só entradas pagas (como `cdb2026`) | `INTENTIONALLY_DIFFERENT` (regra 2027) |
 | componente compartilhado | — | `bolao/shared/bracket/` + `fixture_core.js` (novo, só acréscimo) | nenhum app no ar carrega |
+
+## Nota manual — Libertadores - 2027 (`bolao/lib2027/`, PRÉVIA NÃO PUBLICADA) (2026-12-03)
+
+Quinto app, **não publicado** (sem link no seletor, em `/bolao/`, no site ou sitemap; `noindex`; CSP
+`connect-src 'self'`; sem Supabase/EmailJS; tudo em `localStorage`). Guardado por
+`lib-unpublished-guard`. Não altera nenhum dos três apps no ar nem `bolao/shared/bracket/`.
+
+| Área | referência | lib2027 | Status |
+|---|---|---|---|
+| tokens, shell, nav, cards, ranking-row, pódio, CSS | copa2026 (golden master) | `css/styles.css` da prévia da Copa Feminina + bloco próprio no fim | igual |
+| pontuação/desempate/prêmio | CDB2026 (mata-mata 10/5/1, avança 5, 30/20, soma das posições) | idênticos, travados por `audit_scoring.py` contra `cdb2026/js/config.js`; motor COPIADO em `js/engine.js` | igual (decisão do Eduardo 2026-12-03) |
+| placar de confronto | CDB2026 grava mandante/visitante por perna | orientação A/B do confronto; mandante só exibição | `INTENTIONALLY_DIFFERENT` (mandante da volta das quartas/semi desconhecido de antemão; fecha a classe AUDIT-05) |
+| palpites do mata-mata | CDB2026: lista por fase | chave visual `bolao/shared/bracket/` + placar por perna | `INTENTIONALLY_DIFFERENT` (pedido: "estilo bracket") |
+| fase de grupos | não existe no CDB2026 | placar por jogo, 6 janelas com prazo próprio | `TOURNAMENT_SPECIFIC` |
+| inscrição tardia | CDB2026 `entryRosterFrozen` | fecha no prazo da Fase 1, nunca reabre | igual |
+| persistência / e-mail / ao vivo / operador | Supabase + operador + ESPN + EmailJS | nenhum (prévia local; plano em `docs/DATABASE_PLAN.md`) | `INTENTIONALLY_DIFFERENT` até a publicação |
+| admin | hash + lockout | painel local sem senha | `INTENTIONALLY_DIFFERENT` até a publicação |
+| seletor "Alternar bolão" | presente | ausente | `INTENTIONALLY_DIFFERENT` (não publicado) |
+
+## Nota manual — Copa do Brasil - 2027 (`bolao/cdb2027/`, PRÉVIA NÃO PUBLICADA) (2026-12-03)
+
+Quinto app, **não publicado** (sem link no seletor, em `/bolao/`, no site ou sitemap; `noindex`; CSP
+`connect-src 'self'`; sem Supabase/EmailJS; tudo em `localStorage`). Guardado por
+`cdb2027-unpublished-guard`. Não altera nenhum dos três apps no ar nem `bolao/shared/bracket/`.
+
+| Área | cdb2026 | cdb2027 | Status |
+|---|---|---|---|
+| pontuação/desempate/prêmio/empate de prêmio | 10/5/1, classificado 5, 30/20, 70/20/10, soma das posições | idênticos (audit compara com o config do cdb2026) | igual ("mesmas regras de 2026") |
+| fases/prazo/confrontos do operador | fases dinâmicas, prazo por fase, ties cadastrados | mesmo modelo, motor puro `js/engine.js` | igual |
+| jogo único | `matches.single` lido por `singleMatchOf()` após o defeito da final (v3.156) | `shape` de primeira classe + leitor único `readLegs()` (R1) | `INTENTIONALLY_DIFFERENT` (corrige a causa, não o sintoma) |
+| palpites | formulário por confronto | **chave** (`bolao/shared/bracket/`, modo winner) + painel de placares por perna | `INTENTIONALLY_DIFFERENT` (pedido do Eduardo: "estilo bracket") |
+| escopo | oitavas → final | 1ª fase → final, fase a fase após cada sorteio (Opção A) | `INTENTIONALLY_DIFFERENT` (decisão de 2026-12-03) |
+| shell, cards, ranking, pódio, CSS | golden master copa2026 | `css/styles.css` do copafem2027 + bloco próprio no fim | igual |
+| persistência / e-mail / ao vivo / operador | Supabase + operador + ESPN + EmailJS | nenhum (prévia local; plano em `bolao/cdb2027/docs/DATABASE_PLAN.md`) | `INTENTIONALLY_DIFFERENT` até a publicação |

@@ -1,0 +1,605 @@
+{
+ "contract": "copafem2027.official.v1",
+ "source": {
+  "kind": "fifa-final-draw",
+  "url": "https://inside.fifa.com/tournaments/womens/womensworldcup/brazil2027",
+  "retrievedAt": "2026-12-11T20:00:00Z",
+  "note": "AMOSTRA SINTÉTICA para teste — seleções reais, sorteio e horários INVENTADOS."
+ },
+ "qualified": [
+  {
+   "team": "Brazil",
+   "conf": "CONMEBOL"
+  },
+  {
+   "team": "Argentina",
+   "conf": "CONMEBOL"
+  },
+  {
+   "team": "Colombia",
+   "conf": "CONMEBOL"
+  },
+  {
+   "team": "Denmark",
+   "conf": "UEFA"
+  },
+  {
+   "team": "France",
+   "conf": "UEFA"
+  },
+  {
+   "team": "Germany",
+   "conf": "UEFA"
+  },
+  {
+   "team": "Spain",
+   "conf": "UEFA"
+  },
+  {
+   "team": "Canada",
+   "conf": "CONCACAF"
+  },
+  {
+   "team": "Jamaica",
+   "conf": "CONCACAF"
+  },
+  {
+   "team": "Mexico",
+   "conf": "CONCACAF"
+  },
+  {
+   "team": "United States",
+   "conf": "CONCACAF"
+  },
+  {
+   "team": "Australia",
+   "conf": "AFC"
+  },
+  {
+   "team": "China",
+   "conf": "AFC"
+  },
+  {
+   "team": "Japan",
+   "conf": "AFC"
+  },
+  {
+   "team": "North Korea",
+   "conf": "AFC"
+  },
+  {
+   "team": "South Korea",
+   "conf": "AFC"
+  },
+  {
+   "team": "Philippines",
+   "conf": "AFC"
+  },
+  {
+   "team": "Algeria",
+   "conf": "CAF"
+  },
+  {
+   "team": "Cameroon",
+   "conf": "CAF"
+  },
+  {
+   "team": "Malawi",
+   "conf": "CAF"
+  },
+  {
+   "team": "Morocco",
+   "conf": "CAF"
+  },
+  {
+   "team": "New Zealand",
+   "conf": "OFC"
+  },
+  {
+   "team": "England",
+   "conf": "UEFA"
+  },
+  {
+   "team": "Italy",
+   "conf": "UEFA"
+  },
+  {
+   "team": "Netherlands",
+   "conf": "UEFA"
+  },
+  {
+   "team": "Norway",
+   "conf": "UEFA"
+  },
+  {
+   "team": "Sweden",
+   "conf": "UEFA"
+  },
+  {
+   "team": "Iceland",
+   "conf": "UEFA"
+  },
+  {
+   "team": "Portugal",
+   "conf": "UEFA"
+  }
+ ],
+ "pendingSlots": {
+  "UEFA": 0,
+  "interconfederationPlayoff": 3
+ },
+ "draw": {
+  "groups": {
+   "A": [
+    "Brazil",
+    "Norway",
+    "Argentina",
+    "Jamaica"
+   ],
+   "B": [
+    "Spain",
+    "Italy",
+    "New Zealand",
+    "Cameroon"
+   ],
+   "C": [
+    "United States",
+    "Australia",
+    "Morocco",
+    "Algeria"
+   ],
+   "D": [
+    "Germany",
+    "Denmark",
+    "Iceland",
+    "Malawi"
+   ],
+   "E": [
+    "France",
+    "China",
+    "Colombia",
+    "Play-off 1"
+   ],
+   "F": [
+    "England",
+    "Canada",
+    "South Korea",
+    "Play-off 2"
+   ],
+   "G": [
+    "Japan",
+    "Netherlands",
+    "Portugal",
+    "Play-off 3"
+   ],
+   "H": [
+    "Sweden",
+    "North Korea",
+    "Mexico",
+    "Philippines"
+   ]
+  }
+ },
+ "schedule": {
+  "groupMatches": [
+   {
+    "id": "A-1",
+    "a": "A1",
+    "b": "A2",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "A-2",
+    "a": "A3",
+    "b": "A4",
+    "timeBRT": "16:00",
+    "confirmed": true
+   },
+   {
+    "id": "A-3",
+    "a": "A1",
+    "b": "A3",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "A-4",
+    "a": "A4",
+    "b": "A2",
+    "timeBRT": "21:00",
+    "confirmed": true
+   },
+   {
+    "id": "A-5",
+    "a": "A4",
+    "b": "A1",
+    "timeBRT": "13:00",
+    "confirmed": true
+   },
+   {
+    "id": "A-6",
+    "a": "A2",
+    "b": "A3",
+    "timeBRT": "16:00",
+    "confirmed": true
+   },
+   {
+    "id": "B-1",
+    "a": "B1",
+    "b": "B2",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "B-2",
+    "a": "B3",
+    "b": "B4",
+    "timeBRT": "21:00",
+    "confirmed": true
+   },
+   {
+    "id": "B-3",
+    "a": "B1",
+    "b": "B3",
+    "timeBRT": "13:00",
+    "confirmed": true
+   },
+   {
+    "id": "B-4",
+    "a": "B4",
+    "b": "B2",
+    "timeBRT": "16:00",
+    "confirmed": true
+   },
+   {
+    "id": "B-5",
+    "a": "B4",
+    "b": "B1",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "B-6",
+    "a": "B2",
+    "b": "B3",
+    "timeBRT": "21:00",
+    "confirmed": true
+   },
+   {
+    "id": "C-1",
+    "a": "C1",
+    "b": "C2",
+    "timeBRT": "13:00",
+    "confirmed": true
+   },
+   {
+    "id": "C-2",
+    "a": "C3",
+    "b": "C4",
+    "timeBRT": "16:00",
+    "confirmed": true
+   },
+   {
+    "id": "C-3",
+    "a": "C1",
+    "b": "C3",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "C-4",
+    "a": "C4",
+    "b": "C2",
+    "timeBRT": "21:00",
+    "confirmed": true
+   },
+   {
+    "id": "C-5",
+    "a": "C4",
+    "b": "C1",
+    "timeBRT": "13:00",
+    "confirmed": true
+   },
+   {
+    "id": "C-6",
+    "a": "C2",
+    "b": "C3",
+    "timeBRT": "16:00",
+    "confirmed": true
+   },
+   {
+    "id": "D-1",
+    "a": "D1",
+    "b": "D2",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "D-2",
+    "a": "D3",
+    "b": "D4",
+    "timeBRT": "21:00",
+    "confirmed": true
+   },
+   {
+    "id": "D-3",
+    "a": "D1",
+    "b": "D3",
+    "timeBRT": "13:00",
+    "confirmed": true
+   },
+   {
+    "id": "D-4",
+    "a": "D4",
+    "b": "D2",
+    "timeBRT": "16:00",
+    "confirmed": true
+   },
+   {
+    "id": "D-5",
+    "a": "D4",
+    "b": "D1",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "D-6",
+    "a": "D2",
+    "b": "D3",
+    "timeBRT": "21:00",
+    "confirmed": true
+   },
+   {
+    "id": "E-1",
+    "a": "E1",
+    "b": "E2",
+    "timeBRT": "13:00",
+    "confirmed": true
+   },
+   {
+    "id": "E-2",
+    "a": "E3",
+    "b": "E4",
+    "timeBRT": "16:00",
+    "confirmed": true
+   },
+   {
+    "id": "E-3",
+    "a": "E1",
+    "b": "E3",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "E-4",
+    "a": "E4",
+    "b": "E2",
+    "timeBRT": "21:00",
+    "confirmed": true
+   },
+   {
+    "id": "E-5",
+    "a": "E4",
+    "b": "E1",
+    "timeBRT": "13:00",
+    "confirmed": true
+   },
+   {
+    "id": "E-6",
+    "a": "E2",
+    "b": "E3",
+    "timeBRT": "16:00",
+    "confirmed": true
+   },
+   {
+    "id": "F-1",
+    "a": "F1",
+    "b": "F2",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "F-2",
+    "a": "F3",
+    "b": "F4",
+    "timeBRT": "21:00",
+    "confirmed": true
+   },
+   {
+    "id": "F-3",
+    "a": "F1",
+    "b": "F3",
+    "timeBRT": "13:00",
+    "confirmed": true
+   },
+   {
+    "id": "F-4",
+    "a": "F4",
+    "b": "F2",
+    "timeBRT": "16:00",
+    "confirmed": true
+   },
+   {
+    "id": "F-5",
+    "a": "F4",
+    "b": "F1",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "F-6",
+    "a": "F2",
+    "b": "F3",
+    "timeBRT": "21:00",
+    "confirmed": true
+   },
+   {
+    "id": "G-1",
+    "a": "G1",
+    "b": "G2",
+    "timeBRT": "13:00",
+    "confirmed": true
+   },
+   {
+    "id": "G-2",
+    "a": "G3",
+    "b": "G4",
+    "timeBRT": "16:00",
+    "confirmed": true
+   },
+   {
+    "id": "G-3",
+    "a": "G1",
+    "b": "G3",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "G-4",
+    "a": "G4",
+    "b": "G2",
+    "timeBRT": "21:00",
+    "confirmed": true
+   },
+   {
+    "id": "G-5",
+    "a": "G4",
+    "b": "G1",
+    "timeBRT": "13:00",
+    "confirmed": true
+   },
+   {
+    "id": "G-6",
+    "a": "G2",
+    "b": "G3",
+    "timeBRT": "16:00",
+    "confirmed": true
+   },
+   {
+    "id": "H-1",
+    "a": "H1",
+    "b": "H2",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "H-2",
+    "a": "H3",
+    "b": "H4",
+    "timeBRT": "21:00",
+    "confirmed": true
+   },
+   {
+    "id": "H-3",
+    "a": "H1",
+    "b": "H3",
+    "timeBRT": "13:00",
+    "confirmed": true
+   },
+   {
+    "id": "H-4",
+    "a": "H4",
+    "b": "H2",
+    "timeBRT": "16:00",
+    "confirmed": true
+   },
+   {
+    "id": "H-5",
+    "a": "H4",
+    "b": "H1",
+    "timeBRT": "19:00",
+    "confirmed": true
+   },
+   {
+    "id": "H-6",
+    "a": "H2",
+    "b": "H3",
+    "timeBRT": "21:00",
+    "confirmed": true
+   }
+  ],
+  "knockoutMatches": [
+   {
+    "id": "49",
+    "timeBRT": "20:00",
+    "shape": "single"
+   },
+   {
+    "id": "50",
+    "timeBRT": "16:30",
+    "shape": "single"
+   },
+   {
+    "id": "51",
+    "timeBRT": "20:00",
+    "shape": "single"
+   },
+   {
+    "id": "52",
+    "timeBRT": "16:30",
+    "shape": "single"
+   },
+   {
+    "id": "53",
+    "timeBRT": "20:00",
+    "shape": "single"
+   },
+   {
+    "id": "54",
+    "timeBRT": "16:30",
+    "shape": "single"
+   },
+   {
+    "id": "55",
+    "timeBRT": "20:00",
+    "shape": "single"
+   },
+   {
+    "id": "56",
+    "timeBRT": "16:30",
+    "shape": "single"
+   },
+   {
+    "id": "57",
+    "timeBRT": "20:00",
+    "shape": "single"
+   },
+   {
+    "id": "58",
+    "timeBRT": "16:30",
+    "shape": "single"
+   },
+   {
+    "id": "59",
+    "timeBRT": "20:00",
+    "shape": "single"
+   },
+   {
+    "id": "60",
+    "timeBRT": "16:30",
+    "shape": "single"
+   },
+   {
+    "id": "61",
+    "timeBRT": "20:00",
+    "shape": "single"
+   },
+   {
+    "id": "62",
+    "timeBRT": "16:30",
+    "shape": "single"
+   },
+   {
+    "id": "63",
+    "timeBRT": "20:00",
+    "shape": "single"
+   },
+   {
+    "id": "64",
+    "timeBRT": "16:00",
+    "shape": "single"
+   }
+  ]
+ }
+}
