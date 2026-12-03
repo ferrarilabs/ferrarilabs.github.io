@@ -2639,3 +2639,22 @@ português, por decisão do CDB2026 de 2026-08-01).
 encerrado, pago e arquivado; corrigir agora poderia mudar um resultado histórico já pago (não
 verificado nesta mudança se houve empate no pódio real). Fica registrado.
 
+
+## Nota manual — Copa do Mundo Feminina - 2027 (`bolao/copafem2027/`, PRÉVIA NÃO PUBLICADA) e bracket compartilhado (2026-12-02)
+
+Quarto app, **não publicado** (sem link no seletor, em `/bolao/`, no site ou sitemap; `noindex`; CSP
+`connect-src 'self'`; sem Supabase/EmailJS; tudo em `localStorage`). Guardado por
+`copafem-unpublished-guard`. Não altera nenhum dos três apps no ar.
+
+| Área | copa2026 (golden master) | copafem2027 | Status |
+|---|---|---|---|
+| tokens, shell, nav, cards, ranking-row, pódio, CSS | canônico | `css/styles.css` copiado literalmente + bloco próprio no fim | igual |
+| palpites do mata-mata | lista de cards com `<select>` "quem avança" | **bracket visual** `bolao/shared/bracket/` (árvore no desktop, abas por fase no mobile) | `INTENTIONALLY_DIFFERENT` (pedido do Eduardo: "estilo bracket") |
+| pontuação/desempate/prêmio | 10/5/1, bônus 25/15/10/5, 70/20/10 | idênticos — **PENDENTE DE APROVAÇÃO** | igual (proposta) |
+| empate no prêmio | grupo divide a 1ª posição; a seguinte fica sem dono | igual por padrão; `rules.payoutTieRule: "sumPositions"` pronto (regra do CDB2026 de 2026-12-02) | decisão pendente |
+| persistência / e-mail / ao vivo / operador | Supabase + operador + ESPN + EmailJS | nenhum (prévia local) | `INTENTIONALLY_DIFFERENT` até a publicação |
+| admin | hash + lockout | painel local sem senha (nada remoto a proteger) | `INTENTIONALLY_DIFFERENT` até a publicação |
+| seletor "Alternar bolão" | presente | ausente | `INTENTIONALLY_DIFFERENT` (não publicado) |
+
+O componente `bolao/shared/bracket/` não é carregado por copa2026/br2026/cdb2026 (o CDB2026 mantém o
+próprio bracket e os gates `cdb-bracket-*`). Ver `bolao/shared/bracket/README.md`.

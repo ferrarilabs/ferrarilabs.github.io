@@ -1,0 +1,205 @@
+{
+  "purpose": "Shared scoring fixture for copafem2027. audit_scoring.py (independent Python engine) and test_scoring_parity.mjs (bolao/shared/bracket/bracket_core.js) must BOTH reproduce every expected value below. Synthetic data only — no participant data.",
+  "officialSeeds": {
+    "1A": "Brazil",
+    "2A": "Denmark",
+    "1B": "Spain",
+    "2B": "Mexico",
+    "1C": "United States",
+    "2C": "China",
+    "1D": "France",
+    "2D": "Colombia",
+    "1E": "Germany",
+    "2E": "Australia",
+    "1F": "Japan",
+    "2F": "Canada",
+    "1G": "England",
+    "2G": "South Korea",
+    "1H": "Sweden",
+    "2H": "North Korea"
+  },
+  "results": {
+    "49": {
+      "goalsA": 2,
+      "goalsB": 0,
+      "advanceSide": "A"
+    },
+    "50": {
+      "goalsA": 1,
+      "goalsB": 1,
+      "advanceSide": "B"
+    },
+    "51": {
+      "goalsA": 3,
+      "goalsB": 1,
+      "advanceSide": "A"
+    },
+    "52": {
+      "goalsA": 0,
+      "goalsB": 1,
+      "advanceSide": "B"
+    },
+    "53": {
+      "goalsA": 2,
+      "goalsB": 1,
+      "advanceSide": "A"
+    },
+    "54": {
+      "goalsA": 1,
+      "goalsB": 0,
+      "advanceSide": "A"
+    },
+    "55": {
+      "goalsA": 2,
+      "goalsB": 2,
+      "advanceSide": "A"
+    },
+    "56": {
+      "goalsA": 1,
+      "goalsB": 0,
+      "advanceSide": "A"
+    },
+    "57": {
+      "goalsA": 2,
+      "goalsB": 1,
+      "advanceSide": "A"
+    },
+    "58": {
+      "goalsA": 0,
+      "goalsB": 2,
+      "advanceSide": "B"
+    },
+    "59": {
+      "goalsA": 1,
+      "goalsB": 0,
+      "advanceSide": "A"
+    },
+    "60": {
+      "goalsA": 1,
+      "goalsB": 1,
+      "advanceSide": "B"
+    },
+    "61": {
+      "goalsA": 1,
+      "goalsB": 0,
+      "advanceSide": "A"
+    },
+    "62": {
+      "goalsA": 2,
+      "goalsB": 1,
+      "advanceSide": "A"
+    },
+    "63": {
+      "goalsA": 3,
+      "goalsB": 2,
+      "advanceSide": "A"
+    },
+    "64": {
+      "goalsA": 1,
+      "goalsB": 1,
+      "advanceSide": "B"
+    }
+  },
+  "entries": [
+    {
+      "id": "fx-oracle",
+      "entryName": "Oracle",
+      "note": "picks == results: every exact score + every advance + full podium bonus",
+      "picks": "=results",
+      "expected": {
+        "total": 295,
+        "exact": 16,
+        "podiumHits": 3,
+        "bonusTotal": 55,
+        "rank": 1
+      }
+    },
+    {
+      "id": "fx-pens",
+      "entryName": "Wrong penalties in the Final",
+      "note": "picks == results except the Final draw goes to side A on penalties: exact 1-1 kept (10), advance lost, champion/runner-up bonus lost, 3rd/4th bonus kept",
+      "picks": "=results",
+      "override": {
+        "64": {
+          "goalsA": 1,
+          "goalsB": 1,
+          "advanceSide": "A"
+        }
+      },
+      "expected": {
+        "total": 250,
+        "exact": 16,
+        "podiumHits": 1,
+        "bonusTotal": 15,
+        "rank": 2
+      }
+    },
+    {
+      "id": "fx-allA",
+      "entryName": "All Side A 1-0",
+      "note": "always side A 1-0: positional (slot) scoring, podium from its own cascade",
+      "picks": "=allA:1:0",
+      "expected": {
+        "total": 99,
+        "exact": 4,
+        "podiumHits": 0,
+        "bonusTotal": 0,
+        "rank": 3
+      }
+    },
+    {
+      "id": "fx-allB",
+      "entryName": "All Side B 0-1",
+      "note": "always side B 0-1",
+      "picks": "=allB:0:1",
+      "expected": {
+        "total": 43,
+        "exact": 1,
+        "podiumHits": 0,
+        "bonusTotal": 0,
+        "rank": 4
+      }
+    },
+    {
+      "id": "fx-tieA",
+      "entryName": "Zeta tie",
+      "note": "same picks as fx-allB: shares rank 4 (no prize position); reverse-alphabetical display puts \"Zeta tie\" first",
+      "picks": "=allB:0:1",
+      "expected": {
+        "total": 43,
+        "exact": 1,
+        "podiumHits": 0,
+        "bonusTotal": 0,
+        "rank": 4
+      }
+    }
+  ],
+  "pot": 20,
+  "expectedDisplayOrder": [
+    "fx-oracle",
+    "fx-pens",
+    "fx-allA",
+    "fx-tieA",
+    "fx-allB"
+  ],
+  "expectedPayouts": [
+    {
+      "id": "fx-oracle",
+      "rank": 1,
+      "amount": 14.0,
+      "tied": false
+    },
+    {
+      "id": "fx-pens",
+      "rank": 2,
+      "amount": 4.0,
+      "tied": false
+    },
+    {
+      "id": "fx-allA",
+      "rank": 3,
+      "amount": 2.0,
+      "tied": false
+    }
+  ]
+}

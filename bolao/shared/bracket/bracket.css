@@ -1,0 +1,104 @@
+/*
+ * bracket.css — styles for bracket_view.js. Uses ONLY the shared design tokens
+ * (bolao/shared/css/tokens.css) and the shared .match-card / .match-badge / .phase / .auto-note
+ * vocabulary from components.css, so a bracket looks native in any bolão app. Self-contained:
+ * every selector is namespaced .bkt*, nothing here restyles an existing app class globally.
+ */
+.bkt { --bkt-gap: 14px; --bkt-line: var(--border2); margin: var(--space-5) 0; }
+.bkt-status:empty { display: none; }
+.bkt-status {
+  margin-bottom: var(--space-4); padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md); background: #2a1f00; color: #ffcc66;
+  border-left: 3px solid var(--gold); font-size: 13px;
+}
+.bkt-progress { margin-bottom: var(--space-4); }
+
+/* desktop tree */
+.bkt-tree {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr);
+  gap: calc(var(--bkt-gap) * 2); overflow-x: auto; padding-bottom: var(--space-3);
+}
+.bkt-col { display: flex; flex-direction: column; min-width: 0; }
+.bkt-col__title {
+  font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  margin: 0 0 var(--space-4); text-align: center; font-weight: var(--font-weight-black);
+}
+.bkt-col__title--stacked { margin-top: var(--space-7); }
+.bkt-col__body { display: flex; flex-direction: column; justify-content: space-around; flex: 1; gap: var(--space-4); }
+.bkt-col__nav { display: none; }
+.bkt-pair { position: relative; display: flex; flex-direction: column; justify-content: space-around; flex: 1; gap: var(--space-4); }
+.bkt-slot { position: relative; display: flex; flex-direction: column; justify-content: center; flex: 1; }
+.bkt-slot--stacked { flex: 0 0 auto; }
+/* connectors: stub out of each paired card, vertical joint, stub into next column */
+.bkt-pair > .bkt-slot::after {
+  content: ""; position: absolute; right: calc(var(--bkt-gap) * -1); top: 50%;
+  width: var(--bkt-gap); border-top: 2px solid var(--bkt-line);
+}
+.bkt-pair::after {
+  content: ""; position: absolute; right: calc(var(--bkt-gap) * -1); top: 25%; bottom: 25%;
+  border-right: 2px solid var(--bkt-line);
+}
+.bkt-col.has-inbound .bkt-col__body > .bkt-slot:not(.bkt-slot--stacked)::before,
+.bkt-col.has-inbound .bkt-pair > .bkt-slot::before {
+  content: ""; position: absolute; left: calc(var(--bkt-gap) * -1); top: 50%;
+  width: var(--bkt-gap); border-top: 2px solid var(--bkt-line);
+}
+
+/* match card (extends shared .match-card) */
+.bkt-match { margin: 0; padding: var(--space-4); }
+.bkt-match__head { margin-bottom: var(--space-3); gap: var(--space-3); }
+.bkt-match__meta { text-align: right; }
+.bkt-team { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+.bkt-pick {
+  flex: 1; min-width: 0; min-height: 40px; display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); text-align: left;
+  background: var(--bg); color: var(--text); border: 1px solid var(--border2);
+  font-weight: var(--font-weight-bold); font-size: 14px; cursor: pointer;
+}
+.bkt-pick:hover:not(:disabled) { border-color: var(--green); }
+.bkt-pick:focus-visible, .bkt-goals:focus-visible, .bkt-tab:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.bkt-pick:disabled { cursor: default; opacity: 1; }
+.bkt-pick__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bkt-team.is-tbd .bkt-pick { color: var(--muted); font-weight: var(--font-weight-regular); font-style: italic; border-style: dashed; }
+.bkt-team.is-winner .bkt-pick { border-color: var(--green); background: rgba(47, 229, 110, .12); color: var(--green); }
+.bkt-team.is-winner .bkt-pick::after { content: "✓"; margin-left: auto; font-weight: var(--font-weight-black); }
+.bkt-team.is-loser .bkt-pick { opacity: .6; }
+.bkt-goals {
+  width: 52px; min-height: 40px; text-align: center; font-weight: var(--font-weight-black); font-size: 16px;
+  background: var(--bg); color: var(--text); border: 1px solid var(--border2); border-radius: var(--radius-md);
+}
+.bkt-goals:disabled { opacity: .5; }
+.bkt-note { margin: var(--space-3) 0 0; font-size: 12px; color: var(--muted); min-height: 0; }
+.bkt-note:empty, .bkt-annot:empty { display: none; }
+.bkt-annot { margin: var(--space-2) 0 0; font-size: 12px; }
+.bkt-review-ok { margin-top: var(--space-3); }
+.bkt-match.is-waiting { opacity: .8; }
+.bkt-match.is-complete { border-color: rgba(47, 229, 110, .35); }
+.bkt-match.is-cleared { border-color: var(--danger-br); box-shadow: 0 0 0 2px var(--danger-br) inset; }
+.bkt-match.is-cleared .bkt-note { color: var(--danger-tx); }
+.bkt-match.is-review { border-color: var(--gold); }
+.bkt-match.is-review .bkt-note { color: var(--gold); }
+
+/* mobile: one round at a time behind tabs */
+.bkt-tabs { display: flex; gap: var(--space-2); overflow-x: auto; margin-bottom: var(--space-5); }
+.bkt-tabs[hidden] { display: none; }
+.bkt-tab {
+  flex: 0 0 auto; min-height: var(--tabs-min-height); padding: 0 var(--space-6);
+  border-radius: var(--radius-pill); border: 1px solid var(--border2); background: var(--bg2);
+  color: var(--muted); font-weight: var(--font-weight-bold); cursor: pointer;
+}
+.bkt-tab[aria-selected="true"] { background: var(--green); color: var(--green-dk); border-color: var(--green); }
+.bkt.is-mobile .bkt-tree { display: block; overflow: visible; }
+.bkt.is-mobile .bkt-col[hidden] { display: none; }
+.bkt.is-mobile .bkt-col__title { display: none; }
+.bkt.is-mobile .bkt-col__title--stacked { display: block; text-align: left; }
+.bkt.is-mobile .bkt-col__body, .bkt.is-mobile .bkt-pair { gap: var(--space-5); }
+.bkt.is-mobile .bkt-pair::after,
+.bkt.is-mobile .bkt-slot::before,
+.bkt.is-mobile .bkt-slot::after { display: none; }
+.bkt.is-mobile .bkt-col__nav { display: flex; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-6); }
+.bkt.is-mobile .bkt-col__nav .bkt-nav:only-child { margin-left: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bkt-match { transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
+}
