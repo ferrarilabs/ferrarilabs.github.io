@@ -1,5 +1,5 @@
 window.BOLAO_CONFIG = {
-  siteVersion: "v0.2.0-preview",
+  siteVersion: "v0.3.0-preview",
   // NÃO PUBLICADO. `preview: true` mostra a faixa "Prévia — nada é registrado" e mantém o app
   // 100% local: sem banco, sem e-mail, sem link no seletor de bolões nem no site.
   preview: true,
@@ -68,6 +68,8 @@ window.BOLAO_CONFIG = {
     // lançadas (fim dos grupos, 08/07/2027). Fecha antes do M49 (10/07/2027, Fortaleza).
     // Horário DESCONHECIDO: valor PROVISÓRIO; preencher com 1h antes do M49 (padrão Copa 2026).
     knockoutCutoffIso: "2027-07-10T12:00:00-03:00",
+    // Os dois prazos acima são reescritos por scripts/import_official.mjs quando a FIFA publicar os
+    // horários — SÓ para antecipar (docs/DATA_INTAKE.md).
     // Entrada NOVA na janela do mata-mata (sem palpites de grupos): precedente Copa 2026, que
     // aceitou entradas novas na janela das oitavas com os jogos já fechados valendo 0. Mesma taxa.
     // Sinalizado no PR como pergunta ao Eduardo; `false` fecha inscrições na abertura da Copa.
