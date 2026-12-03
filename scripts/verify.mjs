@@ -279,6 +279,7 @@ const CHECKS = [
   { id: "scoring-copa", group: "scoring", cmd: ["python3", "bolao/copa2026/scripts/audit_scoring.py"], why: "Copa scoring self-test" },
   { id: "scoring-br", group: "scoring", cmd: ["python3", "bolao/br2026/scripts/audit_scoring.py"], why: "BR2026 scoring self-test" },
   { id: "scoring-cdb", group: "scoring", cmd: ["python3", "bolao/cdb2026/scripts/audit_scoring.py"], why: "CDB2026 scoring self-test" },
+  { id: "scoring-br2027", group: "scoring", cmd: ["python3", "bolao/br2027/scripts/audit_scoring.py"], why: "BR2027 (esboco nao publicado) scoring self-test, incluindo config.js == transcricao" },
   { id: "integrity-cdb", group: "scoring", cmd: ["python3", "bolao/cdb2026/scripts/audit_integrity.py"], why: "CDB2026 integrity" },
   // Copa do Mundo Feminina - 2027 (bolao/copafem2027) — app NÃO publicado; regras propostas iguais
   // a Copa 2026, pendentes de aprovacao. Mesmo assim o motor e auditado desde o primeiro commit:
@@ -398,6 +399,12 @@ const CHECKS = [
   { id: "br-final-standings", group: "app",
     cmd: ["node", "bolao/br2026/tests/test_final_standings.mjs"],
     why: "ultima rodada do Brasileirao 2026 (2026-12-02): o recalculo ao vivo desempatava so por pontos e saldo -- com Palmeiras 0x0 Coritiba e Vasco 0x1 Vitoria o app punha o Coritiba em 12o, pela CBF e a Vitoria (vitorias), e isso trocava o campeao do bolao. Prova a cadeia CBF ate o confronto direto, a correcao do snapshot de classificacao atrasado (nunca regredir para antes da rodada), a deteccao de fim de temporada (37 jogos = projecao, 38 = final), o rateio com empate e a exclusao de nao pagas da premiacao, com controles negativos" },
+  { id: "br2027-final-standings", group: "app",
+    cmd: ["node", "bolao/br2027/tests/test_final_standings.mjs"],
+    why: "o BR2027 nasceu como copia do app do BR2026: as mesmas fixtures reais congeladas da 37a rodada de 2026 rodam contra o motor do BR2027 e provam que a copia preservou a cadeia de desempate CBF, o fim de temporada e o rateio com empate" },
+  { id: "br2027-unpublished-scaffold", group: "app",
+    cmd: ["node", "bolao/br2027/tests/test_unpublished_scaffold.mjs"],
+    why: "o BR2027 e um esboco NAO publicado ate o Eduardo aprovar regras e publicacao (docs/bolao/2027_PLAN.md): prova noindex, nenhum link de outro app, banco/e-mail/gateway/reportar desligados, nenhum workflow mencionando br2027, chaves de navegador sem colisao com o BR2026 e regras de dinheiro iguais as do BR2026 ate a aprovacao" },
   { id: "observation-cadence", group: "app",
     cmd: ["node", "bolao/shared/scripts/test_observation_cadence.mjs"],
     why: "Issue #379, visto em producao: com o pipeline saudavel, o relogio do hero congelava e a tela dizia \"Atualizacao atrasada · ha 4 min\" durante ~2 de cada 5 minutos. O teto de interpolacao era medido contra o intervalo de poll do CLIENTE (3x60s=180s), mas quem limita o frescor da observacao e a cadencia do PRODUTOR (cron de 5 em 5 min, #369) — entao TODA janela normal passava do teto. Este gate prova que o teto segue quem ESCREVE, que dentro da cadencia o relogio corre sem alarme, e que acima dela o atraso real continua sendo dito. Controle negativo nos dois sentidos" },
