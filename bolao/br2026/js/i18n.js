@@ -13,7 +13,7 @@ window.BR2026_I18N = {
     navAdmin: "Admin",
     navGames: "Jogos",
     // Hero
-    heroEyebrow: "Bolão Brasileirão 2026",
+    heroEyebrow: "Bolão Brasileirão - 2026",
     heroTitle: "Quem vai terminar o campeonato no G4, Sul-Americana e Z4?",
     heroText: "Valor: US$ 5 por entrada. Pontuação provisória atualizada em tempo real!",
     heroTextFinal: "Brasileirão 2026 encerrado. Confira a pontuação final e o pódio no Ranking.",
