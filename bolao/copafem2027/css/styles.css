@@ -772,3 +772,31 @@ input[readonly] {
 .admin-result input { width: 60px; }
 .admin-entry { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding: var(--space-3) 0; }
 .admin-entry .inline { display: inline-flex; gap: var(--space-2); align-items: center; }
+/* v0.2 — bolão completo: etapas, palpites da fase de grupos, detalhe do ranking ─────────────── */
+.stage-steps { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
+.stage-step { display: flex; gap: var(--space-4); align-items: flex-start; padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.stage-step__n { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: var(--font-weight-black); border: 2px solid var(--border); }
+.stage-step.is-open { border-color: var(--green); }
+.stage-step.is-open .stage-step__n { border-color: var(--green); color: var(--green); }
+.stage-step.is-closed { opacity: .75; }
+.stage-block { margin-top: var(--space-7); }
+.gm-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top: var(--space-5); }
+.gm-row { padding: var(--space-3) 0; border-bottom: 1px solid var(--border); }
+.gm-row:last-child { border-bottom: none; }
+.gm-row.is-complete .match-badge { border-color: var(--green); color: var(--green); }
+.gm-row.is-invalid input { border-color: var(--red); }
+.gm-meta { font-size: 12px; margin-bottom: var(--space-2); }
+.gm-score { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.gm-team { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.gm-team--a { justify-content: flex-end; text-align: right; }
+.gm-team--b { flex-direction: row-reverse; justify-content: flex-end; }
+.gm-team__name { min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.gm-goals { width: 52px; flex: 0 0 52px; text-align: center; }
+.gm-x { color: var(--muted); font-weight: var(--font-weight-bold); }
+.code-input { text-transform: uppercase; font-family: monospace; letter-spacing: .05em; }
+.pill--muted { opacity: .8; font-size: 11px; }
+.rank-parts { display: inline-block; }
+.picks-detail h4 { margin: var(--space-4) 0 var(--space-3); }
+.detail-gm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-2) var(--space-5); font-size: 13px; }
+.detail-gm { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; }
+.detail-gm.is-exact b { color: var(--green); }

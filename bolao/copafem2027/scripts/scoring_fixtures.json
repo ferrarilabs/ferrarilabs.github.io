@@ -1,5 +1,5 @@
 {
-  "purpose": "Shared scoring fixture for copafem2027. audit_scoring.py (independent Python engine) and test_scoring_parity.mjs (bolao/shared/bracket/bracket_core.js) must BOTH reproduce every expected value below. Synthetic data only — no participant data.",
+  "purpose": "Shared scoring fixture for copafem2027 (complete pool: group stage + knockout bracket). audit_scoring.py (independent Python engine) and test_scoring_parity.mjs (bolao/shared/bracket/fixture_core.js + bracket_core.js) must BOTH reproduce every expected value below. Synthetic data only — no participant data.",
   "officialSeeds": {
     "1A": "Brazil",
     "2A": "Denmark",
@@ -104,11 +104,15 @@
     {
       "id": "fx-oracle",
       "entryName": "Oracle",
-      "note": "picks == results: every exact score + every advance + full podium bonus",
+      "note": "perfect pool: 48 x (10+5) + 16 x (10+5) + 55 bonus. UNPAID: top of the ranking, but no prize",
+      "groupPicks": "=groupResults",
       "picks": "=results",
+      "paid": false,
       "expected": {
-        "total": 295,
-        "exact": 16,
+        "total": 1015,
+        "groupTotal": 720,
+        "knockoutTotal": 295,
+        "exact": 64,
         "podiumHits": 3,
         "bonusTotal": 55,
         "rank": 1
@@ -117,8 +121,10 @@
     {
       "id": "fx-pens",
       "entryName": "Wrong penalties in the Final",
-      "note": "picks == results except the Final draw goes to side A on penalties: exact 1-1 kept (10), advance lost, champion/runner-up bonus lost, 3rd/4th bonus kept",
+      "note": "groups all 1-1 = 14 per group (8 x 14 = 112); knockout = results except the Final draw goes to side A on penalties (250)",
+      "groupPicks": "=all:1:1",
       "picks": "=results",
+      "paid": true,
       "override": {
         "64": {
           "goalsA": 1,
@@ -127,7 +133,9 @@
         }
       },
       "expected": {
-        "total": 250,
+        "total": 362,
+        "groupTotal": 112,
+        "knockoutTotal": 250,
         "exact": 16,
         "podiumHits": 1,
         "bonusTotal": 15,
@@ -135,71 +143,322 @@
       }
     },
     {
+      "id": "fx-alpha",
+      "entryName": "Alpha pens",
+      "note": "identical to fx-pens: full tie (total, exact, podiumHits) -> shared rank; reverse-alphabetical display puts fx-pens first",
+      "groupPicks": "=all:1:1",
+      "picks": "=results",
+      "paid": true,
+      "override": {
+        "64": {
+          "goalsA": 1,
+          "goalsB": 1,
+          "advanceSide": "A"
+        }
+      },
+      "expected": {
+        "total": 362,
+        "groupTotal": 112,
+        "knockoutTotal": 250,
+        "exact": 16,
+        "podiumHits": 1,
+        "bonusTotal": 15,
+        "rank": 2
+      }
+    },
+    {
+      "id": "fx-late",
+      "entryName": "Late entry",
+      "note": "joined in the knockout window: 0 in the group stage, perfect bracket",
+      "groupPicks": "=none",
+      "picks": "=results",
+      "paid": true,
+      "expected": {
+        "total": 295,
+        "groupTotal": 0,
+        "knockoutTotal": 295,
+        "exact": 16,
+        "podiumHits": 3,
+        "bonusTotal": 55,
+        "rank": 4
+      }
+    },
+    {
       "id": "fx-allA",
       "entryName": "All Side A 1-0",
-      "note": "always side A 1-0: positional (slot) scoring, podium from its own cascade",
+      "note": "groups all 1-0 = 22 per group, 1 exact per group (176, 8 exact); knockout always side A 1-0 (99, 4 exact)",
+      "groupPicks": "=all:1:0",
       "picks": "=allA:1:0",
+      "paid": true,
       "expected": {
-        "total": 99,
-        "exact": 4,
+        "total": 275,
+        "groupTotal": 176,
+        "knockoutTotal": 99,
+        "exact": 12,
         "podiumHits": 0,
         "bonusTotal": 0,
-        "rank": 3
+        "rank": 5
       }
     },
     {
       "id": "fx-allB",
       "entryName": "All Side B 0-1",
-      "note": "always side B 0-1",
+      "note": "groups all 0-0 = 22 per group (176, 8 exact); knockout always side B 0-1 (43, 1 exact)",
+      "groupPicks": "=all:0:0",
       "picks": "=allB:0:1",
+      "paid": true,
       "expected": {
-        "total": 43,
-        "exact": 1,
+        "total": 219,
+        "groupTotal": 176,
+        "knockoutTotal": 43,
+        "exact": 9,
         "podiumHits": 0,
         "bonusTotal": 0,
-        "rank": 4
+        "rank": 6
       }
     },
     {
       "id": "fx-tieA",
       "entryName": "Zeta tie",
-      "note": "same picks as fx-allB: shares rank 4 (no prize position); reverse-alphabetical display puts \"Zeta tie\" first",
+      "note": "same picks as fx-allB: shares rank 6; reverse-alphabetical display puts \"Zeta tie\" first",
+      "groupPicks": "=all:0:0",
       "picks": "=allB:0:1",
+      "paid": true,
       "expected": {
-        "total": 43,
-        "exact": 1,
+        "total": 219,
+        "groupTotal": 176,
+        "knockoutTotal": 43,
+        "exact": 9,
         "podiumHits": 0,
         "bonusTotal": 0,
-        "rank": 4
+        "rank": 6
       }
     }
   ],
-  "pot": 20,
+  "pot": 30,
   "expectedDisplayOrder": [
     "fx-oracle",
     "fx-pens",
+    "fx-alpha",
+    "fx-late",
     "fx-allA",
     "fx-tieA",
     "fx-allB"
   ],
   "expectedPayouts": [
     {
-      "id": "fx-oracle",
-      "rank": 1,
-      "amount": 14.0,
-      "tied": false
-    },
-    {
       "id": "fx-pens",
-      "rank": 2,
-      "amount": 4.0,
-      "tied": false
+      "rank": 1,
+      "amount": 13.5,
+      "tied": true
     },
     {
-      "id": "fx-allA",
+      "id": "fx-alpha",
+      "rank": 1,
+      "amount": 13.5,
+      "tied": true
+    },
+    {
+      "id": "fx-late",
       "rank": 3,
-      "amount": 2.0,
+      "amount": 3.0,
       "tied": false
     }
-  ]
+  ],
+  "groupResults": {
+    "A-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "A-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "A-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "A-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "A-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "A-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "B-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "B-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "B-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "B-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "B-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "B-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "C-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "C-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "C-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "C-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "C-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "C-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "D-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "D-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "D-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "D-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "D-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "D-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "E-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "E-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "E-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "E-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "E-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "E-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "F-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "F-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "F-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "F-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "F-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "F-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "G-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "G-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "G-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "G-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "G-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "G-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "H-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "H-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "H-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "H-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "H-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "H-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    }
+  },
+  "groupPickSpecs": "'=groupResults' copies groupResults; '=all:X:Y' = every group match X-Y; '=none' = no group picks (late entry)",
+  "payoutNote": "Prize only among PAID entries (fx-oracle is unpaid), payoutTieRule sumPositions: among paid entries fx-pens and fx-alpha tie for 1st and split 1st+2nd (70%+20% of 30 = 27 -> 13.50 each); fx-late is 3rd (10% = 3.00)."
 }

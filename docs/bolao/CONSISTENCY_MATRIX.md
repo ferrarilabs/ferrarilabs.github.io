@@ -2658,3 +2658,17 @@ Quarto app, **não publicado** (sem link no seletor, em `/bolao/`, no site ou si
 
 O componente `bolao/shared/bracket/` não é carregado por copa2026/br2026/cdb2026 (o CDB2026 mantém o
 próprio bracket e os gates `cdb-bracket-*`). Ver `bolao/shared/bracket/README.md`.
+
+## Nota manual — Copa do Mundo Feminina - 2027 vira bolão COMPLETO (v0.2.0-preview, 2026-12-03)
+
+Continua **não publicado** e fora dos três apps no ar. Atualiza a nota anterior (2026-12-02):
+
+| Área | copa2026 (golden master) | copafem2027 v0.2 | Status |
+|---|---|---|---|
+| fases com palpite | só mata-mata (R32 + oitavas em duas janelas) | fase de grupos (48 placares) + bracket do mata-mata, uma entrada | `TOURNAMENT_SPECIFIC` (decisão do Eduardo 2026-12-03: competições completas) |
+| 2ª janela na mesma entrada | "editar por código" na janela das oitavas | "Completar minha entrada" pelo código do comprovante | igual (padrão reaproveitado) |
+| pontuação por jogo de grupo | — (não existia) | fórmula `matchPoints()` da Copa com "resultado" no lugar de "avança" (`fixture_core.js`, `combine: "copa2026"`) | sem precedente — sinalizado no PR |
+| pontuação/bônus do mata-mata | 10/5/1, 25/15/10/5 | idênticos (decididos — "PENDENTE" removido) | igual |
+| empate no prêmio | grupo divide a posição; a seguinte fica sem dono | `sumPositions` (decisão 2027) | `INTENTIONALLY_DIFFERENT` (regra 2027 para todos os pools; Copa 2026 arquivada não muda) |
+| prêmio | todas as entradas | só entradas pagas (como `cdb2026`) | `INTENTIONALLY_DIFFERENT` (regra 2027) |
+| componente compartilhado | — | `bolao/shared/bracket/` + `fixture_core.js` (novo, só acréscimo) | nenhum app no ar carrega |

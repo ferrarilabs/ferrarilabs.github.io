@@ -289,5 +289,68 @@ test("payouts tieRule sumPositions (cdb2026, Eduardo 2026-12-02): tied group spl
   eq(three.map(p => p.amount), [21, 3, 3, 3], "three-way tie for 2nd shares 2nd+3rd");
 });
 
+/* ── fixture_core.js (per-match score picks on a fixed fixture: group stage, legs…) ─────────── */
+const F = require(join(AQUI, "fixture_core.js"));
+const FRULES = { scoring: { exactScore: 10, result: 5, oneTeamGoals: 1 } };            // combine default "copa2026"
+const FEXCL = { scoring: { exactScore: 10, result: 5, oneTeamGoals: 1 }, combine: "exclusive" };
+const g = (a, b) => ({ goalsA: a, goalsB: b });
+
+test("fixtures: outcome / validateScorePick / pendingFixtures", () => {
+  eq([F.outcome(g(2, 1)), F.outcome(g(0, 0)), F.outcome(g(0, 3)), F.outcome(g(1, null)), F.outcome(g(21, 0))], ["A", "D", "B", null, null], "outcome");
+  eq([F.validateScorePick(null), F.validateScorePick(g(1, "")), F.validateScorePick(g(1.5, 0)), F.validateScorePick(g(0, 0))],
+     ["missing", "missingScore", "invalidScore", null], "validate");
+  eq(F.pendingFixtures(["x", "y", "z"], { x: g(1, 0), z: g(1, null) }), ["y", "z"], "pending keeps order");
+});
+
+test("fixtures copa2026 combine = copa2026 matchPoints with 'advance' read as win/draw/loss", () => {
+  const cases = [
+    [g(2, 1), g(2, 1), 15],   // exact 10 + result 5
+    [g(1, 1), g(1, 1), 15],   // exact draw
+    [g(2, 0), g(2, 1), 6],    // result 5 + goals A 1
+    [g(3, 0), g(1, 0), 6],    // result 5 + goals B 1
+    [g(1, 1), g(2, 2), 5],    // draw predicted, other draw: result only
+    [g(0, 1), g(3, 1), 1],    // wrong result, goals B
+    [g(0, 3), g(1, 2), 5],    // result only
+    [g(2, 2), g(0, 1), 0],
+  ];
+  for (const [p, r, want] of cases) eq(F.scoreFixture(p, r, FRULES).pts, want, `${JSON.stringify(p)} vs ${JSON.stringify(r)}`);
+  eq(F.scoreFixture(g(1, null), g(1, 0), FRULES), null, "incomplete pick");
+  eq(F.scoreFixture(g(1, 0), {}, FRULES), null, "unplayed match");
+  // same numbers as bracket_core.scoreMatch on a decisive knockout result (outcome == advance there)
+  const ko = B.scoreMatch({ goalsA: 2, goalsB: 0, advanceSide: "A" }, { goalsA: 2, goalsB: 1, advanceSide: "A" }, RULES);
+  eq(F.scoreFixture(g(2, 0), g(2, 1), FRULES).pts, ko.pts, "parity with bracket_core on a decisive result");
+});
+
+test("fixtures exclusive combine = cdb2026 matchPoints (exact XOR result XOR sides)", () => {
+  eq([[g(2, 1), g(2, 1)], [g(2, 0), g(2, 1)], [g(0, 1), g(3, 1)], [g(1, 1), g(2, 2)], [g(2, 2), g(0, 1)]]
+    .map(([p, r]) => F.scoreFixture(p, r, FEXCL).pts), [10, 5, 1, 5, 0], "exclusive");
+  throws(() => F.scoreFixture(g(1, 0), g(1, 0), { scoring: FRULES.scoring, combine: "bogus" }), /unknown combine/, "bad rule");
+});
+
+test("fixtures: scoreFixtures sums only listed ids; combine adds a bracket score", () => {
+  const s = F.scoreFixtures(["m1", "m2", "m3"], { m1: g(1, 0), m2: g(0, 0), m3: g(2, 2), stray: g(1, 0) },
+                           { m1: g(1, 0), m2: g(1, 0), stray: g(1, 0) }, FRULES);
+  // m1 exact (15); m2 0-0 vs 1-0: wrong result, goals of side B (1); m3 unplayed; stray ignored
+  eq([s.total, s.exact, s.resultHits, s.scored, s.perMatch.m3], [16, 1, 1, 2, null], "fixtures sum");
+  const bk = { total: 40, exact: 2, bonus: { champion: 25, runnerUp: 0, third: 0, fourth: 0, total: 25, podiumHits: 1 } };
+  const c = F.combine(s, bk);
+  eq([c.total, c.exact, c.podiumHits, c.fixtureTotal, c.bracketTotal], [56, 3, 1, 16, 40], "combined");
+  eq([F.combine(null, null).total, F.combine(s, null).podiumHits, F.combine(null, bk).exact], [0, 0, 2], "null parts");
+});
+
+test("fixtures: rankTotals reproduces rankEntries' cascade and output shape (payouts-ready)", () => {
+  const results = allA();
+  const perfect = allA();
+  const near = { ...perfect, "49": { ...perfect["49"], goalsA: 3 } };
+  const es = [{ id: "1", entryName: "ana", picks: near }, { id: "2", entryName: "bia", picks: perfect }, { id: "3", entryName: "caio", picks: perfect }];
+  const viaCore = B.rankEntries(DEF, es, results, RULES, { officialSeeds: SEEDS });
+  const viaFx = F.rankTotals(es.map(e => ({ entry: e, score: B.scoreEntry(DEF, e, results, RULES, { officialSeeds: SEEDS }) })));
+  eq(viaFx.map(r => [r.entry.id, r.rank, r.tieKey]), viaCore.map(r => [r.entry.id, r.rank, r.tieKey]), "same order/ranks/keys");
+  const pod = F.rankTotals([{ entry: { id: "x", entryName: "x" }, score: { total: 5, exact: 0, podiumHits: 1 } },
+                            { entry: { id: "y", entryName: "y" }, score: { total: 5, exact: 0, podiumHits: 2 } }]);
+  eq(pod.map(r => [r.entry.id, r.rank]), [["y", 1], ["x", 2]], "podiumHits breaks the tie");
+  eq(B.payouts(pod, 10, { first: 0.7, second: 0.2, third: 0.1 }, { tieRule: "sumPositions" }).map(p => p.amount), [7, 2], "feeds payouts");
+});
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

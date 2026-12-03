@@ -8,14 +8,18 @@ The fourth app's equivalent of the three audit_scoring.py runs in bolao/CLAUDE.m
 philosophy as bolao/copa2026/scripts/audit_scoring.py: an INDEPENDENT Python implementation of
 the scoring rules, checked against
 
+The pool is COMPLETE (Eduardo, 2026-12-03): stage 1 = score picks for the 48 group matches,
+stage 2 = knockout bracket (M49–M64) seeded by the official qualifiers. One entry, one fee.
+
   1. the app's own config (bolao/copafem2027/js/config.js) — every money/points constant;
-  2. the golden master's config (bolao/copa2026/js/config.js) — the proposal is "identical to
-     copa2026" (PENDENTE DE APROVAÇÃO DO EDUARDO). If Eduardo approves different values, update
-     PROPOSAL_MATCHES_COPA2026 below deliberately, in the same PR as the config change;
-  3. the official FIFA bracket topology (M49–M64) parsed from js/data.js;
-  4. scoring_fixtures.json — the SAME fixture the JS core (bolao/shared/bracket/bracket_core.js)
-     must reproduce in test_scoring_parity.mjs. Two engines, one expected answer: a drift in
-     either one fails a gate.
+  2. the golden master's config (bolao/copa2026/js/config.js) — DECIDED 2026-12-03: "mesmas
+     regras de 2026". The group-stage values have no 2026 precedent and are locked to the
+     closest analogue (copa2026 knockout values: result == advance). Changing any of them is a
+     deliberate change in the same PR as the config;
+  3. the official FIFA bracket topology (M49–M64) and the 48-match group schedule from js/data.js;
+  4. scoring_fixtures.json — the SAME fixture the JS path (bolao/shared/bracket/fixture_core.js +
+     bracket_core.js) must reproduce in test_scoring_parity.mjs. Two engines, one expected answer:
+     a drift in either one fails a gate.
 
 No network, no database, no e-mail. This app has no sender; nothing here can send anything.
 """
@@ -36,7 +40,8 @@ EXPECTED_TOPOLOGY = {
     "61": ("W57", "W58"), "62": ("W59", "W60"), "63": ("L61", "L62"), "64": ("W61", "W62"),
 }
 FINAL, THIRD = "64", "63"
-PROPOSAL_MATCHES_COPA2026 = True
+RULES_MATCH_COPA2026 = True   # owner decision 2026-12-03 ("mesmas regras de 2026")
+GROUP_IDS = [f"{g}-{i}" for g in "ABCDEFGH" for i in range(1, 7)]
 
 
 # ── parsing ──────────────────────────────────────────────────────────────────────────────────
@@ -58,11 +63,25 @@ def _num_after(src, path):
 CONST_PATHS = ["entryFee", "prizes.first", "prizes.second", "prizes.third",
                "scoring.exactScore", "scoring.advance", "scoring.oneTeamGoals",
                "bonus.champion", "bonus.runnerUp", "bonus.third", "bonus.fourth"]
+GROUP_PATHS = ["groupScoring.exactScore", "groupScoring.result", "groupScoring.oneTeamGoals"]
 
 
-def load_constants(config_path):
+def load_constants(config_path, paths=None):
     src = Path(config_path).read_text(encoding="utf-8")
-    return {p: _num_after(src, p) for p in CONST_PATHS}
+    return {p: _num_after(src, p) for p in (paths or CONST_PATHS)}
+
+
+def load_app_constants():
+    return load_constants(APP / "js" / "config.js", CONST_PATHS + GROUP_PATHS)
+
+
+def load_group_matches(data_path=APP / "js" / "data.js"):
+    src = Path(data_path).read_text(encoding="utf-8")
+    start = src.index("groupMatches: [")
+    end = src.index("\n  ],", start)
+    rows = re.findall(r'id:\s*"([A-H]-\d)",\s*group:\s*"([A-H])",\s*md:\s*(\d),\s*date:\s*"([\d-]+)",\s*venue:\s*"(\w+)",\s*a:\s*"([A-H]\d)",\s*b:\s*"([A-H]\d)"',
+                      src[start:end])
+    return [{"id": i, "group": g, "md": int(md), "date": d, "venue": v, "a": a, "b": b} for i, g, md, d, v, a, b in rows]
 
 
 def load_topology(data_path=APP / "js" / "data.js"):
@@ -157,6 +176,45 @@ def match_points(p, r, c):
     return {"pts": pts, "exact": exact}
 
 
+def outcome(a, b):
+    return "A" if a > b else ("B" if a < b else "D")
+
+
+def group_points(p, r, c):
+    """Group-stage match: copa2026 matchPoints() with 'advance' read as win/draw/loss.
+    exact XOR one point per side with exact goals, PLUS `result` when the outcome is right."""
+    if not p or not r:
+        return None
+    pa, pb = parse_score(p.get("goalsA")), parse_score(p.get("goalsB"))
+    ra, rb = parse_score(r.get("goalsA")), parse_score(r.get("goalsB"))
+    if None in (pa, pb, ra, rb):
+        return None
+    exact = pa == ra and pb == rb
+    pts = c["groupScoring.exactScore"] if exact else (
+        (c["groupScoring.oneTeamGoals"] if pa == ra else 0) + (c["groupScoring.oneTeamGoals"] if pb == rb else 0))
+    if outcome(pa, pb) == outcome(ra, rb):
+        pts += c["groupScoring.result"]
+    return {"pts": pts, "exact": exact}
+
+
+def score_groups(entry, group_results, c):
+    total, exact = 0, 0
+    for gid in GROUP_IDS:
+        mp = group_points((entry.get("groupScores") or {}).get(gid), group_results.get(gid), c)
+        if mp:
+            total += mp["pts"]
+            exact += 1 if mp["exact"] else 0
+    return total, exact
+
+
+def score_pool(topology, entry, results, group_results, official_seeds, c):
+    """Whole pool = group stage + bracket (+ podium bonus). Exact scores add up across stages."""
+    k = score_entry(topology, entry, results, official_seeds, c)
+    g_total, g_exact = score_groups(entry, group_results, c)
+    return {"total": k["total"] + g_total, "groupTotal": g_total, "knockoutTotal": k["total"],
+            "exact": k["exact"] + g_exact, "podiumHits": k["podiumHits"], "bonusTotal": k["bonusTotal"]}
+
+
 def score_entry(topology, entry, results, official_seeds, c):
     total, exact = 0, 0
     for mid in topology:
@@ -177,9 +235,9 @@ def score_entry(topology, entry, results, official_seeds, c):
     return {"total": total + btotal, "exact": exact, "podiumHits": hits, "bonusTotal": btotal}
 
 
-def rank(topology, entries, results, official_seeds, c):
+def rank(topology, entries, results, official_seeds, c, group_results=None):
     import functools
-    scored = [(e, score_entry(topology, e, results, official_seeds, c)) for e in entries]
+    scored = [(e, score_pool(topology, e, results, group_results or {}, official_seeds, c)) for e in entries]
 
     def cmp(x, y):
         for k in ("total", "exact", "podiumHits"):
@@ -200,23 +258,40 @@ def rank(topology, entries, results, official_seeds, c):
 
 
 def payouts(ranked, pot, c):
+    """payoutTieRule "sumPositions" (decided Dec 2026): a tied group splits the SUM of the shares
+    of every position it occupies; rounded to cents. `ranked` must already be PAID entries only."""
     pct = {1: c["prizes.first"], 2: c["prizes.second"], 3: c["prizes.third"]}
-    out = []
-    for r in (1, 2, 3):
-        group = [it for it in ranked if it["rank"] == r]
-        for it in group:
-            out.append({"id": it["entry"]["id"], "rank": r, "amount": round(pot * pct[r] / len(group), 6),
-                        "tied": len(group) > 1})
+    groups = []
+    for it in ranked:
+        if groups and groups[-1][0]["rank"] == it["rank"]:
+            groups[-1].append(it)
+        else:
+            groups.append([it])
+    out, place = [], 1
+    for g in groups:
+        if place > 3:
+            break
+        share = sum(pct[p] for p in range(place, place + len(g)) if p <= 3)
+        amt = round(pot * share / len(g) + 1e-9, 2)
+        for it in g:
+            out.append({"id": it["entry"]["id"], "rank": place, "amount": amt, "tied": len(g) > 1})
+        place += len(g)
     return out
 
 
 # ── checks ───────────────────────────────────────────────────────────────────────────────────
-def check_constants_are_copa2026_proposal():
-    mine = load_constants(APP / "js" / "config.js")
+def check_constants_are_copa2026():
+    mine = load_app_constants()
     gold = load_constants(REPO_BOLAO / "copa2026" / "js" / "config.js")
-    if PROPOSAL_MATCHES_COPA2026 and mine != gold:
-        diff = {k: (mine[k], gold[k]) for k in mine if mine[k] != gold[k]}
-        return False, f"config differs from copa2026 proposal: {diff}"
+    if RULES_MATCH_COPA2026 and any(mine[k] != gold[k] for k in gold):
+        diff = {k: (mine[k], gold[k]) for k in gold if mine[k] != gold[k]}
+        return False, f"config differs from copa2026 (owner decision: same rules as 2026): {diff}"
+    # Group stage: no 2026 precedent -> closest analogue = copa2026 knockout values.
+    analog = {"groupScoring.exactScore": "scoring.exactScore", "groupScoring.result": "scoring.advance",
+              "groupScoring.oneTeamGoals": "scoring.oneTeamGoals"}
+    bad = {k: (mine[k], gold[v]) for k, v in analog.items() if mine[k] != gold[v]}
+    if bad:
+        return False, f"group-stage values drifted from the copa2026 analogue: {bad}"
     expected = {"entryFee": 5, "prizes.first": .7, "prizes.second": .2, "prizes.third": .1,
                 "scoring.exactScore": 10, "scoring.advance": 5, "scoring.oneTeamGoals": 1,
                 "bonus.champion": 25, "bonus.runnerUp": 15, "bonus.third": 10, "bonus.fourth": 5}
@@ -231,9 +306,13 @@ def check_constants_are_copa2026_proposal():
 def check_rules_flags():
     src = (APP / "js" / "config.js").read_text(encoding="utf-8")
     if not re.search(r'advanceRule:\s*"slot"', src):
-        return False, 'rules.advanceRule must be "slot" (copa2026 semantics) until Eduardo decides otherwise'
-    if not re.search(r'payoutTieRule:\s*"copa2026"', src):
-        return False, 'rules.payoutTieRule must be "copa2026" (proposal) until Eduardo decides (alternative: "sumPositions")'
+        return False, 'rules.advanceRule must be "slot" (copa2026 semantics)'
+    if not re.search(r'payoutTieRule:\s*"sumPositions"', src):
+        return False, 'rules.payoutTieRule must be "sumPositions" (owner decision, Dec 2026)'
+    if not re.search(r'groupCombine:\s*"copa2026"', src):
+        return False, 'rules.groupCombine must be "copa2026" (copa2026 matchPoints formula on group matches)'
+    if not re.search(r'seedMode:\s*"official"', src):
+        return False, 'bracket.seedMode must be "official" (bracket opens after the groups; see CHANGELOG v0.2.0)'
     if not re.search(r"database:\s*\{\s*enabled:\s*false", src):
         return False, "database must stay disabled in the unpublished app"
     if not re.search(r"emailjs:\s*\{\s*enabled:\s*false", src):
@@ -266,30 +345,114 @@ def _fixture():
         p.update(override or {})
         return p
 
+    def expand_groups(spec):
+        if spec == "=none":
+            return {}
+        if spec == "=groupResults":
+            return {k: dict(v) for k, v in fx["groupResults"].items()}
+        m = re.match(r"^=all:(\d+):(\d+)$", spec)
+        return {gid: {"goalsA": int(m.group(1)), "goalsB": int(m.group(2))} for gid in GROUP_IDS}
+
     entries = [{"id": e["id"], "entryName": e["entryName"], "picks": expand(e["picks"], e.get("override")),
+                "groupScores": expand_groups(e["groupPicks"]), "paid": e["paid"],
                 "seeds": fx["officialSeeds"], "expected": e["expected"]} for e in fx["entries"]]
     return fx, entries
 
 
 def check_fixture_parity():
-    c = load_constants(APP / "js" / "config.js")
+    c = load_app_constants()
     fx, entries = _fixture()
-    ranked = rank(EXPECTED_TOPOLOGY, entries, fx["results"], fx["officialSeeds"], c)
+    if sorted(fx["groupResults"]) != sorted(GROUP_IDS):
+        return False, "fixture groupResults must cover exactly the 48 group matches"
+    ranked = rank(EXPECTED_TOPOLOGY, entries, fx["results"], fx["officialSeeds"], c, fx["groupResults"])
     errs = []
     for it in ranked:
         exp, got = it["entry"]["expected"], dict(it["score"], rank=it["rank"])
-        for k in ("total", "exact", "podiumHits", "bonusTotal", "rank"):
+        for k in ("total", "groupTotal", "knockoutTotal", "exact", "podiumHits", "bonusTotal", "rank"):
             if exp[k] != got[k]:
                 errs.append(f"{it['entry']['id']}.{k}: got {got[k]} want {exp[k]}")
     order = [it["entry"]["id"] for it in ranked]
     if order != fx["expectedDisplayOrder"]:
         errs.append(f"display order {order} != {fx['expectedDisplayOrder']}")
-    pays = payouts(ranked, fx["pot"], c)
+    paid = [e for e in entries if e["paid"]]
+    pays = payouts(rank(EXPECTED_TOPOLOGY, paid, fx["results"], fx["officialSeeds"], c, fx["groupResults"]), fx["pot"], c)
     want = [{"id": p["id"], "rank": p["rank"], "amount": p["amount"], "tied": p["tied"]} for p in fx["expectedPayouts"]]
-    got = [{"id": p["id"], "rank": p["rank"], "amount": round(p["amount"], 2), "tied": p["tied"]} for p in pays]
-    if got != want:
-        errs.append(f"payouts {got} != {want}")
+    if pays != want:
+        errs.append(f"payouts {pays} != {want}")
     return (not errs), "; ".join(errs)
+
+
+def check_group_schedule():
+    gm = load_group_matches()
+    if [m["id"] for m in gm] != GROUP_IDS:
+        return False, f"data.js groupMatches ids != A-1..H-6 in order (got {len(gm)})"
+    for g in "ABCDEFGH":
+        ms = [m for m in gm if m["group"] == g]
+        pairs = sorted(tuple(sorted((m["a"], m["b"]))) for m in ms)
+        want = sorted(tuple(sorted((f"{g}{x}", f"{g}{y}"))) for x in range(1, 5) for y in range(x + 1, 5))
+        if pairs != want:
+            return False, f"group {g} is not a single round robin: {pairs}"
+        if sorted(m["md"] for m in ms) != [1, 1, 2, 2, 3, 3]:
+            return False, f"group {g}: two matches per matchday expected"
+    if not all("2027-06-24" <= m["date"] <= "2027-07-08" for m in gm):
+        return False, "group match outside 24 Jun - 8 Jul 2027"
+    first = min(m["date"] for m in gm)
+    opener = [m for m in gm if m["date"] == first]
+    if [m["id"] for m in opener] != ["A-1"] or opener[0]["venue"] != "RIO":
+        return False, f"opening match must be A-1 at Maracanã on {first}: {opener}"
+    return True, ""
+
+
+def check_stage_windows():
+    src = (APP / "js" / "config.js").read_text(encoding="utf-8")
+    g = re.search(r'groupCutoffIso:\s*"([^"]+)"', src)
+    k = re.search(r'knockoutCutoffIso:\s*"([^"]+)"', src)
+    if not (g and k):
+        return False, "stages.groupCutoffIso / stages.knockoutCutoffIso missing"
+    from datetime import datetime
+    gi, ki = datetime.fromisoformat(g.group(1)), datetime.fromisoformat(k.group(1))
+    # Before the opener (24 Jun) and before M49 (10 Jul); the bracket window starts after the last
+    # group match (8 Jul). Times are provisional (FIFA kickoff times unknown) but dates are not.
+    if gi.date().isoformat() > "2027-06-24":
+        return False, f"group cutoff {gi} is after the opening match day"
+    if not ("2027-07-08" < ki.date().isoformat() <= "2027-07-10"):
+        return False, f"knockout cutoff {ki} must fall after the group stage and no later than M49 day"
+    if not re.search(r"lateKnockoutEntries:\s*(true|false)", src):
+        return False, "stages.lateKnockoutEntries must be explicit"
+    return True, ""
+
+
+def check_group_points_table():
+    c = load_app_constants()
+    cases = [
+        ({"goalsA": 2, "goalsB": 1}, {"goalsA": 2, "goalsB": 1}, 15),
+        ({"goalsA": 1, "goalsB": 1}, {"goalsA": 1, "goalsB": 1}, 15),
+        ({"goalsA": 2, "goalsB": 0}, {"goalsA": 2, "goalsB": 1}, 6),
+        ({"goalsA": 1, "goalsB": 1}, {"goalsA": 2, "goalsB": 2}, 5),
+        ({"goalsA": 0, "goalsB": 1}, {"goalsA": 3, "goalsB": 1}, 1),
+        ({"goalsA": 0, "goalsB": 3}, {"goalsA": 1, "goalsB": 2}, 5),
+        ({"goalsA": 2, "goalsB": 2}, {"goalsA": 0, "goalsB": 1}, 0),
+    ]
+    for p, r, want in cases:
+        got = group_points(p, r, c)["pts"]
+        if got != want:
+            return False, f"{p} vs {r}: {got} != {want}"
+    if group_points({"goalsA": 1, "goalsB": 0}, {"goalsA": None, "goalsB": None}, c) is not None:
+        return False, "an unplayed group match must not be scored"
+    return True, ""
+
+
+def check_perfect_pool():
+    c = load_app_constants()
+    seeds = {f"{p}{g}": f"T{p}{g}" for g in "ABCDEFGH" for p in "12"}
+    res = {mid: {"goalsA": 2, "goalsB": 0, "advanceSide": "A"} for mid in EXPECTED_TOPOLOGY}
+    gres = {gid: {"goalsA": 1, "goalsB": 1} for gid in GROUP_IDS}
+    s = score_pool(EXPECTED_TOPOLOGY, {"picks": res, "seeds": seeds, "groupScores": gres}, res, gres, seeds, c)
+    per = c["groupScoring.exactScore"] + c["groupScoring.result"]
+    want = 48 * per + 16 * (c["scoring.exactScore"] + c["scoring.advance"]) + 55
+    if s["total"] != want or s["exact"] != 64:
+        return False, f"perfect pool {s}, expected total {want} (48x{per} + 16x15 + 55) and 64 exact"
+    return True, ""
 
 
 def check_perfect_bracket():
@@ -314,13 +477,16 @@ def check_no_bonus_before_final():
     return True, ""
 
 
-def check_tie_split_and_skipped_rank():
-    c = load_constants(APP / "js" / "config.js")
-    fake = [{"entry": {"id": i}, "rank": r} for i, r in (("a", 1), ("b", 1), ("c", 3))]
-    got = [(p["id"], p["rank"], round(p["amount"], 2), p["tied"]) for p in payouts(fake, 100, c)]
-    want = [("a", 1, 35.0, True), ("b", 1, 35.0, True), ("c", 3, 10.0, False)]
+def check_tie_split_sum_positions():
+    c = load_app_constants()
+    fake = [{"entry": {"id": i}, "rank": r} for i, r in (("a", 1), ("b", 1), ("c", 3), ("d", 4))]
+    got = [(p["id"], p["rank"], p["amount"], p["tied"]) for p in payouts(fake, 100, c)]
+    want = [("a", 1, 45.0, True), ("b", 1, 45.0, True), ("c", 3, 10.0, False)]
     if got != want:
         return False, f"{got} != {want}"
+    three = [p["amount"] for p in payouts([{"entry": {"id": i}, "rank": r} for i, r in (("a", 1), ("b", 2), ("c", 2), ("d", 2))], 30, c)]
+    if three != [21.0, 3.0, 3.0, 3.0]:
+        return False, f"three-way tie for 2nd: {three}"
     return True, ""
 
 
@@ -343,14 +509,18 @@ def check_match_points_table():
 
 
 CHECKS = [
-    ("constants = copa2026 proposal (PENDENTE DE APROVAÇÃO)", check_constants_are_copa2026_proposal),
-    ("rules flags: slot rule, copa2026 tie split, DB off, e-mail off", check_rules_flags),
+    ("constants = copa2026 (decided 2026-12-03) + group stage = copa2026 analogue", check_constants_are_copa2026),
+    ("rules flags: slot rule, sumPositions tie split, official seeds, DB off, e-mail off", check_rules_flags),
     ("knockout topology = FIFA M49–M64", check_topology),
-    ("match points table (10 / 5 / 1)", check_match_points_table),
+    ("group schedule = 8 round robins A-1..H-6, opener A-1 at Maracanã", check_group_schedule),
+    ("stage windows: groups before the opener, bracket after the groups / before M49", check_stage_windows),
+    ("knockout match points table (10 / 5 / 1)", check_match_points_table),
+    ("group match points table (exact 10 + result 5 / goals 1)", check_group_points_table),
     ("perfect bracket = 16×15 + 55", check_perfect_bracket),
+    ("perfect pool = 48×15 + 16×15 + 55", check_perfect_pool),
     ("no podium bonus before Final / 3rd place", check_no_bonus_before_final),
-    ("tie split + skipped rank (copa2026 payouts)", check_tie_split_and_skipped_rank),
-    ("shared fixture parity (same expected values as bracket_core.js)", check_fixture_parity),
+    ("prize ties split the sum of occupied positions (sumPositions)", check_tie_split_sum_positions),
+    ("shared fixture parity (same expected values as fixture_core.js + bracket_core.js)", check_fixture_parity),
 ]
 
 
