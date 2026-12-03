@@ -1,0 +1,22 @@
+{
+  "declarations": [
+    {
+      "surface_id": "SUPABASE_MIGRATIONS",
+      "reason": "Migracao do banco dos bolões 2027 AUTORIZADA pelo Eduardo em 2026-12-03 ('pode aplicar a migração do banco ... lembre-se que tudo deve ser separado'). Cinco migracoes novas, todas reaplicaveis: (1) pools br2027/cdb2027/lib2027/copafem2027 com edicao, taxa (US$5) e linha legada proprias, status frozen; (2) guardas de separacao no dado (palpite, confirmacao de pagamento, slug de confronto, troca de pool, cerca da linha legada 2027); (3) projecao publica +4 linhas por funcao nova de lista de permissao, sem fonte de PII; (4) caminho normalizado de criacao de entrada (id canonico unico) com a allowlist do submit_entry AINDA VAZIA, mais op_pool2027_* so para service_role; (5) bolao.pool_entry_access, credencial com escopo de pool, sem consumidor.",
+      "expected_behavior_change": "Producao ganha 4 pools 2027 fechados e sem entrada, 4 linhas novas na projecao publica (entries vazias, sem PII) e as guardas. br2026, cdb2026 e copa2026 (main): nenhuma mudanca observavel — mesmas funcoes de projecao, mesmo texto de recusa no submit_entry (allowlist vazia antes e depois), guardas retornam na primeira linha para dados 100% de 2026. Nenhuma inscricao abre: ativar o br2027 e migracao propria, na PR que publicar o app (texto em docs/bolao/2027_DB_MIGRATIONS.md).",
+      "tests_required": [
+        "migration-idempotency",
+        "pools-2027-separation",
+        "function-creation-discipline",
+        "secdef-exposure",
+        "public-projection-privs",
+        "operator-rpc-exposure",
+        "ddl-execution-order",
+        "ddl-provenance",
+        "table-client-decisions",
+        "copafem-unpublished-guard",
+        "br2027-unpublished-scaffold"
+      ]
+    }
+  ]
+}
