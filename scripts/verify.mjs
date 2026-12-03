@@ -356,6 +356,8 @@ const CHECKS = [
     why: "o bracket da Copa Feminina no navegador REAL, desktop e mobile: propagacao, palpites apagados/destacados, revisao de adversaria, teclado/ARIA, salvar local, zero requisicao externa" },
   { id: "cdb2027-engine", group: "app", cmd: ["node", "bolao/cdb2027/scripts/test_engine.mjs"],
     why: "cdb2027: cadastro de sorteio, prazo/ciclo de vida por fase, inscricao tardia e congelamento do roster, palpites de fase fechada preservados, chave por bloco" },
+  { id: "cdb2027-import-official", group: "app", cmd: ["node", "bolao/cdb2027/scripts/test_import_official.mjs"],
+    why: "os sorteios e horarios da Copa do Brasil 2027 ainda nao sairam (REC 2027 desconhecido); entram fase a fase pelo importador, validados pelo proprio motor (registerDraw). Prova com a pagina da CBF no formato real (blocos __next_f com id_jogo) e com o contrato cdb2027.official.v1, e com fontes malformadas: dry-run sem escrita (R11), apply idempotente, jogo unico com UMA perna e final unica sem ida/volta (R1), prazo so antecipa via cutoffAt (R3), clube repetido/confronto a menos/volta sem inverter mando/data longe do calendario e formato mudado recusados" },
   { id: "cdb2027-unpublished-guard", group: "security", cmd: ["node", "bolao/cdb2027/scripts/test_unpublished_guard.mjs"],
     why: "cdb2027 e previa: noindex, CSP connect-src 'self', sem banco/e-mail/remetente, nada linka para ele, nenhum workflow/supabase o menciona" },
   { id: "cdb2027-bracket-browser", group: "browser", cmd: ["node", "bolao/cdb2027/scripts/test_bracket_browser.mjs"],

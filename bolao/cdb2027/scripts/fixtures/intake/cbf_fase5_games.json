@@ -1,0 +1,834 @@
+[
+ {
+  "id_jogo": "800501",
+  "num_jogo": "501",
+  "rodada": "1",
+  "grupo": "GRUPO 201",
+  "mandante": {
+   "id": "0",
+   "nome": "Sampaio Corrêa",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "São Bernardo",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Belém - PA",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "16:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800502",
+  "num_jogo": "502",
+  "rodada": "2",
+  "grupo": "GRUPO 201",
+  "mandante": {
+   "id": "0",
+   "nome": "São Bernardo",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Sampaio Corrêa",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Natal - RN",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "19:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800503",
+  "num_jogo": "503",
+  "rodada": "1",
+  "grupo": "GRUPO 202",
+  "mandante": {
+   "id": "0",
+   "nome": "São José-RS",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Sergipe",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Teresina - PI",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "19:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800504",
+  "num_jogo": "504",
+  "rodada": "2",
+  "grupo": "GRUPO 202",
+  "mandante": {
+   "id": "0",
+   "nome": "Sergipe",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "São José-RS",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Goiânia - GO",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800505",
+  "num_jogo": "505",
+  "rodada": "1",
+  "grupo": "GRUPO 203",
+  "mandante": {
+   "id": "0",
+   "nome": "Sousa",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Tombense",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Manaus - AM",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "19:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800506",
+  "num_jogo": "506",
+  "rodada": "2",
+  "grupo": "GRUPO 203",
+  "mandante": {
+   "id": "0",
+   "nome": "Tombense",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Sousa",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Recife - PE",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "21:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800507",
+  "num_jogo": "507",
+  "rodada": "1",
+  "grupo": "GRUPO 204",
+  "mandante": {
+   "id": "0",
+   "nome": "Treze",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Tuna Luso",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Natal - RN",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800508",
+  "num_jogo": "508",
+  "rodada": "2",
+  "grupo": "GRUPO 204",
+  "mandante": {
+   "id": "0",
+   "nome": "Tuna Luso",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Treze",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Curitiba - PR",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "16:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800509",
+  "num_jogo": "509",
+  "rodada": "1",
+  "grupo": "GRUPO 205",
+  "mandante": {
+   "id": "0",
+   "nome": "Volta Redonda",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Ypiranga-RS",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Goiânia - GO",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "21:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800510",
+  "num_jogo": "510",
+  "rodada": "2",
+  "grupo": "GRUPO 205",
+  "mandante": {
+   "id": "0",
+   "nome": "Ypiranga-RS",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Volta Redonda",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - São Paulo - SP",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "19:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800511",
+  "num_jogo": "511",
+  "rodada": "1",
+  "grupo": "GRUPO 206",
+  "mandante": {
+   "id": "0",
+   "nome": "ABC",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Avaí",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Recife - PE",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "16:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800512",
+  "num_jogo": "512",
+  "rodada": "2",
+  "grupo": "GRUPO 206",
+  "mandante": {
+   "id": "0",
+   "nome": "Avaí",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "ABC",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Belém - PA",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "19:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800513",
+  "num_jogo": "513",
+  "rodada": "1",
+  "grupo": "GRUPO 207",
+  "mandante": {
+   "id": "0",
+   "nome": "Botafogo-SP",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Brusque",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Curitiba - PR",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "19:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800514",
+  "num_jogo": "514",
+  "rodada": "2",
+  "grupo": "GRUPO 207",
+  "mandante": {
+   "id": "0",
+   "nome": "Brusque",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Botafogo-SP",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Teresina - PI",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800515",
+  "num_jogo": "515",
+  "rodada": "1",
+  "grupo": "GRUPO 208",
+  "mandante": {
+   "id": "0",
+   "nome": "Ceará",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Confiança",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - São Paulo - SP",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "19:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800516",
+  "num_jogo": "516",
+  "rodada": "2",
+  "grupo": "GRUPO 208",
+  "mandante": {
+   "id": "0",
+   "nome": "Confiança",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Ceará",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Manaus - AM",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "21:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800517",
+  "num_jogo": "517",
+  "rodada": "1",
+  "grupo": "GRUPO 209",
+  "mandante": {
+   "id": "0",
+   "nome": "Criciúma",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "CRAC",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Belém - PA",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800518",
+  "num_jogo": "518",
+  "rodada": "2",
+  "grupo": "GRUPO 209",
+  "mandante": {
+   "id": "0",
+   "nome": "CRAC",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Criciúma",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Natal - RN",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "16:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800519",
+  "num_jogo": "519",
+  "rodada": "1",
+  "grupo": "GRUPO 210",
+  "mandante": {
+   "id": "0",
+   "nome": "Figueirense",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Fortaleza",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Teresina - PI",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "21:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800520",
+  "num_jogo": "520",
+  "rodada": "2",
+  "grupo": "GRUPO 210",
+  "mandante": {
+   "id": "0",
+   "nome": "Fortaleza",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Figueirense",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Goiânia - GO",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "19:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800521",
+  "num_jogo": "521",
+  "rodada": "1",
+  "grupo": "GRUPO 211",
+  "mandante": {
+   "id": "0",
+   "nome": "Goiânia",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Itabaiana",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Manaus - AM",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "16:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800522",
+  "num_jogo": "522",
+  "rodada": "2",
+  "grupo": "GRUPO 211",
+  "mandante": {
+   "id": "0",
+   "nome": "Itabaiana",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Goiânia",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Recife - PE",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "19:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800523",
+  "num_jogo": "523",
+  "rodada": "1",
+  "grupo": "GRUPO 212",
+  "mandante": {
+   "id": "0",
+   "nome": "Ji-Paraná",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Lagarto",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Natal - RN",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "19:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800524",
+  "num_jogo": "524",
+  "rodada": "2",
+  "grupo": "GRUPO 212",
+  "mandante": {
+   "id": "0",
+   "nome": "Lagarto",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Ji-Paraná",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Curitiba - PR",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800525",
+  "num_jogo": "525",
+  "rodada": "1",
+  "grupo": "GRUPO 213",
+  "mandante": {
+   "id": "0",
+   "nome": "Mixto",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Novorizontino",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Goiânia - GO",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "19:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800526",
+  "num_jogo": "526",
+  "rodada": "2",
+  "grupo": "GRUPO 213",
+  "mandante": {
+   "id": "0",
+   "nome": "Novorizontino",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Mixto",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - São Paulo - SP",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "21:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800527",
+  "num_jogo": "527",
+  "rodada": "1",
+  "grupo": "GRUPO 214",
+  "mandante": {
+   "id": "0",
+   "nome": "Oeste",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Paraná",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Recife - PE",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800528",
+  "num_jogo": "528",
+  "rodada": "2",
+  "grupo": "GRUPO 214",
+  "mandante": {
+   "id": "0",
+   "nome": "Paraná",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Oeste",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Belém - PA",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "16:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800529",
+  "num_jogo": "529",
+  "rodada": "1",
+  "grupo": "GRUPO 215",
+  "mandante": {
+   "id": "0",
+   "nome": "Penapolense",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Rio Branco-AC",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - Curitiba - PR",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "21:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800530",
+  "num_jogo": "530",
+  "rodada": "2",
+  "grupo": "GRUPO 215",
+  "mandante": {
+   "id": "0",
+   "nome": "Rio Branco-AC",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Penapolense",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Teresina - PI",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "19:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800531",
+  "num_jogo": "531",
+  "rodada": "1",
+  "grupo": "GRUPO 216",
+  "mandante": {
+   "id": "0",
+   "nome": "Santa Cruz",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "São Raimundo-RR",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Arena - São Paulo - SP",
+  "campeonato": "Copa do Brasil",
+  "data": " 24/02/2027",
+  "hora": "16:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800532",
+  "num_jogo": "532",
+  "rodada": "2",
+  "grupo": "GRUPO 216",
+  "mandante": {
+   "id": "0",
+   "nome": "São Raimundo-RR",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Santa Cruz",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio - Manaus - AM",
+  "campeonato": "Copa do Brasil",
+  "data": " 03/03/2027",
+  "hora": "19:30",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ }
+]

@@ -1,5 +1,28 @@
 # Bolão Copa do Brasil - 2027 — CHANGELOG
 
+## v0.2.0-preview — pronto para RECEBER os sorteios e horários oficiais da CBF, fase a fase (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "Como temos tempo ainda é possível sim que as tabelas não existam
+mas já deixe o framework pronto para receber quando sair." A página da CBF da Copa do Brasil 2027
+existe sem competição; REC 2027, sorteios e horários: DESCONHECIDOS. Classificação:
+`TOURNAMENT_SPECIFIC` + `DATA_ONLY` (nenhum outro app tocado; runtime inalterado — só um comentário
+em `js/data.js`).
+
+- **Contrato de dados** `docs/DATA_INTAKE.md` (`cdb2027.official.v1` + o formato real da página da
+  CBF): sorteio por fase, horários por perna, sedes, prazos; clubes = nomes da CBF (sem catálogo).
+- **Importador** `scripts/import_official.mjs --phase <fase> --source official|cbf-html|cbf-json`:
+  `cbf-html` lê a página da CBF salva no formato REAL (blocos `__next_f`, `"data":[{"id_jogo",
+  "grupo", "rodada", "mandante", "visitante", "local", "data", "hora"}]`, visto na CDB 2026 em
+  03/12/2026). Valida com o PRÓPRIO motor (`registerDraw`, a função do admin) e ainda: forma da fase
+  (jogo único = uma perna; ida e volta = duas, com o mando invertido; final única nunca ida/volta —
+  R1), `expectedTies` do REC 2026 (`--allow-count-change` se o REC 2027 mudar), kickoff com fuso e
+  perto das datas oficiais. Prazo só antecipa (R3) via `cutoffAt`. Grava `data/official/<fase>.json`
+  e imprime as linhas que o admin aceita. `--dry-run` padrão (R11), `--apply` idempotente.
+- **Gate** `scripts/test_import_official.mjs` (17 casos; amostras sintéticas no formato real da CBF e
+  no contrato, mais fontes malformadas), em `verify.mjs` (`cdb2027-import-official`), `npm test` e
+  `gate_registry.json` (só acréscimos).
+- `siteVersion` v0.2.0-preview; cache-bust regravado. Continua prévia local e inerte.
+
 ## v0.1.0-preview — app completo, NÃO PUBLICADO e INERTE (2026-12-03)
 
 Decisões do Eduardo (2026-12-03): "mesmas regras de 2026 ... para todas competições" e "toda,
