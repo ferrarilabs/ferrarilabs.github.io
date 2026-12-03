@@ -1,0 +1,38 @@
+{
+ "_doc": "Evento REAL da API publica da ESPN (conmebol.libertadores/scoreboard, lido em 2026-12-03, somente leitura), reduzido aos campos que o motor usa: final da Libertadores 2026 em Montevideu (campo neutro) - a ESPN marca o Palmeiras como home.",
+ "id": "401912519",
+ "date": "2026-11-28T20:00Z",
+ "status": {
+  "type": {
+   "name": "STATUS_FULL_TIME",
+   "state": "post",
+   "completed": true
+  }
+ },
+ "competitions": [
+  {
+   "competitors": [
+    {
+     "homeAway": "home",
+     "score": "1",
+     "winner": true,
+     "shootoutScore": null,
+     "team": {
+      "id": "2029",
+      "displayName": "Palmeiras"
+     }
+    },
+    {
+     "homeAway": "away",
+     "score": "0",
+     "winner": false,
+     "shootoutScore": null,
+     "team": {
+      "id": "8",
+      "displayName": "Estudiantes de La Plata"
+     }
+    }
+   ]
+  }
+ ]
+}

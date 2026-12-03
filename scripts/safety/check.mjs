@@ -69,6 +69,9 @@ const BROWSER_SHARD_A = [
   // Issue #436. Vai no shard A porque o A tinha 13 e o B 14 nesse ponto; este check e curto (tres
   // paginas contra rotas mockadas, sem matriz de viewports) e nao desequilibra a divisao.
   "br-post-match-state",
+  // Libertadores - 2027 (app nao publicado). Vai no shard A porque, com o copafem no B, o A tinha 14
+  // e o B 15; e curto (duas paginas, desktop + mobile, sem rotas mockadas — o app nao faz rede).
+  "lib-bracket-browser",
 ];
 const BROWSER_SHARD_B = [
   "accessibility", "responsive-14-width", "live-prob-bars", "combo-visual", "multi-live-hero",
@@ -81,6 +84,8 @@ const BROWSER_SHARD_B = [
   // Copa do Mundo Feminina - 2027 (app nao publicado). Vai no shard B porque o A tinha 15 e o B 14;
   // e curto (duas paginas, desktop + mobile, sem rotas mockadas — o app nao faz rede).
   "copafem-bracket-browser",
+  // Copa do Brasil - 2027 (app nao publicado): curto, sem rotas mockadas (o app nao faz rede).
+  "cdb2027-bracket-browser",
 ];
 
 /** Arquivos que ESTA execucao gera. Sao evidencia efemera, nunca conteudo do repositorio. */

@@ -15,7 +15,9 @@
         "ddl-provenance",
         "table-client-decisions",
         "copafem-unpublished-guard",
-        "br2027-unpublished-scaffold"
+        "br2027-unpublished-scaffold",
+        "cdb2027-unpublished-guard",
+        "lib-unpublished-guard"
       ]
     }
   ]

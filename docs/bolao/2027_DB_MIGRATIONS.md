@@ -50,7 +50,7 @@ houver dado real de 2027.
 - `scripts/db/test_pools_2027_separation_pglite.mjs` (local, executa a cadeia de DDL real num
   PostgreSQL 16 efêmero — PGlite — e exercita cada guarda, a ativação simulada, reaplicação e a
   imutabilidade de br2026/cdb2026/main). Instruções no cabeçalho. Último resultado: 15/15.
-- guardas "não publicado" dos apps: `copafem2027`, `lib2027`, `cdb2027` (estreitados: migração
+- guardas "não publicado" dos apps: `copafem2027`, `lib2027`, `cdb2027` (todos estreitados igual: migração
   pode nomear o pool; `submit_entry` não pode aceitá-lo) e `br2027` (allowlist sem `br2027` ⇔
   `database.enabled:false`).
 
