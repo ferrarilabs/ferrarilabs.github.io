@@ -85,6 +85,8 @@ const BROWSER_SHARD_B = [
   // Copa do Mundo Feminina - 2027 (app nao publicado). Vai no shard B porque o A tinha 15 e o B 14;
   // e curto (duas paginas, desktop + mobile, sem rotas mockadas — o app nao faz rede).
   "copafem-bracket-browser",
+  // Copa do Brasil - 2027 (app nao publicado): curto, sem rotas mockadas (o app nao faz rede).
+  "cdb2027-bracket-browser",
 ];
 
 /** Arquivos que ESTA execucao gera. Sao evidencia efemera, nunca conteudo do repositorio. */
