@@ -4304,7 +4304,7 @@ async function sendReceipt(entry) {
     if (C.adminEmail) {
       await window.emailjs.send(C.emailjs.serviceId, C.emailjs.adminTemplateId, {
         to_email:     C.adminEmail,
-        entry_name:   `Nova entrada — ${emailSubjectSafe(entry.entryName)}`,
+        entry_name:   `Nova entrada (Brasileirão - 2027) — ${emailSubjectSafe(entry.entryName)}`,
         receipt_code: code,
         html_message: html,
       }, { publicKey: C.emailjs.publicKey });

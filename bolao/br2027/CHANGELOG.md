@@ -1,6 +1,6 @@
 # Bolão Brasileirão - 2027 — CHANGELOG
 
-## v0.3 — pronto para RECEBER a tabela oficial 2027 quando a CBF/ESPN publicar (2026-12-03)
+## v0.4 — pronto para RECEBER a tabela oficial 2027 quando a CBF/ESPN publicar (2026-12-03)
 
 Pedido do Eduardo (2026-12-03): "Como temos tempo ainda é possível sim que as tabelas não existam
 mas já deixe o framework pronto para receber quando sair." A tabela detalhada da Série A 2027
@@ -20,7 +20,17 @@ o app continua lendo o mesmo `data/espn-normalized.json`, hoje vazio).
   no contrato, mais fontes malformadas), registrado em `verify.mjs` (`br2027-import-official`),
   `npm test` e `gate_registry.json` (só acréscimos).
 - Comentários de "onde preencher" em `js/data.js` e `js/config.js` apontam para o runbook.
-- `siteVersion` v0.3; cache-bust regravado (`cachebust.mjs write --app=br2027`).
+- `siteVersion` v0.4 (a v0.3 é a da #846, separação do e-mail ao admin); cache-bust regravado (`cachebust.mjs write --app=br2027`).
+
+## v0.3 — separação dos bolões (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "tudo deve ser separado". Dois achados da auditoria de separação:
+- a cópia do e-mail de nova entrada para o admin passa a ter o nome do bolão no assunto
+  ("Nova entrada (Brasileirão - 2027) — …"), para não confundir com BR2026/CDB2026 quando houver
+  vários bolões abertos;
+- `cachebust.mjs` `APP_SHARED_FILES` ganha `br2027` (carrega `../shared/js/where_to_watch.js`); sem
+  isso a tag `?v=` do br2027 não mudaria com o arquivo compartilhado. br2027 continua fora de `APPS`.
+Continua não publicado e inerte (EmailJS desligado).
 
 ## v0.2 — sorteio da CBF segue a classificação oficial (2026-12-03)
 
