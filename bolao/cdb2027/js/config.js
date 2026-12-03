@@ -48,8 +48,9 @@ window.CDB2027_CONFIG = {
   // pontua o placar GRAVADO pelo operador (pênaltis nunca entram); se o REC 2027 trouxer
   // prorrogação, falta decidir se o placar do bolão é o de 90 ou de 120 minutos.
   finalRule: { extraTime: "PENDENTE", penaltiesAfterDraw: true, source: "REC 2026 Art. 22 I (2027 DESCONHECIDO)" },
-  // Regra do bolão quando um SORTEIO da CBF decidir algo que muda o bolão: PENDENTE (brief 2027).
-  drawDecidedPositionRule: "PENDENTE",
+  // Quando um SORTEIO decidir uma posição, o bolão segue a classificação OFICIAL do organizador
+  // (CBF). Decisão do Eduardo, 2026-12-03 (docs/bolao/2027_PLAN.md §0, PR #844).
+  drawDecidedPositionRule: "OFFICIAL_CLASSIFICATION",
 
   // Mesmos meios de pagamento e grupo de 2026 ("grupo e pagamento mesmo").
   paymentMethods: {

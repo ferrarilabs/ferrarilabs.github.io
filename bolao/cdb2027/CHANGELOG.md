@@ -68,8 +68,14 @@ cadastrado — o mesmo ponto em que o CDB2026 congelou (`entryRosterFrozen`, 202
 - Final única: prorrogação × pênaltis em 2027 (`finalRule.extraTime: "PENDENTE"`; em 2026 foi
   direto aos pênaltis). O motor pontua o placar gravado; se houver prorrogação, falta decidir se o
   placar do bolão é o de 90 ou 120 minutos.
-- Regra do bolão quando um SORTEIO da CBF decidir algo que muda o bolão.
 - Ponto de congelamento do roster (acima).
+
+### Sorteio que decide posição (decidido)
+
+Decisão do Eduardo (2026-12-03, `docs/bolao/2027_PLAN.md` §0, PR #844): quando um sorteio decidir
+uma posição, o bolão segue a classificação OFICIAL do organizador (CBF). Gravado em
+`drawDecidedPositionRule: "OFFICIAL_CLASSIFICATION"` e na aba Regras. Na prática o motor já usa o
+classificado oficial travado pelo operador (`lockTie`), então nada no cálculo muda.
 
 ### Gates (registrados em `scripts/verify.mjs`, `package.json` e `gate_registry.json`)
 
