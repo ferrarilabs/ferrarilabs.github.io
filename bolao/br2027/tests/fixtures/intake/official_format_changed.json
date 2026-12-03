@@ -1,0 +1,15 @@
+{
+ "_note": "AMOSTRA SINTÉTICA de formato mudado: fonte publicada com chaves desconhecidas",
+ "jogos": [
+  {
+   "mandante": {
+    "nome": "Flamengo"
+   },
+   "visitante": {
+    "nome": "Santos"
+   },
+   "data": "27/01/2027",
+   "hora": "19:00"
+  }
+ ]
+}

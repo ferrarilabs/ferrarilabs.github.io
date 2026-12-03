@@ -1,5 +1,27 @@
 # Bolão Libertadores - 2027 — CHANGELOG
 
+## v0.2.0-preview — pronto para RECEBER vagas, sorteios e horários oficiais da CONMEBOL (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "Como temos tempo ainda é possível sim que as tabelas não existam
+mas já deixe o framework pronto para receber quando sair." Faltam as vagas abertas, os sorteios
+(preliminares, grupos 17/03, oitavas 02/06/2027) e os horários. Classificação: `TOURNAMENT_SPECIFIC`
++ `DATA_ONLY` (nenhum outro app tocado; runtime inalterado — só um comentário em `js/data.js`).
+
+- **Contrato de dados** `docs/DATA_INTAKE.md` (`lib2027.official.v1`): vagas, sorteio por fase,
+  grupos + 96 jogos, oitavas + chave, horários por perna; sedes e clube novo à mão.
+- **Importador** `scripts/import_official.mjs --source official|espn-file|espn-live`: valida com o
+  PRÓPRIO motor (`registerDraw`/`registerGroupDraw`/`registerKnockoutDraw`, as funções do admin),
+  mais vagas (catálogo por id ESPN, duas vagas, fase de entrada), forma das pernas (final só
+  `single` — R1), kickoff com fuso, na temporada e na semana oficial da fase. Prazo só antecipa
+  (R3): horário mais tarde preserva o prazo via `cutoffAt`; nos grupos, adiar é recusado. Grava
+  as vagas em `js/data.js` e o JSON de cada sorteio em `data/official/<fase>.json` (o que o admin
+  cola em "Registrar sorteio"). ESPN completa horários pelo par de ids. `--dry-run` padrão (R11),
+  `--apply` idempotente com autoverificação.
+- **Gate** `scripts/test_import_official.mjs` (23 casos; amostras sintéticas com ids reais do
+  catálogo e no formato real da ESPN, mais fontes malformadas), em `verify.mjs`
+  (`lib-import-official`), `npm test` e `gate_registry.json` (só acréscimos).
+- `siteVersion` v0.2.0-preview; cache-bust regravado. Continua prévia local e inerte.
+
 ## v0.1.0-preview — prévia NÃO PUBLICADA da Libertadores inteira (2026-12-03)
 
 Pedido do Eduardo (2026-12-03): "libertadores - toda, completa, para todas competições completas em

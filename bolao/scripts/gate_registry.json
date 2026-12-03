@@ -91,6 +91,10 @@
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Navegador real, app real, fixture proprio (Supabase bloqueado na ROTA, entao nunca toca dado de participante). Percorre quartas->semifinal->final->campeao sem salvar, prova invalidacao a jusante, ausencia de 3o/4o lugar, preservacao do visual (.champion-header/.tie-row) e ausencia de overflow em 320/414/768. Existe porque o gate de unidade passava afirmando `teamName` -- o nome de campo do resolvedor -- enquanto o renderizador lia `team` e a tela mostrava undefined."
     },
+    "bolao/cdb2026/scripts/test_live_final_during_semifinal.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED",
+      "coverage": "Navegador real, app real, fixture proprio (gateway ao vivo e Supabase mockados na ROTA, relogio fixo em 06/12 19:30Z, sem dado de participante real). Forma de producao antes da final: activePhaseId na semifinal, final materializada com first + second fantasma, palpite no slot final-1. Prova que o card ao vivo e o Ranking ao vivo aparecem e que o ranking ao vivo soma o placar exato do palpite do slot. Falha no codigo anterior (4 de 5 asserts)."
+    },
     "bolao/cdb2026/scripts/test_final_podium_after_materialization.mjs": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Navegador real, app real, fixture proprio (Supabase bloqueado na ROTA, sem dado de participante real). Prova que predictedPodium()/virtualDerivedTies() resolvem campeao/vice em \"Ver palpites\" depois que a semifinal ja foi materializada por time (ids reais espn-<time>_<time>, nao mais sf-1/sf-2 de topologia) -- achado real (#428, 2026-09-10): sem a correcao, o palpite nunca era encontrado, silenciosamente, e o mesmo bug quebraria o bonus real de campeao/vice em scoreEntry(). Tambem prova que o palpite mostrado sobrevive a um resultado real que discorda dele."
@@ -1097,6 +1101,9 @@
     "bolao/br2027/tests/test_unpublished_scaffold.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "bolao/br2027/tests/test_import_official.py": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "bolao/shared/bracket/test_bracket_core.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
@@ -1112,6 +1119,9 @@
     "bolao/copafem2027/scripts/test_bracket_browser.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "bolao/copafem2027/scripts/test_import_official.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "bolao/lib2027/scripts/audit_scoring.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
@@ -1125,6 +1135,9 @@
       "classification": "REGISTERED_AND_EXECUTED"
     },
     "bolao/lib2027/scripts/test_bracket_browser.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/lib2027/scripts/test_import_official.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
     "bolao/cdb2027/scripts/audit_scoring.py": {
