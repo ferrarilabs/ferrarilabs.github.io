@@ -1,5 +1,23 @@
 # Bolão Brasileirão 2026 — CHANGELOG
 
+## Guarda de temporada no sync da ESPN (sem bump de siteVersion) — 2026-12-03
+
+Uma auditoria de separação achou que `scripts/sync_espn.py` pedia a classificação e o scoreboard do
+`bra.1` SEM temporada. A partir de ~2027-01-17 a janela de +10 dias traria a 1ª rodada de 2027 para
+`data/espn-normalized.json`, e quando a ESPN virasse a temporada a tabela "pelada" passaria a ser a
+de 2027 — quebrando a tabela FINAL, o pódio, o confronto direto, os cartões e o
+`seasonCompleteNow` deste bolão.
+
+- O sync agora lê `espn.season` (já existia em `js/config.js`, valor 2026, mas nada o lia), pede
+  `season=2026` nas duas URLs e o provider recusa tabela de outra temporada (o snapshot anterior fica,
+  marcado stale) e descarta evento de outra temporada ou fora da janela de 2026 — falha fechada,
+  temporada desconhecida = descartado e logado.
+- Só scripts server-side mudaram; nenhum arquivo servido ao navegador, por isso sem bump.
+- Sem regressão: sync a seco hoje deixa os dois snapshots byte a byte iguais. Scoring inalterado;
+  `audit_scoring.py` passa nos três apps.
+- **Passo pós-temporada:** retirar o br2026 do cron depois do encerramento — ver
+  `docs/bolao/CDB2026_OPERATIONS_RUNBOOK.md` ("Fim de temporada").
+
 ## v1.141 — nome com o ano: "Brasileirão - 2026" — 2026-12-03
 
 Pedido do Eduardo (2026-12-03): "renomeie as atuais para '- 2026' e as novas '- 2027'" — com os
