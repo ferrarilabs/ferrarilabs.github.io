@@ -1087,6 +1087,21 @@
     },
     "bolao/br2026/scripts/test_final_email.py": {
       "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/shared/bracket/test_bracket_core.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/copafem2027/scripts/audit_scoring.py": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/copafem2027/scripts/test_scoring_parity.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/copafem2027/scripts/test_unpublished_guard.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/copafem2027/scripts/test_bracket_browser.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
     }
   }
 }
