@@ -1,5 +1,33 @@
 # Bolão Copa do Brasil 2026 — CHANGELOG
 
+## v3.158 — a final ao vivo aparece e o ranking ao vivo conta o palpite da final (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "checagem frenética de bugs para tentar se antecipar ... os jogos
+ao vivo precisam estar 100%". A caça a bugs antes da final de 06/12 (Grêmio × Palmeiras, 19:00Z,
+Mané Garrincha) reproduziu, com o estado público de produção e um gateway simulado, dois defeitos
+só do navegador:
+
+- **F1 — final ao vivo invisível.** `fetchLiveTies()` varria só `espnSync.activePhaseId`, que em
+  produção é `semifinal` (open-picks não roda na final). Durante o jogo o hero dizia "próxima
+  partida ainda não disponível", sem placar, sem "Ranking ao vivo"; Jogos mostrava "Agendado".
+  Agora, com a fase ativa na semifinal e a final materializada, a final também é varrida — a mesma
+  regra de `_find_new_legs()` nos scripts (v3.155). Fases sem final materializada não mudam.
+- **F2 — ranking ao vivo sem a final.** `liveScoreEntry()` lia o palpite só pelo id real
+  (`espn-gremio_palmeiras`), mas todos os palpites da final estão no slot `final-1`. Agora lê pelo
+  mesmo `pickByTieId()` + `legacyDerivedTieIds()` que `scoreEntry()` já usa no placar oficial: com
+  o mesmo placar, total ao vivo = total oficial.
+
+Não muda: pontuação oficial, pódio, prêmio, e-mail de resultado (`--auto` já varria a final),
+palpites continuam fechados. `open-picks --phase final` NÃO foi rodado. Regressão:
+`test_live_final_during_semifinal.mjs` (gate `cdb-live-final-during-semifinal`), que falha no
+código anterior.
+
+Fica para depois da final (cosmético): na disputa de pênaltis a lista de lances mostra as
+cobranças como gols (91'+). A ESPN marca cada cobrança com `shootout: true`, mas a whitelist de
+`details` do gateway (`normalize.js`) e do provider Python descarta o campo; corrigir exige mexer
+na Edge Function, fora do escopo a três dias da final. Placar, pontuação e pódio não usam essa
+lista.
+
 ## v3.157 — nome com o ano: "Copa do Brasil - 2026" — 2026-12-03
 
 Pedido do Eduardo (2026-12-03): "renomeie as atuais para '- 2026' e as novas '- 2027'" — com os

@@ -1,0 +1,213 @@
+{
+ "contract": "br2027.fixtures.v1",
+ "season": 2027,
+ "source": {
+  "kind": "cbf-tabela-detalhada",
+  "url": "https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/2027",
+  "retrievedAt": "2027-01-08T15:00:00Z",
+  "note": "AMOSTRA SINTÉTICA para teste — clubes reais de 2027, confrontos/horários INVENTADOS (rodízio)."
+ },
+ "matches": [
+  {
+   "round": 1,
+   "matchNumber": 1,
+   "kickoff": "2027-01-27T19:00:00-03:00",
+   "home": "Athletico Paranaense",
+   "away": "Vitória",
+   "venue": "Ligga Arena",
+   "city": "Curitiba",
+   "shape": "single"
+  },
+  {
+   "round": 1,
+   "matchNumber": 2,
+   "kickoff": "2027-01-27T19:00:00-03:00",
+   "home": "Vila Nova",
+   "away": "Atlético-MG",
+   "venue": "OBA",
+   "city": "Goiânia",
+   "shape": "single"
+  },
+  {
+   "round": 1,
+   "matchNumber": 3,
+   "kickoff": "2027-01-27T19:30:00-03:00",
+   "home": "Bahia",
+   "away": "Vasco da Gama",
+   "venue": "Arena Fonte Nova",
+   "city": "Salvador",
+   "shape": "single"
+  },
+  {
+   "round": 1,
+   "matchNumber": 4,
+   "kickoff": "2027-01-27T20:00:00-03:00",
+   "home": "São Paulo",
+   "away": "Corinthians",
+   "venue": "MorumBIS",
+   "city": "São Paulo",
+   "shape": "single"
+  },
+  {
+   "round": 1,
+   "matchNumber": 5,
+   "kickoff": "2027-01-27T21:30:00-03:00",
+   "home": "Coritiba",
+   "away": "Santos",
+   "venue": "Couto Pereira",
+   "city": "Curitiba",
+   "shape": "single"
+  },
+  {
+   "round": 1,
+   "matchNumber": 6,
+   "kickoff": "2027-01-27T21:30:00-03:00",
+   "home": "Red Bull Bragantino",
+   "away": "Cruzeiro",
+   "venue": "Nabi Abi Chedid",
+   "city": "Bragança Paulista",
+   "shape": "single"
+  },
+  {
+   "round": 1,
+   "matchNumber": 7,
+   "kickoff": "2027-01-28T19:00:00-03:00",
+   "home": "Flamengo",
+   "away": "Palmeiras",
+   "venue": "Maracanã",
+   "city": "Rio de Janeiro",
+   "shape": "single"
+  },
+  {
+   "round": 1,
+   "matchNumber": 8,
+   "kickoff": "2027-01-28T20:00:00-03:00",
+   "home": "Novorizontino",
+   "away": "Fluminense",
+   "venue": "Jorge Ismael de Biasi",
+   "city": "Novo Horizonte",
+   "shape": "single"
+  },
+  {
+   "round": 1,
+   "matchNumber": 9,
+   "kickoff": "2027-01-28T21:30:00-03:00",
+   "home": "Fortaleza",
+   "away": "Mirassol",
+   "venue": "Arena Castelão",
+   "city": "Fortaleza",
+   "shape": "single"
+  },
+  {
+   "round": 1,
+   "matchNumber": 10,
+   "kickoff": "2027-01-28T21:30:00-03:00",
+   "home": "Juventude",
+   "away": "Grêmio",
+   "venue": "Alfredo Jaconi",
+   "city": "Caxias do Sul",
+   "shape": "single"
+  },
+  {
+   "round": 2,
+   "matchNumber": 11,
+   "kickoff": "2027-01-31T19:00:00-03:00",
+   "home": "Vila Nova",
+   "away": "Athletico Paranaense",
+   "venue": "OBA",
+   "city": "Goiânia",
+   "shape": "single"
+  },
+  {
+   "round": 2,
+   "matchNumber": 12,
+   "kickoff": "2027-01-31T19:00:00-03:00",
+   "home": "Vitória",
+   "away": "Vasco da Gama",
+   "venue": "Barradão",
+   "city": "Salvador",
+   "shape": "single"
+  },
+  {
+   "round": 2,
+   "matchNumber": 13,
+   "kickoff": "2027-01-31T19:30:00-03:00",
+   "home": "São Paulo",
+   "away": "Atlético-MG",
+   "venue": "MorumBIS",
+   "city": "São Paulo",
+   "shape": "single"
+  },
+  {
+   "round": 2,
+   "matchNumber": 14,
+   "kickoff": "2027-01-31T20:00:00-03:00",
+   "home": "Bahia",
+   "away": "Santos",
+   "venue": "Arena Fonte Nova",
+   "city": "Salvador",
+   "shape": "single"
+  },
+  {
+   "round": 2,
+   "matchNumber": 15,
+   "kickoff": "2027-01-31T21:30:00-03:00",
+   "home": "Red Bull Bragantino",
+   "away": "Corinthians",
+   "venue": "Nabi Abi Chedid",
+   "city": "Bragança Paulista",
+   "shape": "single"
+  },
+  {
+   "round": 2,
+   "matchNumber": 16,
+   "kickoff": "2027-02-01T21:30:00-03:00",
+   "home": "Coritiba",
+   "away": "Palmeiras",
+   "venue": "Couto Pereira",
+   "city": "Curitiba",
+   "shape": "single"
+  },
+  {
+   "round": 2,
+   "matchNumber": 17,
+   "kickoff": "2027-02-01T19:00:00-03:00",
+   "home": "Novorizontino",
+   "away": "Cruzeiro",
+   "venue": "Jorge Ismael de Biasi",
+   "city": "Novo Horizonte",
+   "shape": "single"
+  },
+  {
+   "round": 2,
+   "matchNumber": 18,
+   "kickoff": "2027-02-01T20:00:00-03:00",
+   "home": "Flamengo",
+   "away": "Mirassol",
+   "venue": "Maracanã",
+   "city": "Rio de Janeiro",
+   "shape": "single"
+  },
+  {
+   "round": 2,
+   "matchNumber": 19,
+   "kickoff": "2027-02-01T21:30:00-03:00",
+   "home": "Juventude",
+   "away": "Fluminense",
+   "venue": "Alfredo Jaconi",
+   "city": "Caxias do Sul",
+   "shape": "single"
+  },
+  {
+   "round": 2,
+   "matchNumber": 20,
+   "kickoff": null,
+   "home": "Fortaleza",
+   "away": "Grêmio",
+   "venue": "Arena Castelão",
+   "city": "Fortaleza",
+   "shape": "single",
+   "date": "2027-02-01"
+  }
+ ]
+}
