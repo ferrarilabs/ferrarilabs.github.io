@@ -24,7 +24,7 @@ window.BOLAO_I18N = {
     moneyProbDisclaimer: "Estimativa — o placar exato da Final pode alterar alguns pontos e mudar a posição em casos de empate. O valor final só é definido quando a Final termina.",
     probsLastCalc: "Calculado",
     supportWhatsApp: "Suporte WhatsApp",
-    heroEyebrow: "Bolão Copa 2026",
+    heroEyebrow: "Bolão Copa do Mundo - 2026",
     heroTitle: "Preencha seu bracket e participe.",
     heroText: "Valor: US$ 5 por entrada. Faça seus palpites antes do prazo, guarde o comprovante e acompanhe o ranking.",
     entryTitle: "Nova entrada",
