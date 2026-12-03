@@ -19,7 +19,7 @@ window.CDB2026_I18N = {
     navGames: "Jogos",
     navProbs: "Probabilidades",
     // Hero
-    heroEyebrow: "Bolão Copa do Brasil 2026",
+    heroEyebrow: "Bolão Copa do Brasil - 2026",
     heroTitle: "Quem vai levantar a Copa do Brasil?",
     heroText: "Valor: US$ 5 por entrada. Acompanhe cada fase e garanta seus palpites antes do prazo.",
     countdownTitle: "Encerra em",

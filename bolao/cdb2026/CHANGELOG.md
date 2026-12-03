@@ -1,5 +1,14 @@
 # Bolão Copa do Brasil 2026 — CHANGELOG
 
+## v3.157 — nome com o ano: "Copa do Brasil - 2026" — 2026-12-03
+
+Pedido do Eduardo (2026-12-03): "renomeie as atuais para '- 2026' e as novas '- 2027'" — com os
+bolões de 2027 a caminho, cada bolão passa a se identificar pelo ano. Mudou só o NOME exibido: o
+seletor "Alternar bolão" (as três opções, em todos os apps), a marca no topo, o `<title>` e o
+`heroEyebrow` em pt-BR. Comprovantes (`receiptTitle`) NÃO mudaram — já foram emitidos com o nome
+antigo. Scoring, regras e dados inalterados; `audit_scoring.py` passa nos três apps.
+Propagação: aplicado igualmente aos três apps no mesmo patch.
+
 ## v3.156 — a final (jogo único) gravada como "first" pontua em todo lugar; vigias e timeout da final (2026-12-02)
 
 Defeito confirmado em produção, a 4 dias da final (Grêmio × Palmeiras, 2026-12-06 19:00Z / 16h de
