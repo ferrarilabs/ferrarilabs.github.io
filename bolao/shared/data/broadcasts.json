@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sourceModel": "EPG_CORROBORATED_WITH_CURATED_OVERRIDE",
   "_comment": "Fonte de dados de 'Onde assistir' (bolao/shared/js/where_to_watch.js). Modelo EPG_CORROBORATED_WITH_CURATED_OVERRIDE (#431): registros sem 'origin' são curadoria humana e sempre vencem; registros 'origin: epg' são gerados por bolao/shared/scripts/sync_epg_broadcasts.mjs a partir da grade de TV — não edite esses à mão. Ver docs/bolao/BROADCAST_OPERATIONS.md antes de editar este arquivo.",
-  "updatedAt": "2026-12-02T02:32:14Z",
+  "updatedAt": "2026-12-03T02:18:36Z",
   "entries": [
     {
       "espnId": "401909114",
@@ -40,31 +40,6 @@
       "channels": ["Globo (TV aberta — consulte sua região)", "sportv", "Premiere", "Amazon Prime Video"],
       "confirmedAt": "2026-09-02",
       "source": "maquinadoesporte.com.br + cnnbrasil.com.br + vavel.com (Globo regional: RJ, BA, ES, SE, RN, PB, MA, Santarém-PA, Juiz de Fora-MG)"
-    },
-    {
-      "espnId": "401841319",
-      "kickoffUtc": "2026-11-25T23:00Z",
-      "home": "Atlético-MG",
-      "away": "Corinthians",
-      "channels": ["Premiere"],
-      "origin": "epg",
-      "source": "EPG XMLTV epgshare01 (BR1/BR2) — corroboração automática: programa cita os dois clubes no horário do kickoff",
-      "confirmedAt": "2026-11-23",
-      "collectedAt": "2026-11-23T01:44:27Z",
-      "evidence": [
-        {
-          "channel": "Premiere",
-          "source": "epgshare-br2",
-          "epgChannelId": "Premiere.Clubes.br",
-          "programmeTitle": "Atlético-MG x Corinthians - Ao Vivo",
-          "programmeSubTitle": null,
-          "programmeCategories": ["Esporte", "Futebol"],
-          "programmeStart": "2026-11-25T23:00:00Z",
-          "programmeStop": "2026-11-26T01:10:00Z",
-          "matchedTeams": ["atletico-mg", "corinthians"],
-          "collectedAt": "2026-11-23T01:44:27Z"
-        }
-      ]
     },
     {
       "espnId": "401841329",
@@ -387,6 +362,17 @@
       "confirmedAt": "2026-11-30",
       "collectedAt": "2026-11-30T00:17:27Z",
       "evidence": [
+        {
+          "channel": "Record (TV aberta — consulte sua região)",
+          "source": "epgshare-br1",
+          "epgChannelId": "São.Paulo/SP..Record.br",
+          "programmeTitle": "Athletico-PR x São Paulo",
+          "programmeSubTitle": "Ao Vivo",
+          "programmeStart": "2026-12-03T00:20:00Z",
+          "programmeStop": "2026-12-03T02:30:00Z",
+          "matchedTeams": ["athletico-pr", "sao-paulo"],
+          "collectedAt": "2026-12-03T02:18:36Z"
+        },
         {
           "channel": "Record (TV aberta — consulte sua região)",
           "source": "epgshare-br2",
