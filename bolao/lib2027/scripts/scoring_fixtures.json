@@ -1,0 +1,6214 @@
+{
+ "_doc": "Fixture de pontuação do Libertadores - 2027. Estado = buildExampleState(..., 'done') (competição EXEMPLO inteira, final em jogo único) + 5 entradas. Gerado uma vez pelo motor JS; audit_scoring.py (motor Python independente) e test_scoring_parity.mjs (motor JS) têm de reproduzir `expected` exatamente. Regenerar só com mudança de regra aprovada.",
+ "ruleVersion": "rules-2026-07-13+lib2027",
+ "clubs": {
+  "3": {
+   "name": "Argentinos Juniors"
+  },
+  "4": {
+   "name": "Belgrano"
+  },
+  "5": {
+   "name": "Boca Juniors"
+  },
+  "17": {
+   "name": "Rosario Central"
+  },
+  "819": {
+   "name": "Flamengo"
+  },
+  "2022": {
+   "name": "Cruzeiro"
+  },
+  "2029": {
+   "name": "Palmeiras"
+  },
+  "2670": {
+   "name": "Libertad"
+  },
+  "2674": {
+   "name": "Santos"
+  },
+  "2675": {
+   "name": "Olimpia"
+  },
+  "2680": {
+   "name": "Alianza Lima"
+  },
+  "2681": {
+   "name": "Bolívar"
+  },
+  "2683": {
+   "name": "Peñarol"
+  },
+  "2685": {
+   "name": "Universitario"
+  },
+  "2687": {
+   "name": "The Strongest"
+  },
+  "2688": {
+   "name": "Colo-Colo"
+  },
+  "3445": {
+   "name": "Fluminense"
+  },
+  "3458": {
+   "name": "Athletico-PR"
+  },
+  "4139": {
+   "name": "Universidad de Chile"
+  },
+  "4815": {
+   "name": "Junior Barranquilla"
+  },
+  "4818": {
+   "name": "Deportivo Táchira"
+  },
+  "5264": {
+   "name": "Atlético Nacional"
+  },
+  "5492": {
+   "name": "Liverpool (URU)"
+  },
+  "5584": {
+   "name": "Nacional (PAR)"
+  },
+  "6037": {
+   "name": "Carabobo"
+  },
+  "6273": {
+   "name": "Grêmio"
+  },
+  "7312": {
+   "name": "Melgar"
+  },
+  "7764": {
+   "name": "Platense"
+  },
+  "8186": {
+   "name": "Coquimbo Unido"
+  },
+  "9283": {
+   "name": "Universidad Católica (EQU)"
+  },
+  "9744": {
+   "name": "Independiente Rivadavia"
+  },
+  "9967": {
+   "name": "Bahia"
+  },
+  "10318": {
+   "name": "Sport Huancayo"
+  },
+  "13481": {
+   "name": "Metropolitanos"
+  },
+  "17086": {
+   "name": "Independiente del Valle"
+  },
+  "17090": {
+   "name": "Deportivo La Guaira"
+  },
+  "18439": {
+   "name": "Macará"
+  },
+  "19002": {
+   "name": "Montevideo City Torque"
+  },
+  "19425": {
+   "name": "Always Ready"
+  },
+  "22517": {
+   "name": "Recoleta"
+  },
+  "EX1": {
+   "name": "Clube Exemplo 1"
+  },
+  "EX2": {
+   "name": "Clube Exemplo 2"
+  },
+  "EX3": {
+   "name": "Clube Exemplo 3"
+  },
+  "EX4": {
+   "name": "Clube Exemplo 4"
+  },
+  "EX5": {
+   "name": "Clube Exemplo 5"
+  },
+  "EX6": {
+   "name": "Clube Exemplo 6"
+  },
+  "EX7": {
+   "name": "Clube Exemplo 7"
+  },
+  "EX8": {
+   "name": "Clube Exemplo 8"
+  }
+ },
+ "state": {
+  "entries": [
+   {
+    "id": "fx-perfect",
+    "entryName": "Perfeita",
+    "picks": {
+     "ties": {
+      "E1": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "EX2",
+       "teamB": "EX7"
+      },
+      "E2": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX3",
+       "teamB": "EX6"
+      },
+      "E3": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "EX4",
+       "teamB": "EX5"
+      },
+      "C1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "9283",
+       "teamB": "EX2"
+      },
+      "C2": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "18439",
+       "teamB": "EX6"
+      },
+      "C3": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "2687",
+       "teamB": "EX4"
+      },
+      "C4": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "5584",
+       "teamB": "EX1"
+      },
+      "C5": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "7312",
+       "teamB": "17090"
+      },
+      "C6": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "19002",
+       "teamB": "13481"
+      },
+      "C7": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "4818",
+       "teamB": "22517"
+      },
+      "C8": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "6037",
+       "teamB": "10318"
+      },
+      "T1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX2",
+       "teamB": "6037"
+      },
+      "T2": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "18439",
+       "teamB": "22517"
+      },
+      "T3": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX4",
+       "teamB": "19002"
+      },
+      "T4": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "5584",
+       "teamB": "17090"
+      },
+      "O1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "17",
+       "teamB": "819"
+      },
+      "O2": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2674",
+       "teamB": "2029"
+      },
+      "O3": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "2683",
+       "teamB": "5"
+      },
+      "O4": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "3",
+       "teamB": "2022"
+      },
+      "O5": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "2688",
+       "teamB": "3445"
+      },
+      "O6": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "4",
+       "teamB": "9967"
+      },
+      "O7": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "5264",
+       "teamB": "17086"
+      },
+      "O8": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "6273",
+       "teamB": "3458"
+      },
+      "Q1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "819",
+       "teamB": "2674"
+      },
+      "Q2": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "5",
+       "teamB": "3"
+      },
+      "Q3": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "3445",
+       "teamB": "4"
+      },
+      "Q4": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "17086",
+       "teamB": "6273"
+      },
+      "S1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "2674",
+       "teamB": "5"
+      },
+      "S2": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "4",
+       "teamB": "17086"
+      },
+      "F": {
+       "legs": {
+        "single": {
+         "goalsA": 1,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "5",
+       "teamB": "4"
+      }
+     },
+     "groupMatches": {
+      "A1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "A1-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "B1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "B1-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "C1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "C1-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "D1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "D1-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "E1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "E1-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "F1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "F1-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "G1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "G1-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "H1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "H1-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "A2-1": {
+       "goalsHome": 3,
+       "goalsAway": 1
+      },
+      "A2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "B2-1": {
+       "goalsHome": 3,
+       "goalsAway": 1
+      },
+      "B2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "C2-1": {
+       "goalsHome": 3,
+       "goalsAway": 1
+      },
+      "C2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "D2-1": {
+       "goalsHome": 3,
+       "goalsAway": 1
+      },
+      "D2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "E2-1": {
+       "goalsHome": 3,
+       "goalsAway": 1
+      },
+      "E2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "F2-1": {
+       "goalsHome": 3,
+       "goalsAway": 1
+      },
+      "F2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "G2-1": {
+       "goalsHome": 3,
+       "goalsAway": 1
+      },
+      "G2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "H2-1": {
+       "goalsHome": 3,
+       "goalsAway": 1
+      },
+      "H2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "A3-1": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "A3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "B3-1": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "B3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "C3-1": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "C3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "D3-1": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "D3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "E3-1": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "E3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "F3-1": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "F3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "G3-1": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "G3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "H3-1": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "H3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "A4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "A4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "B4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "B4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "C4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "C4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "D4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "D4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "E4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "E4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "F4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "F4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "G4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "G4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "H4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "H4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "A5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "A5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "B5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "C5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "D5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "E5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "F5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "G5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "H5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A6-1": {
+       "goalsHome": 3,
+       "goalsAway": 2
+      },
+      "A6-2": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "B6-1": {
+       "goalsHome": 3,
+       "goalsAway": 2
+      },
+      "B6-2": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "C6-1": {
+       "goalsHome": 3,
+       "goalsAway": 2
+      },
+      "C6-2": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "D6-1": {
+       "goalsHome": 3,
+       "goalsAway": 2
+      },
+      "D6-2": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "E6-1": {
+       "goalsHome": 3,
+       "goalsAway": 2
+      },
+      "E6-2": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "F6-1": {
+       "goalsHome": 3,
+       "goalsAway": 2
+      },
+      "F6-2": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "G6-1": {
+       "goalsHome": 3,
+       "goalsAway": 2
+      },
+      "G6-2": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "H6-1": {
+       "goalsHome": 3,
+       "goalsAway": 2
+      },
+      "H6-2": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      }
+     }
+    }
+   },
+   {
+    "id": "fx-zero",
+    "entryName": "Zerada",
+    "picks": {
+     "ties": {
+      "E1": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX2",
+       "teamB": "EX7"
+      },
+      "E2": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX3",
+       "teamB": "EX6"
+      },
+      "E3": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX4",
+       "teamB": "EX5"
+      },
+      "C1": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "9283",
+       "teamB": "EX2"
+      },
+      "C2": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "18439",
+       "teamB": "EX6"
+      },
+      "C3": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "2687",
+       "teamB": "EX4"
+      },
+      "C4": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "5584",
+       "teamB": "EX1"
+      },
+      "C5": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "7312",
+       "teamB": "17090"
+      },
+      "C6": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "19002",
+       "teamB": "13481"
+      },
+      "C7": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "4818",
+       "teamB": "22517"
+      },
+      "C8": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "6037",
+       "teamB": "10318"
+      },
+      "T1": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX2",
+       "teamB": "6037"
+      },
+      "T2": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "18439",
+       "teamB": "22517"
+      },
+      "T3": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX4",
+       "teamB": "19002"
+      },
+      "T4": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "5584",
+       "teamB": "17090"
+      },
+      "O1": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "17",
+       "teamB": "819"
+      },
+      "O2": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "2674",
+       "teamB": "2029"
+      },
+      "O3": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "2683",
+       "teamB": "5"
+      },
+      "O4": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "3",
+       "teamB": "2022"
+      },
+      "O5": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "2688",
+       "teamB": "3445"
+      },
+      "O6": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "4",
+       "teamB": "9967"
+      },
+      "O7": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "5264",
+       "teamB": "17086"
+      },
+      "O8": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "6273",
+       "teamB": "3458"
+      },
+      "Q1": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "819",
+       "teamB": "2029"
+      },
+      "Q2": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "5",
+       "teamB": "2022"
+      },
+      "Q3": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "3445",
+       "teamB": "9967"
+      },
+      "Q4": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "17086",
+       "teamB": "3458"
+      },
+      "S1": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "2029",
+       "teamB": "2022"
+      },
+      "S2": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "9967",
+       "teamB": "3458"
+      },
+      "F": {
+       "legs": {
+        "single": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "2022",
+       "teamB": "3458"
+      }
+     },
+     "groupMatches": {
+      "A1-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A1-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B1-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B1-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C1-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C1-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D1-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D1-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E1-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E1-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F1-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F1-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G1-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G1-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H1-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H1-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A2-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A2-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B2-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B2-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C2-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C2-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D2-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D2-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E2-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E2-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F2-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F2-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G2-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G2-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H2-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H2-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A3-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A3-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B3-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B3-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C3-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C3-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D3-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D3-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E3-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E3-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F3-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F3-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G3-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G3-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H3-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H3-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A4-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A4-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B4-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B4-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C4-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C4-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D4-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D4-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E4-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E4-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F4-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F4-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G4-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G4-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H4-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H4-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A5-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B5-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C5-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D5-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E5-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F5-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G5-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H5-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A6-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A6-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B6-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B6-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C6-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C6-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D6-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D6-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E6-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E6-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F6-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F6-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G6-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G6-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H6-1": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H6-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      }
+     }
+    }
+   },
+   {
+    "id": "fx-mixed",
+    "entryName": "Mista",
+    "picks": {
+     "ties": {
+      "E1": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX2",
+       "teamB": "EX7"
+      },
+      "E2": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "EX3",
+       "teamB": "EX6"
+      },
+      "E3": {
+       "legs": {
+        "first": {
+         "goalsA": 2,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 1,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX4",
+       "teamB": "EX5"
+      },
+      "C1": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "9283",
+       "teamB": "EX2"
+      },
+      "C2": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "18439",
+       "teamB": "EX6"
+      },
+      "C3": {
+       "legs": {
+        "first": {
+         "goalsA": 2,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 1,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2687",
+       "teamB": "EX4"
+      },
+      "C4": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "5584",
+       "teamB": "EX1"
+      },
+      "C5": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "7312",
+       "teamB": "17090"
+      },
+      "C6": {
+       "legs": {
+        "first": {
+         "goalsA": 2,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 1,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "19002",
+       "teamB": "13481"
+      },
+      "C7": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "4818",
+       "teamB": "22517"
+      },
+      "C8": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "6037",
+       "teamB": "10318"
+      },
+      "T1": {
+       "legs": {
+        "first": {
+         "goalsA": 2,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 1,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "EX2",
+       "teamB": "6037"
+      },
+      "T2": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "18439",
+       "teamB": "22517"
+      },
+      "T3": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "EX4",
+       "teamB": "19002"
+      },
+      "T4": {
+       "legs": {
+        "first": {
+         "goalsA": 2,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 1,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "5584",
+       "teamB": "17090"
+      },
+      "O1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "17",
+       "teamB": "819"
+      },
+      "O2": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2674",
+       "teamB": "2029"
+      },
+      "O3": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2683",
+       "teamB": "5"
+      },
+      "O4": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "3",
+       "teamB": "2022"
+      },
+      "O5": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2688",
+       "teamB": "3445"
+      },
+      "O6": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "4",
+       "teamB": "9967"
+      },
+      "O7": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "5264",
+       "teamB": "17086"
+      },
+      "O8": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "6273",
+       "teamB": "3458"
+      },
+      "Q1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "17",
+       "teamB": "2674"
+      },
+      "Q2": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2683",
+       "teamB": "3"
+      },
+      "Q3": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2688",
+       "teamB": "4"
+      },
+      "Q4": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "5264",
+       "teamB": "6273"
+      },
+      "S1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "17",
+       "teamB": "2683"
+      },
+      "S2": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2688",
+       "teamB": "5264"
+      },
+      "F": {
+       "legs": {
+        "single": {
+         "goalsA": 1,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "17",
+       "teamB": "2688"
+      }
+     },
+     "groupMatches": {
+      "A1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "A1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "B1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "B1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "C1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "C1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "D1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "D1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "E1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "E1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "F1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "F1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "G1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "G1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "H1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "H1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "A2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "A2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "B2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "B2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "C2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "C2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "D2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "D2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "E2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "E2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "F2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "F2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "G2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "G2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "H2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "H2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "A3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "A3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "B3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "B3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "C3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "C3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "D3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "D3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "E3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "E3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "F3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "F3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "G3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "G3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "H3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "H3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "A4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "A4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "B4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "B4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "C4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "C4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "D4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "D4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "E4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "E4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "F4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "F4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "G4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "G4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "H4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "H4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "A5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "A5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "B5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "C5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "D5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "E5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "F5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "G5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "H5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "A6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "B6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "B6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "C6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "C6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "D6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "D6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "E6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "E6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "F6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "F6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "G6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "G6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "H6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "H6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      }
+     }
+    }
+   },
+   {
+    "id": "fx-mixed2",
+    "entryName": "Mista Gemea",
+    "picks": {
+     "ties": {
+      "E1": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX2",
+       "teamB": "EX7"
+      },
+      "E2": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "EX3",
+       "teamB": "EX6"
+      },
+      "E3": {
+       "legs": {
+        "first": {
+         "goalsA": 2,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 1,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX4",
+       "teamB": "EX5"
+      },
+      "C1": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "9283",
+       "teamB": "EX2"
+      },
+      "C2": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "18439",
+       "teamB": "EX6"
+      },
+      "C3": {
+       "legs": {
+        "first": {
+         "goalsA": 2,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 1,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2687",
+       "teamB": "EX4"
+      },
+      "C4": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "5584",
+       "teamB": "EX1"
+      },
+      "C5": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "7312",
+       "teamB": "17090"
+      },
+      "C6": {
+       "legs": {
+        "first": {
+         "goalsA": 2,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 1,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "19002",
+       "teamB": "13481"
+      },
+      "C7": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "4818",
+       "teamB": "22517"
+      },
+      "C8": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "6037",
+       "teamB": "10318"
+      },
+      "T1": {
+       "legs": {
+        "first": {
+         "goalsA": 2,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 1,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "EX2",
+       "teamB": "6037"
+      },
+      "T2": {
+       "legs": {
+        "first": {
+         "goalsA": 0,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "18439",
+       "teamB": "22517"
+      },
+      "T3": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "EX4",
+       "teamB": "19002"
+      },
+      "T4": {
+       "legs": {
+        "first": {
+         "goalsA": 2,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 1,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "5584",
+       "teamB": "17090"
+      },
+      "O1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "17",
+       "teamB": "819"
+      },
+      "O2": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2674",
+       "teamB": "2029"
+      },
+      "O3": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2683",
+       "teamB": "5"
+      },
+      "O4": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "3",
+       "teamB": "2022"
+      },
+      "O5": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2688",
+       "teamB": "3445"
+      },
+      "O6": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "4",
+       "teamB": "9967"
+      },
+      "O7": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "5264",
+       "teamB": "17086"
+      },
+      "O8": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "6273",
+       "teamB": "3458"
+      },
+      "Q1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "17",
+       "teamB": "2674"
+      },
+      "Q2": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2683",
+       "teamB": "3"
+      },
+      "Q3": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2688",
+       "teamB": "4"
+      },
+      "Q4": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "5264",
+       "teamB": "6273"
+      },
+      "S1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "17",
+       "teamB": "2683"
+      },
+      "S2": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 0
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "2688",
+       "teamB": "5264"
+      },
+      "F": {
+       "legs": {
+        "single": {
+         "goalsA": 1,
+         "goalsB": 0
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "17",
+       "teamB": "2688"
+      }
+     },
+     "groupMatches": {
+      "A1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "A1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "B1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "B1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "C1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "C1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "D1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "D1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "E1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "E1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "F1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "F1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "G1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "G1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "H1-1": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "H1-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "A2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "A2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "B2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "B2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "C2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "C2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "D2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "D2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "E2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "E2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "F2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "F2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "G2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "G2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "H2-1": {
+       "goalsHome": 1,
+       "goalsAway": 3
+      },
+      "H2-2": {
+       "goalsHome": 0,
+       "goalsAway": 2
+      },
+      "A3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "A3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "B3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "B3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "C3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "C3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "D3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "D3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "E3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "E3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "F3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "F3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "G3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "G3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "H3-1": {
+       "goalsHome": 2,
+       "goalsAway": 1
+      },
+      "H3-2": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "A4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "A4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "B4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "B4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "C4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "C4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "D4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "D4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "E4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "E4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "F4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "F4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "G4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "G4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "H4-1": {
+       "goalsHome": 0,
+       "goalsAway": 3
+      },
+      "H4-2": {
+       "goalsHome": 2,
+       "goalsAway": 2
+      },
+      "A5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "A5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "B5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "B5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "C5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "C5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "D5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "D5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "E5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "E5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "F5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "F5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "G5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "G5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "H5-1": {
+       "goalsHome": 1,
+       "goalsAway": 1
+      },
+      "H5-2": {
+       "goalsHome": 0,
+       "goalsAway": 0
+      },
+      "A6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "A6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "B6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "B6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "C6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "C6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "D6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "D6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "E6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "E6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "F6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "F6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "G6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "G6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      },
+      "H6-1": {
+       "goalsHome": 2,
+       "goalsAway": 3
+      },
+      "H6-2": {
+       "goalsHome": 1,
+       "goalsAway": 2
+      }
+     }
+    }
+   },
+   {
+    "id": "fx-noko",
+    "entryName": "Sem Mata-Mata",
+    "picks": {
+     "ties": {
+      "E1": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 3
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "EX2",
+       "teamB": "EX7"
+      },
+      "E2": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX3",
+       "teamB": "EX6"
+      },
+      "E3": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "EX4",
+       "teamB": "EX5"
+      },
+      "C1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 3
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "9283",
+       "teamB": "EX2"
+      },
+      "C2": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "18439",
+       "teamB": "EX6"
+      },
+      "C3": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "2687",
+       "teamB": "EX4"
+      },
+      "C4": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 3
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "5584",
+       "teamB": "EX1"
+      },
+      "C5": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "7312",
+       "teamB": "17090"
+      },
+      "C6": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "19002",
+       "teamB": "13481"
+      },
+      "C7": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 3
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "4818",
+       "teamB": "22517"
+      },
+      "C8": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "6037",
+       "teamB": "10318"
+      },
+      "T1": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX2",
+       "teamB": "6037"
+      },
+      "T2": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 1
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 3
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "18439",
+       "teamB": "22517"
+      },
+      "T3": {
+       "legs": {
+        "first": {
+         "goalsA": 1,
+         "goalsB": 2
+        },
+        "second": {
+         "goalsA": 0,
+         "goalsB": 1
+        }
+       },
+       "advanceSide": "B",
+       "teamA": "EX4",
+       "teamB": "19002"
+      },
+      "T4": {
+       "legs": {
+        "first": {
+         "goalsA": 3,
+         "goalsB": 3
+        },
+        "second": {
+         "goalsA": 2,
+         "goalsB": 2
+        }
+       },
+       "advanceSide": "A",
+       "teamA": "5584",
+       "teamB": "17090"
+      }
+     },
+     "groupMatches": {
+      "A1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "A1-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "B1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "B1-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "C1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "C1-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "D1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "D1-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "E1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "E1-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "F1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "F1-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "G1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "G1-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "H1-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "H1-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "A2-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "A2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "B2-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "B2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "C2-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "C2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "D2-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "D2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "E2-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "E2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "F2-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "F2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "G2-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "G2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "H2-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "H2-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "A3-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "A3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "B3-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "B3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "C3-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "C3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "D3-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "D3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "E3-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "E3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "F3-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "F3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "G3-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "G3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "H3-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "H3-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "A4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "A4-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "B4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "B4-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "C4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "C4-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "D4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "D4-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "E4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "E4-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "F4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "F4-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "G4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "G4-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "H4-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "H4-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "A5-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "A5-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "B5-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "B5-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "C5-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "C5-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "D5-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "D5-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "E5-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "E5-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "F5-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "F5-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "G5-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "G5-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "H5-1": {
+       "goalsHome": 1,
+       "goalsAway": 0
+      },
+      "H5-2": {
+       "goalsHome": 0,
+       "goalsAway": 1
+      },
+      "A6-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "A6-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "B6-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "B6-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "C6-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "C6-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "D6-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "D6-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "E6-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "E6-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "F6-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "F6-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "G6-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "G6-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      },
+      "H6-1": {
+       "goalsHome": 3,
+       "goalsAway": 0
+      },
+      "H6-2": {
+       "goalsHome": 2,
+       "goalsAway": 0
+      }
+     }
+    }
+   }
+  ],
+  "deletedIds": [],
+  "paid": {
+   "fx-perfect": true,
+   "fx-zero": true,
+   "fx-mixed": true,
+   "fx-mixed2": true
+  },
+  "phases": {
+   "fase-1": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "ties": {
+     "E1": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-04-05T12:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 0,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-04-12T12:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 2,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "teamA": "EX2",
+      "teamB": "EX7"
+     },
+     "E2": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-04-05T13:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 1,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-04-12T13:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 0,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "teamA": "EX3",
+      "teamB": "EX6"
+     },
+     "E3": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-04-05T14:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 2,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-04-12T14:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 1,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "teamA": "EX4",
+      "teamB": "EX5"
+     }
+    }
+   },
+   "fase-2": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "ties": {
+     "C1": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-04-19T12:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 0,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-04-26T12:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 2,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "teamA": "9283",
+      "sideB": "W:E1"
+     },
+     "C2": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-04-19T13:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 1,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-04-26T13:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 0,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "teamA": "18439",
+      "sideB": "W:E2"
+     },
+     "C3": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-04-19T14:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 2,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-04-26T14:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 1,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "teamA": "2687",
+      "sideB": "W:E3"
+     },
+     "C4": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-04-19T15:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 0,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-04-26T15:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 2,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "teamA": "5584",
+      "teamB": "EX1"
+     },
+     "C5": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-04-19T16:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 1,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-04-26T16:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 0,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "teamA": "7312",
+      "teamB": "17090"
+     },
+     "C6": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-04-19T17:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 2,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-04-26T17:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 1,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "teamA": "19002",
+      "teamB": "13481"
+     },
+     "C7": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-04-19T18:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 0,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-04-26T18:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 2,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "teamA": "4818",
+      "teamB": "22517"
+     },
+     "C8": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-04-19T19:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 1,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-04-26T19:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 0,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "teamA": "6037",
+      "teamB": "10318"
+     }
+    }
+   },
+   "fase-3": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "ties": {
+     "T1": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-05-03T12:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 2,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-05-10T12:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 1,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "sideA": "W:C1",
+      "sideB": "W:C8"
+     },
+     "T2": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-05-03T13:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 0,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-05-10T13:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 2,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "sideA": "W:C2",
+      "sideB": "W:C7"
+     },
+     "T3": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-05-03T14:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 1,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-05-10T14:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 0,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "sideA": "W:C3",
+      "sideB": "W:C6"
+     },
+     "T4": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-05-03T15:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 2,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-05-10T15:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 1,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "sideA": "W:C4",
+      "sideB": "W:C5"
+     }
+    }
+   },
+   "grupos-1": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "matches": {
+     "A1-1": {
+      "id": "A1-1",
+      "group": "A",
+      "round": 1,
+      "home": "819",
+      "away": "6273",
+      "kickoff": "2027-06-14T12:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "A1-2": {
+      "id": "A1-2",
+      "group": "A",
+      "round": 1,
+      "home": "4139",
+      "away": "2685",
+      "kickoff": "2027-06-14T13:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "B1-1": {
+      "id": "B1-1",
+      "group": "B",
+      "round": 1,
+      "home": "2029",
+      "away": "17",
+      "kickoff": "2027-06-14T13:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "B1-2": {
+      "id": "B1-2",
+      "group": "B",
+      "round": 1,
+      "home": "2670",
+      "away": "8186",
+      "kickoff": "2027-06-14T14:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "C1-1": {
+      "id": "C1-1",
+      "group": "C",
+      "round": 1,
+      "home": "5",
+      "away": "2674",
+      "kickoff": "2027-06-14T14:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "C1-2": {
+      "id": "C1-2",
+      "group": "C",
+      "round": 1,
+      "home": "2675",
+      "away": "19425",
+      "kickoff": "2027-06-14T15:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "D1-1": {
+      "id": "D1-1",
+      "group": "D",
+      "round": 1,
+      "home": "2022",
+      "away": "2683",
+      "kickoff": "2027-06-14T15:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "D1-2": {
+      "id": "D1-2",
+      "group": "D",
+      "round": 1,
+      "home": "4815",
+      "away": "5492",
+      "kickoff": "2027-06-14T16:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "E1-1": {
+      "id": "E1-1",
+      "group": "E",
+      "round": 1,
+      "home": "3445",
+      "away": "3",
+      "kickoff": "2027-06-14T12:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "E1-2": {
+      "id": "E1-2",
+      "group": "E",
+      "round": 1,
+      "home": "7764",
+      "away": "6037",
+      "kickoff": "2027-06-14T13:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "F1-1": {
+      "id": "F1-1",
+      "group": "F",
+      "round": 1,
+      "home": "9967",
+      "away": "2688",
+      "kickoff": "2027-06-14T13:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "F1-2": {
+      "id": "F1-2",
+      "group": "F",
+      "round": 1,
+      "home": "9744",
+      "away": "18439",
+      "kickoff": "2027-06-14T14:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "G1-1": {
+      "id": "G1-1",
+      "group": "G",
+      "round": 1,
+      "home": "17086",
+      "away": "4",
+      "kickoff": "2027-06-14T14:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "G1-2": {
+      "id": "G1-2",
+      "group": "G",
+      "round": 1,
+      "home": "2681",
+      "away": "19002",
+      "kickoff": "2027-06-14T15:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "H1-1": {
+      "id": "H1-1",
+      "group": "H",
+      "round": 1,
+      "home": "3458",
+      "away": "5264",
+      "kickoff": "2027-06-14T15:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "H1-2": {
+      "id": "H1-2",
+      "group": "H",
+      "round": 1,
+      "home": "2680",
+      "away": "5584",
+      "kickoff": "2027-06-14T16:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 2,
+      "status": "FINAL"
+     }
+    }
+   },
+   "grupos-2": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "matches": {
+     "A2-1": {
+      "id": "A2-1",
+      "group": "A",
+      "round": 2,
+      "home": "819",
+      "away": "4139",
+      "kickoff": "2027-06-21T12:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "A2-2": {
+      "id": "A2-2",
+      "group": "A",
+      "round": 2,
+      "home": "2685",
+      "away": "6273",
+      "kickoff": "2027-06-21T13:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "B2-1": {
+      "id": "B2-1",
+      "group": "B",
+      "round": 2,
+      "home": "2029",
+      "away": "2670",
+      "kickoff": "2027-06-21T13:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "B2-2": {
+      "id": "B2-2",
+      "group": "B",
+      "round": 2,
+      "home": "8186",
+      "away": "17",
+      "kickoff": "2027-06-21T14:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "C2-1": {
+      "id": "C2-1",
+      "group": "C",
+      "round": 2,
+      "home": "5",
+      "away": "2675",
+      "kickoff": "2027-06-21T14:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "C2-2": {
+      "id": "C2-2",
+      "group": "C",
+      "round": 2,
+      "home": "19425",
+      "away": "2674",
+      "kickoff": "2027-06-21T15:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "D2-1": {
+      "id": "D2-1",
+      "group": "D",
+      "round": 2,
+      "home": "2022",
+      "away": "4815",
+      "kickoff": "2027-06-21T15:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "D2-2": {
+      "id": "D2-2",
+      "group": "D",
+      "round": 2,
+      "home": "5492",
+      "away": "2683",
+      "kickoff": "2027-06-21T16:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "E2-1": {
+      "id": "E2-1",
+      "group": "E",
+      "round": 2,
+      "home": "3445",
+      "away": "7764",
+      "kickoff": "2027-06-21T12:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "E2-2": {
+      "id": "E2-2",
+      "group": "E",
+      "round": 2,
+      "home": "6037",
+      "away": "3",
+      "kickoff": "2027-06-21T13:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "F2-1": {
+      "id": "F2-1",
+      "group": "F",
+      "round": 2,
+      "home": "9967",
+      "away": "9744",
+      "kickoff": "2027-06-21T13:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "F2-2": {
+      "id": "F2-2",
+      "group": "F",
+      "round": 2,
+      "home": "18439",
+      "away": "2688",
+      "kickoff": "2027-06-21T14:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "G2-1": {
+      "id": "G2-1",
+      "group": "G",
+      "round": 2,
+      "home": "17086",
+      "away": "2681",
+      "kickoff": "2027-06-21T14:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "G2-2": {
+      "id": "G2-2",
+      "group": "G",
+      "round": 2,
+      "home": "19002",
+      "away": "4",
+      "kickoff": "2027-06-21T15:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "H2-1": {
+      "id": "H2-1",
+      "group": "H",
+      "round": 2,
+      "home": "3458",
+      "away": "2680",
+      "kickoff": "2027-06-21T15:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "H2-2": {
+      "id": "H2-2",
+      "group": "H",
+      "round": 2,
+      "home": "5584",
+      "away": "5264",
+      "kickoff": "2027-06-21T16:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 0,
+      "status": "FINAL"
+     }
+    }
+   },
+   "grupos-3": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "matches": {
+     "A3-1": {
+      "id": "A3-1",
+      "group": "A",
+      "round": 3,
+      "home": "2685",
+      "away": "819",
+      "kickoff": "2027-07-05T12:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "A3-2": {
+      "id": "A3-2",
+      "group": "A",
+      "round": 3,
+      "home": "6273",
+      "away": "4139",
+      "kickoff": "2027-07-05T13:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "B3-1": {
+      "id": "B3-1",
+      "group": "B",
+      "round": 3,
+      "home": "8186",
+      "away": "2029",
+      "kickoff": "2027-07-05T13:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "B3-2": {
+      "id": "B3-2",
+      "group": "B",
+      "round": 3,
+      "home": "17",
+      "away": "2670",
+      "kickoff": "2027-07-05T14:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "C3-1": {
+      "id": "C3-1",
+      "group": "C",
+      "round": 3,
+      "home": "19425",
+      "away": "5",
+      "kickoff": "2027-07-05T14:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "C3-2": {
+      "id": "C3-2",
+      "group": "C",
+      "round": 3,
+      "home": "2674",
+      "away": "2675",
+      "kickoff": "2027-07-05T15:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "D3-1": {
+      "id": "D3-1",
+      "group": "D",
+      "round": 3,
+      "home": "5492",
+      "away": "2022",
+      "kickoff": "2027-07-05T15:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "D3-2": {
+      "id": "D3-2",
+      "group": "D",
+      "round": 3,
+      "home": "2683",
+      "away": "4815",
+      "kickoff": "2027-07-05T16:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "E3-1": {
+      "id": "E3-1",
+      "group": "E",
+      "round": 3,
+      "home": "6037",
+      "away": "3445",
+      "kickoff": "2027-07-05T12:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "E3-2": {
+      "id": "E3-2",
+      "group": "E",
+      "round": 3,
+      "home": "3",
+      "away": "7764",
+      "kickoff": "2027-07-05T13:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "F3-1": {
+      "id": "F3-1",
+      "group": "F",
+      "round": 3,
+      "home": "18439",
+      "away": "9967",
+      "kickoff": "2027-07-05T13:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "F3-2": {
+      "id": "F3-2",
+      "group": "F",
+      "round": 3,
+      "home": "2688",
+      "away": "9744",
+      "kickoff": "2027-07-05T14:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "G3-1": {
+      "id": "G3-1",
+      "group": "G",
+      "round": 3,
+      "home": "19002",
+      "away": "17086",
+      "kickoff": "2027-07-05T14:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "G3-2": {
+      "id": "G3-2",
+      "group": "G",
+      "round": 3,
+      "home": "4",
+      "away": "2681",
+      "kickoff": "2027-07-05T15:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "H3-1": {
+      "id": "H3-1",
+      "group": "H",
+      "round": 3,
+      "home": "5584",
+      "away": "3458",
+      "kickoff": "2027-07-05T15:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "H3-2": {
+      "id": "H3-2",
+      "group": "H",
+      "round": 3,
+      "home": "5264",
+      "away": "2680",
+      "kickoff": "2027-07-05T16:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 1,
+      "status": "FINAL"
+     }
+    }
+   },
+   "grupos-4": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "matches": {
+     "A4-1": {
+      "id": "A4-1",
+      "group": "A",
+      "round": 4,
+      "home": "6273",
+      "away": "819",
+      "kickoff": "2027-07-12T12:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "A4-2": {
+      "id": "A4-2",
+      "group": "A",
+      "round": 4,
+      "home": "2685",
+      "away": "4139",
+      "kickoff": "2027-07-12T13:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "B4-1": {
+      "id": "B4-1",
+      "group": "B",
+      "round": 4,
+      "home": "17",
+      "away": "2029",
+      "kickoff": "2027-07-12T13:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "B4-2": {
+      "id": "B4-2",
+      "group": "B",
+      "round": 4,
+      "home": "8186",
+      "away": "2670",
+      "kickoff": "2027-07-12T14:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "C4-1": {
+      "id": "C4-1",
+      "group": "C",
+      "round": 4,
+      "home": "2674",
+      "away": "5",
+      "kickoff": "2027-07-12T14:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "C4-2": {
+      "id": "C4-2",
+      "group": "C",
+      "round": 4,
+      "home": "19425",
+      "away": "2675",
+      "kickoff": "2027-07-12T15:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "D4-1": {
+      "id": "D4-1",
+      "group": "D",
+      "round": 4,
+      "home": "2683",
+      "away": "2022",
+      "kickoff": "2027-07-12T15:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "D4-2": {
+      "id": "D4-2",
+      "group": "D",
+      "round": 4,
+      "home": "5492",
+      "away": "4815",
+      "kickoff": "2027-07-12T16:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "E4-1": {
+      "id": "E4-1",
+      "group": "E",
+      "round": 4,
+      "home": "3",
+      "away": "3445",
+      "kickoff": "2027-07-12T12:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "E4-2": {
+      "id": "E4-2",
+      "group": "E",
+      "round": 4,
+      "home": "6037",
+      "away": "7764",
+      "kickoff": "2027-07-12T13:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "F4-1": {
+      "id": "F4-1",
+      "group": "F",
+      "round": 4,
+      "home": "2688",
+      "away": "9967",
+      "kickoff": "2027-07-12T13:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "F4-2": {
+      "id": "F4-2",
+      "group": "F",
+      "round": 4,
+      "home": "18439",
+      "away": "9744",
+      "kickoff": "2027-07-12T14:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "G4-1": {
+      "id": "G4-1",
+      "group": "G",
+      "round": 4,
+      "home": "4",
+      "away": "17086",
+      "kickoff": "2027-07-12T14:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "G4-2": {
+      "id": "G4-2",
+      "group": "G",
+      "round": 4,
+      "home": "19002",
+      "away": "2681",
+      "kickoff": "2027-07-12T15:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "H4-1": {
+      "id": "H4-1",
+      "group": "H",
+      "round": 4,
+      "home": "5264",
+      "away": "3458",
+      "kickoff": "2027-07-12T15:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "H4-2": {
+      "id": "H4-2",
+      "group": "H",
+      "round": 4,
+      "home": "5584",
+      "away": "2680",
+      "kickoff": "2027-07-12T16:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 2,
+      "status": "FINAL"
+     }
+    }
+   },
+   "grupos-5": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "matches": {
+     "A5-1": {
+      "id": "A5-1",
+      "group": "A",
+      "round": 5,
+      "home": "4139",
+      "away": "819",
+      "kickoff": "2027-07-26T12:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "A5-2": {
+      "id": "A5-2",
+      "group": "A",
+      "round": 5,
+      "home": "6273",
+      "away": "2685",
+      "kickoff": "2027-07-26T13:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "B5-1": {
+      "id": "B5-1",
+      "group": "B",
+      "round": 5,
+      "home": "2670",
+      "away": "2029",
+      "kickoff": "2027-07-26T13:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "B5-2": {
+      "id": "B5-2",
+      "group": "B",
+      "round": 5,
+      "home": "17",
+      "away": "8186",
+      "kickoff": "2027-07-26T14:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "C5-1": {
+      "id": "C5-1",
+      "group": "C",
+      "round": 5,
+      "home": "2675",
+      "away": "5",
+      "kickoff": "2027-07-26T14:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "C5-2": {
+      "id": "C5-2",
+      "group": "C",
+      "round": 5,
+      "home": "2674",
+      "away": "19425",
+      "kickoff": "2027-07-26T15:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "D5-1": {
+      "id": "D5-1",
+      "group": "D",
+      "round": 5,
+      "home": "4815",
+      "away": "2022",
+      "kickoff": "2027-07-26T15:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "D5-2": {
+      "id": "D5-2",
+      "group": "D",
+      "round": 5,
+      "home": "2683",
+      "away": "5492",
+      "kickoff": "2027-07-26T16:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "E5-1": {
+      "id": "E5-1",
+      "group": "E",
+      "round": 5,
+      "home": "7764",
+      "away": "3445",
+      "kickoff": "2027-07-26T12:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "E5-2": {
+      "id": "E5-2",
+      "group": "E",
+      "round": 5,
+      "home": "3",
+      "away": "6037",
+      "kickoff": "2027-07-26T13:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "F5-1": {
+      "id": "F5-1",
+      "group": "F",
+      "round": 5,
+      "home": "9744",
+      "away": "9967",
+      "kickoff": "2027-07-26T13:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "F5-2": {
+      "id": "F5-2",
+      "group": "F",
+      "round": 5,
+      "home": "2688",
+      "away": "18439",
+      "kickoff": "2027-07-26T14:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "G5-1": {
+      "id": "G5-1",
+      "group": "G",
+      "round": 5,
+      "home": "2681",
+      "away": "17086",
+      "kickoff": "2027-07-26T14:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "G5-2": {
+      "id": "G5-2",
+      "group": "G",
+      "round": 5,
+      "home": "4",
+      "away": "19002",
+      "kickoff": "2027-07-26T15:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 0,
+      "status": "FINAL"
+     },
+     "H5-1": {
+      "id": "H5-1",
+      "group": "H",
+      "round": 5,
+      "home": "2680",
+      "away": "3458",
+      "kickoff": "2027-07-26T15:00:00.000Z",
+      "goalsHome": 1,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "H5-2": {
+      "id": "H5-2",
+      "group": "H",
+      "round": 5,
+      "home": "5264",
+      "away": "5584",
+      "kickoff": "2027-07-26T16:00:00.000Z",
+      "goalsHome": 0,
+      "goalsAway": 0,
+      "status": "FINAL"
+     }
+    }
+   },
+   "grupos-6": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "matches": {
+     "A6-1": {
+      "id": "A6-1",
+      "group": "A",
+      "round": 6,
+      "home": "819",
+      "away": "2685",
+      "kickoff": "2027-08-02T12:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "A6-2": {
+      "id": "A6-2",
+      "group": "A",
+      "round": 6,
+      "home": "4139",
+      "away": "6273",
+      "kickoff": "2027-08-02T13:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "B6-1": {
+      "id": "B6-1",
+      "group": "B",
+      "round": 6,
+      "home": "2029",
+      "away": "8186",
+      "kickoff": "2027-08-02T13:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "B6-2": {
+      "id": "B6-2",
+      "group": "B",
+      "round": 6,
+      "home": "2670",
+      "away": "17",
+      "kickoff": "2027-08-02T14:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "C6-1": {
+      "id": "C6-1",
+      "group": "C",
+      "round": 6,
+      "home": "5",
+      "away": "19425",
+      "kickoff": "2027-08-02T14:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "C6-2": {
+      "id": "C6-2",
+      "group": "C",
+      "round": 6,
+      "home": "2675",
+      "away": "2674",
+      "kickoff": "2027-08-02T15:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "D6-1": {
+      "id": "D6-1",
+      "group": "D",
+      "round": 6,
+      "home": "2022",
+      "away": "5492",
+      "kickoff": "2027-08-02T15:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "D6-2": {
+      "id": "D6-2",
+      "group": "D",
+      "round": 6,
+      "home": "4815",
+      "away": "2683",
+      "kickoff": "2027-08-02T16:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "E6-1": {
+      "id": "E6-1",
+      "group": "E",
+      "round": 6,
+      "home": "3445",
+      "away": "6037",
+      "kickoff": "2027-08-02T12:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "E6-2": {
+      "id": "E6-2",
+      "group": "E",
+      "round": 6,
+      "home": "7764",
+      "away": "3",
+      "kickoff": "2027-08-02T13:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "F6-1": {
+      "id": "F6-1",
+      "group": "F",
+      "round": 6,
+      "home": "9967",
+      "away": "18439",
+      "kickoff": "2027-08-02T13:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "F6-2": {
+      "id": "F6-2",
+      "group": "F",
+      "round": 6,
+      "home": "9744",
+      "away": "2688",
+      "kickoff": "2027-08-02T14:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "G6-1": {
+      "id": "G6-1",
+      "group": "G",
+      "round": 6,
+      "home": "17086",
+      "away": "19002",
+      "kickoff": "2027-08-02T14:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "G6-2": {
+      "id": "G6-2",
+      "group": "G",
+      "round": 6,
+      "home": "2681",
+      "away": "4",
+      "kickoff": "2027-08-02T15:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 1,
+      "status": "FINAL"
+     },
+     "H6-1": {
+      "id": "H6-1",
+      "group": "H",
+      "round": 6,
+      "home": "3458",
+      "away": "5584",
+      "kickoff": "2027-08-02T15:00:00.000Z",
+      "goalsHome": 3,
+      "goalsAway": 2,
+      "status": "FINAL"
+     },
+     "H6-2": {
+      "id": "H6-2",
+      "group": "H",
+      "round": 6,
+      "home": "2680",
+      "away": "5264",
+      "kickoff": "2027-08-02T16:00:00.000Z",
+      "goalsHome": 2,
+      "goalsAway": 1,
+      "status": "FINAL"
+     }
+    }
+   },
+   "oitavas": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "ties": {
+     "O1": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-08-22T12:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 0,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-08-29T12:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 2,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "teamA": "17",
+      "teamB": "819"
+     },
+     "O2": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-08-22T13:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 1,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-08-29T13:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 0,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "teamA": "2674",
+      "teamB": "2029"
+     },
+     "O3": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-08-22T14:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 2,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-08-29T14:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 1,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "teamA": "2683",
+      "teamB": "5"
+     },
+     "O4": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-08-22T12:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 0,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-08-29T12:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 2,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "teamA": "3",
+      "teamB": "2022"
+     },
+     "O5": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-08-22T13:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 1,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-08-29T13:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 0,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "teamA": "2688",
+      "teamB": "3445"
+     },
+     "O6": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-08-22T14:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 2,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-08-29T14:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 1,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "teamA": "4",
+      "teamB": "9967"
+     },
+     "O7": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-08-22T12:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 0,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-08-29T12:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 2,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "teamA": "5264",
+      "teamB": "17086"
+     },
+     "O8": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-08-22T13:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 1,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-08-29T13:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 0,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "teamA": "6273",
+      "teamB": "3458"
+     }
+    }
+   },
+   "quartas": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "ties": {
+     "Q1": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-09-19T12:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 2,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-09-26T12:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 1,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "sideA": "W:O1",
+      "sideB": "W:O2"
+     },
+     "Q2": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-09-19T13:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 0,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-09-26T13:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 2,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "sideA": "W:O3",
+      "sideB": "W:O4"
+     },
+     "Q3": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-09-19T14:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 1,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-09-26T14:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 0,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "sideA": "W:O5",
+      "sideB": "W:O6"
+     },
+     "Q4": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-09-19T15:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 2,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-09-26T15:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 1,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "sideA": "W:O7",
+      "sideB": "W:O8"
+     }
+    }
+   },
+   "semifinal": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "ties": {
+     "S1": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-10-24T12:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 0,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-10-31T12:00:00.000Z",
+        "home": "B",
+        "goalsA": 0,
+        "goalsB": 2,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "sideA": "W:Q1",
+      "sideB": "W:Q2"
+     },
+     "S2": {
+      "legs": {
+       "first": {
+        "kickoff": "2027-10-24T13:00:00.000Z",
+        "home": "A",
+        "goalsA": 3,
+        "goalsB": 1,
+        "status": "FINAL"
+       },
+       "second": {
+        "kickoff": "2027-10-31T13:00:00.000Z",
+        "home": "B",
+        "goalsA": 2,
+        "goalsB": 0,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "A",
+      "sideA": "W:Q3",
+      "sideB": "W:Q4"
+     }
+    }
+   },
+   "final": {
+    "officialDraw": {
+     "source": "EXEMPLO — não é sorteio oficial",
+     "at": "2027-12-01T12:00:00.000Z"
+    },
+    "cutoffAt": null,
+    "ties": {
+     "F": {
+      "legs": {
+       "single": {
+        "kickoff": "2027-11-30T12:00:00.000Z",
+        "home": "A",
+        "goalsA": 1,
+        "goalsB": 2,
+        "status": "FINAL"
+       }
+      },
+      "advanceSide": "B",
+      "sideA": "W:S1",
+      "sideB": "W:S2"
+     }
+    }
+   }
+  },
+  "groups": {
+   "A": [
+    "819",
+    "6273",
+    "4139",
+    "2685"
+   ],
+   "B": [
+    "2029",
+    "17",
+    "2670",
+    "8186"
+   ],
+   "C": [
+    "5",
+    "2674",
+    "2675",
+    "19425"
+   ],
+   "D": [
+    "2022",
+    "2683",
+    "4815",
+    "5492"
+   ],
+   "E": [
+    "3445",
+    "3",
+    "7764",
+    "6037"
+   ],
+   "F": [
+    "9967",
+    "2688",
+    "9744",
+    "18439"
+   ],
+   "G": [
+    "17086",
+    "4",
+    "2681",
+    "19002"
+   ],
+   "H": [
+    "3458",
+    "5264",
+    "2680",
+    "5584"
+   ]
+  },
+  "groupsFinal": {
+   "A": {
+    "first": "819",
+    "second": "6273"
+   },
+   "B": {
+    "first": "2029",
+    "second": "17"
+   },
+   "C": {
+    "first": "5",
+    "second": "2674"
+   },
+   "D": {
+    "first": "2022",
+    "second": "2683"
+   },
+   "E": {
+    "first": "3445",
+    "second": "3"
+   },
+   "F": {
+    "first": "9967",
+    "second": "2688"
+   },
+   "G": {
+    "first": "17086",
+    "second": "4"
+   },
+   "H": {
+    "first": "3458",
+    "second": "5264"
+   }
+  },
+  "extraClubs": {
+   "EX1": "Clube Exemplo 1",
+   "EX2": "Clube Exemplo 2",
+   "EX3": "Clube Exemplo 3",
+   "EX4": "Clube Exemplo 4",
+   "EX5": "Clube Exemplo 5",
+   "EX6": "Clube Exemplo 6",
+   "EX7": "Clube Exemplo 7",
+   "EX8": "Clube Exemplo 8"
+  },
+  "example": true
+ },
+ "expected": {
+  "bracket": {
+   "entries": {
+    "fx-perfect": {
+     "total": 1750,
+     "rank": 1,
+     "exact": 155,
+     "champion": 30,
+     "runnerUp": 20,
+     "tieBonus": 150
+    },
+    "fx-noko": {
+     "total": 669,
+     "rank": 2,
+     "exact": 32,
+     "champion": null,
+     "runnerUp": null,
+     "tieBonus": 75
+    },
+    "fx-mixed": {
+     "total": 458,
+     "rank": 3,
+     "exact": 38,
+     "champion": 0,
+     "runnerUp": 0,
+     "tieBonus": 20
+    },
+    "fx-mixed2": {
+     "total": 458,
+     "rank": 3,
+     "exact": 38,
+     "champion": 0,
+     "runnerUp": 0,
+     "tieBonus": 20
+    },
+    "fx-zero": {
+     "total": 379,
+     "rank": 5,
+     "exact": 13,
+     "champion": 0,
+     "runnerUp": 0,
+     "tieBonus": 55
+    }
+   },
+   "order": [
+    "fx-perfect",
+    "fx-noko",
+    "fx-mixed",
+    "fx-mixed2",
+    "fx-zero"
+   ],
+   "standings": {
+    "pot": 20,
+    "payouts": [
+     {
+      "id": "fx-perfect",
+      "entryName": "Perfeita",
+      "place": 1,
+      "amount": 14,
+      "tied": false
+     },
+     {
+      "id": "fx-mixed",
+      "entryName": "Mista",
+      "place": 2,
+      "amount": 3,
+      "tied": true
+     },
+     {
+      "id": "fx-mixed2",
+      "entryName": "Mista Gemea",
+      "place": 2,
+      "amount": 3,
+      "tied": true
+     }
+    ],
+    "champion": "4",
+    "runnerUp": "5"
+   }
+  },
+  "ties": {
+   "entries": {
+    "fx-perfect": {
+     "total": 1750,
+     "rank": 1,
+     "exact": 155,
+     "champion": 30,
+     "runnerUp": 20,
+     "tieBonus": 150
+    },
+    "fx-noko": {
+     "total": 669,
+     "rank": 2,
+     "exact": 32,
+     "champion": null,
+     "runnerUp": null,
+     "tieBonus": 75
+    },
+    "fx-mixed": {
+     "total": 458,
+     "rank": 3,
+     "exact": 38,
+     "champion": 0,
+     "runnerUp": 0,
+     "tieBonus": 20
+    },
+    "fx-mixed2": {
+     "total": 458,
+     "rank": 3,
+     "exact": 38,
+     "champion": 0,
+     "runnerUp": 0,
+     "tieBonus": 20
+    },
+    "fx-zero": {
+     "total": 379,
+     "rank": 5,
+     "exact": 13,
+     "champion": 0,
+     "runnerUp": 0,
+     "tieBonus": 55
+    }
+   },
+   "order": [
+    "fx-perfect",
+    "fx-noko",
+    "fx-mixed",
+    "fx-mixed2",
+    "fx-zero"
+   ],
+   "standings": {
+    "pot": 20,
+    "payouts": [
+     {
+      "id": "fx-perfect",
+      "entryName": "Perfeita",
+      "place": 1,
+      "amount": 14,
+      "tied": false
+     },
+     {
+      "id": "fx-mixed",
+      "entryName": "Mista",
+      "place": 2,
+      "amount": 3,
+      "tied": true
+     },
+     {
+      "id": "fx-mixed2",
+      "entryName": "Mista Gemea",
+      "place": 2,
+      "amount": 3,
+      "tied": true
+     }
+    ],
+    "champion": "4",
+    "runnerUp": "5"
+   }
+  }
+ },
+ "variants": {
+  "legacyFinalFirstLeg": {
+   "finalLegs": {
+    "first": {
+     "kickoff": "2027-11-30T12:00:00.000Z",
+     "home": "A",
+     "goalsA": 1,
+     "goalsB": 2,
+     "status": "FINAL"
+    },
+    "second": {
+     "kickoff": null,
+     "home": "B",
+     "goalsA": 7,
+     "goalsB": 7,
+     "status": "FINAL"
+    }
+   },
+   "expectSameAs": "bracket"
+  }
+ }
+}
