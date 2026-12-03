@@ -201,7 +201,7 @@ window.BR2027_I18N = {
     rulesPrizeTie: "Empate total: os empatados dividem em partes iguais a soma dos prêmios das posições que ocupam juntos (ex.: dois empatados em 1º dividem 70% + 20%; o seguinte fica em 3º com 10%).",
     rulesPrizePaidOnly: "Só entradas pagas concorrem à premiação. Pote = entradas pagas × US$ 5.",
     rulesTableTbTitle: "Desempate da tabela do Brasileirão",
-    rulesTableTb: "Critérios oficiais da CBF, nesta ordem: pontos, vitórias, saldo de gols, gols pró, confronto direto (entre dois clubes), menos cartões vermelhos, menos cartões amarelos e sorteio. Os cartões são contados a partir dos lances publicados pela ESPN (posição marcada \"conferindo\"); empate até nos cartões fica \"a definir (sorteio)\" e nunca é declarado pelo site.",
+    rulesTableTb: "Critérios oficiais da CBF, nesta ordem: pontos, vitórias, saldo de gols, gols pró, confronto direto (entre dois clubes), menos cartões vermelhos, menos cartões amarelos e sorteio. Os cartões são contados a partir dos lances publicados pela ESPN (posição marcada \"conferindo\"); empate até nos cartões fica \"a definir (sorteio)\" até a CBF publicar o resultado; vale a classificação oficial da CBF, também para o bolão.",
     // Admin
     adminTitle: "Admin",
     adminPassword: "Senha do admin",
