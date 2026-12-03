@@ -2690,3 +2690,19 @@ Quinto app, **não publicado** (sem link no seletor, em `/bolao/`, no site ou si
 | persistência / e-mail / ao vivo / operador | Supabase + operador + ESPN + EmailJS | nenhum (prévia local; plano em `docs/DATABASE_PLAN.md`) | `INTENTIONALLY_DIFFERENT` até a publicação |
 | admin | hash + lockout | painel local sem senha | `INTENTIONALLY_DIFFERENT` até a publicação |
 | seletor "Alternar bolão" | presente | ausente | `INTENTIONALLY_DIFFERENT` (não publicado) |
+
+## Nota manual — Copa do Brasil - 2027 (`bolao/cdb2027/`, PRÉVIA NÃO PUBLICADA) (2026-12-03)
+
+Quinto app, **não publicado** (sem link no seletor, em `/bolao/`, no site ou sitemap; `noindex`; CSP
+`connect-src 'self'`; sem Supabase/EmailJS; tudo em `localStorage`). Guardado por
+`cdb2027-unpublished-guard`. Não altera nenhum dos três apps no ar nem `bolao/shared/bracket/`.
+
+| Área | cdb2026 | cdb2027 | Status |
+|---|---|---|---|
+| pontuação/desempate/prêmio/empate de prêmio | 10/5/1, classificado 5, 30/20, 70/20/10, soma das posições | idênticos (audit compara com o config do cdb2026) | igual ("mesmas regras de 2026") |
+| fases/prazo/confrontos do operador | fases dinâmicas, prazo por fase, ties cadastrados | mesmo modelo, motor puro `js/engine.js` | igual |
+| jogo único | `matches.single` lido por `singleMatchOf()` após o defeito da final (v3.156) | `shape` de primeira classe + leitor único `readLegs()` (R1) | `INTENTIONALLY_DIFFERENT` (corrige a causa, não o sintoma) |
+| palpites | formulário por confronto | **chave** (`bolao/shared/bracket/`, modo winner) + painel de placares por perna | `INTENTIONALLY_DIFFERENT` (pedido do Eduardo: "estilo bracket") |
+| escopo | oitavas → final | 1ª fase → final, fase a fase após cada sorteio (Opção A) | `INTENTIONALLY_DIFFERENT` (decisão de 2026-12-03) |
+| shell, cards, ranking, pódio, CSS | golden master copa2026 | `css/styles.css` do copafem2027 + bloco próprio no fim | igual |
+| persistência / e-mail / ao vivo / operador | Supabase + operador + ESPN + EmailJS | nenhum (prévia local; plano em `bolao/cdb2027/docs/DATABASE_PLAN.md`) | `INTENTIONALLY_DIFFERENT` até a publicação |
