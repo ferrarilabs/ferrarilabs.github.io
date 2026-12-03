@@ -1101,6 +1101,9 @@
     "bolao/br2027/tests/test_unpublished_scaffold.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "bolao/br2027/tests/test_import_official.py": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "bolao/shared/bracket/test_bracket_core.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
