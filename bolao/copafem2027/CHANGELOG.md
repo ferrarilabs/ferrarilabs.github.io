@@ -1,5 +1,29 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.3.0-preview — pronto para RECEBER sorteio, horários e classificadas oficiais (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "Como temos tempo ainda é possível sim que as tabelas não existam
+mas já deixe o framework pronto para receber quando sair." Faltam o sorteio final (11/12/2026), os
+horários, as vagas da repescagem e, na Copa, as 16 classificadas. Classificação:
+`TOURNAMENT_SPECIFIC` + `DATA_ONLY` (nenhum outro app tocado; runtime do app inalterado — só
+comentários de "onde preencher" em `js/data.js`/`js/config.js`).
+
+- **Contrato de dados** `docs/DATA_INTAKE.md` (`copafem2027.official.v1`): sorteio, classificadas e
+  vagas pendentes, calendário de grupos (confronto por sede + horário), horários do mata-mata (chave
+  FIFA fixa), sedes, 16 classificadas e prazos.
+- **Importador** `scripts/import_official.mjs --source official|espn-file|espn-live`: valida
+  seleção (DATA.flags ou marcador "Play-off N"), sem repetição, Brasil em A1, posições do próprio
+  grupo, cada rodada com as 4 posições, mata-mata só jogo único (R1), datas dentro da Copa, horário
+  HH:MM de Brasília, classificadas coerentes com o sorteio; prazos = kickoff − 1h e **só antecipam**
+  (R3); mudança de confronto é aviso na prévia e recusada depois de publicado. `--dry-run` padrão
+  sem escrita (R11), `--apply` idempotente, grava só as linhas que mudaram e se autoverifica
+  (relê o data.js; se não bater, desfaz). ESPN `fifa.wwc` casada por data + cidade-sede.
+- **Gate** `scripts/test_import_official.mjs` (28 casos; amostras sintéticas no contrato e no
+  formato real da ESPN, mais fontes malformadas), em `verify.mjs` (`copafem-import-official`),
+  `npm test` e `gate_registry.json` (só acréscimos).
+- `siteVersion` v0.3.0-preview; cache-bust regravado (`cachebust.mjs write --app=copafem2027`).
+  Continua prévia local e inerte.
+
 ## v0.2.1-preview — sorteio segue a classificação oficial da FIFA (2026-12-03)
 
 Decisão do Eduardo (2026-12-03): "sorteio da cbf segue a classificação oficial da cbf", estendida a
