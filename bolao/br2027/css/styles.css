@@ -1,0 +1,803 @@
+/* ============================================================
+   Bolão Brasileirão 2026 — styles.css v1.0
+   Dark/green theme — same visual language as Copa bolão
+   ============================================================ */
+
+/* Reset, tokens (except --yellow, BR2026-only), body base, buttons,
+   topbar, brand, whatsapp-btn, bolao-switcher, lang-links, nav, main,
+   card, h1-h3 base rules moved to bolao/shared/css/{tokens,reset,shell,
+   navigation,forms}.css (phase 3 of the platform visual-framework
+   migration — same shared framework Copa migrated to in phase 2). This
+   app's own styles.css now only carries BR2026-specific rules/overrides.
+   Golden master: bolao/copa2026/ (see repo CLAUDE.md). */
+:root {
+  /* BR2026-only token, not part of Copa's canonical palette (used by
+     .live-standings-disclaimer) — kept local rather than added to
+     shared/css/tokens.css since Copa has no equivalent use for it. */
+  --yellow: #fde047;
+  /* Six participant-facing tabs after Admin moved to the secondary footer utility,
+     including the tournament-specific "Tabela" tab. */
+  --nav-cols-desktop: 6;
+}
+
+/* ── Hero ── */
+.hero {
+  background: linear-gradient(145deg, #0f2d1a 0%, #0d2028 60%, #0a1a24 100%);
+  border-color: #1e4030;
+}
+.hero-inner { display: flex; flex-direction: column; gap: 16px; }
+.hero-eyebrow { font-size: 12px; font-weight: 700; color: var(--green); letter-spacing: .08em; text-transform: uppercase; }
+.hero h1 { margin: 4px 0 8px; font-size: clamp(18px, 4vw, 26px); line-height: 1.25; }
+.hero-sub { color: var(--muted); font-size: 13px; margin: 0; }
+
+/* Countdown */
+.count-card {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+.count-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.count-grid div {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--bg); border: 1px solid var(--border2);
+  border-radius: 12px; padding: 10px 6px;
+  min-width: 52px; text-align: center;
+}
+.count-grid b {
+  display: block;
+  color: var(--green);
+  font-size: 26px; font-weight: 900; line-height: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: -.5px;
+  min-width: 2ch; margin: 0 auto;
+}
+.count-grid span { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+
+/* .page / h1-h3 / .section-head / .section-head-row base rules moved to
+   bolao/shared/css/shell.css (phase 3 migration). .pot-box kept below —
+   no equivalent in the shared canonical component set. */
+.pot-box { text-align: right; flex-shrink: 0; }
+.pot-box span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.pot-box strong { display: block; font-size: 26px; font-weight: 800; color: var(--green); line-height: 1.1; }
+
+/* .form-grid / label / input / select base rules moved to
+   bolao/shared/css/forms.css (phase 3 migration). */
+
+/* ── Pick groups ── */
+.pick-group { margin-bottom: 20px; }
+.pick-group-header {
+  font-size: 14px; font-weight: 900; letter-spacing: .05em;
+  text-transform: uppercase; padding: 8px 14px;
+  border-radius: 10px; margin-bottom: 6px;
+}
+.pick-group-header.g4-header { background: rgba(47,229,110,.12); color: var(--green); border: 1px solid rgba(47,229,110,.2); }
+.pick-group-header.z4-header { background: rgba(248,113,113,.12); color: var(--red); border: 1px solid rgba(248,113,113,.2); }
+.pick-group-note { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+
+.pick-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.pick-row label { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+.pick-pos-label { font-size: 13px; font-weight: 700; color: var(--text); }
+.pick-pts-hint  { font-size: 11px; color: var(--muted); min-width: 0; }
+.pick-select    { min-width: 0; }
+
+/* ── Sticky submit ──
+   Phase 7 fix: base .sticky-submit/.sticky-submit button rules already
+   live in bolao/shared/css/forms.css (phase 3 migration), which sets
+   justify-content: flex-end (Copa's canonical value). This app's own
+   `justify-content: center` override — kept through phases 3-6 as a
+   flagged-but-unresolved divergence — is removed here: submit-button
+   alignment is not a tournament-specific structural difference (there is
+   no functional reason the SAME "Salvar palpites" button in an
+   equivalent form context should sit in a different place per app), so
+   it doesn't qualify for the "preserve tournament differences" exception
+   — reclassified BUG VISUAL in docs/bolao/CONSISTENCY_MATRIX.md's phase
+   7 entry and fixed by simply relying on the shared value instead of
+   overriding it. */
+
+/* ── Live match card ── */
+/* Estrutura e tokens copiados da Copa (bolao/css/styles.css .hero-live-card/.hero-live-top/
+   .hero-live-team/.hero-live-score/.hero-live-center/.hero-live-badge/.hero-live-clock) — ver
+   CLAUDE.md "Copa do Mundo 2026 é a referência visual canônica"/PLATFORM_GOVERNANCE.md "Golden
+   master". Eduardo: "faca igual da copa do mundo, voce sabe mais que isso" (2026-07-16), depois
+   de uma primeira tentativa em pilha vertical (times/posições/relógio cada um numa linha própria,
+   bastante espaço vazio) que não seguia esse padrão. Múltiplos jogos ao vivo agora são cards
+   lado a lado (`.live-match-grid`, mesmo `flex-wrap` do `.next-match-live-grid` da Copa), não
+   mais empilhados dentro de uma única caixa larga com divisórias tracejadas.
+   Únicas diferenças propositais (times não tem bandeira de país -- usa escudo do clube; card
+   principal usa o verde de marca do BR2026 em vez do vermelho de urgência da Copa, mesmo padrão
+   já usado no resto da UI do BR2026 antes desta mudança): registradas em CONSISTENCY_MATRIX.md. */
+#liveMatchCard { margin-bottom: 14px; }
+#liveMatchCard.hidden { display: none; }
+.live-header {
+  font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 8px;
+}
+.live-match-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.live-match {
+  background: linear-gradient(135deg, #0a2d1a, #0d2028);
+  border: 1px solid rgba(47,229,110,.4);
+  border-radius: 14px; padding: 14px 12px;
+  min-width: 260px; flex: 1;
+}
+.live-match-row { display: flex; align-items: center; gap: 4px; width: 100%; }
+.live-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 1; min-width: 0; }
+.live-team { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.live-team-logo-box {
+  width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;
+  background: var(--bg); border: 1px solid var(--border2); border-radius: 14px;
+}
+.live-team-logo-box img { width: 34px; height: 34px; object-fit: contain; }
+/* `max-width` + reticencias: sem isto o nome do time ESCAPA da propria coluna. `.live-team` ja
+   e `flex: 1; min-width: 0`, entao a COLUNA encolhe — mas o span dentro dela nao tinha limite
+   nenhum e simplesmente transbordava. A 320px, com a coluna do meio larga (o aviso de atraso
+   da Issue #296 ocupa ~160px) e um nome longo como "Athletico Paranaense", o span passava
+   3,5px da borda e a PAGINA inteira rolava na horizontal (Issue #316).
+   Como o aviso so aparece com dado atrasado, o defeito ia e vinha conforme o snapshot — foi
+   assim que chegou a `main` sem ninguem ver.
+   O nome completo continua acessivel: o card carrega o nome inteiro no DOM e no title. */
+.live-team-name { font-size: 11px; font-weight: 700; text-align: center; line-height: 1.2;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-team-pos { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); }
+.live-score {
+  font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums;
+  color: var(--text); min-width: 28px; text-align: center;
+}
+.live-center { display: flex; flex-direction: column; align-items: center; gap: 5px; flex-shrink: 0; padding: 0 4px; }
+.live-badge {
+  font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--green); background: rgba(47,229,110,.14);
+  padding: 4px 10px; border-radius: 999px;
+}
+.live-clock {
+  font-size: 13px; font-weight: 800; color: var(--text);
+  border-bottom: 2px solid var(--green); padding-bottom: 1px;
+}
+.live-match-detail { margin-top: 10px; }
+
+/* ── Live plays feed (goals/cards/subs) — ported from Copa (bolao/css/styles.css
+   .live-plays), see PLATFORM_ARCHITECTURE.md "Golden master" ── */
+.live-plays {
+  margin-top: 4px;
+  padding: 2px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  max-height: 100px;
+  overflow-y: auto;
+  text-align: left;
+  width: 100%;
+}
+.live-plays-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+}
+.live-plays-row:last-child { border-bottom: none; }
+.live-plays-minute {
+  flex-shrink: 0;
+  min-width: 26px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.live-plays-icon, .live-plays-flag { flex-shrink: 0; }
+.live-plays-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ── Live ranking hero (quem sobe/desce com o placar ao vivo, mesmo estilo do
+   card "ao vivo" acima) ── */
+#liveRankingHero {
+  background: linear-gradient(135deg, #0a2d1a, #0d2028);
+  border: 1px solid rgba(47,229,110,.3);
+  border-radius: 14px; padding: 14px 18px; margin-bottom: 14px;
+}
+#liveRankingHero.hidden { display: none; }
+#liveRankingHero .live-header { margin-bottom: 8px; text-align: center; }
+/* Mostra todo mundo (não só quem se move), com scroll -- mas pelo menos 4-5 linhas visíveis
+   sem precisar rolar (Eduardo: "no ranking so aparece da 4 posicao pra baixo, tem que aparecer
+   todos, pode scrolar mas deixa pelo menos 4-5 no topo", 2026-07-16). ~34px por linha + cabeçalho.
+   420px de largura máxima deixava um vão enorme dos dois lados em telas largas -- Eduardo: "ainda
+   tem muito espacamento para a direita e esquerda... isso no desktop, no mobile esta ok" (mobile
+   já batia em 100% do card de qualquer forma, por isso só aparecia no desktop). Sobe pra 760px e
+   aumenta fonte/espaçamento das células pra realmente preencher a largura em vez de sobrar vazio. */
+.live-ranking-scroll {
+  max-width: min(760px, 100%); margin: 0 auto; max-height: 230px; overflow-y: auto;
+}
+.live-ranking-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.live-ranking-table th {
+  position: sticky; top: 0; background: #0d2721;
+  font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--muted); text-align: left; padding: 8px 10px;
+}
+.live-ranking-table td { padding: 9px 10px; border-top: 1px solid var(--border2); }
+#liveRankingHero .footer-note { text-align: center; }
+
+/* ── Standings card ── */
+#standingsCard { margin-bottom: 16px; }
+#standingsCard h3 { margin: 0 0 12px; font-size: 16px; }
+.standings-wrap { overflow-x: auto; }
+.standings-table {
+  /* Column budget — single source of truth. Every column width, the table's own width and the
+     sticky `left` offsets below are all derived from these five tokens, so a column can never
+     again be declared one width and laid out at another (see the table-layout comment below and
+     the desktop-gap comment on .td-team). Change a column's size here, nowhere else. */
+  --col-pos: 32px;
+  --col-mov: 40px;
+  --col-team: 128px;
+  --col-pts: 44px;
+  --col-stat: 32px;      /* J, V, E, D, GP, GC, SG — 7 identical numeric columns */
+  --col-team-name: 76px; /* truncation box inside .td-team, see .td-team-name */
+  /* The table is exactly as wide as its columns — never stretched to fill its container.
+     `width: 100%` (the previous value) is what turned the desktop leftover space into the
+     enormous void between TIME and PTS: see .td-team's comment for the mechanism. Sizing to the
+     column sum instead means desktop gets a compact table and narrow screens get a table wider
+     than .standings-wrap, which is exactly the horizontal scroll the sticky columns below exist
+     to serve. No max-width either: capping the table at 100% of .standings-wrap would let fixed
+     layout shrink the columns below their declared widths on narrow screens, and the sticky
+     offsets would drift off the real column boxes again. */
+  width: calc(var(--col-pos) + var(--col-mov) + var(--col-team) + var(--col-pts) + 7 * var(--col-stat));
+  border-collapse: collapse; font-size: 13px;
+  /* table-layout: auto (the default) recomputes column widths from content across every row,
+     which does NOT reliably match the widths this file assumes -- the sticky offsets below are
+     cumulative sums of the preceding columns' declared widths. Measured real bug (Eduardo,
+     screenshot, 2026-07-25: "ta truncando o numero de jogos"): with auto layout, td-team rendered
+     at 108px instead of its declared 128px, so td-pts's sticky box landed ~12px into the very next
+     (J) column's space and its opaque background painted over that column's leading digit -- "19"
+     showed as just "9". Fixed layout makes the declared widths authoritative, so the sticky offsets
+     are guaranteed to match the real boxes instead of drifting with content. (Since 2026-08-16 the
+     offsets are `calc()` over the tokens above rather than hand-computed literals, so they cannot
+     fall out of sync with the widths even if a token changes.) */
+  table-layout: fixed;
+}
+.standings-table th, .standings-table td {
+  padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border);
+}
+.standings-table th { color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.standings-table .td-pos { width: var(--col-pos); color: var(--muted); text-align: center; }
+.standings-table .td-mov { width: var(--col-mov); text-align: center; }
+.standings-table .td-pts { width: var(--col-pts); text-align: right; font-weight: 700; }
+/* Slightly wider + tighter side padding than the other columns -- J/GP/GC routinely hit two
+   digits mid-season (e.g. "19", "20" games played), and 30px with 8px side padding left only
+   ~14px for content, too tight even without the sticky-overlap bug above. */
+.standings-table th:nth-child(n+5), .standings-table td:nth-child(n+5) { text-align: center; width: var(--col-stat); padding-left: 4px; padding-right: 4px; }
+/* Zone tint — declared ONCE per zone, as a custom property, because two different sets of cells
+   have to end up the exact same colour: the 7 scrollable cells get it as a translucent row
+   background over the card, and the 4 sticky cells (which must be opaque) get it composited over
+   the same card colour by the rule below. Previously the sticky half hard-coded hand-picked
+   solids (#0d1f14 / #1f1414 / #1f1a0d) that did NOT match the composite — e.g. a Z4 row painted
+   rgb(31,20,20) under Pos/Mov/Time/Pts and rgb(29,38,45) under J..SG — so every zone row read as
+   two detached halves. Deriving both from one value makes them equal by construction. */
+.standings-table tr.g4-zone  { --zone-tint: rgba(47,229,110,.07); }
+.standings-table tr.z4-zone  { --zone-tint: rgba(248,113,113,.07); }
+.standings-table tr.g4-zone, .standings-table tr.z4-zone { background: var(--zone-tint); }
+/* Pos/Mov/Time/Pts are the four columns that must never scroll out of view on narrow screens
+   (320–414px) — see docs/bolao/BR2026_LIVE_STANDINGS.md "Mobile". J/V/E/D/GP/GC/SG scroll inside
+   .standings-wrap. Sticky needs (a) a fixed left offset per column — both derived from the column
+   tokens above — and (b) a fixed-width team column, since sticky offsets can't be relative to a
+   variable-width column; team names truncate with an ellipsis instead. Each sticky cell also needs
+   an OPAQUE background, or scrolled columns show through under it: --bg2 is that opacity, and the
+   gradient layers the row's zone tint on top of it, matching what the scrollable cells show. */
+.standings-table .td-pos, .standings-table .td-mov, .standings-table .td-team, .standings-table .td-pts {
+  position: sticky;
+  background-color: var(--bg2);
+  background-image: linear-gradient(var(--zone-tint, transparent), var(--zone-tint, transparent));
+}
+.standings-table .td-pos  { left: 0; }
+.standings-table .td-mov  { left: var(--col-pos); }
+/* `display: flex` here (removed 2026-08-16) was the desktop-gap bug. A <td>/<th> that is not
+   `display: table-cell` stops being a cell: the table wraps it in an ANONYMOUS table-cell, and
+   that anonymous cell is the one the column algorithm sizes. It carries no declared width, so
+   under `table-layout: fixed` it was the table's only auto column and swallowed every pixel of
+   leftover width — 506px at both 1440 and 1728 — while the 220px flex box sat left-aligned inside
+   it. That void between TIME and PTS was the reported defect. The same bug ran the other way on
+   narrow screens: with the declared widths already exceeding the table box, the auto column
+   collapsed to 0px and the sticky cells only *looked* right because their opaque backgrounds
+   painted over the columns they were overlapping. Keeping this cell a real table-cell is what
+   makes the declared widths and the sticky offsets describe the same boxes.
+   Alignment that `align-items: center` used to provide now comes from vertical-align on the two
+   inline-block children; nowrap/overflow keep the badge on the name's line. */
+.standings-table .td-team { left: calc(var(--col-pos) + var(--col-mov)); width: var(--col-team); white-space: nowrap; overflow: hidden; }
+.standings-table .td-team-name {
+  /* Fixed width (not just max-width) so every row's name box occupies exactly the same horizontal
+     space regardless of how long/short the actual name is -- otherwise the G4/SA/Z4 badge right
+     after it lands at a different x per row (short name → badge further left, long/truncated
+     name → badge further right). Eduardo, 2026-07-25: "Poderia deixar alinhado o Z4, G4, SA
+     tambem." */
+  display: inline-block; width: var(--col-team-name); overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; vertical-align: middle;
+}
+.standings-table .td-pts { left: calc(var(--col-pos) + var(--col-mov) + var(--col-team)); }
+.standings-table th.td-pos, .standings-table th.td-mov, .standings-table th.td-team, .standings-table th.td-pts {
+  z-index: 1;
+}
+@media (min-width: 900px) {
+  /* Desktop has room for full team names — the 76px mobile truncation width only exists to keep
+     Pos/Mov/Time/Pts on-screen at 320–414px without horizontal scroll. 190px clears the longest
+     names in the competition ("Athletico Paranaense", "Red Bull Bragantino") with no ellipsis, and
+     240px = 190 name + 16 cell padding + the G4/SA/Z4 badge, so TIME is bounded by what it must
+     actually display rather than by whatever space is left over. The numeric columns get the room
+     the 320px budget denied them (Pts emphasised at 56px, stats 40px). Nothing else needs to
+     change at this breakpoint: the table width and every sticky offset derive from these tokens. */
+  .standings-table {
+    --col-team: 240px;
+    --col-team-name: 190px;
+    --col-pts: 56px;
+    --col-stat: 40px;
+  }
+}
+.zone-badge {
+  display: inline-block; font-size: 9px; font-weight: 900;
+  padding: 1px 5px; border-radius: 3px; margin-left: 6px;
+  vertical-align: middle;
+}
+.g4-badge { background: rgba(47,229,110,.2); color: var(--green); }
+.z4-badge { background: rgba(248,113,113,.2); color: var(--red); }
+.footer-note { font-size: 11px; color: var(--muted); margin: 8px 0 0; }
+.live-standings-disclaimer { color: var(--yellow); }
+
+/* ── Movement (club standings + participant ranking) ──
+   Two separate call sites (standingsMovementHtml / rankMovementHtml in app.js) share this visual
+   vocabulary on purpose — same tokens, but never the same calculation/state. See
+   docs/bolao/BR2026_LIVE_STANDINGS.md "Por que dois cálculos separados". */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.movement { display: inline-block; font-size: 12px; vertical-align: middle; }
+.movement-up { color: var(--green); }
+.movement-down { color: var(--red); }
+.movement-same { color: var(--muted); }
+.movement-unavailable { color: var(--muted); opacity: .6; }
+.movement-n { font-size: .8em; font-weight: 700; margin-left: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .rank-row .movement, .standings-table .movement { transition: color .3s ease; }
+}
+
+/* ── Provisional note ── */
+.prov-note {
+  font-size: 12px; color: var(--muted); padding: 8px 12px;
+  background: var(--bg2); border-radius: 8px; margin-bottom: 10px;
+}
+
+/* ── Projeção do Bolão — disclaimer + resumo de precisão (2026-07-14) ── */
+.projection-disclaimer { font-size: 12px; margin-top: 4px; max-width: 640px; }
+.accuracy-summary {
+  display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted);
+  padding: 8px 0 4px; border-top: 1px dashed var(--border2); margin-top: 10px;
+}
+.accuracy-summary b { color: var(--text); }
+
+/* ── Ranking — mesma estrutura densa de 1 linha da Copa (.rank-row), já validada em várias
+   rodadas de feedback mobile real — ver DESIGN_SYSTEM.md "Ranking — estrutura do card" e
+   CONSISTENCY_MATRIX.md item 68. Substitui o antigo .rank-card empilhado.
+   Base .rank-row grid/.points rules moved to bolao/shared/css/components.css
+   (phase 3 migration) — kept below: BR2026-only movement-arrow stacking
+   inside .rank-pos, which has no Copa equivalent. */
+.rank-row .rank-pos {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+}
+.rank-row .rank-pos .movement { font-size: 11px; }
+/* Mesmas classes/valores da Copa (bolao/css/styles.css) -- achado em auditoria (2026-07-14,
+   Eduardo: "a visualizacao de ver palpites... esta inconsistente com a da copa"). */
+.picks-detail { overflow-x: auto; margin-bottom: 10px; }
+.picks-detail table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.picks-detail th, .picks-detail td { border-bottom: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+.picks-detail th { color: var(--muted); font-weight: 700; }
+.picks-detail tr.pick-exact td   { background: rgba(47,229,110,.08); }
+.picks-detail tr.pick-group td   { background: rgba(250,204,21,.06); }
+.picks-detail tr.pick-miss td    { opacity: .7; }
+.pick-pts { color: var(--muted); }
+.pick-pts.pos { color: var(--green); }
+
+/* Mesmo tratamento visual do .status-chip da Copa — ver DESIGN_SYSTEM.md "Badge / Status indicator". */
+.paid-badge   { background: rgba(47,229,110,.15); color: var(--green); border: 1px solid rgba(47,229,110,.3); font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+/* Neutro (não vermelho/alarme) -- mesma cor do .status-chip.pending da Copa (bolao/css/styles.css):
+   "ainda não pago" é estado normal durante inscrição, não um problema. Achado em auditoria
+   (2026-07-15, Eduardo: "as telas de participantes... tem formatos... diferentes da Copa"). */
+.unpaid-badge { background: var(--bg3); color: var(--muted); border: 1px solid var(--border2); font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+
+/* ── Participants ── */
+
+/* ── Payment — mesmo tratamento visual da Copa (bolao/css/styles.css .pay-card), com ícone
+   por método. Era um card empilhado sem ícone, layout/tokens diferentes. */
+.pay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pay-card {
+  display: flex; gap: 12px; align-items: center;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 16px;
+  padding: 14px;
+}
+.pay-icon { font-size: 36px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pay-method-icon { width: 40px; height: 40px; object-fit: contain; display: block; }
+.pay-card strong { font-size: 14px; color: var(--green); }
+.pay-card a { color: var(--green); font-size: 13px; }
+.pay-qr { width: 120px; height: 120px; border-radius: 8px; margin-top: 6px; }
+
+/* ── Receipt box -- mesmas classes da Copa (bolao/css/styles.css) -- item 9 do
+   CONSISTENCY_MATRIX.md (2026-07-15). BR2026 não tinha nenhuma confirmação visual pós-envio. */
+.receipt-code { background: var(--bg3); border: 1px solid var(--border2); border-radius: 6px; padding: 3px 8px; font-size: 13px; }
+.receipt-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+/* ── Rules table ── */
+/* font-size:13px removed (PR120-final review item 4) — Copa's canonical .rules-table sets no
+   font-size at all, inheriting body's 15px/line-height 1.5; this app's own 13px override was the
+   real .rules-table td font-size/line-height divergence (padding already matched). */
+.rules-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+.rules-table th, .rules-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.rules-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+.rules-table .z4-zone { background: rgba(248,113,113,.06); }
+
+/* ── Admin ── */
+.admin-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+}
+.admin-row:last-child { border-bottom: 0; }
+/* Phase 5 admin visual standardization: label inside .admin-row (used by admin results
+   entry — see renderAdminResultsPanel() g4rows/sa6rows/z4rows) was a bare <label for="...">
+   with no override, so it inherited the shared canonical `label { display:flex;
+   flex-direction:column; }` from bolao/shared/css/forms.css (built for the palpites form,
+   where label text stacks above its input) -- inside a dense one-line admin row this made
+   the label stack vertically above its <select> instead of sitting inline beside it, a real
+   visual regression this migration would otherwise have silently introduced (shared forms.css
+   didn't exist as a cross-app dependency before phase 3). CDB2026 already carries the correct
+   fix for its own `.admin-row label` (bolao/cdb2026/css/styles.css) — same override applied
+   here for consistency, not previously copied over. */
+.admin-row label { font-size: 13px; color: var(--muted); min-width: 120px; flex-direction: row; text-transform: none; letter-spacing: 0; }
+.admin-results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 540px) { .admin-results-grid { grid-template-columns: 1fr; } }
+.admin-results-grid h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+/* Base .admin-toolbar rule moved to bolao/shared/css/admin.css (phase 3 migration). */
+
+#adminArea .card { margin-bottom: 14px; }
+#adminArea h3 { margin: 0 0 12px; font-size: 15px; }
+
+/* Audit log — same tokens as Copa (bolao/css/styles.css) */
+.audit-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.audit-row:last-child { border-bottom: none; }
+.audit-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+
+/* ── Misc ──
+   .hidden moved to bolao/shared/css/reset.css; .muted moved to
+   bolao/shared/css/components.css (phase 3 migration). */
+.small-text { font-size: 12px; }
+.button-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ── Footer ── */
+.site-footer-bar {
+  margin-top: 32px;
+  padding: 10px 16px;
+  text-align: center; font-size: 11px;
+  color: var(--muted);
+  border-top: 1px solid var(--border2);
+  opacity: .6;
+  user-select: none;
+}
+.site-footer-bar a { color: inherit; text-decoration: none; }
+.site-footer-bar a:hover { text-decoration: underline; }
+
+/* ── SA6 zone (orange/amber) ── */
+.pick-group-header.sa6-header { background: linear-gradient(135deg, #92400e, #b45309); color: #fff; border: none; }
+.sa6-badge { background: #f59e0b; color: #78350f; }
+/* Same one-value-per-zone contract as .g4-zone/.z4-zone above (see the --zone-tint comment there):
+   the sticky cells composite this exact tint over --bg2, so the row stays one continuous colour. */
+.standings-table tr.sa6-zone { --zone-tint: rgba(245,158,11,.07); background: var(--zone-tint); }
+
+/* ── Admin results grid — 3 cols ── */
+.admin-results-grid.three-col { grid-template-columns: 1fr 1fr 1fr; }
+@media (max-width: 660px) { .admin-results-grid.three-col { grid-template-columns: 1fr; } }
+
+/* ── Next game card ── */
+#nextGameCard.hidden { display: none; }
+.next-game-card { display: flex; flex-direction: column; gap: 4px; }
+/* Cor verde igual à Copa (.hero-next-label, bolao/css/styles.css) -- estava cinza (var(--muted)),
+   divergência real encontrada por Eduardo (2026-07-17, screenshot da Copa): "olha como esta a
+   copa faca igual em todos". */
+.next-game-label { font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+.next-game-teams { font-size: 15px; font-weight: 700; }
+.next-game-vs { color: var(--muted); margin: 0 6px; }
+.next-game-info { font-size: 12px; color: var(--muted); }
+.next-game-venue { font-size: 11px; color: var(--muted); opacity: .7; }
+/* "Onde assistir" (opcional): informacao SECUNDARIA, mesma escala do local do jogo acima.
+   `overflow-wrap: anywhere` quebra "Amazon Prime Video" dentro da largura existente; o
+   `flex-wrap: wrap` de .next-game-row ja empurra o contador pra linha de baixo em vez de alargar
+   o card. Nenhuma largura nova, nenhum scroll horizontal. */
+.where-to-watch { font-size: 11px; color: var(--muted); opacity: .85; margin-top: 2px; line-height: 1.35; overflow-wrap: anywhere; }
+.where-to-watch__channels { opacity: .95; }
+/* Contador de dígitos ao vivo — mesmo componente visual da Copa (.next-match-timer,
+   bolao/css/styles.css), reaproveitando .count-grid (já usado pelo contador de cutoff). Antes o
+   "próximo jogo" só mostrava texto inline ("6d 01h 13m"), bem menos visível que o contador em
+   caixas grandes da Copa — divergência real encontrada por Eduardo (2026-07-14): "não mostra
+   countdown do próximo jogo igual copa que funciona bem". */
+.next-game-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.next-game-info-block { flex: 1; min-width: 160px; }
+.next-game-timer { grid-template-columns: repeat(3, 1fr); flex-shrink: 0; }
+.next-game-timer.four { grid-template-columns: repeat(4, 1fr); }
+.next-game-live { font-size: 13px; font-weight: 700; color: var(--green); }
+@media (max-width: 500px) {
+  .next-game-row { flex-direction: column; align-items: stretch; }
+  .next-game-timer { width: 100%; }
+}
+
+/* ── Today's games (mini list in nextGameCard) ── */
+/* Revertido de centralizado pra alinhado à esquerda (v1.59 tinha centralizado em cima de um
+   pedido verbal vago) -- Eduardo, screenshot da Copa, 2026-07-17: "olha como esta a copa faca
+   igual em todos. Isso não deveria nem ser questionado." O card de referência real da Copa
+   (.next-match-info/.hero-next-*, bolao/css/styles.css) é alinhado à esquerda, com um rótulo
+   VERDE (não cinza) -- as duas coisas corrigidas aqui igual à Copa. */
+.today-games-header { font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--green); margin-bottom: 4px; }
+.today-game { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-top: 1px solid var(--border); }
+.today-game:first-of-type { border-top: none; padding-top: 0; }
+.today-game-teams { font-size: 14px; font-weight: 700; }
+.today-game-time { font-size: 11px; }
+.today-game-post .today-game-teams { opacity: .55; }
+.today-game-live .today-game-teams { font-size: 15px; }
+.today-score { color: var(--green); margin: 0 4px; }
+.team-logo { width: 14px; height: 14px; vertical-align: middle; border-radius: 2px; object-fit: contain; flex-shrink: 0; }
+
+/* ── Games section ── */
+.game-date-header {
+  font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted); padding: 10px 0 6px; margin-top: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.game-date-header:first-child { margin-top: 0; }
+/* Mesmo tratamento de card da Copa (.game-card em bolao/css/styles.css) — antes era uma linha
+   de lista plana (só border-bottom), sem nenhum card visual, divergente da Copa e do CDB2026
+   (que já usa a classe .card compartilhada) — ver DESIGN_SYSTEM.md "Cards e seções".
+   Base background/border/border-radius/padding/margin-bottom come entirely from
+   bolao/shared/css/components.css's canonical .game-card (phase 3 migration,
+   game-card variant formalization). The local `display:flex; gap:4px` override that used
+   to live here was written for BR2026's PRE-Phase-7-FIX internal DOM (its own
+   .game-matchup/.match-team layout); since renderGamesSection() now emits the same
+   canonical .game-card__header/__metadata/__match/__extension block-level skeleton as
+   Copa (see Phase 7-FIX comment below), that override just re-introduced a flex gap Copa's
+   .game-card was never given, causing a real gap/height divergence — removed so BR2026's
+   game-card shell resolves identically to Copa's (audit_visual_consistency.mjs, 2026-08-05). */
+/* Phase 7-FIX (docs/bolao/CANONICAL_GAME_CARD_SKELETON.md): renderGamesSection()
+   (bolao/br2026/js/app.js) now emits the canonical .game-card__match/__team/__team-name/
+   __logo/__center/__metadata/__header/__status skeleton — the SAME shared classes Copa's own
+   game card uses (bolao/shared/css/components.css), not BR2026's own .game-matchup/.match-team/
+   .match-team-name/.match-center/.game-meta (all now unused, removed below). This is the real
+   fix for what the earlier "Phase 3 note" (kept here in git history/PR context, not in this
+   comment anymore) got wrong: keeping BR2026's own class names because "the values below
+   mirror Copa's tokens 1:1" was FALSE for at least one property — .match-team-name was
+   font-size:13px/font-weight:700 vs Copa's actual 18px/900 (.game-team's real values,
+   bolao/shared/css/components.css) — a real, previously undetected typography divergence,
+   only findable once both apps render the SAME selector for the SAME concept, which per-app
+   computed-style comparison of two DIFFERENT selectors could never catch. .match-logo kept
+   (still referenced by <img class="match-logo"> for icon sizing, a leaf-level detail class, not
+   a structural one). .game-status kept (still its own class on the status badge, dual-classed
+   with .game-card__status in the new header slot — see the JS template). */
+.match-logo { width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; border-radius: 2px; }
+.game-time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.game-score-live { font-size: 16px; font-weight: 900; color: var(--green); font-variant-numeric: tabular-nums; }
+.game-score-final { font-size: 15px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.game-number { font-size: 10px; color: var(--muted); opacity: .75; font-weight: 600; letter-spacing: .03em; }
+/* Mesmo tratamento visual do .status-chip da Copa (pílula, não só texto colorido) — ver
+   DESIGN_SYSTEM.md "Badge / Status indicator". */
+.game-status {
+  display: inline-flex; align-items: center; gap: 4px;
+  border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 900; white-space: nowrap;
+  background: var(--bg3); color: var(--muted); border: 1px solid var(--border2);
+}
+.game-status.live      { background: #4a0e0e; color: var(--red); border-color: transparent; animation: live-pulse 1.6s ease-in-out infinite; }
+.game-status.post      { background: rgba(47,229,110,.15); color: var(--green); border: 1px solid rgba(47,229,110,.3); }
+.game-status.pre       { background: var(--bg3); color: var(--muted); border: 1px solid var(--border2); }
+.game-status.postponed { background: rgba(245,158,11,.15); color: var(--gold); border: 1px solid rgba(245,158,11,.3); }
+@keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+/* ── Probability bars (live match) ──
+   Phase 7: .prob-bars/.prob-bar/.home/.draw/.away base rules moved to
+   bolao/shared/css/components.css — this app's min-width:32px override
+   was promoted to the shared canonical value (was 6px, a real Copa-side
+   legibility bug, see the comment at shared/css/components.css's
+   .prob-bar rule), so this local copy is now a true duplicate, removed. */
+
+/* ── Probability table (MC section) ── */
+.prob-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.prob-table th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.prob-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.prob-bar-mini { height: 10px; border-radius: 4px; display: inline-block; min-width: 2px; }
+.prob-bar-mini.g4  { background: #16a34a; }
+.prob-bar-mini.sa6 { background: #d97706; }
+.prob-bar-mini.z4  { background: #dc2626; }
+.prob-cell { display: flex; align-items: center; gap: 6px; }
+.prob-pct  { min-width: 34px; font-weight: 700; }
+.prob-pct.g4  { color: #4ade80; }
+.prob-pct.sa6 { color: #fbbf24; }
+.prob-pct.z4  { color: #f87171; }
+.prob-disclaimer { font-size: 11px; color: var(--muted); margin-top: 12px; }
+
+/* ── Per-match probability hint in Jogos ── */
+.game-prob-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* Accessibility: focus-visible ring and h2/h3 focus-outline suppression
+   moved to bolao/shared/css/reset.css and shell.css (phase 3 migration). */
+
+/* ── Responsive ──
+   Shared topbar/brand/nav/rank-row/form-grid/toast responsive rules moved
+   to bolao/shared/css/responsive.css (phase 3 migration) — including the
+   desktop 7-column nav, now driven by --nav-cols-desktop:7 set above,
+   the same shared rule Copa's 6-column nav uses. BR2026-only responsive
+   rules kept below (no equivalent in the shared canonical component set). */
+@media (max-width: 900px) {
+  .pay-grid { grid-template-columns: 1fr; }
+  .pick-row label { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 500px) {
+  /* 2026-08-09 — O ÓRFÃO DO CONTADOR. Aqui havia `repeat(2, 1fr)`, override local que a Copa
+     (referência visual canônica) NUNCA teve: ela mantém 4 colunas em qualquer largura.
+     Com 4 células (D/H/M/S) duas colunas dão 2×2, que parece proposital. Mas quando falta menos
+     de UM DIA a célula de dias some, sobram 3 — e 3 em duas colunas viram 2 + 1 órfã. Foi o que o
+     Eduardo fotografou no iPhone: "00 H" e "12 MIN" numa linha e "59 S" sozinho embaixo, ocupando
+     a região central do card onde deveria estar o placar.
+     O layout quebrava exatamente na hora em que o contador mais importa — perto do jogo.
+     Cabe: 4 × 52px (min-width da célula) + 3 × 8px de gap = 232px, dentro dos ~288px úteis de um
+     viewport de 320px. Medido em Chromium a 320px e 390px. */
+  .count-grid { grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; }
+}
+
+@media (max-width: 540px) {
+  .admin-results-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 660px) {
+  .admin-results-grid.three-col { grid-template-columns: 1fr; }
+}
+
+.edit-mode-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  background: rgba(245, 158, 11, .12);
+  border-left: 4px solid var(--gold);
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+/* ─── #246: hero em estado nao-ao-vivo ────────────────────────────────────────────────────────
+   O hero nunca some. Quando nao ha jogo ao vivo ele fica montado com conteudo compacto e
+   VERDADEIRO. A degradacao do provedor e informacao SECUNDARIA de proposito: um card de
+   incidente dominando a pagina assusta quem so queria ver o proximo jogo. */
+.live-hero-idle { display: flex; flex-direction: column; gap: .35rem; padding: .9rem 1rem; }
+.live-hero-label { font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; opacity: .65; }
+.live-hero-teams { font-size: 1.05rem; font-weight: 600; }
+.live-hero-when { font-size: .9rem; opacity: .8; }
+.live-hero-note { font-size: .75rem; opacity: .6; margin-top: .15rem; }
+@media (max-width: 380px) {
+  .live-hero-idle { padding: .75rem .8rem; }
+  .live-hero-teams { font-size: .98rem; }
+}
+
+/* ─── #246: a superfície do card PRIMÁRIO de futebol ────────────────────────────────────────
+   O PR #361 moveu o markup da próxima partida para dentro do hero e, sem querer, deixou a
+   superfície para trás: o painel (gradiente, borda, raio, padding) nunca esteve em
+   `.next-game-card` -- essa classe é só layout (`flex-direction: column; gap: 4px`). Ele estava
+   no ID `#nextTieCard` / `#nextGameCard`, que deixou de renderizar a primária.
+
+   Resultado em produção: a próxima partida passou a flutuar solta sobre a página, e no BR o
+   painel SECUNDÁRIO ("Próximos jogos") ficou com mais peso visual que a partida principal --
+   hierarquia invertida.
+
+   O reparo não imita o pai antigo com CSS avulso: define UMA superfície canônica, com os MESMOS
+   tokens que o painel tinha antes, e o dono do conteúdo primário passa a vesti-la. Um renderizador
+   canônico merece uma superfície canônica; duas definições voltariam a divergir. */
+.primary-football-card {
+  background: linear-gradient(135deg, #0a1e2d, #0d2028);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 12px 18px;
+  margin-bottom: 14px;
+}
+/* O conteúdo dentro da superfície: o padding agora é da SUPERFÍCIE, não do conteúdo -- senão o
+   espaçamento dobra e o card cresce no telefone sem motivo. */
+.primary-football-card .live-hero-idle { padding: 0; gap: .3rem; }
+
+/* O secundário fica deliberadamente MAIS LEVE que o primário: sem gradiente e com borda discreta.
+   Antes os dois usavam exatamente a mesma superfície, e a lista de "outros jogos" competia de
+   igual para igual com a partida principal. */
+#nextGameCard {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 16px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 380px) {
+  .primary-football-card { padding: 10px 12px; }
+  #nextGameCard { padding: 8px 12px; }
+}
+
+/* ─── #246 Fase A: aviso de release nova ─────────────────────────────────────────────────────
+   Discreto de proposito. Ele so aparece quando ha versao nova E o participante tem palpite nao
+   salvo -- ou seja, exatamente quando NAO se pode recarregar por cima dele. Um banner grande
+   assustaria; um que reaparece a cada poll seria aprendido e ignorado (por isso e mostrado uma
+   unica vez, ver `_avisoMostrado`). */
+.release-update-notice {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; z-index: 60;
+  background: #0d2028; border: 1px solid var(--border2); border-radius: 999px;
+  padding: 8px 16px; font-size: 12px; color: var(--muted);
+  box-shadow: 0 4px 16px rgba(0,0,0,.45);
+}
+@media (max-width: 380px) { .release-update-notice { font-size: 11px; padding: 7px 12px; } }
+
+/* ── Podium banner (resultado final do bolão) — v1.139. Mesmo componente/tokens da Copa
+   (bolao/copa2026/css/styles.css #podiumBanner, golden master). Só aparece com o Brasileirão
+   encerrado — ver isSeasonComplete()/renderPodiumBanner() em app.js. `.podium-points` é
+   TOURNAMENT_SPECIFIC: no BR2026 o banner também mostra a pontuação final. ── */
+#podiumBanner {
+  background: linear-gradient(135deg, #1a1400, var(--bg3));
+  border: 1px solid var(--gold, #f5b400);
+  border-radius: 16px;
+  padding: 20px 18px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+#podiumBanner.hidden { display: none; }
+.podium-title { font-size: 18px; font-weight: 900; margin-bottom: 16px; }
+.podium-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.podium-card {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 14px 10px;
+}
+.podium-medal { font-size: 30px; line-height: 1; margin-bottom: 6px; }
+.podium-place {
+  font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--muted); margin-bottom: 4px;
+}
+.podium-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.podium-points { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.podium-amount { font-size: 22px; font-weight: 900; color: var(--green); }
+.podium-tied-note { font-size: 10px; color: var(--muted); margin-top: 4px; }
+.podium-thanks { font-size: 13px; color: var(--muted); }
+@media (max-width: 500px) {
+  .podium-grid { grid-template-columns: 1fr; }
+}
+/* Entrada não paga: listada no ranking, fora da premiação (v1.139). */
+.unpaid-tag {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--muted); border: 1px solid var(--border2); border-radius: 6px; padding: 1px 5px;
+  margin-left: 6px; white-space: nowrap;
+}
+/* Desempate da tabela decidido nos cartões / sorteio pendente (v1.139). */
+.tb-tag {
+  display: inline-block; font-size: 9px; font-weight: 700; color: var(--muted);
+  border: 1px dashed var(--border2); border-radius: 6px; padding: 0 4px; margin-left: 4px;
+  white-space: nowrap; vertical-align: middle;
+}
+.tb-tag.tb-draw { color: var(--gold, #f59e0b); border-color: var(--gold, #f59e0b); }
+.podium-pending-line { font-size: 13px; margin-bottom: 8px; }
+@media (max-width: 600px) { .standings-table .tb-tag { display: none; } }
+.tb-legend { color: var(--gold, #f59e0b); }

@@ -1,0 +1,10 @@
+{
+  "declarations": [
+    {
+      "surface_id": "REAL_SEND_GUARDS",
+      "reason": "Novo app bolao/br2027 (Brasileirao - 2027, esboco NAO publicado, copia do BR2026 v1.140) contem o mesmo caminho de comprovante por EmailJS do BR2026. O gate email-send-safety reprova, corretamente, todo `emailjs.send` fora do inventario declarado; o sender novo e acrescentado ao inventario BROWSER_SENDERS para que os MESMOS testes de portao (portao antes da chamada, nao mais permissivo que a gravacao) passem a valer para ele.",
+      "expected_behavior_change": "Nenhuma mudanca de comportamento em producao: so o inventario do gate cresce (3 -> 4 arquivos de navegador). Nenhum guard removido ou afrouxado; o BR2027 tem emailjs.enabled:false e nao e publicado. Nenhum envio novo.",
+      "tests_required": ["email-send-safety", "package-readiness", "br2027-unpublished-scaffold"]
+    }
+  ]
+}

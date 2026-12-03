@@ -88,3 +88,12 @@ ser implementada:
 - Mudanças compartilhadas devem ser avaliadas nos três apps.
 - A implementação deve preservar diferenças intencionais de cada torneio.
 <!-- AUTO:GOVERNANCE:END -->
+
+## Apps de 2027 em preparação (manual, 2026-12-02)
+
+- `bolao/br2027/` — **Brasileirão - 2027**, esboço v0.1 **não publicado** (noindex, sem link no
+  seletor, banco/e-mail/gateway desligados, sem workflow). Cópia do BR2026 v1.140; regras iguais às
+  de 2026 e pendentes de aprovação. Não entra na tabela "três aplicativos" acima nem nas varreduras
+  cross-app até ser publicado.
+- Copa do Brasil - 2027 e Libertadores - 2027: só planejamento, aguardando o componente de chave
+  compartilhado. Plano, pesquisa e cronograma: `docs/bolao/2027_PLAN.md`.
