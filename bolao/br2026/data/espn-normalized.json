@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.1",
   "provider": "espn",
-  "generatedAt": "2026-12-03T01:10:59Z",
-  "sourceUpdatedAt": "2026-12-03T01:10:59Z",
+  "generatedAt": "2026-12-03T01:20:59Z",
+  "sourceUpdatedAt": "2026-12-03T01:20:59Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "8b3b845f4219bc5d64da625fe0962724bebbb70cd2bdc190438374a3c1ffa313",
+  "payloadHash": "88fa8b04c4483d05a7614d203e7e95b47e311249e54166a8dd44672edc543a12",
   "matches": [
     {
       "id": "401840808",
@@ -62938,21 +62938,21 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "37'",
-      "statusDetail": "37'",
+      "statusShortDetail": "45'+2'",
+      "statusDetail": "45'+2'",
       "completed": false,
       "homeTeam": "Athletico Paranaense",
       "awayTeam": "São Paulo",
       "homeTeamId": "3458",
       "awayTeamId": "2026",
       "homeScore": 1,
-      "awayScore": 0,
+      "awayScore": 1,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Arena da Baixada",
       "city": "Curitiba",
-      "clockSec": 2220.0,
-      "clockStr": "37'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+2'",
       "period": 1,
       "details": [
         {
@@ -63011,6 +63011,44 @@
               "shortName": "Jádson"
             }
           ]
+        },
+        {
+          "type": {
+            "text": "Own Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "2026"
+          },
+          "clock": {
+            "value": 2153.0,
+            "displayValue": "36'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Gastón Benavídez",
+              "shortName": "G. Benavídez"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "2026"
+          },
+          "clock": {
+            "value": 2324.0,
+            "displayValue": "39'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Ferreira",
+              "shortName": "Ferreira"
+            }
+          ]
         }
       ]
     },
@@ -63020,8 +63058,8 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "36'",
-      "statusDetail": "36'",
+      "statusShortDetail": "45'+1'",
+      "statusDetail": "45'+1'",
       "completed": false,
       "homeTeam": "Bahia",
       "awayTeam": "Atlético-MG",
@@ -63033,8 +63071,8 @@
       "awayWinner": false,
       "venue": "Arena Fonte Nova",
       "city": "Salvador",
-      "clockSec": 2160.0,
-      "clockStr": "36'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+1'",
       "period": 1,
       "details": [
         {
@@ -63077,20 +63115,39 @@
         },
         {
           "type": {
-            "text": "Goal - Volley"
+            "text": "Goal - Header"
           },
           "scoringPlay": true,
           "team": {
             "id": "7632"
           },
           "clock": {
-            "value": 2006.0,
+            "value": 2001.0,
             "displayValue": "34'"
           },
           "athletesInvolved": [
             {
-              "displayName": "Ruan",
-              "shortName": "Ruan"
+              "displayName": "Renan Lodi",
+              "shortName": "R. Lodi"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "7632"
+          },
+          "clock": {
+            "value": 2583.0,
+            "displayValue": "44'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Fred",
+              "shortName": "Fred"
             }
           ]
         }
@@ -63102,8 +63159,8 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "37'",
-      "statusDetail": "37'",
+      "statusShortDetail": "45'+2'",
+      "statusDetail": "45'+2'",
       "completed": false,
       "homeTeam": "Cruzeiro",
       "awayTeam": "Internacional",
@@ -63115,8 +63172,8 @@
       "awayWinner": false,
       "venue": "Estadio Mineirão",
       "city": "Belo Horizonte",
-      "clockSec": 2220.0,
-      "clockStr": "37'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+2'",
       "period": 1,
       "details": [
         {
@@ -63156,6 +63213,25 @@
               "shortName": "Alerrando"
             }
           ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "1936"
+          },
+          "clock": {
+            "value": 2494.0,
+            "displayValue": "42'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Vitinho",
+              "shortName": "Vitinho"
+            }
+          ]
         }
       ]
     },
@@ -63163,10 +63239,10 @@
       "id": "401841341",
       "date": "2026-12-03T00:30Z",
       "state": "in",
-      "statusName": "STATUS_FIRST_HALF",
-      "statusDescription": "First Half",
-      "statusShortDetail": "37'",
-      "statusDetail": "37'",
+      "statusName": "STATUS_HALFTIME",
+      "statusDescription": "Halftime",
+      "statusShortDetail": "HT",
+      "statusDetail": "HT",
       "completed": false,
       "homeTeam": "Flamengo",
       "awayTeam": "Chapecoense",
@@ -63178,8 +63254,8 @@
       "awayWinner": false,
       "venue": "Estadio do Maracana",
       "city": "Rio de Janeiro",
-      "clockSec": 2220.0,
-      "clockStr": "37'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+1'",
       "period": 1,
       "details": []
     },
@@ -63189,8 +63265,8 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "37'",
-      "statusDetail": "37'",
+      "statusShortDetail": "45'+2'",
+      "statusDetail": "45'+2'",
       "completed": false,
       "homeTeam": "Grêmio",
       "awayTeam": "Mirassol",
@@ -63202,8 +63278,8 @@
       "awayWinner": false,
       "venue": "Arena do Grêmio",
       "city": "Porto Alegre",
-      "clockSec": 2220.0,
-      "clockStr": "37'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+2'",
       "period": 1,
       "details": [
         {
@@ -63224,6 +63300,25 @@
               "shortName": "Carlos Eduardo"
             }
           ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "6273"
+          },
+          "clock": {
+            "value": 2642.0,
+            "displayValue": "45'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Erick Noriega",
+              "shortName": "E. Noriega"
+            }
+          ]
         }
       ]
     },
@@ -63233,8 +63328,8 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "37'",
-      "statusDetail": "37'",
+      "statusShortDetail": "45'+2'",
+      "statusDetail": "45'+2'",
       "completed": false,
       "homeTeam": "Palmeiras",
       "awayTeam": "Coritiba",
@@ -63246,8 +63341,8 @@
       "awayWinner": false,
       "venue": "Allianz Parque",
       "city": "Sao Paulo",
-      "clockSec": 2220.0,
-      "clockStr": "37'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+2'",
       "period": 1,
       "details": [
         {
@@ -63275,10 +63370,10 @@
       "id": "401841344",
       "date": "2026-12-03T00:30Z",
       "state": "in",
-      "statusName": "STATUS_FIRST_HALF",
-      "statusDescription": "First Half",
-      "statusShortDetail": "37'",
-      "statusDetail": "37'",
+      "statusName": "STATUS_IN_PROGRESS",
+      "statusDescription": "In Progress",
+      "statusShortDetail": "45'+2'",
+      "statusDetail": "45'+2'",
       "completed": false,
       "homeTeam": "Red Bull Bragantino",
       "awayTeam": "Fluminense",
@@ -63290,8 +63385,8 @@
       "awayWinner": false,
       "venue": "Estádio Municipal Cicero de Souza Marques",
       "city": "Bragança Paulista",
-      "clockSec": 2220.0,
-      "clockStr": "37'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+2'",
       "period": 1,
       "details": []
     },
@@ -63299,10 +63394,10 @@
       "id": "401841345",
       "date": "2026-12-03T00:30Z",
       "state": "in",
-      "statusName": "STATUS_FIRST_HALF",
-      "statusDescription": "First Half",
-      "statusShortDetail": "37'",
-      "statusDetail": "37'",
+      "statusName": "STATUS_HALFTIME",
+      "statusDescription": "Halftime",
+      "statusShortDetail": "HT",
+      "statusDetail": "HT",
       "completed": false,
       "homeTeam": "Remo",
       "awayTeam": "Corinthians",
@@ -63314,8 +63409,8 @@
       "awayWinner": false,
       "venue": "Mangueirão",
       "city": "Belém",
-      "clockSec": 2220.0,
-      "clockStr": "37'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+1'",
       "period": 1,
       "details": []
     },
@@ -63325,8 +63420,8 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "37'",
-      "statusDetail": "37'",
+      "statusShortDetail": "45'+2'",
+      "statusDetail": "45'+2'",
       "completed": false,
       "homeTeam": "Santos",
       "awayTeam": "Botafogo",
@@ -63338,8 +63433,8 @@
       "awayWinner": false,
       "venue": "Estádio Vila Belmiro (Urbano Caldeira)",
       "city": "Santos",
-      "clockSec": 2220.0,
-      "clockStr": "37'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+2'",
       "period": 1,
       "details": [
         {
@@ -63426,21 +63521,21 @@
       "state": "in",
       "statusName": "STATUS_FIRST_HALF",
       "statusDescription": "First Half",
-      "statusShortDetail": "37'",
-      "statusDetail": "37'",
+      "statusShortDetail": "45'+1'",
+      "statusDetail": "45'+1'",
       "completed": false,
       "homeTeam": "Vasco da Gama",
       "awayTeam": "Vitória",
       "homeTeamId": "3454",
       "awayTeamId": "3457",
-      "homeScore": 1,
+      "homeScore": 2,
       "awayScore": 0,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Estádio São Januário",
       "city": "Rio de Janeiro",
-      "clockSec": 2220.0,
-      "clockStr": "37'",
+      "clockSec": 2700.0,
+      "clockStr": "45'+1'",
       "period": 1,
       "details": [
         {
@@ -63497,6 +63592,25 @@
             {
               "displayName": "Emanuel Britez",
               "shortName": "E. Britez"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "3454"
+          },
+          "clock": {
+            "value": 2571.0,
+            "displayValue": "43'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Thiago Mendes",
+              "shortName": "T. Mendes"
             }
           ]
         }
