@@ -344,6 +344,8 @@ const CHECKS = [
     why: "o bracket da Copa Feminina no navegador REAL, desktop e mobile: propagacao, palpites apagados/destacados, revisao de adversaria, teclado/ARIA, salvar local, zero requisicao externa" },
   { id: "lib-engine", group: "app", cmd: ["node", "bolao/lib2027/scripts/test_engine.mjs"],
     why: "lib2027: fluxo COMPLETO em ordem de calendario ate a final de jogo unico (licao R1), R2 (sem kickoff nao abre), R3 (kickoff so antecipa prazo), inscricao fecha na fase 1 e nao reabre, casamento ESPN por id" },
+  { id: "lib-import-official", group: "app", cmd: ["node", "bolao/lib2027/scripts/test_import_official.mjs"],
+    why: "vagas, sorteios (preliminares em data desconhecida, grupos 17/03, oitavas 02/06/2027) e horarios da Libertadores 2027 ainda nao sairam; entram pelo importador, validados pelo proprio motor (registerDraw/registerGroupDraw/registerKnockoutDraw). Prova com amostras no contrato lib2027.official.v1 e no formato real da ESPN e com fontes malformadas: dry-run sem escrita (R11), apply idempotente, prazo so antecipa via cutoffAt (R3), final so `single` (R1), clube fora do catalogo/duas vagas/sem vaga/fora da semana oficial e formato mudado recusados" },
   { id: "lib-unpublished-guard", group: "security", cmd: ["node", "bolao/lib2027/scripts/test_unpublished_guard.mjs"],
     why: "lib2027 e previa: noindex, CSP connect-src 'self', sem cliente de banco/e-mail, nada linka para ele, nenhum workflow/supabase o menciona" },
   { id: "lib-bracket-browser", group: "browser", cmd: ["node", "bolao/lib2027/scripts/test_bracket_browser.mjs"],

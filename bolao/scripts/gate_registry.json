@@ -1126,6 +1126,9 @@
     },
     "bolao/lib2027/scripts/test_bracket_browser.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/lib2027/scripts/test_import_official.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
     }
   }
 }
