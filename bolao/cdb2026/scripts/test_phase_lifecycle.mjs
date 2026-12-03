@@ -62,9 +62,9 @@ ${cut("officialDrawProvenanceIsValid")}
 ${cut("firstKnownKickoffMs")}
 ${cut("effectivePhaseCutoffMs")}
 ${cut("phaseLifecycle")}
-return { PHASE_LIFECYCLE, phaseLifecycle };
+return { PHASE_LIFECYCLE, phaseLifecycle, effectivePhaseCutoffMs };
 `;
-const { PHASE_LIFECYCLE, phaseLifecycle } = new Function(harness)();
+const { PHASE_LIFECYCLE, phaseLifecycle, effectivePhaseCutoffMs } = new Function(harness)();
 
 // ── fixtures ─────────────────────────────────────────────────────────────────────────────────
 const AGORA = Date.parse("2026-08-11T18:00:00Z");
@@ -233,6 +233,25 @@ test("o portão de entrada deriva do ciclo de vida, não só do relógio", () =>
   assert(/activePhaseLifecycle\(\)\.open/.test(fn),
     "isPastEntryCutoff voltou a olhar só o prazo — foi assim que 'sem sorteio' e 'prazo pendente' " +
     "viraram a mesma coisa");
+});
+
+// ── FINAL (2026-12-02): gravar o horário oficial NÃO reabre o palpite ──────────────────────────
+test("final com prazo manual (2026-11-01) + kickoff gravado (06/12 19:00Z) continua fechada", () => {
+  const fin = { cutoffAt: "2026-11-01T22:00:00Z", ties: { "espn-gremio_palmeiras": tie("Grêmio", "Palmeiras", "2026-12-06T19:00:00+00:00") } };
+  const s = { espnSync: { activePhaseId: "semifinal" }, phases: { final: fin } };
+  const ms = effectivePhaseCutoffMs(s, "final");
+  assert(ms === Date.parse("2026-11-01T22:00:00Z"),
+    `o kickoff da final adiou o prazo para ${new Date(ms).toISOString()} — reabriria o palpite da final`);
+});
+test("prazo manual MAIS TARDE que kickoff-1h: vale kickoff-1h (comportamento de sempre)", () => {
+  const ph = { cutoffAt: "2026-11-01T19:00:00Z", ties: { t: tie("Vasco", "Palmeiras", "2026-11-01T19:00:00Z") } };
+  const ms = effectivePhaseCutoffMs({ phases: { semifinal: ph } }, "semifinal");
+  assert(ms === Date.parse("2026-11-01T18:00:00Z"), new Date(ms).toISOString());
+});
+test("cutoffOffsetMs explícito (reabertura autorizada) continua mandando sobre o prazo manual", () => {
+  const ph = { cutoffAt: "2026-08-01T10:00:00Z", cutoffOffsetMs: 0, ties: { t: tie("Vasco", "Fluminense", "2026-08-01T20:30:00Z") } };
+  const ms = effectivePhaseCutoffMs({ phases: { oitavas: ph } }, "oitavas");
+  assert(ms === Date.parse("2026-08-01T20:30:00Z"), new Date(ms).toISOString());
 });
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

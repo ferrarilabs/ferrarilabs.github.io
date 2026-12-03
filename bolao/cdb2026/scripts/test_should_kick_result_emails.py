@@ -50,4 +50,29 @@ caso("estado vazio não quebra", pending_legs({}, NOW) == [])
 caso("placar 0x0 conta como gravado",
      pending_legs(estado(first=perna("2026-11-01T21:30:00Z", 0, 0)), NOW) == [])
 
+
+# FINAL EM PRODUÇÃO (2026-12-02): `first` (Grêmio em casa) + `second` FANTASMA, ambas sem kickoff
+# até o operador gravar o horário oficial. O jogo único sai como "single" e a fantasma nunca aciona.
+FNOW = datetime(2026, 12, 6, 20, 30, tzinfo=timezone.utc)
+
+
+def final_prod(kickoff_first, gh=None, ga=None, kickoff_second=None):
+    return {"phases": {"final": {"ties": {"espn-gremio_palmeiras": {"matches": {
+        "first": {"kickoff": kickoff_first, "goalsHome": gh, "goalsAway": ga},
+        "second": {"kickoff": kickoff_second, "goalsHome": None, "goalsAway": None}}}}}}}
+
+
+caso("final sem kickoff (estado de hoje) não aciona",
+     pending_legs(final_prod(None), FNOW) == [])
+caso("final com kickoff 19:00Z gravado aciona durante o jogo, como 'single'",
+     pending_legs(final_prod("2026-12-06T19:00:00+00:00"), FNOW)
+     == [("final", "espn-gremio_palmeiras", "single", "2026-12-06T19:00:00+00:00")])
+caso("final com placar gravado em 'first' não aciona de novo",
+     pending_legs(final_prod("2026-12-06T19:00:00+00:00", 1, 1), FNOW) == [])
+caso("a 'second' fantasma nunca aciona, mesmo com kickoff",
+     pending_legs(final_prod(None, kickoff_second="2026-12-06T19:00:00Z"), FNOW) == [])
+caso("final aciona 5 min antes do kickoff",
+     len(pending_legs(final_prod("2026-12-06T19:00:00Z"),
+                      datetime(2026, 12, 6, 18, 56, tzinfo=timezone.utc))) == 1)
+
 sys.exit(1 if falhas else 0)

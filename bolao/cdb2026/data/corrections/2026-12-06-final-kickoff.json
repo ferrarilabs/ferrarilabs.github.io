@@ -1,0 +1,19 @@
+{
+  "_o_que_e": "Grava o horario oficial da FINAL (jogo unico) por apply_correction.py (cdb2026_operator.yml, comando apply-correction). So o kickoff da perna do servidor 'first' (o jogo unico; create-tie gravou a final com first + uma 'second' fantasma, ambas com kickoff nulo). Cada operacao so roda se o banco estiver EXATAMENTE em expectBefore; depois de gravar, o estado e relido e comparado com expectAfter. Nunca envia e-mail, nao toca placar, status, classificado, cutoff nem palpites.",
+  "id": "2026-12-06-final-kickoff",
+  "approvedBy": "Eduardo, 2026-12-02: 'faz o necessario e ja corrige tudo sem autorizacao... precisa estar tudo perfeito'",
+  "reason": "Sem kickoff, should_kick_result_emails.py nunca aciona o e-mail de resultado durante a final e detect_missed_result_emails.py nunca a vigia (ambos ignoram perna sem horario). reconcile_official_schedule.py nao serve: a fase final ja tem cutoffAt (ALREADY_MATERIALIZED) e ele reabriria palpites. Final: Gremio x Palmeiras, domingo 2026-12-06 16h de Brasilia = 19:00Z, Arena BRB Mane Garrincha (ESPN 401913106: 2026-12-06T19:00Z, Gremio home, Palmeiras away).",
+  "sources": [
+    "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.copa_do_brazil/scoreboard (evento 401913106, 2026-12-06T19:00Z)",
+    "https://tribunadejundiai.com.br/mais/esportes/copa-do-brasil-final-tem-horario-definido-pela-cbf/"
+  ],
+  "operations": [
+    {
+      "op": "kickoff", "phaseId": "final", "tieId": "espn-gremio_palmeiras", "leg": "first",
+      "kickoff": "2026-12-06T19:00:00Z", "_espn": "401913106",
+      "expectBefore": { "homeTeam": "Grêmio", "awayTeam": "Palmeiras", "kickoff": null, "goalsHome": null, "goalsAway": null },
+      "expectAfter": { "homeTeam": "Grêmio", "awayTeam": "Palmeiras", "kickoff": "2026-12-06T19:00:00+00:00" }
+    }
+  ],
+  "_nao_muda": "A perna 'second' (fantasma) continua com kickoff nulo e nunca aciona nada. cutoffAt da final (2026-11-01T22:00Z), placar, classificado e palpites nao mudam."
+}

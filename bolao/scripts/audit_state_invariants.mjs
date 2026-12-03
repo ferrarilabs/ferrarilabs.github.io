@@ -105,7 +105,10 @@ function loadMerge(app) {
        ${extractFn(src, "officialDrawProvenanceIsValid")}
        ${(() => { const m = src.match(/const OFFICIAL_DRAW_REQUIRED_FIELDS = \[[^\]]*\];/); return m ? m[0] : ""; })()}
        ${extractFn(src, "phaseDrawIsOfficial")}
-       ${extractFn(src, "enforceDrawLifecycle")}`
+       ${extractFn(src, "enforceDrawLifecycle")}
+       ${extractFn(src, "matchHasScore")}
+       ${extractFn(src, "singleMatchOf")}
+       ${extractFn(src, "canonicalizeSingleMatchTies")}`
     : "";
   // `auditStamp` antes de `auditKey`: o segundo chama o primeiro. Os dois são reais, extraídos do
   // app.js do próprio app — não reimplementados aqui. Reescrevê-los no sandbox faria a suíte medir

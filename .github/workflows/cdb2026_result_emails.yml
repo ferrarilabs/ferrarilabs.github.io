@@ -42,7 +42,10 @@ concurrency:
 jobs:
   check-and-send:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    # 190 > LIVE_WAIT_MINUTES (160, send_result_email.py) + releitura de estabilidade + envio.
+    # Era 100, MENOR que o laco ao vivo (kickoff + 130 min): o Actions matava o job no meio da
+    # espera. A final de 2026-12-06 vai direto aos penaltis se empatar, o que alonga o jogo.
+    timeout-minutes: 190
 
     steps:
       - uses: actions/checkout@v4

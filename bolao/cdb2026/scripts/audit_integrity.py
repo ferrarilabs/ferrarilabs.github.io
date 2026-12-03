@@ -391,7 +391,13 @@ def run_checks(state):
                 f"Fase 'final' tem {len(final_ties)} confrontos, esperado exatamente 1", ref="final")
         else:
             tie_id, tie = next(iter(final_ties.items()))
-            single = (tie.get("matches") or {}).get("single")
+            # Jogo único gravado como "single" OU "first" (o servidor só aceita first/second; a
+            # final de produção tem first + uma "second" fantasma). Vale a que tiver placar.
+            ms = tie.get("matches") or {}
+            single = next((ms.get(k) for k in ("single", "first")
+                           if (ms.get(k) or {}).get("goalsHome") is not None
+                           and (ms.get(k) or {}).get("goalsAway") is not None), None) \
+                or ms.get("single") or ms.get("first")
             qid = tie.get("qualifiedTeamId")
             if single and qid and single.get("goalsHome") is not None and single.get("goalsAway") is not None:
                 gh, ga = single["goalsHome"], single["goalsAway"]

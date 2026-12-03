@@ -490,5 +490,78 @@ T("--dry-run recusa (exit 2) e não grava HTML quando a final não está decidid
 T("--send/--preview-to-owner nunca aceitam estado de arquivo", t_main_send_needs_server_state)
 T("modos são mutuamente exclusivos", t_main_modes_exclusive)
 
+# ── FORMA DE PRODUÇÃO da final (2026-12-02) ────────────────────────────────────────────────────
+# create-tie gravou a final com `first` (Grêmio em casa) + uma `second` FANTASMA (Palmeiras em casa)
+# e kickoff nulo; save-leg só aceita first/second, então o placar do domingo fica em `first`. Antes
+# deste patch o e-mail recusava com STATE_FINAL_NO_SCORE e o site não mostrava pódio.
+def producao(gA=None, gB=None, q=None, kickoff=None):
+    s = base_state()
+    t = s["phases"]["final"]["ties"][FINAL_ID]
+    first = dict(t["matches"]["single"], kickoff=kickoff)
+    if gA is not None:
+        first.update({"goalsHome": gA, "goalsAway": gB, "status": "FINAL"})
+    t["matches"] = {"first": first,
+                    "second": {"homeTeam": "Palmeiras", "awayTeam": "Grêmio", "kickoff": None,
+                               "status": "SCHEDULED", "goalsHome": None, "goalsAway": None}}
+    t["qualifiedTeamId"] = q
+    return s
+
+
+def t_prod_regulation_same_as_single():
+    a = run(producao(2, 1, "A"), ev(2, 1), second("Grêmio", "Grêmio 2-1 Palmeiras"))
+    b = run(decided(2, 1, "A"), ev(2, 1), second("Grêmio", "Grêmio 2-1 Palmeiras"))
+    assert a["final"]["goals"] == {"Grêmio": 2, "Palmeiras": 1} and a["final"]["champion"] == "Grêmio"
+    assert [(r["id"], r["total"], r["position"]) for r in a["rows"]] == \
+        [(r["id"], r["total"], r["position"]) for r in b["rows"]], "forma de produção pontua diferente"
+    assert a["money"] == b["money"]
+
+
+def t_prod_penalties():
+    info = run(producao(0, 0, "A"), ev(0, 0, "STATUS_FINAL_PEN", penA=4, penB=3),
+               second("Grêmio", "Grêmio 0-0 Palmeiras", "4-3"))
+    assert info["final"]["champion"] == "Grêmio" and info["espn"]["penalties"] == {"Grêmio": 4, "Palmeiras": 3}
+
+
+def t_prod_no_score_yet():
+    refuses("STATE_FINAL_NO_SCORE", lambda: run(producao(), ev(1, 0), second("Grêmio", "Grêmio 1-0 Palmeiras")))
+
+
+def t_prod_phantom_second_never_read():
+    s = producao(1, 0, "A")
+    s["phases"]["final"]["ties"][FINAL_ID]["matches"]["second"].update({"goalsHome": 5, "goalsAway": 0, "status": "FINAL"})
+    info = run(s, ev(1, 0), second("Grêmio", "Grêmio 1-0 Palmeiras"))
+    assert info["final"]["goals"] == {"Grêmio": 1, "Palmeiras": 0}, info["final"]["goals"]
+
+
+T("forma de produção (first + second fantasma): pontua e rateia IGUAL à forma single", t_prod_regulation_same_as_single)
+T("forma de produção nos pênaltis: Grêmio campeão por qualifiedTeamId + ESPN FINAL_PEN", t_prod_penalties)
+T("forma de produção sem placar ainda (estado de hoje) -> STATE_FINAL_NO_SCORE", t_prod_no_score_yet)
+T("a perna fantasma `second` nunca é lida como o jogo da final", t_prod_phantom_second_never_read)
+
+
+# ── medalha da tabela segue o PRÊMIO, como o pódio ───────────────────────────────────────────
+def t_medal_follows_prize():
+    s = decided(2, 1, "A")
+    info0 = run(s, ev(2, 1), second("Grêmio", "Grêmio 2-1 Palmeiras"))
+    leader = info0["rows"][0]["id"]
+    s["paid"][leader] = False                      # o 1º do ranking NÃO pagou
+    info = run(s, ev(2, 1), second("Grêmio", "Grêmio 2-1 Palmeiras"))
+    html = W.build_html(info)
+    import re as _re
+    linhas = _re.findall(r'<tr style="background:([^"]+)"><td[^>]*>([^<]+)</td>\s*<td[^>]*>([^<]+)</td>', html)
+    nome_lider = next(r["entryName"] for r in info["rows"] if r["id"] == leader)
+    lider = next(l for l in linhas if W._html.unescape(l[2]) == nome_lider)
+    assert lider[1] == "1." and lider[0] == "white", f"não pago com medalha/destaque: {lider}"
+    pagos = {p["entryName"]: p["place"] for p in info["money"]["payouts"]}
+    for bg, medal, nome in linhas:
+        nome = W._html.unescape(nome)
+        if nome in pagos:
+            assert medal == W.MEDAL[pagos[nome]] and bg != "white", f"{nome}: medalha {medal} != prêmio {pagos[nome]}"
+    medalhas = [m for _, m, _ in linhas if m in W.MEDAL.values()]
+    assert sorted(medalhas) == sorted(W.MEDAL[p["place"]] for p in info["money"]["payouts"]), medalhas
+
+
+T("tabela: medalha/destaque só para quem leva prêmio (não pago no top 3 fica sem medalha)", t_medal_follows_prize)
+
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)

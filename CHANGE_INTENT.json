@@ -1,0 +1,11 @@
+{
+  "declarations": [
+    {
+      "surface_id": "NOTIFICATION_WORKFLOWS",
+      "affected_workflows": ["CDB2026_RESULT_EMAILS"],
+      "reason": "Final da Copa do Brasil 2026 (jogo unico, 2026-12-06 19:00Z; empate vai direto aos penaltis). O job cdb2026_result_emails.yml tinha timeout-minutes 100, MENOR que o laco ao vivo do send_result_email.py --auto (kickoff + 130 min): o Actions matava o job no meio da espera. O laco passa a LIVE_WAIT_MINUTES = 160 por causa da disputa de penaltis.",
+      "expected_behavior_change": "So timeout-minutes muda (100 -> 190) e um comentario. Gatilhos, cron, concurrency, guard BOLAO_ALLOW_REAL_SEND, comando e passos identicos. Nenhum e-mail novo: o --auto continua enviando so o e-mail de resultado de perna, agora conseguindo gravar a final (perna 'single' traduzida para 'first', a unica que o servidor aceita).",
+      "tests_required": ["cron-coverage", "email-send-safety", "cdb-result-email-source", "cdb-result-email-auto-flow", "cdb-result-email-kicker"]
+    }
+  ]
+}

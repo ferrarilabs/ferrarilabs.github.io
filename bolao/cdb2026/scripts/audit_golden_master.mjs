@@ -72,6 +72,9 @@ const ENGINE = new Function("C", "DATA", "_liveTies", `
   ${extractConst("TOPOLOGY_REQUIRED_FIELDS")}
   ${extractConst("DERIVED_PHASES")}
   ${extractFn("legsForFormat")}
+  ${extractFn("matchHasScore")}
+  ${extractFn("singleMatchOf")}
+  ${extractFn("tieLegMatch")}
   ${extractFn("aggregateFromMatches")}
   ${extractFn("finalTieEntry")}
   ${extractFn("officialPodium")}
