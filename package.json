@@ -75,6 +75,7 @@
     "test:cdb-bracket-propagation": "node bolao/cdb2026/scripts/test_bracket_propagation.mjs",
     "test:cdb-bracket-browser": "node bolao/cdb2026/scripts/test_bracket_browser.mjs",
     "test:cdb-final-podium-after-materialization": "node bolao/cdb2026/scripts/test_final_podium_after_materialization.mjs",
+    "test:cdb-live-final-during-semifinal": "node bolao/cdb2026/scripts/test_live_final_during_semifinal.mjs",
     "test:cdb-legacy-derived-pick-continuity": "node bolao/cdb2026/scripts/test_legacy_derived_pick_continuity.mjs",
     "test:cdb-bracket-persistence": "node bolao/cdb2026/scripts/test_bracket_persistence.mjs",
     "test:harness-ports-unique": "node bolao/scripts/test_harness_ports_unique.mjs",
