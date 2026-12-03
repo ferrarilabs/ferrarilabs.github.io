@@ -106,6 +106,7 @@ const APP_SHARED_FILES = {
     "../shared/bracket/bracket.css",
     "../shared/bracket/bracket_core.js",
     "../shared/bracket/bracket_view.js",
+    "../shared/bracket/fixture_core.js",
   ],
   // Libertadores - 2027 — NÃO PUBLICADO e fora de `APPS` pelo mesmo motivo do copafem2027 (só é
   // exercido por `cachebust.mjs write --app=lib2027`). Além do bracket compartilhado, o motor puro

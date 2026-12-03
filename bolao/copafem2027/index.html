@@ -19,28 +19,29 @@
   ">
   <link rel="icon" href="data:,">
   <title>Bolão do Ferrari — Copa do Mundo Feminina - 2027</title>
-  <link rel="stylesheet" href="../shared/css/tokens.css?v=7873187872e7">
-  <link rel="stylesheet" href="../shared/css/reset.css?v=7873187872e7">
-  <link rel="stylesheet" href="../shared/css/shell.css?v=7873187872e7">
-  <link rel="stylesheet" href="../shared/css/navigation.css?v=7873187872e7">
-  <link rel="stylesheet" href="../shared/css/components.css?v=7873187872e7">
-  <link rel="stylesheet" href="../shared/css/forms.css?v=7873187872e7">
-  <link rel="stylesheet" href="../shared/css/admin.css?v=7873187872e7">
-  <link rel="stylesheet" href="../shared/css/responsive.css?v=7873187872e7">
-  <link rel="stylesheet" href="../shared/bracket/bracket.css?v=7873187872e7">
-  <link rel="stylesheet" href="css/styles.css?v=7873187872e7">
-  <script src="js/config.js?v=7873187872e7"></script>
-  <script src="js/data.js?v=7873187872e7"></script>
-  <script src="js/i18n.js?v=7873187872e7"></script>
-  <script src="../shared/js/money.js?v=7873187872e7"></script>
+  <link rel="stylesheet" href="../shared/css/tokens.css?v=8faf44cf9fed">
+  <link rel="stylesheet" href="../shared/css/reset.css?v=8faf44cf9fed">
+  <link rel="stylesheet" href="../shared/css/shell.css?v=8faf44cf9fed">
+  <link rel="stylesheet" href="../shared/css/navigation.css?v=8faf44cf9fed">
+  <link rel="stylesheet" href="../shared/css/components.css?v=8faf44cf9fed">
+  <link rel="stylesheet" href="../shared/css/forms.css?v=8faf44cf9fed">
+  <link rel="stylesheet" href="../shared/css/admin.css?v=8faf44cf9fed">
+  <link rel="stylesheet" href="../shared/css/responsive.css?v=8faf44cf9fed">
+  <link rel="stylesheet" href="../shared/bracket/bracket.css?v=8faf44cf9fed">
+  <link rel="stylesheet" href="css/styles.css?v=8faf44cf9fed">
+  <script src="js/config.js?v=8faf44cf9fed"></script>
+  <script src="js/data.js?v=8faf44cf9fed"></script>
+  <script src="js/i18n.js?v=8faf44cf9fed"></script>
+  <script src="../shared/js/money.js?v=8faf44cf9fed"></script>
   <!-- live_clock.js / football_live_store.js: carregados só porque o cache-bust compartilhado
        (bolao/scripts/cachebust.mjs, SHARED_FILES) exige que todo app referencie os módulos de
        runtime comuns. São bibliotecas passivas — este app não chama nenhuma função delas. -->
-  <script src="../shared/js/live_clock.js?v=7873187872e7"></script>
-  <script src="../shared/js/football_live_store.js?v=7873187872e7"></script>
-  <script src="../shared/bracket/bracket_core.js?v=7873187872e7"></script>
-  <script src="../shared/bracket/bracket_view.js?v=7873187872e7"></script>
-  <script defer src="js/app.js?v=7873187872e7"></script>
+  <script src="../shared/js/live_clock.js?v=8faf44cf9fed"></script>
+  <script src="../shared/js/football_live_store.js?v=8faf44cf9fed"></script>
+  <script src="../shared/bracket/bracket_core.js?v=8faf44cf9fed"></script>
+  <script src="../shared/bracket/bracket_view.js?v=8faf44cf9fed"></script>
+  <script src="../shared/bracket/fixture_core.js?v=8faf44cf9fed"></script>
+  <script defer src="js/app.js?v=8faf44cf9fed"></script>
 </head>
 <body>
 <a href="#entry" class="skip-link" data-i18n="skipToContent">Pular para o conteúdo</a>
@@ -70,8 +71,8 @@
     <div id="heroBody">
       <div>
         <div class="eyebrow" data-i18n="heroEyebrow">Copa do Mundo Feminina - 2027</div>
-        <h1 data-i18n="heroTitle">Monte seu bracket do mata-mata.</h1>
-        <p data-i18n="heroText">Brasil, 24 jun – 25 jul 2027. Escolha quem avança em cada jogo, das oitavas até a final.</p>
+        <h1 data-i18n="heroTitle">A Copa inteira: fase de grupos + mata-mata.</h1>
+        <p data-i18n="heroText">Brasil, 24 jun – 25 jul 2027. Palpite o placar dos 48 jogos de grupos e, depois, monte o bracket do mata-mata.</p>
       </div>
       <div class="count-card">
         <div id="countdown" aria-live="polite"></div>
@@ -82,6 +83,10 @@
 
   <!-- ── Palpites ── -->
   <section id="entry" class="page active">
+    <div id="stageNav" class="card stage-nav" aria-live="polite"></div>
+
+    <div id="editByCodeCard" class="card hidden"></div>
+
     <div id="entryFormCard" class="card">
       <h2 data-i18n="entryTitle">Nova entrada</h2>
       <div class="form-grid">
@@ -110,29 +115,51 @@
       <div id="paymentBox"></div>
     </div>
 
-    <div id="seedSourceCard" class="card"></div>
-
-    <div class="card simulator">
-      <h3 data-i18n="simulatorTitle">Como funcionam os simuladores?</h3>
-      <p data-i18n="simulatorText"></p>
-      <div class="button-row">
-        <button id="smartPick" type="button" data-i18n="simulateSmart">⚡ Simular automático</button>
-        <button id="randomPick" type="button" class="secondary" data-i18n="simulateRandom">🎲 Simular maluco</button>
+    <!-- ── 1ª fase: fase de grupos ── -->
+    <section id="groupStage" class="stage-block" aria-labelledby="groupStageTitle">
+      <div class="card">
+        <h2 id="groupStageTitle" data-i18n="stageGroupsTitle">1ª fase — Fase de grupos</h2>
+        <p id="groupStageNote" class="muted"></p>
+        <div class="button-row">
+          <button id="groupSmartPick" type="button" data-i18n="simulateSmart">⚡ Simular automático</button>
+          <button id="groupRandomPick" type="button" class="secondary" data-i18n="simulateRandom">🎲 Simular maluco</button>
+        </div>
+        <div class="progress">
+          <strong id="groupProgressText">0/48</strong>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="groupStageTitle">
+            <span id="groupProgressBar"></span>
+          </div>
+        </div>
       </div>
-    </div>
+      <div id="groupStageList" class="group-grid gm-grid"></div>
+    </section>
 
-    <div id="entryProgressCard" class="card progress">
-      <strong id="progressText">0/0</strong>
-      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progresso">
-        <span id="progressBar"></span>
+    <!-- ── 2ª fase: mata-mata (bracket) ── -->
+    <section id="knockoutStage" class="stage-block" aria-labelledby="knockoutStageTitle">
+      <div id="seedSourceCard" class="card"></div>
+
+      <div class="card simulator">
+        <h2 id="knockoutStageTitle" data-i18n="stageKnockoutTitle">2ª fase — Mata-mata</h2>
+        <p data-i18n="simulatorText"></p>
+        <div class="button-row">
+          <button id="smartPick" type="button" data-i18n="simulateSmart">⚡ Simular automático</button>
+          <button id="randomPick" type="button" class="secondary" data-i18n="simulateRandom">🎲 Simular maluco</button>
+        </div>
       </div>
-      <p id="championPreview" class="champion-preview" aria-live="polite"></p>
-    </div>
 
-    <div id="bracketMount" class="bracket-host" aria-label="Bracket de palpites"></div>
+      <div id="entryProgressCard" class="card progress">
+        <strong id="progressText">0/0</strong>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progresso">
+          <span id="progressBar"></span>
+        </div>
+        <p id="championPreview" class="champion-preview" aria-live="polite"></p>
+      </div>
+
+      <div id="bracketMount" class="bracket-host" aria-label="Bracket de palpites"></div>
+    </section>
 
     <div class="sticky-submit">
-      <button id="saveEntry" type="button" data-i18n="saveEntry">Salvar entrada</button>
+      <button id="saveEntry" type="button">Salvar entrada</button>
     </div>
 
     <div id="latestReceiptBox" class="card receipt-ready hidden" aria-live="polite"></div>
@@ -178,6 +205,6 @@
   </section>
 </main>
 
-<footer class="site-footer-bar"><span class="muted" data-i18n="footerPreview">Prévia v0.1 — Copa do Mundo Feminina - 2027</span></footer>
+<footer class="site-footer-bar"><span class="muted" data-i18n="footerPreview">Prévia v0.2 — Copa do Mundo Feminina - 2027</span></footer>
 </body>
 </html>
