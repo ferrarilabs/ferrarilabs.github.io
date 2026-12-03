@@ -1,5 +1,15 @@
 # Bolão Brasileirão - 2027 — CHANGELOG
 
+## v0.2 — sorteio da CBF segue a classificação oficial (2026-12-03)
+
+Decisão do Eduardo (2026-12-03): "sorteio da cbf segue a classificação oficial da cbf". Quando o
+último critério de desempate da CBF (sorteio) decidir uma posição que muda o bolão, vale a
+classificação oficial publicada pela CBF. O site continua mostrando "a definir (sorteio)" até a CBF
+publicar; o texto da regra agora diz isso. Requisito para o e-mail final do BR2027 (ainda não
+copiado): com a tabela oficial da CBF confirmada (`--confirm-table-sha`), posição decidida no
+sorteio segue a ordem confirmada, como já acontece com os cartões (BR2026 v1.140), em vez de
+recusar com `TIEBREAK_REQUIRES_DRAW`. Ainda não publicado e inerte.
+
 ## v0.1 — esboço NÃO publicado, copiado do BR2026 v1.140 (2026-12-02)
 
 Pedido do Eduardo (2026-12-02): "já deixa engatilhado para o BR2027 e CDB2027 e Libertadores 2027

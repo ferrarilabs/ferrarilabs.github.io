@@ -56,9 +56,10 @@ test("config: preview true, database and e-mail disabled, no credentials", () =>
   assert(!/anonKey|supabase\.co|publicKey|serviceId|adminPasswordHash/.test(config), "credential-like key in config");
 });
 
-test("app code never opens a network connection", () => {
-  const app = read(`${APP}/js/app.js`);
-  assert(!/\bfetch\s*\(|XMLHttpRequest|WebSocket|navigator\.sendBeacon|createClient\s*\(/.test(app), "network API in app.js");
+test("app code and the shared bracket/fixture modules never open a network connection", () => {
+  for (const f of [`${APP}/js/app.js`, "bolao/shared/bracket/bracket_core.js", "bolao/shared/bracket/bracket_view.js", "bolao/shared/bracket/fixture_core.js"]) {
+    assert(!/\bfetch\s*\(|XMLHttpRequest|WebSocket|navigator\.sendBeacon|createClient\s*\(/.test(read(f)), `network API in ${f}`);
+  }
 });
 
 test("nothing links to the app (switchers, /bolao/, main site, sitemap)", () => {
