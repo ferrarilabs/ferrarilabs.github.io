@@ -9,7 +9,8 @@
  *     script, the Supabase or EmailJS clients);
  *   - config turns database/e-mail on, or drops `preview: true`;
  *   - something links to it: the bolão switchers, bolao/index.html, the main site, sitemap;
- *   - a GitHub workflow or a supabase/ file mentions it (merging supabase/ deploys to production).
+ *   - a GitHub workflow mentions it, a supabase/ file OUTSIDE migrations/rollbacks mentions it, or
+ *     the submit_entry allowlist accepts `copafem2027` (merging supabase/ deploys to production).
  *
  * Run: node bolao/copafem2027/scripts/test_unpublished_guard.mjs
  */
@@ -17,6 +18,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { unpublishedSupabaseProblems } from "../../../scripts/db/submit_entry_allowlist_state.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = join(AQUI, "..", "..", "..");
@@ -69,10 +71,19 @@ test("nothing links to the app (switchers, /bolao/, main site, sitemap)", () => 
   assert(hits.length === 0, `copafem2027 referenced from: ${hits.join(", ")}`);
 });
 
-test("no workflow and no supabase/ file mentions the app", () => {
-  const hits = tracked.filter(f => (f.startsWith(".github/workflows/") || f.startsWith("supabase/")))
-    .filter(f => /copafem/i.test(read(f)));
+test("no workflow mentions the app", () => {
+  const hits = tracked.filter(f => f.startsWith(".github/workflows/")).filter(f => /copafem/i.test(read(f)));
   assert(hits.length === 0, `found in: ${hits.join(", ")}`);
+});
+
+// ESTREITADO em 2026-12-03 (migração dos pools 2027, autorizada pelo Eduardo). Antes: nenhum
+// arquivo de supabase/ podia mencionar o app. A linha do pool `copafem2027` (estado, edição, taxa,
+// projeção pública) agora existe por migração — separada e sem entrada. O que continua proibido é
+// o que este guarda protege: o app RECEBER ENTRADA sem estar publicado (allowlist do submit_entry)
+// e qualquer menção fora de migração/rollback (Edge Function/config é PR próprio).
+test("supabase/: only migrations/rollbacks mention the app, and submit_entry does not accept it", () => {
+  const problems = unpublishedSupabaseProblems(tracked, read, "copafem2027", /copafem/i);
+  assert(problems.length === 0, problems.join(" | "));
 });
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

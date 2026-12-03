@@ -11,7 +11,9 @@
  *  4. chaves de armazenamento do navegador não colidem com as do BR2026 (mesma origem);
  *  5. regras de dinheiro (taxa, prêmio, pontuação) idênticas às do BR2026 até a aprovação — uma
  *     mudança de regra para 2027 tem de vir com aprovação e com este teste atualizado junto;
- *  6. 20 clubes distintos em data.js.
+ *  6. 20 clubes distintos em data.js;
+ *  7. (2026-12-03) o pool `br2027` existe no banco (migração autorizada), mas `submit_entry` NÃO o
+ *     aceita enquanto o app estiver despublicado: allowlist sem br2027 ⇔ database.enabled:false.
  *
  * Ao publicar (PR próprio, aprovado), este teste deve ser SUBSTITUÍDO pelas asserções do estado
  * publicado — nunca apagado em silêncio (ver CLAUDE.md, "Nunca enfraqueça um gate").
@@ -22,6 +24,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import assert from "node:assert/strict";
+import { allowedPools, writerPools } from "../../../scripts/db/submit_entry_allowlist_state.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const APP_ROOT = join(AQUI, "..");
@@ -76,6 +79,15 @@ caso("banco, e-mail, gateway ao vivo e Reportar problema DESLIGADOS", () => {
   assert.equal(C27.liveGateway.competition, "br2027");
   assert.equal(C27.reportProblem.enabled, false, "reportProblem.enabled");
   assert.equal(C27.espn.season, 2027);
+});
+
+caso("submit_entry não aceita br2027 enquanto o app estiver despublicado", () => {
+  // O caminho de inscrição existe (20261203120300) e só ele escreve o br2027 — mas a allowlist
+  // continua sem br2027. Ativar é migração própria, NA MESMA PR que liga database.enabled.
+  assert.ok(writerPools().includes("br2027"), "o escritor normalizado do br2027 sumiu do submit_entry");
+  assert.equal(C27.database.enabled, false);
+  assert.ok(!allowedPools().includes("br2027"),
+    "br2027 entrou na allowlist do submit_entry com o app ainda despublicado (database.enabled:false)");
 });
 
 caso("nenhum workflow do GitHub Actions menciona br2027", () => {
