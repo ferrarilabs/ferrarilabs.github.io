@@ -288,6 +288,13 @@ const CHECKS = [
     why: "copafem2027 scoring self-test: constantes = proposta (Copa 2026), topologia FIFA M49-M64, fixture compartilhado com o core JS" },
   { id: "copafem-scoring-parity", group: "scoring", cmd: ["node", "bolao/copafem2027/scripts/test_scoring_parity.mjs"],
     why: "o caminho JS (bracket_core + config/data reais) reproduz o MESMO fixture que o audit_scoring.py — licao de julho/2026: dois motores que discordam em silencio" },
+  // Libertadores - 2027 (bolao/lib2027) — app NÃO publicado; regras = mata-mata do CDB2026 (decisao
+  // do Eduardo, 2026-12-03). Dois motores independentes (Python aqui, JS em lib-scoring-parity)
+  // contra UM fixture que cobre a competicao inteira (preliminares, grupos, chave, final unica).
+  { id: "scoring-lib", group: "scoring", cmd: ["python3", "bolao/lib2027/scripts/audit_scoring.py"],
+    why: "lib2027 scoring self-test: constantes = CDB2026, final SINGLE_MATCH (R1), fixture da competicao inteira nos dois modos do mata-mata" },
+  { id: "lib-scoring-parity", group: "scoring", cmd: ["node", "bolao/lib2027/scripts/test_scoring_parity.mjs"],
+    why: "o motor JS do lib2027 (js/engine.js) reproduz o MESMO fixture que o audit_scoring.py, e o core de bracket compartilhado ve a mesma chave que o motor" },
 
   // ── application invariants ───────────────────────────────────────────────────
   { id: "test-isolation", group: "app", cmd: ["node", "bolao/scripts/audit_test_isolation.mjs"], why: "tests do not touch production origins" },
@@ -337,6 +344,12 @@ const CHECKS = [
     why: "copafem2027 e previa: noindex, CSP connect-src 'self', sem cliente de banco/e-mail, nada linka para ele, nenhum workflow/supabase o menciona — publicar exige um PR deliberado" },
   { id: "copafem-bracket-browser", group: "browser", cmd: ["node", "bolao/copafem2027/scripts/test_bracket_browser.mjs"],
     why: "o bracket da Copa Feminina no navegador REAL, desktop e mobile: propagacao, palpites apagados/destacados, revisao de adversaria, teclado/ARIA, salvar local, zero requisicao externa" },
+  { id: "lib-engine", group: "app", cmd: ["node", "bolao/lib2027/scripts/test_engine.mjs"],
+    why: "lib2027: fluxo COMPLETO em ordem de calendario ate a final de jogo unico (licao R1), R2 (sem kickoff nao abre), R3 (kickoff so antecipa prazo), inscricao fecha na fase 1 e nao reabre, casamento ESPN por id" },
+  { id: "lib-unpublished-guard", group: "security", cmd: ["node", "bolao/lib2027/scripts/test_unpublished_guard.mjs"],
+    why: "lib2027 e previa: noindex, CSP connect-src 'self', sem cliente de banco/e-mail, nada linka para ele, nenhum workflow/supabase o menciona" },
+  { id: "lib-bracket-browser", group: "browser", cmd: ["node", "bolao/lib2027/scripts/test_bracket_browser.mjs"],
+    why: "Libertadores - 2027 no navegador REAL, desktop e mobile: janelas por fase, placar por perna, chave com propagacao, final so com jogo unico, podio/premio, zero requisicao externa" },
   { id: "cdb-bracket-propagation", group: "app", cmd: ["node", "bolao/cdb2026/scripts/test_bracket_propagation.mjs"],
     why: "a semifinal reage ao palpite das quartas SEM salvar; e nao inventa vaga sem o mapeamento oficial da CBF" },
   { id: "cdb-schedule-reconciler", group: "app", cmd: ["python3", "bolao/cdb2026/scripts/test_schedule_reconciler.py"],
