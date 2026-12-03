@@ -1,7 +1,7 @@
 // Pipeline de cache-bust validado ponta a ponta em 2026-08-07: o deploy do Pages agora é
 // disparado explicitamente pelo sync_version.yml (push com GITHUB_TOKEN nao acorda workflow).
 window.CDB2026_CONFIG = {
-  siteVersion: "v3.157",
+  siteVersion: "v3.158",
 
   /**
    * Reportar problema (Issue #321). DESLIGADO ate a provisao de producao estar completa.
@@ -165,6 +165,9 @@ window.CDB2026_CONFIG = {
 
   espn: {
     leagueSlug: "bra.copa_do_brazil",
+    // Temporada do bolão. Lida SÓ pelo sync server-side (scripts/sync_espn.py) para separar o
+    // CDB2026 de qualquer outra edição da Copa do Brasil na ESPN; o navegador não usa.
+    season: 2026,
     // Snapshot NORMALIZADO gerado server-side (bolao/shared/scripts/espn_provider.py +
     // scripts/sync_espn.py) e versionado no repo. Mesma origem da página: o navegador nunca chama
     // a ESPN direto. A URL original da ESPN vive agora só no sync_espn.py deste app.

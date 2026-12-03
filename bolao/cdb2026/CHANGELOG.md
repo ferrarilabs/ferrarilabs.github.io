@@ -1,5 +1,27 @@
 # Bolão Copa do Brasil 2026 — CHANGELOG
 
+## v3.158 — guarda de temporada no sync da ESPN (CDB2026 nunca recebe jogo de outra edição) — 2026-12-03
+
+Uma auditoria de separação achou que o sync pedia `bra.copa_do_brazil` SEM temporada e mesclava por
+id tudo o que a ESPN devolvesse: a partir de fev/2027 os jogos da Copa do Brasil 2027 entrariam em
+`data/espn-normalized.json` deste bolão. Princípio do Eduardo: cada bolão é completamente separado.
+
+- `js/config.js` ganha `espn.season: 2026` (lido SÓ pelo `scripts/sync_espn.py`; o navegador não
+  usa). Único arquivo do app servido ao navegador que mudou, daí o bump e o cache-bust.
+- `scripts/sync_espn.py` lê essa temporada, pede `season=2026` na URL e a passa ao provider, que
+  descarta qualquer evento cuja `season.year` não seja 2026 ou cuja data caia fora de 2026
+  (falha fechada: temporada desconhecida = descartado e logado). Ver "GUARDA DE TEMPORADA" em
+  `bolao/shared/scripts/espn_provider.py`.
+- Sem regressão: um sync a seco hoje deixa `data/espn-normalized.json` byte a byte igual, e a final
+  (2026-12-06, `season.year` 2026) continua sincronizando ao vivo. Scoring, regras e dados
+  inalterados; `audit_scoring.py` passa nos três apps.
+- **Passo pós-final (não feito aqui):** depois do e-mail de vencedores do CDB2026, tirar o cdb2026 do
+  cron de `bolao_provider_snapshot.yml` e da rotação de `live_cache_producer.yml` — ver
+  `docs/bolao/CDB2026_OPERATIONS_RUNBOOK.md` ("Fim de temporada").
+- Propagação: mesma guarda no BR2026 (standings + scoreboard). Copa2026 (arquivado, fora do cron,
+  URL de intervalo já recusada pela ESPN desde #465) não declara `espn.season`, então o sync dele
+  falha fechado (stale), o mesmo desfecho que já tinha.
+
 ## v3.157 — nome com o ano: "Copa do Brasil - 2026" — 2026-12-03
 
 Pedido do Eduardo (2026-12-03): "renomeie as atuais para '- 2026' e as novas '- 2027'" — com os
