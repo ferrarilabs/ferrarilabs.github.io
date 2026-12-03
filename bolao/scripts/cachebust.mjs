@@ -118,6 +118,16 @@ const APP_SHARED_FILES = {
     "../shared/bracket/bracket_view.js",
     "js/engine.js",
   ],
+  // Copa do Brasil - 2027 — NÃO PUBLICADO e fora de `APPS` pelo mesmo motivo do copafem2027 (só
+  // `cachebust.mjs write --app=cdb2027`). Além do bracket compartilhado, o motor puro do app
+  // (`js/engine.js`, fora dos cinco APP_FILES) entra aqui para que uma mudança de regra nele
+  // também mude o `?v=`.
+  cdb2027: [
+    "../shared/bracket/bracket.css",
+    "../shared/bracket/bracket_core.js",
+    "../shared/bracket/bracket_view.js",
+    "js/engine.js",
+  ],
 };
 
 // Lista de COMPATIBILIDADE, não a lista real de qualquer app específico. Continua sendo
