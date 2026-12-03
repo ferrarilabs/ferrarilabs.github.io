@@ -49,7 +49,10 @@ window.BOLAO_CONFIG = {
     groupCombine: "copa2026",
     // Empate no pódio (decidido pelo Eduardo em dez/2026 para todos os bolões 2027): os empatados
     // dividem a SOMA dos prêmios das posições que ocupam (1,1,3 -> 1º+2º divididos; 3º pago).
-    payoutTieRule: "sumPositions"
+    payoutTieRule: "sumPositions",
+    // Sorteio (decisão do Eduardo, 2026-12-03): se a FIFA decidir uma posição por sorteio, o bolão
+    // segue a classificação oficial da FIFA — mesma regra do BR2027, CDB2027 e Libertadores - 2027.
+    drawDecidesPosition: "officialClassification"
   },
   bracket: {
     // "official" (ESCOLHIDO): o bracket abre DEPOIS da fase de grupos, semeado pelas 16
