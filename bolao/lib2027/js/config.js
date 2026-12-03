@@ -43,8 +43,9 @@ window.BOLAO_CONFIG = {
     // Pênaltis NUNCA entram no placar (regra de 2026): só decidem `advanceSide` quando o agregado
     // (ou o jogo único) empata.
     penaltiesInScore: false,
-    // PENDENTE (decisão aberta do Eduardo): regra do bolão se um SORTEIO oficial decidir posição.
-    drawDecidesPosition: "PENDENTE",
+    // Decisão do Eduardo (2026-12-03, docs/bolao/2027_PLAN.md §0, PR #844): quando um SORTEIO
+    // decide uma posição, o bolão segue a classificação OFICIAL do organizador (aqui, a CONMEBOL).
+    drawDecidesPosition: "officialClassification",
   },
 
   // Janelas de palpite (motor em js/engine.js → phaseLifecycle()).

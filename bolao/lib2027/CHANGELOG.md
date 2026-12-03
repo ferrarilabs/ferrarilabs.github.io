@@ -48,11 +48,17 @@ orientação A/B do confronto (o mandante de cada perna é só exibição) — e
 5. **Placar das pernas pela VAGA** (CDB2026/Copa 2026: o clube real herda a posição) também na
    chave; quem avança e campeão/vice pelo TIME.
 
+### Sorteio decide posição (decisão do Eduardo, 2026-12-03)
+
+Quando um sorteio decide uma posição, o bolão segue a **classificação oficial do organizador**
+(CONMEBOL): `rules.drawDecidesPosition: "officialClassification"` (registrado em
+`docs/bolao/2027_PLAN.md` §0, PR #844). No motor, isso já é o comportamento: classificados e
+resultados vêm só do que o operador registra a partir da fonte oficial.
+
 ### Pendente (não inventado)
 
 - Placar que vale na **final única** (90 min × prorrogação): `rules.singleMatchScoreBasis:
   "PENDENTE"` — regulamento 2027 não publicado (2026: prorrogação e pênaltis).
-- Regra do bolão quando um **sorteio oficial** decidir posição: `rules.drawDecidesPosition: "PENDENTE"`.
 - **INFERÊNCIA a confirmar no regulamento 2027:** o sorteio das oitavas fixa o caminho até a final
   (FATO em 2026); fase 3 sem sorteio (C1×C8 …, FATO em 2026).
 - Sorteio das preliminares: **DESCONHECIDO** (2026: 18/12/2025).

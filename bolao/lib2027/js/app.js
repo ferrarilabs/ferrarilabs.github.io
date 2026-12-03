@@ -738,11 +738,12 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
         <li>${escapeHtml(t("rulesSlot"))}</li>
         <li>${escapeHtml(t("rulesPenalties"))}</li>
         <li>${escapeHtml(t("rulesStandingsTie"))}</li>
+        <li>${escapeHtml(t("rulesDrawRule"))}</li>
         <li>${escapeHtml(t("rulesRegistration"))}</li>
         <li>${escapeHtml(t("rulesInformal"))}</li>
       </ul></div>
       <div class="card pending-approval" role="note"><h3>${escapeHtml(t("rulesOpenTitle"))}</h3><ul class="rules-list">
-        <li>${escapeHtml(t("rulesOpenFinal"))}</li><li>${escapeHtml(t("rulesOpenDraw"))}</li>
+        <li>${escapeHtml(t("rulesOpenFinal"))}</li>
         <li>${escapeHtml(t("rulesOpenBracketPath"))}</li><li>${escapeHtml(t("rulesOpenGroupBonus"))}</li>
       </ul><p class="footer-note">${escapeHtml(CONFIG.transparency.disclaimer)}</p></div>`;
   }
