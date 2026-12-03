@@ -215,7 +215,12 @@ function estadoBr() {
 function cenarios(app) {
   const comuns = [
     { estado: "normal_fresh",        gw: { matches: [] } },
-    { estado: "upcoming_fixture",    gw: { matches: [] } },
+    // `snapshotMatches` também aqui (2026-12-03): o cenário dependia de o snapshot commitado ainda
+    // ter jogo futuro. Com o Brasileirão na última rodada (sem jogo por vir) a mutação
+    // DUPLICATE_PRIMARY_FIXTURE ficou cega e `main` reprovou sem mudança de produto — a mesma
+    // corrida de dado do dia descrita abaixo para stale_source/provider_unavailable.
+    { estado: "upcoming_fixture",    gw: { matches: [] },
+      snapshotMatches: () => jogosDeHojeAindaNaoComecados() },
     { estado: "live_fixture",        gw: { matches: [jogoAoVivo()] } },
     { estado: "recent_final",        gw: { matches: [jogoFinal()] } },
     // `snapshotMatches` torna estes cenarios DETERMINISTICOS. O snapshot commitado e a fonte de
