@@ -9,7 +9,8 @@ reuse it without code changes: the tournament shape is data.
 | `bracket_core.js` | Pure state/logic (no DOM, no storage, no network). Browser global `window.BolaoBracket`; Node `require()`. |
 | `bracket_view.js` | DOM renderer (desktop tree / mobile tabs). Browser global `window.BolaoBracketView`. Needs `bracket_core.js` loaded first. |
 | `bracket.css` | Styles. Only shared tokens (`tokens.css`) and the shared `.match-card` vocabulary; every selector is namespaced `.bkt*`. |
-| `test_bracket_core.mjs` | Unit tests: structure, propagation, invalidation, scoring, ranking, payouts. |
+| `fixture_core.js` | Pure scoring for per-match score picks on a **fixed** fixture list (group stage, league round, legs). Browser global `window.BolaoFixtures`; Node `require()`. Added v1.1 of this folder (2026-12-03), see §5. |
+| `test_bracket_core.mjs` | Unit tests: structure, propagation, invalidation, scoring, ranking, payouts — and `fixture_core.js`. |
 
 Load order in a page: `tokens.css … components.css`, `bracket.css`, then `bracket_core.js`,
 `bracket_view.js`, then the app. Add the three files to the app's entry in
@@ -143,7 +144,39 @@ ctl.setReadOnly(true); ctl.relabel(); ctl.showRound("QF"); ctl.resolve(); ctl.de
 * Score mode: a decisive score decides the winner; on a draw, clicking a team picks the penalties
   winner; clicking the team the score contradicts clears the score (and says so).
 
-## 5. Tests
+## 5. Fixed fixtures — `fixture_core.js` (`window.BolaoFixtures`)
+
+Additive module (nothing in `bracket_core.js` / `bracket_view.js` changed). For matches whose two
+teams are known in advance — nothing propagates, so no bracket is needed. A pick/result is
+`{goalsA, goalsB}`; ids are whatever the app uses (`"A-1"`, `"r1-m3"`…).
+
+```js
+const rules = { scoring: { exactScore: 10, result: 5, oneTeamGoals: 1 }, combine: "copa2026" };
+BolaoFixtures.scoreFixtures(ids, picks, results, rules)   // {total, exact, resultHits, scored, perMatch}
+BolaoFixtures.combine(fixtureScore, BolaoBracket.scoreEntry(...))  // one pool score
+BolaoFixtures.rankTotals([{entry, score}])                // same cascade as rankEntries -> payouts()
+```
+
+| Function | Purpose |
+|---|---|
+| `parseScore(v)` | Same as `BolaoBracket.parseScore` (integer 0–20). |
+| `outcome(p)` | `"A"` / `"D"` / `"B"` or `null`. |
+| `validateScorePick(p)` | `null` or `"missing" \| "missingScore" \| "invalidScore"`. |
+| `pendingFixtures(ids, picks)` | Ids whose pick is incomplete (block saving). |
+| `scoreFixture(pick, result, rules)` | `null` until both have two valid scores; else `{pts, exact, resultCorrect, goalsACorrect, goalsBCorrect}`. |
+| `scoreFixtures(ids, picks, results, rules)` | Sum over `ids` only (stray picks/results never count). |
+| `combine(fixtureScore, bracketScore)` | `{total, exact, podiumHits, fixtureTotal, bracketTotal, bonus, fixture, bracket}`; either part may be `null`. Exact scores add up across stages; podium hits come from the bracket. |
+| `rankTotals(items)` | copa2026 cascade (total → exact → podiumHits, reverse-alpha display), output shape of `rankEntries`, so `BolaoBracket.payouts` takes it unchanged. |
+
+`rules.combine`:
+
+* `"copa2026"` (default) — exactly copa2026 `matchPoints()`: exact score **or** 1 pt per side whose
+  goals match, **plus** `result` when the outcome is right (copa2026's "advance" read as
+  win/draw/loss). Max per match = exact + result.
+* `"exclusive"` — exactly cdb2026 `matchPoints()`: exact, else result, else 1 pt per matching side;
+  never summed.
+
+## 6. Tests
 
 ```bash
 node bolao/shared/bracket/test_bracket_core.mjs          # pure logic

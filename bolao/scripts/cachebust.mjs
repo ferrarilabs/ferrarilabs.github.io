@@ -106,6 +106,7 @@ const APP_SHARED_FILES = {
     "../shared/bracket/bracket.css",
     "../shared/bracket/bracket_core.js",
     "../shared/bracket/bracket_view.js",
+    "../shared/bracket/fixture_core.js",
   ],
 };
 
