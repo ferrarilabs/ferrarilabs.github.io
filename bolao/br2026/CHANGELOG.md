@@ -1,5 +1,125 @@
 # Bolão Brasileirão 2026 — CHANGELOG
 
+## v1.140 — pódio pendente quando a ordem é decidida só nos cartões — 2026-12-02
+
+Segunda auditoria independente antes da rodada 38 (autorizado pelo Eduardo: "faz o necessário e já
+corrige tudo"). Scoring e regras de pontuação inalterados.
+
+- **Cartões → "conferindo com a CBF", também no pódio.** As contagens de cartões da ESPN divergem
+  entre as próprias fontes dela (boxscore, lances do resumo e `details` do scoreboard: vermelho
+  anulado pelo VAR, vermelho de comissão técnica). Caso real: se o Grêmio vencer o Mirassol por um
+  gol, os dois empatam até o confronto direto (3×3) e a ordem depende dos cartões — e muda o pódio
+  do bolão em algumas combinações da rodada 38. O e-mail final já abortava nesse caso
+  (`CARD_COUNT_DISAGREEMENT`) e só segue com a tabela da CBF confirmada; o site, porém, declarava o
+  pódio com a contagem do `details`. Agora `pendingDrawGroups()` inclui grupos separados só pelos
+  cartões (ou com cartões indisponíveis) e, se a ordem deles mudar pontuação/posição de alguém, o
+  pódio fica "em conferência com a CBF" até o resultado oficial ser travado pelo admin. Empate
+  resolvido por confronto direto continua definitivo.
+- **Texto quebrado no banner de sorteio:** a linha usava a chave `podiumPendingDrawLine`, que não
+  existe no i18n (a chave é `podiumPendingLine`), e exibiria o nome da chave. Corrigido; um teste
+  agora confere que toda chave `podiumPending*` usada no app existe no i18n.
+- **E-mail final: a ordem nos cartões é a da CBF.** A tabela oficial da CBF publica a contagem de
+  cartões de cada clube, e ela difere da ESPN (2026-12-02: Grêmio 10V/96A e Mirassol 10V/95A na CBF,
+  contra 6-7V e 90-97A nas contagens da ESPN — a CBF poria o Mirassol à frente; o `details` do site,
+  o Grêmio). `send_final_email.py` só aceitava o sha confirmado se ele reproduzisse a ordem das
+  contagens da ESPN quando as duas concordavam — então, se a CBF discordasse, o e-mail travaria sem
+  saída (`CONFIRMED_TABLE_SHA_MISMATCH`). Agora, com `--confirm-table-sha` (tabela da CBF conferida),
+  todo empate em fronteira decidido nos cartões segue a ordem confirmada. Sem sha nada muda; sorteio
+  (`TIEBREAK_REQUIRES_DRAW`) continua não contornável. 15 cenários reais (rodada 38 hipotética, palpites
+  reais) refeitos: e-mails idênticos aos de antes da mudança.
+- Testes: `tests/test_final_standings.mjs` 35 casos (5 novos); `scripts/test_final_email.py` 68 (1
+  novo, 1 ajustado para a regra acima).
+
+## E-mail de rodada endurecido + e-mail FINAL de vencedores (sem bump de siteVersion) — 2026-12-02
+
+Auditoria independente do pipeline de e-mail no último dia da temporada. Autorizado pelo Eduardo
+(2026-12-02: "faz o necessário e já corrige tudo que precisar"). Nenhum arquivo do site mudou
+(`app.js`/`config.js`/`index.html` intocados); scoring e regras de pontuação inalterados —
+`audit_scoring.py` passa nos três apps.
+
+**`send_round_email.py`**
+- **A2 — classificação defasada:** antes de montar/enviar a rodada N, `gamesPlayed` de CADA time na
+  classificação da ESPN tem de ser igual ao número de jogos FINAIS (não adiados) desse time no
+  calendário (snapshot `data/espn-normalized.json` sobreposto pela leitura ao vivo). Divergência →
+  `STANDINGS_STALE`, zero escrita (nem job, nem ledger, nem auditoria) e a próxima execução tenta de
+  novo. Foi o que mandou a tabela da rodada anterior em 30/08.
+- **A3 — assentamento:** a janela de 5 min "após o fim" contava do INÍCIO do jogo. Agora o fim é
+  início + 2h15 (`ESTIMATED_MATCH_SPAN`; a ESPN não expõe o apito final no scoreboard).
+- **A4 — `--dry-run` gravava em produção** (criava a linha da rodada e podia recuperar lease). Agora
+  usa `DryRunOverlayRepo`: lê o ledger real, grava só em memória, recusa claim. O comentário do
+  workflow foi corrigido. `AtomicRoundLedgerRepo.list_by_prefix` passou a filtrar por prefixo (a
+  tabela agora também guarda o job do e-mail final).
+- **A9:** todo valor dinâmico do HTML é escapado. Na última rodada (20 times com 38 jogos) o rodapé
+  deixa de dizer "pontuação provisória" e avisa que o e-mail de vencedores vem em seguida.
+
+**NOVO `send_final_email.py` + `.github/workflows/br2026_final_email.yml` (só manual)** — mesmo
+layout/tom/estrutura do e-mail final da Copa 2026 (cabeçalho, pódio com cards, ranking, rodapé), em
+português. Só envia se TUDO passar; senão aborta com código de motivo e nada sai:
+temporada completa (20 times = `DATA.teams`, 38 jogos cada, nenhum jogo aberto, adiado só se
+rejogado, turno+returno exato de 380 jogos); V/E/D/GP/GC recalculados dos placares == ESPN; ordem
+ESPN coerente com pontos > vitórias > saldo > gols pró; **todos os critérios da CBF** nos empates que
+mudam pontuação (confronto direto só entre dois clubes, menos vermelhos, menos amarelos; sorteio →
+`TIEBREAK_REQUIRES_DRAW`, nunca envia — regra do bolão para esse caso ainda a definir pelo
+organizador); 2ª fonte (Sofascore, temporada 87678 conferida como 2026) idêntica em ordem, pontos e
+jogos, ou `--confirm-table-sha` do operador conferido na CBF; duas implementações independentes de
+pontuação/desempate concordando entrada a entrada; palpites válidos (mesma regra de
+`validatePicks()`); resultado oficial travado no site (se houver) igual à tabela verificada.
+
+Cartões: contados de duas formas a partir do resumo ESPN de cada jogo (eventos, com o amarelo do
+jogador expulso no mesmo jogo fora da conta; e o boxscore). **Medido em jogos reais: as duas formas
+não batem jogo a jogo** (o boxscore ora conta o amarelo anterior à expulsão, ora não; há expulsão no
+boxscore sem evento). Por isso exige-se que as duas levem à MESMA ordem; divergência →
+`CARD_COUNT_DISAGREEMENT`, resolvível só pela ordem confirmada pelo operador (sha).
+
+**Prêmios:** pote = entradas pagas × US$5; 70/20/10 entre as entradas PAGAS. **Regra de empate
+completo adotada (não havia regra escrita):** os empatados dividem igualmente a SOMA dos prêmios das
+posições que ocupam juntos (ex.: dois em 1º dividem 70%+20%; o 3º leva 10%). Diferença deliberada
+em relação à Copa (`compute_final_payouts()` dava a cada grupo só o prêmio da posição inicial e
+podia deixar parte do pote sem dono). Centavo indivisível é reportado no resumo.
+
+Modos: `--dry-run` (HTML+texto em arquivo, zero escrita/envio), `--preview-to-owner` (só o
+organizador, sem ledger), `--send` (exige `BOLAO_ALLOW_REAL_SEND`, conjunto de destinatários
+completo e o ledger durável `br2026:final-results:v1` com reserva atômica — nunca envia duas vezes;
+um e-mail por endereço). Testes: `test_round_email_guards.py` e `test_final_email.py` (fixtures
+sintéticas em `final_email_fixtures.py`, sem rede).
+
+Não propagado: Copa 2026 arquivada (sem envio); CDB2026 recebe o seu e-mail de vencedores em
+paralelo por outro engenheiro.
+
+## v1.139 — última rodada: desempate CBF completo, tabela sem regressão, classificação final e pódio (2026-12-02)
+
+Autorizado pelo Eduardo em 2026-12-02 ("faz o necessário e já corrige tudo que precisar sem
+autorização"), inclusive a mudança de exibição de ranking. **Valores de pontuação e desempate de
+participantes não mudaram** (`scoreEntry()`/`rankEntries()` intocados; `audit_scoring.py` limpo).
+
+- **Desempate dos clubes (Médio, decisivo na 38ª)**: o recálculo ao vivo desempatava só por pontos e
+  saldo. Com Palmeiras 0×0 Coritiba e Vasco 0×1 Vitória o app punha o Coritiba em 12º; pela CBF a
+  Vitória é 12ª por vitórias — e isso troca o líder do bolão. Agora
+  `sortStandingsCbf()` aplica a cadeia inteira: pontos, vitórias, saldo, gols pró, confronto direto
+  (dois clubes), menos vermelhos, menos amarelos, sorteio. Cartões contados dos lances da ESPN que o
+  snapshot/gateway já trazem — linha marcada "decidido nos cartões – conferindo"; empate até nos
+  cartões fica "a definir (sorteio)", nunca declarado.
+- **Tabela não regride ao fim dos jogos (Médio)**: fora da janela ao vivo o app voltava ao snapshot
+  de classificação do repositório, que chega por PR com aprovação e podia continuar com 37 jogos.
+  `resolveStandingsInUse()` aplica por cima os resultados ENCERRADOS que o app conhece e o snapshot
+  ainda não contém. Junto: o overlay das observações ao vivo é reaplicado quando o calendário
+  carrega (achado no QA: numa carga após o fim dos jogos a observação chegava antes do calendário e
+  o próximo poll era em 120 s), e um adiado observado (`post` + `completed:false`) nunca vira 0×0.
+- **Classificação final (Alto)**: sem mudança de banco. Quando os 20 clubes têm 38 jogos na tabela
+  em uso e não resta partida agendada/ao vivo não adiada (`isSeasonComplete()`), o Ranking vira
+  "Classificação final do Bolão"/"Pontuação final", a tabela vira "Classificação final do
+  Brasileirão 2026" e aparece o banner de pódio (campeão, vice, 3º com pontos e prêmio) — mesmo
+  componente/tokens do `#podiumBanner` da Copa (golden master; `.podium-points` é
+  TOURNAMENT_SPECIFIC). Sorteio CBF pendente que muda o bolão segura o pódio em "aguardando
+  sorteio". Antes do fim, tudo continua projeção.
+- **Premiação**: regra de empate total definida e exibida em Regras — os empatados dividem
+  igualmente a soma dos prêmios das posições que ocupam juntos. Entradas não pagas ficam fora da
+  premiação (listadas no fim, marcadas "não paga"); hoje as 11 estão pagas, sem mudança visível.
+- Testes: `bolao/br2026/tests/test_final_standings.mjs` (30 casos, fixtures congeladas da 37ª
+  rodada; registrado em `verify.mjs`, `gate_registry.json` e `test:node`).
+- Propagação: CDB2026 não tem tabela de pontos corridos nem pódio de pontos corridos; Copa arquivada
+  já tem o pódio — nada a propagar (registrado aqui).
+
 ## Jogos congelados no snapshot (sem bump de siteVersion) — 2026-11-05
 
 24 jogos de 18 a 30/10 ficaram parados no snapshot, porque a janela de 2 dias do sync não volta a

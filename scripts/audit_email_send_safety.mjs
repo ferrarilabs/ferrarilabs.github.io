@@ -56,6 +56,7 @@ const PYTHON_SENDERS = [
   "bolao/copa2026/scripts/send_result_email.py",
   "bolao/loterias/powerball/scripts/send_result_email.py",
   "bolao/copa2026/scripts/send_bracket_correction_email.py",
+  "bolao/cdb2026/scripts/send_winners_email.py",
 ];
 const NODE_SENDERS = ["bolao/loterias/powerball/scripts/email/send.mjs"];
 const PRODUCTION_WORKFLOWS = [

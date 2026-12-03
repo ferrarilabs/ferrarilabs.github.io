@@ -44,6 +44,9 @@ import json
 import sys
 from datetime import datetime, timedelta, timezone
 
+import os as _os
+sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import audit_scoring  # noqa: E402  canonical_single_match_state
 from result_email_ledger import (GRACE_HOURS, LEDGER_ADOPTED_AT, LedgerUnavailable,
                                  SupabaseResultEmailLedger, entity_id)
 
@@ -70,6 +73,10 @@ def expected_emails(state, *, now=None, grace_hours=GRACE_HOURS):
     """
     now = now or datetime.now(timezone.utc)
     limite = now - timedelta(hours=grace_hours)
+    # Jogo único (a final): o servidor grava a partida como "first" (+ uma "second" fantasma), mas
+    # o sender registra a entrega no ledger como "single". Sem esta leitura canônica, o e-mail da
+    # final entregue apareceria como GAP de ".../first".
+    state = audit_scoring.canonical_single_match_state(state)
     out = []
     for phase_id, phase in (state.get("phases") or {}).items():
         for tie_id, tie in (phase.get("ties") or {}).items():

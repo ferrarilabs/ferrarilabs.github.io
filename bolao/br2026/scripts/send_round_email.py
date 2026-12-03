@@ -38,6 +38,7 @@ Usage:
                                              # Supabase state -- safe to run any time.
 """
 
+import html as _html
 import os
 import sys
 import urllib.error
@@ -144,6 +145,19 @@ def fetch_scoreboard_window(date_from, date_to):
     return games
 
 
+# Mesmo alias que bolao/br2026/scripts/sync_espn.py aplica ao snapshot que o site le -- o nome
+# do time precisa bater com os palpites (DATA.teams) e com o snapshot de jogos.
+TEAM_ALIASES = {"Athletico-PR": "Athletico Paranaense"}
+
+
+def _stat_or_none(stats, name):
+    for s in stats:
+        if s.get("name") == name:
+            v = s.get("value")
+            return int(v) if isinstance(v, (int, float)) else None
+    return None
+
+
 def fetch_standings():
     """Mirrors fetchStandings() in bolao/br2026/js/app.js — same stat names, same
     rank -> gd -> gf -> name tiebreak, same G4/SA6/Z4 slicing by the caller."""
@@ -163,11 +177,17 @@ def fetch_standings():
         name = (e.get("team") or {}).get("displayName", "")
         if not name:
             continue
+        # `played` alimenta o portao de completude da classificacao (A2, 2026-12-02): a ESPN
+        # atualiza a classificacao DEPOIS do placar, e sem conferir o numero de jogos de cada time
+        # o e-mail podia sair com a tabela da rodada anterior (aconteceu em 30/08).
         parsed.append({
-            "name":   name,
+            "name":   TEAM_ALIASES.get(name, name),
             "rank":   get_stat(stats, "rank") or 99,
             "gd":     get_stat(stats, "pointDifferential", "goalDifferential"),
             "gf":     get_stat(stats, "pointsFor", "goalsFor"),
+            "played": _stat_or_none(stats, "gamesPlayed"),
+            "points": _stat_or_none(stats, "points"),
+            "wins":   _stat_or_none(stats, "wins"),
         })
     parsed.sort(key=lambda t: (t["rank"], -t["gd"], -t["gf"], t["name"]))
     return parsed
@@ -318,13 +338,19 @@ def _fmt_date_range_subject(start, end):
     return f"{start.strftime('%d.%m')}–{end.strftime('%d.%m')}"
 
 
+def _esc(value):
+    """Todo valor dinamico que entra no HTML passa por aqui (A9, 2026-12-02): nome de
+    participante e de time vem de fora (formulario / ESPN) e nao pode virar marcacao."""
+    return _html.escape("" if value is None else str(value), quote=True)
+
+
 def build_round_results_html(batch_games):
     rows = ""
     for g in sorted(batch_games, key=lambda x: x["date"]):
-        rows += (f'<tr><td style="padding:6px 10px;border-bottom:1px solid #2a3a4a">{g["home"]}</td>'
+        rows += (f'<tr><td style="padding:6px 10px;border-bottom:1px solid #2a3a4a">{_esc(g["home"])}</td>'
                   f'<td style="padding:6px 10px;border-bottom:1px solid #2a3a4a;text-align:center;color:#6cf">'
-                  f'{g["goalsHome"]} × {g["goalsAway"]}</td>'
-                  f'<td style="padding:6px 10px;border-bottom:1px solid #2a3a4a">{g["away"]}</td></tr>')
+                  f'{_esc(g["goalsHome"])} × {_esc(g["goalsAway"])}</td>'
+                  f'<td style="padding:6px 10px;border-bottom:1px solid #2a3a4a">{_esc(g["away"])}</td></tr>')
     return f"""<table style="width:100%;border-collapse:collapse;font-size:13px">
   <tbody>{rows}</tbody>
 </table>"""
@@ -332,7 +358,7 @@ def build_round_results_html(batch_games):
 
 def build_standings_html(g4, z4, sa6):
     def col(title, teams, color):
-        items = "".join(f"<li>{t}</li>" for t in teams)
+        items = "".join(f"<li>{_esc(t)}</li>" for t in teams)
         return f'<div><b style="color:{color}">{title}</b><ol style="margin:4px 0 0;padding-left:18px">{items}</ol></div>'
     return f"""<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px">
   {col("🏆 G4", g4, "#2fe56e")}
@@ -341,9 +367,16 @@ def build_standings_html(g4, z4, sa6):
 </div>"""
 
 
-def build_participant_email_html(window_label, results_html, standings_html, entry, rank_info):
-    total = rank_info["total"]
-    rank = rank_info["rank"]
+FOOTER_PROVISIONAL = ("Pontuação provisória, calculada com a tabela atual do Brasileirão — só é "
+                      "definitiva no encerramento da competição.")
+FOOTER_FINAL = ("Brasileirão 2026 encerrado: esta é a classificação final do campeonato e a sua "
+                "pontuação final no bolão. O e-mail com os vencedores e a premiação chega em seguida.")
+
+
+def build_participant_email_html(window_label, results_html, standings_html, entry, rank_info,
+                                 season_final=False):
+    total = _esc(rank_info["total"])
+    rank = _esc(rank_info["rank"])
     movement = rank_info.get("movement")
     if movement is None:
         mov_html = ""
@@ -354,24 +387,24 @@ def build_participant_email_html(window_label, results_html, standings_html, ent
     else:
         mov_html = ' <span style="color:#9cb2b9">=</span>'
     return f"""<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d1b26;color:#e0e8f0;padding:24px;border-radius:10px">
-<h2 style="margin-top:0;color:#2fe56e">⚽ Rodada {window_label} — resultados</h2>
-<p><b>{entry.get("entryName","")}</b>, aqui está o resumo da rodada:</p>
+<h2 style="margin-top:0;color:#2fe56e">⚽ Rodada {_esc(window_label)} — resultados</h2>
+<p><b>{_esc(entry.get("entryName",""))}</b>, aqui está o resumo da rodada:</p>
 <h3 style="margin-bottom:6px">Jogos da rodada</h3>
 {results_html}
-<h3 style="margin-bottom:6px;margin-top:20px">Classificação atual</h3>
+<h3 style="margin-bottom:6px;margin-top:20px">{"Classificação final" if season_final else "Classificação atual"}</h3>
 {standings_html}
 <div style="margin-top:20px;padding:14px;background:#07151c;border-radius:8px">
   <b>Seu desempenho</b><br>
   {total} pts — {rank}º lugar geral{mov_html}
 </div>
-<p style="margin-top:24px;font-size:12px;color:#667">Pontuação provisória, calculada com a tabela atual do Brasileirão — só é definitiva no encerramento da competição.</p>
+<p style="margin-top:24px;font-size:12px;color:#667">{FOOTER_FINAL if season_final else FOOTER_PROVISIONAL}</p>
 </div>"""
 
 
 def build_admin_summary_html(window_label, results_html, standings_html, sent_count):
     return f"""<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#0d1b26;color:#e0e8f0;padding:24px;border-radius:10px">
-<h2 style="margin-top:0;color:#2fe56e">⚽ Rodada {window_label} — email de rodada enviado</h2>
-<p>Enviado para {sent_count} participante(s).</p>
+<h2 style="margin-top:0;color:#2fe56e">⚽ Rodada {_esc(window_label)} — email de rodada enviado</h2>
+<p>Enviado para {_esc(sent_count)} participante(s).</p>
 <h3 style="margin-bottom:6px">Jogos da rodada</h3>
 {results_html}
 <h3 style="margin-bottom:6px;margin-top:20px">Classificação atual</h3>
@@ -550,17 +583,54 @@ class AtomicRoundLedgerRepo:
         })
 
     def list_by_prefix(self, prefix):
-        # A tabela e exclusiva do BR2026 (um pool so) -- todo idempotencyKey nela ja comeca com
-        # o mesmo prefixo `round_key()` produz, entao listar por pool_id e equivalente e mais
-        # barato que filtrar client-side.
+        # A tabela e exclusiva do BR2026 (um pool so), mas desde 2026-12-02 ela guarda tambem o
+        # job do e-mail FINAL (`br2026:final-results:v1`, send_final_email.py). O filtro por
+        # prefixo e o que impede o job final de ser tratado como rodada (recover_expired_leases,
+        # pending_rounds) -- e vice-versa.
         rows = _round_rpc("list_bolao_notif_round_jobs", {"p_pool_id": self.POOL_ID}) or []
-        return [_row_to_record(r) for r in rows]
+        recs = [_row_to_record(r) for r in rows]
+        return [r for r in recs if r and str(r.get("idempotencyKey") or "").startswith(prefix)]
 
     def claim_atomic(self, key, owner, lease_until, now_ms):
         lease_seconds = max(1, round((lease_until - now_ms) / 1000))
         return _row_to_record(_round_rpc("claim_bolao_notif_round_job", {
             "p_idempotency_key": key, "p_owner": owner, "p_lease_seconds": lease_seconds,
         }))
+
+
+class DryRunOverlayRepo:
+    """A4 (auditoria 2026-12-02): `--dry-run` gravava no banco de producao.
+
+    `ensure_job()` criava a linha da rodada (upsert) e `recover_expired_leases()` podia mudar o
+    estado de um job -- tudo isso a partir de um modo documentado como "nao toca em nada". Aqui
+    toda LEITURA vai ao repositorio real (o dry-run precisa ver a disposicao verdadeira para dizer
+    o que faria) e toda ESCRITA fica numa camada em memoria, descartada no fim do processo.
+    `claim_atomic` recusa: dry-run nunca reivindica rodada.
+    """
+
+    def __init__(self, base):
+        self.base = base
+        self.overlay = {}
+        self.writes_suppressed = 0
+
+    def get(self, key):
+        if key in self.overlay:
+            return json.loads(json.dumps(self.overlay[key]))
+        return self.base.get(key)
+
+    def put(self, key, record):
+        self.writes_suppressed += 1
+        self.overlay[key] = json.loads(json.dumps(record))
+
+    def list_by_prefix(self, prefix):
+        por_chave = {r["idempotencyKey"]: r for r in self.base.list_by_prefix(prefix)}
+        for k, v in self.overlay.items():
+            if k.startswith(prefix):
+                por_chave[k] = json.loads(json.dumps(v))
+        return list(por_chave.values())
+
+    def claim_atomic(self, key, owner, lease_until, now_ms):
+        raise RuntimeError("DRY_RUN_NEVER_CLAIMS: dry-run nunca reivindica uma rodada")
 
 
 # ─── REPOSITORIO ATOMICO (F7) ──────────────────────────────────────────────────────────────────
@@ -746,6 +816,16 @@ def apply_historical_ledger_epoch_guard(notif_states, manifest):
     return notif_states
 
 
+# Duracao estimada de uma partida, do inicio ao apito final: 2x45 + intervalo de 15 + acrescimos
+# generosos (VAR/paralisacoes). Sobrestimar so atrasa o e-mail alguns minutos; subestimar o
+# mandaria com placar/tabela ainda oscilando.
+ESTIMATED_MATCH_SPAN = timedelta(hours=2, minutes=15)
+
+
+def estimated_match_end(kickoff):
+    return kickoff + ESTIMATED_MATCH_SPAN
+
+
 def _observations_for_round(round_def, raw_games):
     """Observacoes de uma rodada, incluindo rejogo de jogo adiado."""
     ids = set(round_def["canonicalFixtureIds"]) | set((round_def.get("replacements") or {}).values())
@@ -760,7 +840,10 @@ def _observations_for_round(round_def, raw_games):
             "completed": g["completed"],
             "statusName": g.get("statusName") or ("STATUS_FULL_TIME" if g["completed"] else "STATUS_UNKNOWN"),
             "observedAt": now_iso,
-            "terminalAt": g["date"].isoformat() if g["completed"] else None,
+            # A3 (2026-12-02): era o horario de INICIO do jogo, entao a janela de assentamento
+            # de 5 min "apos o fim" ja tinha passado ~2h antes do apito final. A ESPN nao expoe o
+            # instante do apito no scoreboard; o fim realista e inicio + duracao estimada.
+            "terminalAt": estimated_match_end(g["date"]).isoformat() if g["completed"] else None,
             "_game": g,
         }
     return obs
@@ -802,6 +885,9 @@ def run_auto(dry_run=False):
     legacy = state.get("roundEmail") or {}
 
     repo = AtomicRoundLedgerRepo()
+    if dry_run:
+        # A4: leituras reais, escritas so em memoria. Ver DryRunOverlayRepo.
+        repo = DryRunOverlayRepo(repo)
     ledger = RoundLedger(repo, now=lambda: int(datetime.now(timezone.utc).timestamp() * 1000),
                          log=_emit)
 
@@ -890,9 +976,13 @@ def run_auto(dry_run=False):
 
     resultados = []
     for cand in out["candidates"]:
-        resultados.append(_process_round(cand, manifest, all_obs, state, ledger, dry_run))
+        resultados.append(_process_round(cand, manifest, all_obs, state, ledger, dry_run,
+                                         raw_games=raw))
 
-    if not dry_run:
+    # Classificacao defasada (A2) nao e "execucao que fez algo": zero escrita, inclusive de
+    # auditoria, para a proxima execucao tentar de novo sobre um estado identico.
+    so_defasada = all(r.get("blocked") == "STANDINGS_STALE" for r in resultados)
+    if not dry_run and not so_defasada:
         sb_append_audit('round-email', {'rounds': len(resultados)},
                          f"round-email:{datetime.now(timezone.utc).date().isoformat()}")
     return {"candidates": candidatos, "rounds": resultados,
@@ -924,7 +1014,99 @@ def alvos_reenviaveis(resolvidos, estado_por_ref):
     return [e for e in resolvidos if estado_por_ref.get(e["id"]) in REENVIAVEL]
 
 
-def _process_round(cand, manifest, all_obs, state, ledger, dry_run):
+# ── A2 (auditoria 2026-12-02): CLASSIFICACAO TEM DE INCLUIR A RODADA ─────────────────────────
+#
+# A classificacao da ESPN atualiza DEPOIS do scoreboard. Em 30/08 o e-mail saiu com a tabela da
+# rodada anterior: todos os jogos finais, classificacao velha. O portao abaixo exige que, para
+# CADA time, `gamesPlayed` da classificacao seja exatamente o numero de jogos FINAIS (nao adiados)
+# desse time no calendario conhecido -- snapshot da temporada inteira sobreposto pelo que acabou
+# de ser lido da ESPN. Qualquer divergencia aborta a rodada SEM gravar nada; a proxima execucao
+# tenta de novo.
+SEASON_SNAPSHOT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data",
+                                    "espn-normalized.json")
+NOT_PLAYED_STATUSES = ("STATUS_POSTPONED", "STATUS_CANCELED", "STATUS_SUSPENDED", "STATUS_ABANDONED")
+
+
+def _norm_game(g):
+    """Jogo no formato comum: snapshot (homeTeam/awayTeam) ou scoreboard (home/away)."""
+    home = g.get("home") if "home" in g else g.get("homeTeam")
+    away = g.get("away") if "away" in g else g.get("awayTeam")
+    status = g.get("statusName")
+    final = bool(g.get("completed")) and status not in NOT_PLAYED_STATUSES
+    return {
+        "id": str(g.get("id")),
+        "home": TEAM_ALIASES.get(home or "", home or ""),
+        "away": TEAM_ALIASES.get(away or "", away or ""),
+        "statusName": status,
+        "state": g.get("statusState") if "statusState" in g else g.get("state"),
+        "final": final,
+        "postponed": status in NOT_PLAYED_STATUSES,
+        "goalsHome": g.get("goalsHome") if "goalsHome" in g else g.get("homeScore"),
+        "goalsAway": g.get("goalsAway") if "goalsAway" in g else g.get("awayScore"),
+        "date": g.get("date"),
+    }
+
+
+def load_season_snapshot(path=None):
+    """{id: jogo normalizado} do snapshot versionado da temporada (todas as rodadas)."""
+    with open(path or SEASON_SNAPSHOT_PATH, encoding="utf-8") as fh:
+        snap = json.load(fh)
+    return {str(m["id"]): _norm_game(m) for m in (snap.get("matches") or [])}
+
+
+def merge_season_games(snapshot_games, live_games):
+    """O que acabou de ser lido da ESPN vence o snapshot, jogo a jogo."""
+    out = dict(snapshot_games)
+    for g in (live_games or {}).values():
+        ng = _norm_game(g)
+        out[ng["id"]] = ng
+    return out
+
+
+def final_games_per_team(season_games):
+    count = {}
+    for g in season_games.values():
+        if g["final"]:
+            for t in (g["home"], g["away"]):
+                count[t] = count.get(t, 0) + 1
+    return count
+
+
+def standings_completeness_problems(standings, season_games):
+    """Lista de divergencias (vazia = classificacao inclui todos os jogos finais conhecidos)."""
+    problems = []
+    if len(standings) != 20:
+        problems.append(f"classificacao com {len(standings)} times (esperado 20)")
+    esperado = final_games_per_team(season_games)
+    for t in standings:
+        played = t.get("played")
+        exp = esperado.get(t["name"], 0)
+        if not isinstance(played, int):
+            problems.append(f"{t['name']}: classificacao sem gamesPlayed")
+        elif played != exp:
+            problems.append(f"{t['name']}: classificacao={played} jogos, calendario={exp} finais")
+    desconhecidos = sorted(set(esperado) - {t["name"] for t in standings})
+    if desconhecidos:
+        problems.append(f"times com jogos finais e fora da classificacao: {desconhecidos}")
+    return problems
+
+
+def check_standings_complete(standings, live_games):
+    """(ok, problemas). Ponto unico de injecao nos testes que exercitam OUTRAS regras."""
+    try:
+        season = merge_season_games(load_season_snapshot(), live_games)
+    except (OSError, ValueError) as exc:
+        return False, [f"snapshot da temporada ilegivel: {type(exc).__name__}"]
+    problems = standings_completeness_problems(standings, season)
+    return (not problems), problems
+
+
+def season_is_final(standings):
+    """Ultima rodada da temporada: 20 times, todos com 38 jogos (classificacao ja validada)."""
+    return len(standings) == 20 and all(t.get("played") == 38 for t in standings)
+
+
+def _process_round(cand, manifest, all_obs, state, ledger, dry_run, raw_games=None):
     n = cand["roundNumber"]
     round_def = next(r for r in manifest["rounds"] if r["roundNumber"] == n)
 
@@ -939,6 +1121,21 @@ def _process_round(cand, manifest, all_obs, state, ledger, dry_run):
     if len(standings) < 20:
         print(f"  R{n}: classificacao incompleta ({len(standings)}/20) — bloqueado.")
         return {"round": n, "wouldSend": False, "providerCalls": 0, "blocked": "STANDINGS_INCOMPLETE"}
+
+    live_games = dict(raw_games or {})
+    for fid, o in all_obs.items():
+        g = o.get("_game")
+        if g:
+            live_games.setdefault(str(g.get("id") or fid), g)
+    completa, divergencias = check_standings_complete(standings, live_games)
+    if not completa:
+        print(f"  🛑 R{n}: STANDINGS_STALE — a classificacao ainda nao inclui todos os jogos finais "
+              f"({len(divergencias)} divergencia(s)); nada gravado, proxima execucao tenta de novo.")
+        for d in divergencias[:20]:
+            print(f"      - {d}")
+        return {"round": n, "wouldSend": False, "providerCalls": 0, "blocked": "STANDINGS_STALE",
+                "standingsProblems": divergencias}
+    final_da_temporada = season_is_final(standings)
 
     g4 = [t["name"] for t in standings[0:4]]
     z4 = [t["name"] for t in standings[16:20]]
@@ -956,6 +1153,9 @@ def _process_round(cand, manifest, all_obs, state, ledger, dry_run):
     results_html = build_round_results_html(games)
     standings_html = build_standings_html(g4, z4, sa6)
     content_hash = stable_hash(results_html + standings_html)
+    if final_da_temporada:
+        # O rodape muda na ultima rodada; o hash de conteudo acompanha.
+        content_hash = stable_hash(results_html + standings_html + "|season-final")
 
     job = ledger.ensure_job(n, len(entries), entry_refs, content_hash,
                             round_def["canonicalFixtureIds"])
@@ -982,6 +1182,7 @@ def _process_round(cand, manifest, all_obs, state, ledger, dry_run):
         "nonTerminalMatches": cand["facts"]["nonTerminalCount"],
         "wouldSend": True,
         "providerCalls": 0,
+        "seasonFinal": final_da_temporada,
     }
 
     if dry_run:
@@ -1058,7 +1259,7 @@ def _process_round(cand, manifest, all_obs, state, ledger, dry_run):
     for e in alvos:
         ref = e["id"]
         html = build_participant_email_html(window_label, results_html, standings_html,
-                                            e, rank_by_id[ref])
+                                            e, rank_by_id[ref], season_final=final_da_temporada)
         # SENDING ANTES da chamada. Se o processo morrer agora, a proxima execucao encontra
         # SENDING e o reconcilia para UNCERTAIN -- nunca para "reenviar".
         ledger.record_recipient(n, ref, RECIPIENT_STATE["SENDING"])

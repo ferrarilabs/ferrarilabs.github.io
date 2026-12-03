@@ -113,6 +113,9 @@ const harness = `
   ${extractSetDecl("DRAW_GATED_PHASES")}
   ${extractFn("phaseDrawIsOfficial")}
   ${extractFn("enforceDrawLifecycle")}
+  ${extractFn("matchHasScore")}
+  ${extractFn("singleMatchOf")}
+  ${extractFn("canonicalizeSingleMatchTies")}
   ${extractFn("mergeStates")}
   ${extractFn("applyAdminMutation")}
   ${extractFn("applyMutationOverRemote")}
@@ -153,6 +156,9 @@ function makeSaveRemoteStateFactory() {
     ${extractSetDecl("DRAW_GATED_PHASES")}
     ${extractFn("phaseDrawIsOfficial")}
     ${extractFn("enforceDrawLifecycle")}
+    ${extractFn("matchHasScore")}
+    ${extractFn("singleMatchOf")}
+    ${extractFn("canonicalizeSingleMatchTies")}
     ${extractFn("mergeStates")}
     ${extractFn("applyAdminMutation")}
     ${extractFn("applyMutationOverRemote")}

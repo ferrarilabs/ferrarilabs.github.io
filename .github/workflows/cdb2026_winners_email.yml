@@ -1,0 +1,129 @@
+name: CDB2026 — e-mail de vencedores (final)
+
+# E-mail FINAL do Bolão Copa do Brasil 2026: pódio, prêmios e classificação final. Copiado do
+# e-mail de vencedores da Copa do Mundo 2026, com verificação forte antes de qualquer envio (ver o
+# topo de bolao/cdb2026/scripts/send_winners_email.py):
+#   - a final decidida no estado E na ESPN (status final, inclusive pênaltis), com placar e campeão
+#     iguais;
+#   - uma segunda fonte independente (não ESPN) informada nos campos `confirm_*` deste formulário;
+#   - todas as entradas pontuadas por duas implementações que concordam;
+#   - rateio só entre pagas, com a regra de empate; idempotência durável no ledger (nunca 2 vezes).
+#
+# SEM CRON, de propósito: o envio de prêmio é uma decisão humana depois da final. Ordem de uso:
+#   1. modo `dry-run`   (só leitura, sem guard de envio — NÃO consegue enviar);
+#   2. modo `preview`   (um e-mail só, para o organizador);
+#   3. modo `send`      (todos), exige digitar ENVIAR em `confirm_send`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run (só leitura) | preview (só o organizador) | send (todos)"
+        required: true
+        default: dry-run
+        type: choice
+        options: [dry-run, preview, send]
+      confirm_champion:
+        description: "2ª fonte: campeão (ex.: Palmeiras)"
+        required: true
+        type: string
+      confirm_score:
+        description: "2ª fonte: placar do jogo, ex. 'Grêmio 1-1 Palmeiras' (sem pênaltis)"
+        required: true
+        type: string
+      confirm_penalties:
+        description: "2ª fonte: pênaltis na MESMA ordem do placar, ex. '4-5' (vazio se não houve)"
+        required: false
+        default: ""
+        type: string
+      confirm_source_url:
+        description: "2ª fonte: URL https (ge, CBF, Sofascore...) — não pode ser ESPN"
+        required: true
+        type: string
+      confirm_send:
+        description: "Para o modo send: digite ENVIAR"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cdb2026-winners-email
+  cancel-in-progress: false
+
+jobs:
+  dry-run:
+    if: inputs.mode == 'dry-run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Prova offline (sem rede)
+        run: python3 bolao/cdb2026/scripts/test_winners_email.py
+      - name: Verificar e renderizar (só leitura — sem guard de envio, não pode enviar)
+        working-directory: bolao/cdb2026/scripts
+        env:
+          C_CHAMP: ${{ inputs.confirm_champion }}
+          C_SCORE: ${{ inputs.confirm_score }}
+          C_PENS: ${{ inputs.confirm_penalties }}
+          C_URL: ${{ inputs.confirm_source_url }}
+          MODO: dry-run
+        run: |
+          set -euo pipefail
+          ARGS=(--confirm-champion "$C_CHAMP" --confirm-score "$C_SCORE" --confirm-source-url "$C_URL")
+          [ -n "$C_PENS" ] && ARGS+=(--confirm-penalties "$C_PENS")
+          python3 send_winners_email.py "--$MODO" "${ARGS[@]}" --out "$RUNNER_TEMP/vencedores.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cdb2026-vencedores-preview-html
+          path: ${{ runner.temp }}/vencedores.html
+          retention-days: 7
+
+  enviar:
+    if: inputs.mode == 'preview' || inputs.mode == 'send'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Prova offline (sem rede)
+        run: python3 bolao/cdb2026/scripts/test_winners_email.py
+      - name: Confirmação explícita do envio a todos
+        if: inputs.mode == 'send'
+        env:
+          CONFIRMA: ${{ inputs.confirm_send }}
+        run: |
+          if [ "$CONFIRMA" != "ENVIAR" ]; then
+            echo "🛑 modo send exige confirm_send = ENVIAR. Nada enviado."
+            exit 1
+          fi
+      - name: Disjuntor de e-mail do CDB
+        id: killswitch
+        run: |
+          if [ -f bolao/cdb2026/EMAIL_KILL_SWITCH ]; then
+            echo "ativo=true" >> "$GITHUB_OUTPUT"
+            echo "🛑 CDB_EMAIL_KILL_SWITCH ATIVO — nenhum e-mail do CDB será enviado."
+          else
+            echo "ativo=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verificar e enviar
+        if: steps.killswitch.outputs.ativo != 'true'
+        working-directory: bolao/cdb2026/scripts
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BOLAO_ALLOW_REAL_SEND: "I UNDERSTAND"
+          C_CHAMP: ${{ inputs.confirm_champion }}
+          C_SCORE: ${{ inputs.confirm_score }}
+          C_PENS: ${{ inputs.confirm_penalties }}
+          C_URL: ${{ inputs.confirm_source_url }}
+          MODO: ${{ inputs.mode == 'send' && 'send' || 'preview-to-owner' }}
+        run: |
+          set -euo pipefail
+          ARGS=(--confirm-champion "$C_CHAMP" --confirm-score "$C_SCORE" --confirm-source-url "$C_URL")
+          [ -n "$C_PENS" ] && ARGS+=(--confirm-penalties "$C_PENS")
+          python3 send_winners_email.py "--$MODO" "${ARGS[@]}"

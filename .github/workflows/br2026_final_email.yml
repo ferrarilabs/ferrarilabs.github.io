@@ -1,0 +1,89 @@
+name: Bolão BR2026 — E-mail final (vencedores) (manual)
+
+# POR QUE ESTE WORKFLOW EXISTE (2026-12-02)
+# O Brasileirao 2026 termina na rodada 38 (03/12 UTC) e o BR2026 nao tinha e-mail de encerramento
+# (campeao, vice, 3o, premiacao). bolao/br2026/scripts/send_final_email.py faz o e-mail no mesmo
+# formato do e-mail final da Copa 2026 e SO envia se todas as verificacoes passarem (temporada
+# completa, placares x tabela, todos os criterios de desempate da CBF, 2a fonte ou confirmacao do
+# operador, dupla pontuacao independente, premios 70/20/10). Ver a docstring do script.
+#
+# So workflow_dispatch, NUNCA cron. Padrao = dry-run (nada sai, nada e gravado; o HTML vai como
+# artefato). preview-to-owner manda so para o organizador. send exige confirm = ENVIAR PARA TODOS e
+# usa o ledger duravel (br2026:final-results:v1): uma segunda execucao recusa com ALREADY_SENT.
+#
+# confirm_table_sha: so quando a Sofascore estiver fora do ar (responde 403 a cliente automatizado)
+# ou quando os cartoes da ESPN divergirem num empate. O dry-run imprime a ordem final e o sha; o
+# operador confere a classificacao na CBF e, se identica, repete com esse sha.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run (padrao) | preview-to-owner | send"
+        required: true
+        default: dry-run
+        type: choice
+        options: [dry-run, preview-to-owner, send]
+      confirm_table_sha:
+        description: "Opcional: sha256 da ordem final conferida na CBF (impresso pelo dry-run)"
+        required: false
+        default: ""
+        type: string
+      confirm:
+        description: "Para send: digite ENVIAR PARA TODOS"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: br2026-final-email
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  final-email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: E-mail final do BR2026
+        working-directory: bolao/br2026/scripts
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Autorizacao de envio real SO nos modos que enviam; o dry-run roda sem ela (fail-closed).
+          BOLAO_ALLOW_REAL_SEND: ${{ inputs.mode != 'dry-run' && 'I UNDERSTAND' || '' }}
+          MODO: ${{ inputs.mode }}
+          SHA: ${{ inputs.confirm_table_sha }}
+          CONFIRMA: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          EXTRA=()
+          if [ -n "$SHA" ]; then
+            case "$SHA" in
+              *[!0-9a-f]*) echo "::error::confirm_table_sha deve ser sha256 hexadecimal minusculo"; exit 1 ;;
+            esac
+            [ "${#SHA}" -eq 64 ] || { echo "::error::confirm_table_sha deve ter 64 caracteres"; exit 1; }
+            EXTRA=(--confirm-table-sha "$SHA")
+          fi
+          case "$MODO" in
+            dry-run)
+              python3 send_final_email.py --dry-run --out "$RUNNER_TEMP/br2026_final_email" "${EXTRA[@]}" ;;
+            preview-to-owner)
+              python3 send_final_email.py --preview-to-owner "${EXTRA[@]}" ;;
+            send)
+              [ "$CONFIRMA" = "ENVIAR PARA TODOS" ] || { echo "::error::send exige confirm = ENVIAR PARA TODOS"; exit 1; }
+              python3 send_final_email.py --send "${EXTRA[@]}" ;;
+            *)
+              echo "::error::modo desconhecido"; exit 1 ;;
+          esac
+
+      - name: Artefato do dry-run (HTML + texto, sem enderecos)
+        if: ${{ always() && inputs.mode == 'dry-run' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: br2026-final-email-dry-run
+          path: ${{ runner.temp }}/br2026_final_email.*
+          if-no-files-found: ignore
+          retention-days: 7

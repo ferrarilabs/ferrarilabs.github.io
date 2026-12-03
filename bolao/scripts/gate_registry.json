@@ -20,6 +20,9 @@
     "bolao/br2026/scripts/test_round_email_durable_ledger.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "bolao/br2026/tests/test_final_standings.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "bolao/br2026/scripts/test_standings_reconcile.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
@@ -649,6 +652,9 @@
     "bolao/cdb2026/scripts/test_result_email_render.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "bolao/cdb2026/scripts/test_winners_email.py": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "bolao/shared/scripts/test_live_evidence_expiry.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
@@ -1075,6 +1081,12 @@
     "scripts/test_corporate_brand.mjs": {
       "classification": "INTENTIONALLY_STANDALONE_WITH_REASON",
       "reason": "Guarda de tipografia do site CORPORATIVO (styles.css: so Arial/Helvetica, nenhum webfont), rodada sob demanda com `node scripts/test_corporate_brand.mjs` quando a marca corporativa muda. Fora da cadeia do bolao de proposito: o site corporativo nao faz parte dos tres apps nem das superficies criticas, e o docs/website/BRAND_SYSTEM.md e a referencia."
+    },
+    "bolao/br2026/scripts/test_round_email_guards.py": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/br2026/scripts/test_final_email.py": {
+      "classification": "REGISTERED_AND_EXECUTED"
     }
   }
 }

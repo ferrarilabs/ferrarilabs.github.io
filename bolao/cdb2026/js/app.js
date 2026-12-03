@@ -800,6 +800,7 @@ function state() {
     // contaminado deixa de renderizar confronto fabricado já no primeiro reload — sem depender de
     // um save acontecer antes. Só em memória; a limpeza é persistida no primeiro saveState().
     enforceDrawLifecycle(s);
+    canonicalizeSingleMatchTies(s);
     return s;
   } catch { return emptyState(); }
 }
@@ -1368,6 +1369,7 @@ function mergeStates(local, remote, opts = {}) {
   // fantasma era reenviado para a produção). Saneando a saída do merge, as duas direções ficam
   // cobertas de uma vez, sem precisar inventar semântica de tombstone para ties agora.
   enforceDrawLifecycle(merged);
+  canonicalizeSingleMatchTies(merged);
   return merged;
 }
 
@@ -1774,12 +1776,20 @@ function firstKnownKickoffMs(s, phaseId) {
 // no estado, sem mexer em nenhuma outra fase.
 function effectivePhaseCutoffMs(s, phaseId) {
   const firstKickoff = firstKnownKickoffMs(s, phaseId);
-  if (firstKickoff !== null) {
-    const offsetMs = s.phases?.[phaseId]?.cutoffOffsetMs ?? 3600000;
-    return firstKickoff - offsetMs;
-  }
   const manual = s.phases?.[phaseId]?.cutoffAt;
-  return manual ? new Date(manual).getTime() : null;
+  const manualMs = manual ? new Date(manual).getTime() : NaN;
+  if (firstKickoff !== null) {
+    const override = s.phases?.[phaseId]?.cutoffOffsetMs;
+    const derived = firstKickoff - (override ?? 3600000);
+    // PRAZO MANUAL MAIS CEDO PREVALECE (2026-12-02). A final teve o prazo gravado em 2026-11-01
+    // (palpite da final feito antes das semifinais, por VAGA). Gravar o horário oficial do jogo
+    // (06/12 19:00Z) faria o prazo derivado (kickoff - 1h) REABRIR o palpite da final até 18:00Z.
+    // O horário do jogo só pode ANTECIPAR um prazo manual, nunca adiá-lo. Exceção deliberada:
+    // `cutoffOffsetMs` explícito é a reabertura pontual autorizada (hotfix 2026-08-01) e manda.
+    if (override == null && Number.isFinite(manualMs)) return Math.min(manualMs, derived);
+    return derived;
+  }
+  return Number.isFinite(manualMs) ? manualMs : null;
 }
 function entryCutoffMs() {
   const s = state();
@@ -1985,6 +1995,48 @@ function zelleQrHtml(method) {
 // ─── Phase / tie / match helpers ────────────────────────────────────────────
 function getPhaseDef(phaseId) { return DATA.phases.find(p => p.id === phaseId); }
 function legsForFormat(format) { return format === "TWO_LEG" ? ["first", "second"] : ["single"]; }
+
+// ─── JOGO ÚNICO GRAVADO COMO "first" (final de 2026-12-06) ──────────────────────────────────
+// O servidor só conhece "first"/"second": `create-tie` (materialize-derived-phase) cria SEMPRE as
+// duas mãos, `save-leg` recusa "single" e a vista pública devolve a perna 1 como "first". A final
+// real saiu com `matches = {first, second}` enquanto todo leitor de SINGLE_MATCH lia `.single` —
+// o placar da final nunca pontuaria, não haveria pódio e o jogo apareceria com uma "volta".
+// Regra canônica (a MESMA de audit_scoring.single_match_of() nos scripts): o jogo único é
+// `single` se tiver placar, senão `first` se tiver placar, senão o que existir (`single` antes).
+// A `second` de um confronto de jogo único é FANTASMA e é descartada.
+function matchHasScore(m) { return !!m && m.goalsHome != null && m.goalsAway != null; }
+function singleMatchOf(matches) {
+  const s = matches?.single, f = matches?.first;
+  if (matchHasScore(s)) return s;
+  if (matchHasScore(f)) return f;
+  return s || f || null;
+}
+// `tie.matches[leg]` com "single" resolvido por singleMatchOf(). Usado onde há dinheiro em jogo
+// (pontuação e pódio), para não depender só da normalização de leitura abaixo.
+function tieLegMatch(tie, leg) {
+  return leg === "single" ? singleMatchOf(tie?.matches) : tie?.matches?.[leg];
+}
+// Normalização de LEITURA, em memória: cada confronto de fase SINGLE_MATCH passa a ter só
+// `matches.single`. Com isso jogos, admin, calendário, hero, ao vivo e ranking enxergam UMA
+// partida, sem "volta" fantasma. Nunca é escrita no servidor (o navegador não grava estado
+// remoto); o próximo load autoritativo substitui o confronto inteiro pelo remoto e esta função
+// normaliza de novo. Idempotente.
+function canonicalizeSingleMatchTies(s) {
+  if (!s || !s.phases) return s;
+  DATA.phases.forEach(p => {
+    if (p.format !== "SINGLE_MATCH") return;
+    const ties = s.phases[p.id]?.ties;
+    if (!ties || typeof ties !== "object") return;
+    Object.values(ties).forEach(tie => {
+      if (!tie || !tie.matches || typeof tie.matches !== "object") return;
+      const keys = Object.keys(tie.matches);
+      if (keys.length === 1 && keys[0] === "single") return;
+      const m = singleMatchOf(tie.matches);
+      tie.matches = m ? { single: m } : {};
+    });
+  });
+  return s;
+}
 function emptyMatch() { return { homeTeam: null, awayTeam: null, kickoff: null, venue: null, city: null, goalsHome: null, goalsAway: null, status: "SCHEDULED" }; }
 
 // Fonte única de "quem é mandante nesta perna". No mata-mata de ida e volta o mandante se
@@ -2825,7 +2877,7 @@ function scoreEntry(entry, s) {
       const legs = legsForFormat(phase.format);
       const pickMatches = pickByTieId(entry.picks?.matches, tieId, legado) || {};
       legs.forEach(leg => {
-        const r = matchPoints(pickMatches[leg], tie.matches?.[leg]);
+        const r = matchPoints(pickMatches[leg], tieLegMatch(tie, leg));
         if (!r) return;
         detail.matches[`${tieId}:${leg}`] = r;
         total += r.pts;
@@ -2906,7 +2958,7 @@ function explainScore(entry, s) {
       legsForFormat(phase.format).forEach(leg => {
         const d = detail.matches?.[`${tieId}:${leg}`];
         if (!d) return; // sem palpite ou sem resultado -> não pontua e não entra na explicação
-        const { home, away } = legTeams(tie, leg, tie.matches?.[leg]);
+        const { home, away } = legTeams(tie, leg, tieLegMatch(tie, leg));
         const legName = leg === "single" ? "" : leg === "first" ? " (ida)" : " (volta)";
         breakdown.push({
           ruleId: `match.${d.type}`,
@@ -2914,7 +2966,7 @@ function explainScore(entry, s) {
           entityId: `${tieId}:${leg}`,
           label: `${home} × ${away}${legName}`,
           expected: fmt(pickByTieId(entry.picks?.matches, tieId, legado)?.[leg]),
-          actual: fmt(tie.matches?.[leg]),
+          actual: fmt(tieLegMatch(tie, leg)),
           points: d.pts,
           explanation: {
             exact:  `Placar exato — ${sc.match.exact} pts`,
@@ -3039,7 +3091,7 @@ function receiptHtml(entry, s) {
       if (!pickMatches) return;
       const pick = pickMatches[leg];
       if (!pick) return;
-      const { home: rHome, away: rAway } = legTeams(tie, leg, tie.matches?.[leg]);
+      const { home: rHome, away: rAway } = legTeams(tie, leg, tieLegMatch(tie, leg));
       rows.push(`<tr><td>${esc(rHome)} × ${esc(rAway)}</td><td><b>${pick.goalsHome} × ${pick.goalsAway}</b></td></tr>`);
     });
   });
@@ -3284,7 +3336,101 @@ function rankEntriesBy(entries, scoreFn) {
   });
 }
 
+// ─── Pódio do BOLÃO depois da final (v3.155, 2026-12-02) ─────────────────────────────────────
+// Copiado da Copa do Mundo (finalPodiumPayouts()/renderPodiumBanner() em bolao/copa2026/js/app.js),
+// que é a referência visual canônica: mesmo #podiumBanner, mesmos cartões. Antes disto o CDB2026 não
+// tinha NENHUMA tela de resultado final: depois da final o Ranking continuaria igual a qualquer
+// outra rodada, sem vencedores nem prêmios.
+//
+// Só aparece quando a final está OFICIALMENTE decidida no estado: um confronto na fase final, placar
+// do jogo único gravado, status FINAL e classificado travado. Nada é mostrado como final antes disso.
+//
+// Diferenças deliberadas em relação à Copa (TOURNAMENT_SPECIFIC):
+//   - classificação = rankEntriesBy() (total, campeão, vice, exatos) — a MESMA do Ranking exibido;
+//   - só entradas PAGAS concorrem a prêmio e o pote é (pagas × entryFee);
+//   - empate (Eduardo, 2026-12-02): os empatados dividem igualmente a SOMA dos prêmios das posições
+//     que ocupam juntos. A Copa dava a um grupo empatado só o prêmio da primeira posição e deixava a
+//     posição seguinte sem dono; isso não foi copiado.
+// O e-mail de vencedores (scripts/send_winners_email.py) calcula o mesmo rateio e só sai depois de
+// verificação independente; esta tela é a mesma conta sobre o mesmo estado.
+function finalDecided(s) {
+  const f = finalTieEntry(s);
+  if (!f || !(f.tie.qualifiedTeamId === "A" || f.tie.qualifiedTeamId === "B")) return null;
+  const m = tieLegMatch(f.tie, "single");
+  if (!m || m.goalsHome == null || m.goalsAway == null || String(m.status || "").toUpperCase() !== "FINAL") return null;
+  return { tieId: f.tieId, tie: f.tie, match: m };
+}
+
+function finalPodiumPayouts(s) {
+  const decided = finalDecided(s);
+  if (!decided) return null;
+  const deleted = new Set(s.deletedIds || []);
+  const paid = s.paid || {};
+  const entries = (s.entries || []).filter(e => !deleted.has(e.id) && paid[e.id]);
+  const pot = entries.length * (C.entryFee || 5);
+  if (!pot) return null;
+  const prizes = [C.prizes.first, C.prizes.second, C.prizes.third];
+  const ranked = rankEntriesBy(entries, e => scoreEntry(e, s));
+  const keyOf = it => `${it.total}:${hitChampion(it.detail)}:${hitRunnerUp(it.detail)}:${countExactMatches(it.detail)}`;
+  const groups = [];
+  ranked.forEach(it => {
+    const last = groups[groups.length - 1];
+    if (last && keyOf(last[0]) === keyOf(it)) last.push(it); else groups.push([it]);
+  });
+  const payouts = [];
+  let place = 1;
+  for (const g of groups) {
+    if (place > prizes.length) break;
+    let pct = 0;
+    for (let p = place; p < place + g.length; p++) if (p <= prizes.length) pct += prizes[p - 1];
+    const amount = Math.round((pot * pct / g.length) * 100) / 100;
+    g.forEach(it => payouts.push({ id: it.e.id, entryName: it.e.entryName || "?", place, amount, tied: g.length > 1 }));
+    place += g.length;
+  }
+  const { tie, match } = decided;
+  const champion = tie.qualifiedTeamId === "A" ? tie.teamA : tie.teamB;
+  const runnerUp = tie.qualifiedTeamId === "A" ? tie.teamB : tie.teamA;
+  return { pot, payouts, champion, runnerUp,
+           home: match.homeTeam || tie.teamA, away: match.awayTeam || tie.teamB,
+           goalsHome: match.goalsHome, goalsAway: match.goalsAway,
+           penalties: match.goalsHome === match.goalsAway };
+}
+
+function renderPodiumBanner() {
+  const el = $("podiumBanner");
+  if (!el) return;
+  const info = finalPodiumPayouts(state());
+  if (!info) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+  const meta = {
+    1: { medal: "🥇", labelKey: "podiumChampion" },
+    2: { medal: "🥈", labelKey: "podiumRunnerUp" },
+    3: { medal: "🥉", labelKey: "podiumThird" },
+  };
+  const cards = info.payouts.map(p => {
+    const m = meta[p.place] || { medal: "🏅", labelKey: "podiumThird" };
+    const tiedNote = p.tied ? `<div class="podium-tied-note">${esc(t("podiumTiedNote"))}</div>` : "";
+    return `<div class="podium-card">
+      <div class="podium-medal">${m.medal}</div>
+      <div class="podium-place">${esc(t(m.labelKey))}</div>
+      <div class="podium-name">${esc(p.entryName)}</div>
+      <div class="podium-amount">${esc(window.BOLAO_MONEY.usd(p.amount))}</div>
+      ${tiedNote}
+    </div>`;
+  }).join("");
+  const placar = `${info.home} ${info.goalsHome} × ${info.goalsAway} ${info.away}`;
+  const finalLine = `${t("podiumFinalLabel")}: ${placar}${info.penalties ? ` (${t("podiumOnPenalties")})` : ""} — 🏆 ${info.champion}`;
+  el.innerHTML = `
+    <div class="podium-title">${esc(t("podiumTitle"))}</div>
+    <div class="podium-final-line">${esc(finalLine)}</div>
+    <div class="podium-grid">${cards}</div>
+    <div class="podium-thanks">${esc(t("podiumThanks"))}</div>
+    <div class="podium-pot muted">${esc(t("podiumPotLabel"))}: ${esc(window.BOLAO_MONEY.usd(info.pot))}</div>
+  `;
+  el.classList.remove("hidden");
+}
+
 function renderRanking() {
+  renderPodiumBanner();
   const box = $("rankingList");
   if (!box) return;
   const s       = state();
@@ -3427,13 +3573,13 @@ function renderPickDisplay(entry, detail) {
       const pick = pickMatches[leg];
       if (pick) {
         const d = detail?.matches?.[`${tieId}:${leg}`];
-        const { home: pHome, away: pAway } = legTeams(tie, leg, tie.matches?.[leg]);
+        const { home: pHome, away: pAway } = legTeams(tie, leg, tieLegMatch(tie, leg));
         const display = derivedTieDisplayLabels(s, phase.id, tieId, tie, entry.picks || {});
         const pHomeDisplay = pHome === tie.teamA ? display.teamA
           : pHome === tie.teamB ? display.teamB : pHome;
         const pAwayDisplay = pAway === tie.teamA ? display.teamA
           : pAway === tie.teamB ? display.teamB : pAway;
-        const rm = tie.matches?.[leg];
+        const rm = tieLegMatch(tie, leg);
         const realScore = (rm && rm.goalsHome != null && rm.goalsAway != null) ? `${rm.goalsHome} × ${rm.goalsAway}` : "—";
         rows.push(`<tr><td>${esc(pHomeDisplay)}</td><td><b>${pick.goalsHome} × ${pick.goalsAway}</b></td><td>${esc(pAwayDisplay)}</td><td>${esc(realScore)}</td><td style="text-align:center">${ptsCell(d)}</td></tr>`);
       }
@@ -3601,6 +3747,7 @@ function renderRules() {
         <li>${esc(t("tbRunnerUp"))}</li>
         <li>${esc(t("tbExactTies"))}</li>
       </ol>
+      <p class="muted small-text">${esc(t("tbPrizeSplit"))}</p>
     </div>
     <div class="card">
       <h3>${esc(t("rulesFormat"))}</h3>
@@ -3812,13 +3959,15 @@ function countdownTimerHtml(diffMs) {
 // cronológica (pedido do Eduardo, 2026-07-14), nunca para decidir nada de pontuação/cutoff.
 function firstLegKickoffMs(tie, format) {
   const firstLeg = legsForFormat(format)[0];
-  const ms = tie.matches?.[firstLeg]?.kickoff ? new Date(tie.matches[firstLeg].kickoff).getTime() : NaN;
+  const k = tieLegMatch(tie, firstLeg)?.kickoff;
+  const ms = k ? new Date(k).getTime() : NaN;
   return Number.isFinite(ms) ? ms : null;
 }
 
 // Kickoff de UMA perna específica (não sempre a ida, ao contrário de firstLegKickoffMs acima).
 function legKickoffMs(tie, leg) {
-  const ms = tie.matches?.[leg]?.kickoff ? new Date(tie.matches[leg].kickoff).getTime() : NaN;
+  const k = tieLegMatch(tie, leg)?.kickoff;
+  const ms = k ? new Date(k).getTime() : NaN;
   return Number.isFinite(ms) ? ms : null;
 }
 
@@ -5694,7 +5843,8 @@ async function autoSyncEspn(s) {
 //     esperando o admin escolher manualmente no select + "Salvar resultado".
 function aggregateOrSingleTotals(format, matches) {
   if (format === "TWO_LEG") { const agg = aggregateFromMatches(matches); return [agg.totalA, agg.totalB]; }
-  return [matches.single.goalsHome, matches.single.goalsAway];
+  const single = singleMatchOf(matches);
+  return [single.goalsHome, single.goalsAway];
 }
 
 // Achado real em produção (2026-07-14, Eduardo: "CDB2026 continua dizendo fechado, sem o contador
@@ -6149,7 +6299,8 @@ function renderAdminResultsForTie(phase, tieId, tie) {
       const agg = aggregateFromMatches(tie.matches);
       totalA = agg.totalA; totalB = agg.totalB;
     } else {
-      totalA = tie.matches.single.goalsHome; totalB = tie.matches.single.goalsAway;
+      const single = singleMatchOf(tie.matches);
+      totalA = single.goalsHome; totalB = single.goalsAway;
     }
     const tied = totalA === totalB;
     aggregateBlock = `<div class="admin-tie-aggregate">
@@ -6389,7 +6540,7 @@ function exportCsv() {
         const pick = pickMatches[leg];
         if (!pick) return;
         const legLabel = leg === "single" ? "" : leg === "first" ? " (ida)" : " (volta)";
-        const { home: cHome, away: cAway } = legTeams(tie, leg, tie.matches?.[leg]);
+        const { home: cHome, away: cAway } = legTeams(tie, leg, tieLegMatch(tie, leg));
         lines.push(`${cHome} ${pick.goalsHome}x${pick.goalsAway} ${cAway}${legLabel}`);
       });
     });

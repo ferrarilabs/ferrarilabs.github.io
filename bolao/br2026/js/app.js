@@ -736,11 +736,10 @@ function getActiveScore(entry, s) {
     return { ...scoreEntry(entry, s.results.g4, s.results.z4, s.results.sa6), isOfficial: true };
   }
   if (_standings.length >= 20) {
-    const g4  = _standings.slice(0,  4).map(tm => tm.name);
-    const z4  = _standings.slice(16, 20).map(tm => tm.name);
-    const sa6 = _standings.slice(6,  12).map(tm => tm.name);
-    const sc  = scoreEntry(entry, g4, z4, sa6);
-    return sc ? { ...sc, isOfficial: false } : null;
+    // v1.139: mesma tabela do ranking (standingsInUse via currentResultSet), nunca o snapshot cru.
+    const cur = currentResultSet();
+    const sc  = scoreEntry(entry, cur.g4, cur.z4, cur.sa6);
+    return sc ? { ...sc, isOfficial: seasonCompleteNow() } : null;
   }
   return null;
 }
@@ -1032,6 +1031,8 @@ function snapshotEventsToEspnShape(matches) {
         { homeAway: "away", team: { id: m.awayTeamId, displayName: m.awayTeam }, score: m.awayScore, winner: m.awayWinner },
       ],
       details: m.details || [],
+      // v1.139: distingue "sem lances na fonte" de "zero cartões" (cardsFromDetails → null).
+      hasDetails: Array.isArray(m.details),
     }],
   }));
 }
@@ -1306,6 +1307,10 @@ async function mapObservationToLiveMatches(rawMatches, observedAtIso) {
         clockStr:  comp.status?.displayClock || "",
         period, isHalftime, isPenalties,
         observedAt,
+        // v1.139: `completed` da fonte, só para o overlay do calendário distinguir adiado
+        // (post + completed:false) de encerrado. Ausente → undefined, overlay não mexe em `postponed`.
+        completed: typeof comp.status?.type?.completed === "boolean" ? comp.status.type.completed : undefined,
+        cards: comp.hasDetails ? cardsFromDetails(comp.details, home?.team?.id, away?.team?.id) : null,
         plays: extractMatchPlays(comp, keyEventsById[ev.id]),
       };
     }).filter(Boolean);
@@ -1458,21 +1463,39 @@ async function applyLiveMatches(matches) {
       // game doesn't stay stuck as "ao vivo" until the 5-min TTL expires). Matched by ESPN's
       // stable event id first — team-name comparison is only a fallback for rows the id can't
       // reach yet (e.g. schedule cache older than this poll's ids).
-      matches.forEach(m => {
-        let idx = m.id ? _schedule.findIndex(g => g.id === m.id) : -1;
-        if (idx < 0) {
-          idx = _schedule.findIndex(g =>
-            (g.homeTeam === m.homeTeam && g.awayTeam === m.awayTeam) ||
-            (g.homeTeam === m.awayTeam && g.awayTeam === m.homeTeam)
-          );
-        }
-        if (idx >= 0) {
-          _schedule[idx] = { ..._schedule[idx], state: m.state, homeScore: m.homeScore, awayScore: m.awayScore, clockStr: m.clockStr };
-        }
-      });
+      _lastObservedMatches = matches;
+      overlayObservedOnSchedule(matches);
     }
 
   }
+}
+
+// v1.139: última observação mapeada, para reaplicar o overlay quando o calendário chega DEPOIS
+// da primeira observação. Achado no QA de 2026-12-02: numa carga de página após o fim dos jogos,
+// a observação (todos "post") chegava antes de fetchSchedule() — overlay sobre calendário vazio —
+// e, sem jogo ao vivo, o próximo poll do store é em 120 s: a tabela ficava na 37ª rodada até lá.
+let _lastObservedMatches = null;
+function overlayObservedOnSchedule(matches) {
+  if (!Array.isArray(matches)) return;
+  matches.forEach(m => {
+    let idx = m.id ? _schedule.findIndex(g => g.id === m.id) : -1;
+    if (idx < 0) {
+      idx = _schedule.findIndex(g =>
+        (g.homeTeam === m.homeTeam && g.awayTeam === m.awayTeam) ||
+        (g.homeTeam === m.awayTeam && g.awayTeam === m.homeTeam)
+      );
+    }
+    if (idx >= 0) {
+      _schedule[idx] = { ..._schedule[idx], state: m.state, homeScore: m.homeScore, awayScore: m.awayScore, clockStr: m.clockStr };
+      if (m.cards) _schedule[idx].cards = m.cards;
+      // v1.139: o overlay passou a alimentar a tabela fora da janela ao vivo
+      // (resolveStandingsInUse) — um adiado observado (post + completed:false) nunca pode
+      // virar 0×0 nela.
+      if (typeof m.completed === "boolean" && (window.BOLAO_FOOTBALL_LIVE.isFinalMatch(m) || window.BOLAO_FOOTBALL_LIVE.isPostponedMatch(m))) {
+          _schedule[idx] = { ..._schedule[idx], postponed: !m.completed };
+        }
+    }
+  });
 }
 
 // Vários cards (ao vivo, ranking ao vivo, próximo jogo, contagem regressiva) agora aparecem/somem
@@ -1628,14 +1651,130 @@ function windowCompletedMatches() {
   });
 }
 
+// ─── Desempate oficial CBF (v1.139, 2026-12-02) ─────────────────────────────────────────────
+// Regulamento do Brasileirão Série A: pontos → vitórias → saldo de gols → gols pró → confronto
+// direto (só entre DOIS clubes empatados) → menos cartões vermelhos → menos amarelos → sorteio.
+// Antes daqui o recálculo ao vivo desempatava só por pontos e saldo, e isso decidia o bolão na
+// última rodada: com Palmeiras 0×0 Coritiba e Vasco 0×1 Vitória, Coritiba e Vitória terminam com
+// 47 pontos — a Vitória fica à frente por VITÓRIAS (13 × 12), o app punha o Coritiba por saldo.
+// Cartões não existem nos dados que o app recebe: depois do confronto direto, a ordem do provedor
+// (ESPN, `previousPosition`) é o fallback — nunca uma ordem inventada.
+//
+// PURAS: recebem tudo por parâmetro (testadas em bolao/br2026/tests/test_final_standings.mjs).
+function headToHeadPoints(teamA, teamB, matches) {
+  let a = 0, b = 0;
+  const seen = new Set();
+  for (const m of matches || []) {
+    if (!m || window.BOLAO_FOOTBALL_LIVE.isPostponedMatch(m)) continue;
+    if (m.id != null) { if (seen.has(String(m.id))) continue; seen.add(String(m.id)); }
+    const hg = Number(m.homeScore), ag = Number(m.awayScore);
+    if (m.homeScore == null || m.awayScore == null || !Number.isFinite(hg) || !Number.isFinite(ag)) continue;
+    const ptsHome = hg > ag ? 3 : hg === ag ? 1 : 0;
+    const ptsAway = ag > hg ? 3 : hg === ag ? 1 : 0;
+    if (m.homeTeam === teamA && m.awayTeam === teamB)      { a += ptsHome; b += ptsAway; }
+    else if (m.homeTeam === teamB && m.awayTeam === teamA) { b += ptsHome; a += ptsAway; }
+  }
+  return [a, b];
+}
+
+// `rows`: [{ name, points, wins, gd, gf, previousPosition }]. Devolve um array NOVO ordenado.
+// Cartões por partida, a partir dos lances (`details`) que o snapshot/gateway da ESPN já trazem:
+// "Yellow Card" / "Red Card" com `team.id`. Sem `details` (array) → null = desconhecido, nunca 0.
+function cardsFromDetails(details, homeTeamId, awayTeamId) {
+  if (!Array.isArray(details)) return null;
+  const out = { home: { yellow: 0, red: 0 }, away: { yellow: 0, red: 0 } };
+  for (const d of details) {
+    const kind = String(d?.type?.text || "").toLowerCase();
+    const isRed = kind.includes("red card"), isYellow = kind.includes("yellow card");
+    if (!isRed && !isYellow) continue;
+    const tid = String(d?.team?.id ?? "");
+    const side = tid && tid === String(homeTeamId) ? out.home : tid && tid === String(awayTeamId) ? out.away : null;
+    if (!side) continue;
+    if (isRed) side.red++; else side.yellow++;
+  }
+  return out;
+}
+
+// Totais da temporada por clube. Um clube só tem total CONHECIDO quando todas as suas partidas na
+// lista têm cartões e a lista cobre todos os jogos que a tabela declara (`playedByTeam`); senão
+// fica fora do mapa (= indisponível). PURA.
+function seasonCardsByTeam(matches, playedByTeam) {
+  const tot = new Map(), count = new Map(), unknown = new Set();
+  const seen = new Set();
+  for (const m of matches || []) {
+    if (!m || window.BOLAO_FOOTBALL_LIVE.isPostponedMatch(m) || !m.homeTeam || !m.awayTeam) continue;
+    if (m.id != null) { if (seen.has(String(m.id))) continue; seen.add(String(m.id)); }
+    for (const [team, side] of [[m.homeTeam, "home"], [m.awayTeam, "away"]]) {
+      count.set(team, (count.get(team) || 0) + 1);
+      const c = m.cards && m.cards[side];
+      if (!c) { unknown.add(team); continue; }
+      const t = tot.get(team) || { yellow: 0, red: 0 };
+      t.yellow += Number(c.yellow) || 0; t.red += Number(c.red) || 0;
+      tot.set(team, t);
+    }
+  }
+  const out = {};
+  for (const [team, t] of tot) {
+    if (unknown.has(team)) continue;
+    if (playedByTeam && playedByTeam[team] != null && count.get(team) !== Number(playedByTeam[team])) continue;
+    out[team] = t;
+  }
+  return out;
+}
+
+// Ordena e ANOTA cada clube com o critério que o separou do empatado (`tiebreak`):
+//   null       — não havia empate em pontos/vitórias/saldo/gols pró
+//   "h2h"      — confronto direto (dois clubes)
+//   "cards"    — cartões vermelhos/amarelos (calculados dos lances — exibido "conferindo")
+//   "cards-unavailable" — cartões indisponíveis: ordem do provedor (exibido "conferindo")
+//   "draw"     — empatado também nos cartões: SORTEIO. A ordem exibida é a do provedor e a
+//                posição é mostrada "a definir (sorteio)" — nunca declarada.
+// `seasonMatches`: resultados da temporada conhecidos (confronto direto + cartões).
+function sortStandingsCbf(rows, seasonMatches) {
+  const keyOf = r => `${r.points}|${r.wins}|${r.gd}|${r.gf}`;
+  const prov = (a, b) => (a.previousPosition ?? 99) - (b.previousPosition ?? 99);
+  const base = [...rows].sort((a, b) =>
+    b.points - a.points || b.wins - a.wins || b.gd - a.gd || b.gf - a.gf || prov(a, b));
+  const played = Object.fromEntries(rows.map(r => [r.name, r.played]));
+  let cards = null;   // calculado só se houver empate que chegue aos cartões
+  const out = [];
+  for (let i = 0; i < base.length;) {
+    let j = i + 1;
+    while (j < base.length && keyOf(base[j]) === keyOf(base[i])) j++;
+    const g = base.slice(i, j).map(r => ({ ...r, tiebreak: null }));
+    i = j;
+    if (g.length === 1) { out.push(g[0]); continue; }
+    // Confronto direto: só quando EXATAMENTE dois clubes estão empatados em tudo acima.
+    if (g.length === 2) {
+      const [pa, pb] = headToHeadPoints(g[0].name, g[1].name, seasonMatches);
+      if (pa !== pb) {
+        if (pb > pa) g.reverse();
+        g.forEach(r => { r.tiebreak = "h2h"; });
+        out.push(...g);
+        continue;
+      }
+    }
+    // Menos vermelhos → menos amarelos → sorteio.
+    if (!cards) cards = seasonCardsByTeam(seasonMatches, played);
+    if (g.every(r => cards[r.name])) {
+      const c = r => cards[r.name];
+      g.sort((a, b) => c(a).red - c(b).red || c(a).yellow - c(b).yellow || prov(a, b));
+      const ck = r => `${c(r).red}|${c(r).yellow}`;
+      g.forEach(r => { r.tiebreak = g.filter(x => ck(x) === ck(r)).length > 1 ? "draw" : "cards"; r.cards = c(r); });
+    } else {
+      g.forEach(r => { r.tiebreak = "cards-unavailable"; });
+    }
+    out.push(...g);
+  }
+  return out;
+}
+
 // Pure, side-effect-free — takes full snapshots in, returns a brand-new array, never mutates its
-// inputs. Tie-break intentionally reuses only the criteria already coded elsewhere in this app
-// (points, then goal difference — see runMonteCarlo()'s sort); BR2026 has no fuller CBF tiebreak
-// chain (head-to-head etc.) implemented anywhere yet, so this does not invent one — see
-// docs/bolao/BR2026_LIVE_STANDINGS.md "Critérios de desempate" for the documented limitation.
-function calculateLiveStandings({ baselineStandings, liveMatches, completedMatches, tieBreakRules }) {
+// inputs. Ordering is the official CBF chain above (sortStandingsCbf); `headToHeadMatches` is the
+// season's results known to the app (finished schedule + live scores) for the confronto direto.
+// See docs/bolao/BR2026_LIVE_STANDINGS.md "Critérios de desempate".
+function calculateLiveStandings({ baselineStandings, liveMatches, completedMatches, headToHeadMatches }) {
   if (!baselineStandings || !baselineStandings.length) return null;
-  const rules = tieBreakRules || ["points", "goalDifference"];
   const table = new Map(baselineStandings.map(t => [t.name, {
     name: t.name, abbr: t.abbr, logo: t.logo, previousPosition: t.rank,
     points: t.points, played: t.played, wins: t.wins, draws: t.draws, losses: t.losses,
@@ -1653,17 +1792,7 @@ function calculateLiveStandings({ baselineStandings, liveMatches, completedMatch
     else if (hg < ag) { away.points += 3; away.wins++;  home.losses++; }
     else              { home.points += 1; away.points += 1; home.draws++; away.draws++; }
   });
-  const rows = [...table.values()].map(r => ({ ...r, gd: r.gf - r.ga }));
-  rows.sort((a, b) => {
-    for (const rule of rules) {
-      if (rule === "points" && b.points !== a.points) return b.points - a.points;
-      if (rule === "goalDifference" && b.gd !== a.gd) return b.gd - a.gd;
-      if (rule === "goalsFor" && b.gf !== a.gf) return b.gf - a.gf;
-    }
-    // Sem critério para desempatar: preserva a ordem da baseline em vez de inventar um novo
-    // critério ou depender da ordem de iteração do Map (não-determinística por nome).
-    return (a.previousPosition ?? 99) - (b.previousPosition ?? 99);
-  });
+  const rows = sortStandingsCbf([...table.values()].map(r => ({ ...r, gd: r.gf - r.ga })), headToHeadMatches);
   return rows.map((r, i) => {
     const livePosition = i + 1;
     const movement = r.previousPosition != null ? r.previousPosition - livePosition : 0;
@@ -1674,6 +1803,7 @@ function calculateLiveStandings({ baselineStandings, liveMatches, completedMatch
       livePoints: r.points, played: r.played, wins: r.wins, draws: r.draws, losses: r.losses,
       goalsFor: r.gf, goalsAgainst: r.ga, goalDifference: r.gd,
       zoneBefore: zoneForPosition(r.previousPosition), liveZone: zoneForPosition(livePosition),
+      tiebreak: r.tiebreak ?? null, cards: r.cards || null,
       sourceTimestamp: Date.now(),
     };
   });
@@ -1685,7 +1815,167 @@ function liveStandingsNow() {
     baselineStandings: _standingsBaseline.standings,
     liveMatches: _liveMatches,
     completedMatches: windowCompletedMatches(),
+    headToHeadMatches: headToHeadMatchesNow(),
   });
+}
+
+// Resultados da temporada que o app conhece, para o confronto direto: partidas encerradas do
+// calendário (já com o overlay das observações ao vivo) + placares ao vivo agora.
+function headToHeadFrom(schedule, liveMatches) {
+  // Encerradas = predicado canônico (FINAL e não adiada), nunca uma comparação de estado local.
+  const done = (schedule || []).filter(g => window.BOLAO_FOOTBALL_LIVE.isFinalMatch(g));
+  const ids = new Set(done.map(g => String(g.id)));
+  return [...done, ...(liveMatches || []).filter(m => m && !ids.has(String(m.id)))];
+}
+function headToHeadMatchesNow() { return headToHeadFrom(_schedule, _liveMatches); }
+
+/**
+ * A tabela que o app USA (tabela, ranking, detecção de fim de temporada), numa forma só.
+ *
+ * 1. Janela ao vivo aberta → recálculo ao vivo (baseline + placares + encerradas faltantes).
+ * 2. Fora da janela, se o snapshot de classificação do repositório ainda não contém resultados
+ *    ENCERRADOS que o app já conhece (`played` atrás do calendário — o snapshot chega por PR com
+ *    aprovação e pode ficar horas na 37ª rodada), aplica esses resultados por cima com o mesmo
+ *    desempate CBF. Sem isso, ao fim dos jogos a tabela e o ranking REGREDIAM para antes da rodada.
+ * 3. Caso contrário, o snapshot como veio (ordem do provedor).
+ *
+ * PURA. Devolve { source: "live"|"patched"|"snapshot", rows: [{name,pos,points,played,wins,draws,
+ * losses,gf,ga,gd,mv}] } ou null sem tabela.
+ */
+function resolveStandingsInUse({ standings, baseline, liveMatches, schedule, windowCompleted }) {
+  const fromCalc = (calc, withMovement) => calc.map(r => ({
+    name: r.teamName, pos: r.livePosition, points: r.livePoints, played: r.played,
+    wins: r.wins, draws: r.draws, losses: r.losses, gf: r.goalsFor, ga: r.goalsAgainst,
+    gd: r.goalDifference, mv: withMovement ? r : null, tiebreak: r.tiebreak ?? null, cards: r.cards || null,
+  }));
+  const h2h = headToHeadFrom(schedule, liveMatches);
+  if (baseline && baseline.length) {
+    const live = calculateLiveStandings({ baselineStandings: baseline, liveMatches, completedMatches: windowCompleted || [], headToHeadMatches: h2h });
+    if (live && live.length >= 20) return { source: "live", rows: fromCalc(live, true) };
+  }
+  if (!standings || !standings.length) return null;
+  const missing = completedMatchesMissingFromBaseline({ baselineStandings: standings, schedule });
+  if (missing.length) {
+    const patched = calculateLiveStandings({ baselineStandings: standings, liveMatches: [], completedMatches: missing, headToHeadMatches: h2h });
+    if (patched && patched.length) return { source: "patched", rows: fromCalc(patched, false) };
+  }
+  // Snapshot sem nada a reconciliar: a ordem do provedor só muda dentro de um grupo empatado em
+  // pontos/vitórias/saldo/gols pró, onde a cadeia CBF (confronto direto, cartões) decide — e um
+  // empate até nos cartões fica marcado como sorteio, nunca declarado.
+  const sorted = sortStandingsCbf(standings.map((team, i) => ({ ...team, previousPosition: i + 1 })), h2h);
+  return {
+    source: "snapshot",
+    rows: sorted.map((team, i) => ({
+      name: team.name, pos: i + 1, points: team.points, played: team.played,
+      wins: team.wins, draws: team.draws, losses: team.losses, gf: team.gf, ga: team.ga,
+      gd: team.gd, mv: null, tiebreak: team.tiebreak ?? null, cards: team.cards || null,
+    })),
+  };
+}
+
+function standingsInUse() {
+  return resolveStandingsInUse({
+    standings: _standings,
+    baseline: _standingsBaseline ? _standingsBaseline.standings : null,
+    liveMatches: _liveMatches,
+    schedule: _schedule,
+    windowCompleted: windowCompletedMatches(),
+  });
+}
+
+/**
+ * Brasileirão ENCERRADO? Só quando a tabela em uso tem os 20 clubes com 38 jogos E não resta
+ * nenhuma partida não adiada agendada/ao vivo. Antes disso nada pode ser apresentado como final
+ * (CLAUDE.md, "Projeção do Bolão no BR2026"). Sem calendário carregado → false (fail-closed).
+ * Uma partida "pre" com início há mais de 6 h é dado parado do snapshot, não partida restante —
+ * só é desconsiderada porque os 20 clubes já declaram 38 jogos.
+ * PURA.
+ */
+const SEASON_GAMES_PER_CLUB = 38;
+const SEASON_CLUBS = 20;
+function isSeasonComplete({ rows, schedule, liveMatches, now }) {
+  if (!Array.isArray(rows) || rows.length !== SEASON_CLUBS) return false;
+  if (!rows.every(r => Number(r.played) === SEASON_GAMES_PER_CLUB)) return false;
+  if ((liveMatches || []).length) return false;
+  if (!Array.isArray(schedule) || !schedule.length) return false;
+  const nowMs = now ?? Date.now();
+  const STALE_PRE_MS = 6 * 3600 * 1000;
+  return !schedule.some(g => {
+    // Predicados canônicos (football_live_store.js): adiada/encerrada não é partida restante.
+    const L = window.BOLAO_FOOTBALL_LIVE;
+    if (!g || L.isPostponedMatch(g) || L.isFinalMatch(g)) return false;
+    if (L.isLiveMatch(g)) return true;
+    if (L.isScheduledMatch(g)) {
+      const k = Date.parse(g.dateISO || "");
+      return !(Number.isFinite(k) && k < nowMs - STALE_PRE_MS);
+    }
+    return false;
+  });
+}
+
+/**
+ * Grupos de clubes cuja ordem ainda NÃO é definitiva, na tabela em uso. PURA.
+ *   kind "draw"  — empatados até nos cartões: sorteio pendente.
+ *   kind "cards" — separados só pelos cartões (ou cartões indisponíveis). v1.140: a contagem de
+ *                  cartões da ESPN diverge entre as próprias fontes dela (boxscore × lances ×
+ *                  details; ex.: vermelho anulado pelo VAR, vermelho de comissão técnica), então a
+ *                  ordem fica "conferindo com a CBF" — mesmo critério do e-mail final, que aborta
+ *                  com CARD_COUNT_DISAGREEMENT e só segue com a tabela da CBF confirmada.
+ * Devolve [{ positions: [n..], names: [..], kind }].
+ */
+function pendingDrawGroups(rows) {
+  const sorted = [...(rows || [])].sort((a, b) => a.pos - b.pos);
+  const pending = r => r.tiebreak === "draw" || r.tiebreak === "cards" || r.tiebreak === "cards-unavailable";
+  const key = r => `${r.points}|${r.wins}|${r.gd}|${r.gf}`;
+  const groups = [];
+  for (let i = 0; i < sorted.length;) {
+    let j = i + 1;
+    if (pending(sorted[i])) {
+      while (j < sorted.length && pending(sorted[j]) && key(sorted[j]) === key(sorted[i])) j++;
+      if (j - i > 1) {
+        const g = sorted.slice(i, j);
+        groups.push({ positions: g.map(r => r.pos), names: g.map(r => r.name),
+                      kind: g.some(r => r.tiebreak === "draw") ? "draw" : "cards" });
+      }
+    }
+    i = j;
+  }
+  return groups;
+}
+
+/**
+ * Um sorteio pendente muda a pontuação ou a posição de algum participante? Testa TODAS as ordens
+ * possíveis dos clubes de cada grupo pendente (grupos são de 2–3 clubes; acima de 720
+ * combinações responde true, o lado seguro) e compara total e rank de cada entrada. PURA.
+ */
+function drawAffectsRanking(rows, entries) {
+  const groups = pendingDrawGroups(rows);
+  if (!groups.length || !entries || !entries.length) return false;
+  const perms = arr => arr.length <= 1 ? [arr] : arr.flatMap((x, i) => perms([...arr.slice(0, i), ...arr.slice(i + 1)]).map(p => [x, ...p]));
+  const options = groups.map(g => perms(g.names));
+  const total = options.reduce((n, o) => n * o.length, 1);
+  if (total > 720) return true;
+  const baseNames = [...rows].sort((a, b) => a.pos - b.pos).map(r => r.name);
+  const sig = names => {
+    const ranked = rankEntries(entries, names.slice(0, 4), names.slice(16, 20), names.slice(6, 12));
+    return ranked.map(x => `${x.e.id}:${x.total}:${x.rank}`).sort().join(",");
+  };
+  const base = sig(baseNames);
+  const combo = (gi, names) => {
+    if (gi === groups.length) return sig(names) !== base;
+    for (const order of options[gi]) {
+      const next = [...names];
+      groups[gi].positions.forEach((p, k) => { next[p - 1] = order[k]; });
+      if (combo(gi + 1, next)) return true;
+    }
+    return false;
+  };
+  return combo(0, baseNames);
+}
+
+function seasonCompleteNow() {
+  const inUse = standingsInUse();
+  return !!inUse && isSeasonComplete({ rows: inUse.rows, schedule: _schedule, liveMatches: _liveMatches, now: Date.now() });
 }
 
 // G4/Z4/SA6 team-name sets for "right now" -- prefers the LIVE-adjusted table
@@ -1697,20 +1987,15 @@ function liveStandingsNow() {
 // whatever ESPN's table said BEFORE kickoff and only moved once the match fully ended and ESPN
 // republished -- too late to be a live projection. Single source of truth for both
 // renderRanking() and renderLiveRankingHero(), so they can never disagree about "current".
+// v1.139: lê de standingsInUse(), que além do ao vivo cobre o snapshot atrasado (resultados
+// encerrados aplicados por cima) — ver resolveStandingsInUse().
 function currentResultSet() {
-  const live = liveStandingsNow();
-  if (live && live.length >= 20) {
-    const sorted = [...live].sort((a, b) => a.livePosition - b.livePosition);
-    return {
-      g4:  sorted.slice(0, 4).map(r => r.teamName),
-      z4:  sorted.slice(16, 20).map(r => r.teamName),
-      sa6: sorted.slice(6, 12).map(r => r.teamName),
-    };
-  }
+  const inUse = standingsInUse();
+  const names = inUse ? [...inUse.rows].sort((a, b) => a.pos - b.pos).map(r => r.name) : [];
   return {
-    g4:  _standings.length >= 4  ? _standings.slice(0, 4).map(tm => tm.name) : [],
-    z4:  _standings.length >= 20 ? _standings.slice(16, 20).map(tm => tm.name) : [],
-    sa6: _standings.length >= 12 ? _standings.slice(6, 12).map(tm => tm.name) : [],
+    g4:  names.length >= 4  ? names.slice(0, 4)   : [],
+    z4:  names.length >= 20 ? names.slice(16, 20) : [],
+    sa6: names.length >= 12 ? names.slice(6, 12)  : [],
   };
 }
 
@@ -1819,6 +2104,8 @@ async function fetchSchedule() {
         awayScore: away?.score != null ? parseInt(away.score, 10) : null,
         venue:     comp.venue?.fullName || "",
         city:      comp.venue?.address?.city || "",
+        // v1.139: cartões da partida (desempate CBF: menos vermelhos, menos amarelos).
+        cards:     comp.hasDetails ? cardsFromDetails(comp.details, home?.team?.id, away?.team?.id) : null,
       };
     }).filter(Boolean).sort((a, b) => a.dateISO.localeCompare(b.dateISO));
     _scheduleTs = now;
@@ -2630,12 +2917,14 @@ function renderLiveRankingHero() {
 
   const baseline = rankingBaselineResultSet();
   const cur = currentResultSet();
-  const movement = calculateRankingMovement({ entries, baseline, live: cur });
+  // v1.139: mesma população do ranking — só entradas pagas concorrem (splitPrizeEligible).
+  const { eligible } = splitPrizeEligible(entries, s.paid);
+  const movement = calculateRankingMovement({ entries: eligible, baseline, live: cur });
   // Mostra TODO MUNDO (não só quem se move), com scroll -- Eduardo: "no ranking so aparece da 4
   // posicao pra baixo, tem que aparecer todos, pode scrolar mas deixa pelo menos 4-5 no topo"
   // (2026-07-16). Filtrar pra só os movers cortava a lista de um jeito que parecia estar
   // faltando gente do topo.
-  const scored = rankEntries(entries, cur.g4, cur.z4, cur.sa6).sort((a, b) => a.rank - b.rank);
+  const scored = rankEntries(eligible, cur.g4, cur.z4, cur.sa6).sort((a, b) => a.rank - b.rank);
 
   const rows = scored.map(item => {
     const mv = movement.get(item.e.id);
@@ -2909,18 +3198,13 @@ function renderStandingsCard() {
   // apps this feature is modeled on) — annotating a delta badge onto ESPN's still-official row
   // order would not actually show "posição ao vivo atual" as asked. Outside a window, fall back
   // to ESPN's own order (unavailable movement, no fabricated position).
-  const live = liveStandingsNow();
-  const rowsSource = live
-    ? live.map(r => ({
-        name: r.teamName, pos: r.livePosition, points: r.livePoints, played: r.played,
-        wins: r.wins, draws: r.draws, losses: r.losses, gf: r.goalsFor, ga: r.goalsAgainst,
-        gd: r.goalDifference, mv: r,
-      }))
-    : _standings.map((team, i) => ({
-        name: team.name, pos: i + 1, points: team.points, played: team.played,
-        wins: team.wins, draws: team.draws, losses: team.losses, gf: team.gf, ga: team.ga,
-        gd: team.gd, mv: null,
-      }));
+  // v1.139: standingsInUse() — ao vivo, snapshot corrigido com encerradas faltantes, ou snapshot.
+  const inUse = standingsInUse();
+  const live = inUse && inUse.source === "live";
+  const seasonFinal = seasonCompleteNow();
+  card.dataset.standingsSource = inUse ? inUse.source : "none";
+  card.dataset.seasonFinal = seasonFinal ? "1" : "0";
+  const rowsSource = inUse ? inUse.rows : [];
   const rows = rowsSource.map(row => {
     const pos       = row.pos;
     const zoneClass = pos <= 4 ? "g4-zone" : (pos >= 7 && pos <= 12) ? "sa6-zone" : pos >= 17 ? "z4-zone" : "";
@@ -2932,10 +3216,17 @@ function renderStandingsCard() {
           ? `<span class="zone-badge z4-badge">Z4</span>`
           : "";
     const gd = Math.round(row.gd);
-    return `<tr class="${zoneClass}">
-      <td class="td-pos">${pos}</td>
+    // v1.139: desempate decidido nos cartões (calculados dos lances — "conferindo") ou empate até
+    // nos cartões (sorteio): a posição NÃO é declarada.
+    const isDraw = row.tiebreak === "draw";
+    const tbTag = isDraw
+      ? `<span class="tb-tag tb-draw" title="${esc(t("tbDrawTitle"))}">${esc(t("tbDrawTag"))}</span>`
+      : (row.tiebreak === "cards" || row.tiebreak === "cards-unavailable")
+        ? `<span class="tb-tag tb-cards" title="${esc(t("tbCardsTitle"))}">${esc(t("tbCardsTag"))}</span>` : "";
+    return `<tr class="${zoneClass}${isDraw ? " tb-draw-row" : ""}" data-tiebreak="${esc(row.tiebreak || "")}">
+      <td class="td-pos">${isDraw ? "?" : tbTag ? pos + "*" : pos}</td>
       <td class="td-mov">${standingsMovementHtml(row.mv)}</td>
-      <td class="td-team"><span class="td-team-name" title="${esc(row.name)}">${esc(row.name)}</span>${badge}</td>
+      <td class="td-team"><span class="td-team-name" title="${esc(row.name)}">${esc(row.name)}</span>${badge}${tbTag}</td>
       <td class="td-pts">${Math.round(row.points)}</td>
       <td>${Math.round(row.played)}</td>
       <td>${Math.round(row.wins)}</td>
@@ -2946,10 +3237,18 @@ function renderStandingsCard() {
       <td>${gd > 0 ? "+" + gd : gd}</td>
     </tr>`;
   }).join("");
+  // Legenda dos desempates fora do comum — visível também no celular, onde a etiqueta na célula
+  // do time é cortada pela largura fixa da coluna.
+  const cardsNames = rowsSource.filter(r => r.tiebreak === "cards" || r.tiebreak === "cards-unavailable").map(r => r.name);
+  const drawNames  = rowsSource.filter(r => r.tiebreak === "draw").map(r => r.name);
+  const tbLegend = (cardsNames.length ? `<p class="footer-note tb-legend" data-tb-legend="cards">* ${esc(cardsNames.join(", "))}: ${esc(t("tbCardsTag"))}.</p>` : "")
+    + (drawNames.length ? `<p class="footer-note tb-legend" data-tb-legend="draw">? ${esc(drawNames.join(", "))}: ${esc(t("tbDrawTag"))}.</p>` : "");
   const disclaimer = live
-    ? `<p class="footer-note live-standings-disclaimer">${esc(t("liveTableDisclaimer"))}</p>` : "";
+    ? `<p class="footer-note live-standings-disclaimer">${esc(t("liveTableDisclaimer"))}</p>`
+    : (inUse && inUse.source === "patched")
+      ? `<p class="footer-note live-standings-disclaimer">${esc(t("patchedTableDisclaimer"))}</p>` : "";
   card.innerHTML = `
-    <h3>${esc(t("standingsTitle"))}</h3>
+    <h3>${esc(t(seasonFinal ? "standingsTitleFinal" : "standingsTitle"))}</h3>
     <div class="standings-wrap">
       <table class="standings-table">
         <thead><tr>
@@ -2960,6 +3259,7 @@ function renderStandingsCard() {
         <tbody>${rows}</tbody>
       </table>
     </div>
+    ${tbLegend}
     ${disclaimer}
     <p class="footer-note">${esc(t("standingsSource"))}</p>`;
 }
@@ -3182,6 +3482,89 @@ function rankMovementHtml(mv) {
   return ` <span class="movement movement-${mv.status}" title="${esc(label)}"><span class="visually-hidden">${esc(label)}</span>${glyph}<span class="movement-n" aria-hidden="true">${n}</span></span>`;
 }
 
+// ─── Premiação (v1.139, 2026-12-02) ─────────────────────────────────────────────────────────
+// Só entradas PAGAS concorrem à premiação. Uma entrada não paga continua listada, marcada, sem
+// posição de prêmio. Se o mapa de pagamentos não estiver disponível (nenhuma entrada paga — ex.:
+// estado local vazio), ninguém é marcado: a ausência do dado nunca vira "todos fora".
+function splitPrizeEligible(entries, paidMap) {
+  const paid = paidMap || {};
+  const anyPaid = entries.some(e => paid[e.id]);
+  if (!anyPaid) return { eligible: entries, unpaid: [], paymentsKnown: false };
+  return { eligible: entries.filter(e => paid[e.id]), unpaid: entries.filter(e => !paid[e.id]), paymentsKnown: true };
+}
+
+// Rateio 70/20/10 do pote. Empate total (mesma chave de desempate de rankEntries(), ou seja, mesmo
+// `rank`): os empatados dividem em partes iguais a SOMA dos prêmios das colocações que ocupam
+// juntos. Ex.: dois empatados em 1º ocupam 1º e 2º → cada um recebe (70% + 20%) / 2; o seguinte é
+// 3º e recebe 10%. PURA: `ranked` é a saída de rankEntries() (só elegíveis), ordenada por rank.
+function prizeAllocation(ranked, pot, prizes) {
+  const pct = [prizes.first, prizes.second, prizes.third];
+  const out = new Map();
+  const groups = new Map();
+  ranked.forEach(item => {
+    if (!groups.has(item.rank)) groups.set(item.rank, []);
+    groups.get(item.rank).push(item);
+  });
+  for (const [rank, group] of groups) {
+    const positions = group.map((_, i) => rank + i);
+    const share = positions.reduce((sum, p) => sum + (pct[p - 1] || 0), 0);
+    const amount = share > 0 ? (pot * share) / group.length : 0;
+    group.forEach(item => out.set(item.e.id, { rank, amount, share: share / group.length, tied: group.length > 1 }));
+  }
+  return out;
+}
+
+// Banner do pódio — mesmo componente da Copa arquivada (#podiumBanner, renderPodiumBanner() em
+// bolao/copa2026/js/app.js). Só aparece com o Brasileirão ENCERRADO (seasonFinal) ou resultado
+// travado; antes disso nada é apresentado como final.
+function renderPodiumBanner(final, ranked, alloc, pendingDraws) {
+  const el = $("podiumBanner");
+  if (!el) return;
+  if (pendingDraws && pendingDraws.length) {
+    const anyDraw = pendingDraws.some(g => g.kind === "draw");
+    const lines = pendingDraws.map(g =>
+      `<div class="podium-pending-line">${esc(t(g.kind === "draw" ? "podiumPendingLine" : "podiumPendingCardsLine")
+        .replace("{teams}", g.names.join(" × "))
+        .replace("{positions}", g.positions.map(p => p + "º").join("/")))}</div>`).join("");
+    el.innerHTML = `
+      <div class="podium-title">⏳ ${esc(t(anyDraw ? "podiumPendingTitle" : "podiumPendingCardsTitle"))}</div>
+      ${lines}
+      <div class="podium-thanks">${esc(t(anyDraw ? "podiumPendingNote" : "podiumPendingCardsNote"))}</div>`;
+    el.dataset.state = "pending-draw";
+    el.classList.remove("hidden");
+    return;
+  }
+  el.dataset.state = final ? "final" : "hidden";
+  const winners = final ? ranked.filter(item => (alloc.get(item.e.id)?.amount || 0) > 0) : [];
+  if (!winners.length) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+  const meta = { 1: { medal: "🥇", key: "podiumChampion" }, 2: { medal: "🥈", key: "podiumRunnerUp" }, 3: { medal: "🥉", key: "podiumThird" } };
+  const cards = winners.map(item => {
+    const a = alloc.get(item.e.id);
+    const m = meta[a.rank] || meta[3];
+    const tied = a.tied ? `<div class="podium-tied-note">${esc(t("podiumTiedNote"))}</div>` : "";
+    return `<div class="podium-card">
+      <div class="podium-medal">${m.medal}</div>
+      <div class="podium-place">${esc(t(m.key))}</div>
+      <div class="podium-name">${esc(item.e.entryName || "?")}</div>
+      <div class="podium-points">${item.total} pts</div>
+      <div class="podium-amount">${window.BOLAO_MONEY.usd(a.amount)}</div>
+      ${tied}
+    </div>`;
+  }).join("");
+  el.innerHTML = `
+    <div class="podium-title">${esc(t("podiumTitle"))}</div>
+    <div class="podium-grid">${cards}</div>
+    <div class="podium-thanks">${esc(t("podiumThanks"))}</div>`;
+  el.classList.remove("hidden");
+}
+
+function setI18nText(id, key) {
+  const el = $(id);
+  if (!el) return;
+  el.dataset.i18n = key;
+  el.textContent = t(key);
+}
+
 // ─── Render: ranking ─────────────────────────────────────────────────────────
 function renderRanking() {
   const box = $("rankingList");
@@ -3207,18 +3590,39 @@ function renderRanking() {
   const cur    = locked ? { g4: s.results?.g4 || [], z4: s.results?.z4 || [], sa6: s.results?.sa6 || [] } : currentResultSet();
   const g4cur  = cur.g4, z4cur = cur.z4, sa6cur = cur.sa6;
 
-  const scored = rankEntries(entries, g4cur, z4cur, sa6cur);
+  // v1.139: Brasileirão encerrado (20 clubes com 38 jogos e nenhuma partida restante) → rótulos
+  // finais e pódio. Antes disso, tudo continua sendo projeção (CLAUDE.md).
+  const { eligible, unpaid } = splitPrizeEligible(entries, s.paid);
+  const seasonComplete = !isOfficial && _standings.length >= 20 && seasonCompleteNow();
+  // Sorteio CBF pendente que muda pontuação/posição de alguém → NÃO é final ainda: o pódio fica
+  // "aguardando sorteio" (regra definitiva a cargo do Eduardo). Sem efeito no bolão → final.
+  const inUseRows = seasonComplete ? (standingsInUse()?.rows || []) : [];
+  const drawPending = seasonComplete && drawAffectsRanking(inUseRows, eligible);
+  const seasonFinal = seasonComplete && !drawPending;
+  const isFinal = isOfficial || seasonFinal;
+  setI18nText("rankingTitleEl", isFinal ? "rankingTitleFinal" : "rankingTitle");
+  setI18nText("rankingSubtitleEl", isFinal ? "rankingSubtitleFinal" : "rankingSubtitle");
+  setI18nText("projectionDisclaimerEl", isFinal ? "finalDisclaimer" : "projectionDisclaimer");
+  setI18nText("heroTextEl", isFinal ? "heroTextFinal" : "heroText");
+  box.dataset.seasonFinal = isFinal ? "1" : "0";
+
+  // Só pagas concorrem à premiação; não pagas são listadas no fim, marcadas, sem posição.
+  const scored = rankEntries(eligible, g4cur, z4cur, sa6cur);
+  const unpaidScored = rankEntries(unpaid, g4cur, z4cur, sa6cur);
+  const alloc = prizeAllocation(scored, paidCount * (C.entryFee || 5), C.prizes);
+  renderPodiumBanner(isFinal, scored, alloc, drawPending ? pendingDrawGroups(inUseRows) : null);
 
   // Ranking movement is a separate, additive calculation — see calculateRankingMovement() above.
-  // Only meaningful while the season is still live; once results are locked there is no more
-  // "live window" to compare against.
-  const rankMovement = locked ? null : calculateRankingMovement({
-    entries, baseline: rankingBaselineResultSet(), live: { g4: g4cur, z4: z4cur, sa6: sa6cur },
+  // Only meaningful while the season is still live; once results are locked (or the season is
+  // over) there is no more "live window" to compare against.
+  const rankMovement = (locked || isFinal) ? null : calculateRankingMovement({
+    entries: eligible, baseline: rankingBaselineResultSet(), live: { g4: g4cur, z4: z4cur, sa6: sa6cur },
   });
 
-  const hasAnyProvisional = !isOfficial && _standings.length >= 20;
+  const hasAnyProvisional = !isFinal && _standings.length >= 20;
   const provNote = hasAnyProvisional
-    ? `<p class="prov-note">↕ ${esc(t("provisionalNote"))}</p>` : "";
+    ? `<p class="prov-note">↕ ${esc(t("provisionalNote"))}</p>`
+    : seasonFinal ? `<p class="prov-note final-note">🏁 ${esc(t("finalScoreNote"))}</p>` : "";
 
   // Estrutura densa de 1 linha (.rank-row) + detalhe expansível (.picks-detail) — mesmo padrão
   // da Copa (bolao/js/app.js renderRanking()), ver DESIGN_SYSTEM.md "Ranking — estrutura do
@@ -3232,9 +3636,10 @@ function renderRanking() {
   // fazer nada útil).
   const canViewPicks = isPastCutoff();
   box.innerHTML = provNote;
-  scored.forEach(item => {
+  [...scored, ...unpaidScored.map(x => ({ ...x, unpaid: true }))].forEach(item => {
     const rank      = item.rank;
-    const medal     = { 1: "🥇", 2: "🥈", 3: "🥉" }[rank] || `${rank}`;
+    const medal     = item.unpaid ? "–" : ({ 1: "🥇", 2: "🥈", 3: "🥉" }[rank] || `${rank}`);
+    const unpaidTag = item.unpaid ? ` <span class="unpaid-tag" title="${esc(t("unpaidNoPrize"))}">${esc(t("unpaidNoPrizeShort"))}</span>` : "";
     const mv        = rankMovement?.get(item.e.id);
     const viewBtn   = canViewPicks
       ? `<button type="button" class="secondary small-btn" data-rank-toggle="${esc(item.e.id)}" aria-expanded="${_openRankDetails.has(item.e.id)}" aria-label="${esc(t("viewPicks"))} — ${esc(item.e.entryName || "")}">${esc(t("viewPicks"))}</button>`
@@ -3255,8 +3660,8 @@ function renderRanking() {
     // added on the same elements/values — .rank-row/.rank-pos/.points kept (still drive the
     // grid/mobile CSS).
     row.innerHTML = `
-      <div class="rank-pos ranking-row__position">${medal}${rankMovementHtml(mv)}</div>
-      <div class="ranking-row__participant"><span class="ranking-row__name"><b>${esc(item.e.entryName)}</b></span></div>
+      <div class="rank-pos ranking-row__position">${medal}${rankMovement && !item.unpaid ? rankMovementHtml(mv) : ""}</div>
+      <div class="ranking-row__participant"><span class="ranking-row__name"><b>${esc(item.e.entryName)}</b>${unpaidTag}</span></div>
       <div class="points ranking-row__score">${item.total}</div>
       ${viewBtn.replace('class="secondary small-btn"', 'class="secondary small-btn ranking-row__actions"')}`;
     box.appendChild(row);
@@ -3264,7 +3669,7 @@ function renderRanking() {
       const detail = document.createElement("div");
       detail.className = `card picks-detail${_openRankDetails.has(item.e.id) ? "" : " hidden"}`;
       detail.dataset.rankDetail = item.e.id;
-      detail.innerHTML = renderPickDisplay(item.e, item.detail, { g4: g4cur, z4: z4cur, sa6: sa6cur, isOfficial });
+      detail.innerHTML = renderPickDisplay(item.e, item.detail, { g4: g4cur, z4: z4cur, sa6: sa6cur, isOfficial: isFinal });
       box.appendChild(detail);
     }
   });
@@ -3460,6 +3865,8 @@ function renderRules() {
       </table>
       <p>${esc(t("rulesMaxPoints"))}: <b>176 pts</b> (G4: 80 + Sul-Am.: 48 + Z4: 48)</p>
       <p>${esc(t("rulesPrizes"))}: 1º 70% · 2º 20% · 3º 10%</p>
+      <p class="muted small-text">${esc(t("rulesPrizeTie"))}</p>
+      <p class="muted small-text">${esc(t("rulesPrizePaidOnly"))}</p>
       <p>${esc(t("rulesCutoff"))}: <b>${cutoff} (Brasília)</b></p>
       <h3>${esc(t("tbTitle"))}</h3>
       <ol style="margin:0;padding-left:18px;font-size:13px;color:var(--muted);line-height:2">
@@ -3467,7 +3874,10 @@ function renderRules() {
         <li>${esc(t("tbSA6"))}</li>
         <li>${esc(t("tbG4"))}</li>
         <li>${esc(t("tbZ4"))}</li>
+        <li>${esc(t("tbShared"))}</li>
       </ol>
+      <h3>${esc(t("rulesTableTbTitle"))}</h3>
+      <p class="muted small-text">${esc(t("rulesTableTb"))}</p>
       <p class="muted small-text" style="margin-top:12px">${esc(C.transparency.disclaimer)}</p>
     </div>`;
 }
@@ -4191,6 +4601,11 @@ async function init() {
 
   // Full-season schedule — fetch in background, render when ready
   fetchSchedule().then(() => {
+    // v1.139: a 1ª observação pode ter chegado antes do calendário — reaplica o overlay e
+    // redesenha tabela/ranking (ver overlayObservedOnSchedule()).
+    overlayObservedOnSchedule(_lastObservedMatches);
+    renderStandingsCard();
+    renderRanking();
     renderGamesSection();
     renderNextGameCard();
     const s = state();
@@ -4201,7 +4616,9 @@ async function init() {
 // Read-only test hooks — pure functions only, no state mutation exposed. Used by
 // bolao/br2026/scripts/audit_live_standings_and_ranking.py and Playwright regression tests. See
 // docs/bolao/BR2026_LIVE_STANDINGS.md "Testes".
-window.__BR2026_TESTHOOKS__ = { calculateLiveStandings, zoneForPosition, rankEntries, calculateRankingMovement, scoreEntry, accuracyMetrics, refreshStandingsOnly };
+window.__BR2026_TESTHOOKS__ = { calculateLiveStandings, zoneForPosition, rankEntries, calculateRankingMovement, scoreEntry, accuracyMetrics, refreshStandingsOnly,
+  sortStandingsCbf, resolveStandingsInUse, isSeasonComplete, prizeAllocation, splitPrizeEligible,
+  cardsFromDetails, seasonCardsByTeam, pendingDrawGroups, drawAffectsRanking };
 
 init();
 

@@ -186,7 +186,8 @@ class EndToEndIncidentNowImpossible(unittest.TestCase):
         self.store = FakeRoundNotifStore()   # tabela nova: SEM NENHUMA linha para a R22
         self._orig = {k: getattr(S, k) for k in
                       ("sb_fetch", _ESCRITOR, "fetch_scoreboard_window", "fetch_standings",
-                       "_TRANSPORT", "_ROUND_RPC_CALLER", "notification_states_from_atomic")}
+                       "_TRANSPORT", "_ROUND_RPC_CALLER", "notification_states_from_atomic",
+                       "check_standings_complete")}
 
     def tearDown(self):
         for k, v in self._orig.items():
@@ -201,6 +202,10 @@ class EndToEndIncidentNowImpossible(unittest.TestCase):
         S.fetch_standings = lambda: list(STANDINGS)
         S._ROUND_RPC_CALLER = make_round_rpc_caller(self.store)
         S.notification_states_from_atomic = lambda: {}
+        # Portao de completude da classificacao (A2, 2026-12-02) isolado aqui: este arquivo testa OUTRA
+        # regra e as tabelas sinteticas nao tem `played`. O portao tem testes proprios em
+        # test_round_email_guards.py.
+        S.check_standings_complete = lambda standings, live: (True, [])
         provider_calls = []
         S._TRANSPORT = lambda url, body, headers: (provider_calls.append(body), 200)[1]
         return provider_calls
