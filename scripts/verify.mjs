@@ -287,6 +287,14 @@ const CHECKS = [
     why: "copafem2027 scoring self-test: constantes = proposta (Copa 2026), topologia FIFA M49-M64, fixture compartilhado com o core JS" },
   { id: "copafem-scoring-parity", group: "scoring", cmd: ["node", "bolao/copafem2027/scripts/test_scoring_parity.mjs"],
     why: "o caminho JS (bracket_core + config/data reais) reproduz o MESMO fixture que o audit_scoring.py — licao de julho/2026: dois motores que discordam em silencio" },
+  // Copa do Brasil - 2027 (bolao/cdb2027) — app NÃO publicado; regras = CDB2026 ("mesmas regras de
+  // 2026", Eduardo 2026-12-03). Motor JS (js/engine.js) e Python independente contra UM fixture.
+  { id: "scoring-cdb2027", group: "scoring", cmd: ["python3", "bolao/cdb2027/scripts/audit_scoring.py"],
+    why: "cdb2027 scoring self-test: constantes = regra 2026 E = bolao/cdb2026/js/config.js, 9 fases/formas, leitor de pernas (inclui a forma legada first+fantasma), fixture do fluxo inteiro" },
+  { id: "cdb2027-scoring-parity", group: "scoring", cmd: ["node", "bolao/cdb2027/scripts/test_scoring_parity.mjs"],
+    why: "o motor JS do cdb2027 reproduz o MESMO fixture que o audit_scoring.py (dois motores, uma resposta)" },
+  { id: "cdb2027-full-flow", group: "scoring", cmd: ["node", "bolao/cdb2027/scripts/test_full_flow.mjs"],
+    why: "licao R1 (final do CDB2026 criada com duas pernas e kickoff nulo, nada a pontuava): jogo unico de ponta a ponta — criar, gravar, ler, travar, pontuar, plano de e-mails e auditoria Python sobre o MESMO estado, na 1a fase e na final" },
 
   // ── application invariants ───────────────────────────────────────────────────
   { id: "test-isolation", group: "app", cmd: ["node", "bolao/scripts/audit_test_isolation.mjs"], why: "tests do not touch production origins" },
@@ -334,6 +342,12 @@ const CHECKS = [
     why: "copafem2027 e previa: noindex, CSP connect-src 'self', sem cliente de banco/e-mail, nada linka para ele, nenhum workflow/supabase o menciona — publicar exige um PR deliberado" },
   { id: "copafem-bracket-browser", group: "browser", cmd: ["node", "bolao/copafem2027/scripts/test_bracket_browser.mjs"],
     why: "o bracket da Copa Feminina no navegador REAL, desktop e mobile: propagacao, palpites apagados/destacados, revisao de adversaria, teclado/ARIA, salvar local, zero requisicao externa" },
+  { id: "cdb2027-engine", group: "app", cmd: ["node", "bolao/cdb2027/scripts/test_engine.mjs"],
+    why: "cdb2027: cadastro de sorteio, prazo/ciclo de vida por fase, inscricao tardia e congelamento do roster, palpites de fase fechada preservados, chave por bloco" },
+  { id: "cdb2027-unpublished-guard", group: "security", cmd: ["node", "bolao/cdb2027/scripts/test_unpublished_guard.mjs"],
+    why: "cdb2027 e previa: noindex, CSP connect-src 'self', sem banco/e-mail/remetente, nada linka para ele, nenhum workflow/supabase o menciona" },
+  { id: "cdb2027-bracket-browser", group: "browser", cmd: ["node", "bolao/cdb2027/scripts/test_bracket_browser.mjs"],
+    why: "a chave da Copa do Brasil - 2027 no navegador REAL, desktop e mobile: bloco abre de uma vez, jogo unico x ida e volta, propagacao, invalidacao anunciada, salvar local, Ver palpites, zero requisicao externa" },
   { id: "cdb-bracket-propagation", group: "app", cmd: ["node", "bolao/cdb2026/scripts/test_bracket_propagation.mjs"],
     why: "a semifinal reage ao palpite das quartas SEM salvar; e nao inventa vaga sem o mapeamento oficial da CBF" },
   { id: "cdb-schedule-reconciler", group: "app", cmd: ["python3", "bolao/cdb2026/scripts/test_schedule_reconciler.py"],

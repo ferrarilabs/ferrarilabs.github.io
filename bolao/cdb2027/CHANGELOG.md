@@ -1,0 +1,79 @@
+# Bolão Copa do Brasil - 2027 — CHANGELOG
+
+## v0.1.0-preview — app completo, NÃO PUBLICADO e INERTE (2026-12-03)
+
+Decisões do Eduardo (2026-12-03): "mesmas regras de 2026 ... para todas competições" e "toda,
+completa, para todas competições completas em 2027". Este app cobre a Copa do Brasil 2027 inteira,
+da 1ª fase à final, com os palpites do mata-mata em CHAVE (`bolao/shared/bracket/`).
+
+**Inerte:** `noindex`; CSP `connect-src 'self'`; sem Supabase/EmailJS na página;
+`database.enabled:false`, `emailjs.enabled:false`; nada linka para o app; nenhum workflow e nada
+em `supabase/`; dados só no `localStorage` (`bolao_cdb2027_preview_state`). Guardado por
+`scripts/test_unpublished_guard.mjs`. Não altera copa2026, br2026 nem cdb2026 (nenhum deles carrega
+arquivo deste app; `cachebust.mjs` só ganhou a entrada `APP_SHARED_FILES.cdb2027`, fora de `APPS`).
+
+### Base e motor
+
+Motor puro em `js/engine.js` (Node + navegador), herdado do CDB2026 (`bolao/cdb2026/js/app.js`):
+fases dinâmicas, confrontos cadastrados pelo operador depois de cada sorteio (nenhum confronto no
+código), prazo por fase (`effectivePhaseCutoffMs` v3.156: kickoff − 1h, manual mais cedo prevalece,
+o kickoff nunca adia), ciclo de vida da fase (aguardando sorteio / sorteada sem data = FECHADA /
+aberta / encerrada), pontuação `rules-2026-07-13` e rateio `sumPositions`. A UI (`js/app.js`)
+segue o shell do copafem2027 / golden master copa2026.
+
+### Pontuação (transcrição de 2026, conferida contra `bolao/cdb2026/js/config.js` pelo audit)
+
+Por perna, mutuamente exclusivo: placar exato 10 / resultado 5 / gols de um lado 1. Por confronto:
+classificado certo 5 (pelo TIME previsto, CDB2026 #440). Campeão 30, vice 20. Desempate: total →
+campeão → vice → placares exatos; empate = mesma posição. Prêmio 70/20/10 entre PAGAS, US$ 5;
+empatados dividem a soma das posições que ocupam. Placar por VAGA (id do confronto + perna, "o
+placar migra por vaga"); o time previsto vem do snapshot `teamA/teamB` gravado no palpite.
+
+### Jogo único de primeira classe (lição R1)
+
+`tie.shape ∈ {single, two_leg}` sai SEMPRE da fase (`data.js`), nunca do operador. `registerDraw`
+cria `legs.single` para jogo único; `saveLeg` recusa perna fora da forma; `lockTie` recusa lado
+que contradiz placar/pênaltis. Toda leitura de perna — pontuação, prazo, pódio, Jogos, admin,
+"Ver palpites", comprovante e o plano de e-mails — passa por `readLegs(tie)`; a auditoria Python
+tem a transcrição independente `read_legs`. Os dois leitores aceitam também a forma legada de
+produção do CDB2026 (`first` com placar + `second` fantasma) e pontuam igual (fixture).
+`scripts/test_full_flow.mjs`: fluxo inteiro com a forma de produção — jogo único na 1ª fase
+(empate nos pênaltis, alimentando a 2ª fase pela chave) e a final única criada sem kickoff,
+aberta por prazo manual, kickoff gravado depois (R2/R3) — conferido contra a auditoria Python
+sobre o MESMO estado.
+
+### Formato das fases (pesquisado; fontes em `js/data.js`)
+
+REC 2026 da CBF (FATO para 2026; INFERÊNCIA para 2027, REC 2027 não publicado): 1ª–4ª fase e final
+em jogo único, empate direto aos pênaltis (Art. 12 e 22 I) — **a regra antiga "o visitante/melhor
+ranqueado avança com empate" NÃO vale desde 2026**; ela fica só como opção de dado
+(`drawRule: "advantage"`, entendida pelo motor e pela auditoria) caso o REC 2027 a traga de volta.
+5ª fase à semifinal em ida e volta: agregado, sem gol fora, depois pênaltis (Art. 22 II).
+Caminho fixo (Opção A do plano §3.3): o sorteio da 2ª fase fixa 3ª e 4ª (Art. 14–16; a 1ª é
+pareada pelo ranking e em 2026 o sorteio foi antes dela) → bloco "inicial" abre de uma vez; 5ª
+fase e oitavas têm sorteio próprio; o sorteio das quartas fixa semifinal e final (Art. 19–20) →
+bloco "caminho-final" abre de uma vez. Cada FASE fecha no seu prazo. Datas: calendário CBF 2027
+(plano §1.2). Conflito registrado: 126 clubes (REC 2026) × 128 (notícia do calendário 2027).
+
+### Inscrição tardia (espelho do CDB2026)
+
+Uma entrada nova pode ser criada enquanto houver fase com palpites abertos; ela palpita só fases
+abertas e as fases já fechadas valem 0 (sem retroativo, sem proporcional, mesma taxa). Palpites de
+fases fechadas nunca mudam ao salvar de novo. O roster congela quando o sorteio das QUARTAS é
+cadastrado — o mesmo ponto em que o CDB2026 congelou (`entryRosterFrozen`, 2026-08-07).
+**PENDENTE de confirmação do Eduardo** (`rules.entryRosterFreezeAtPhase`).
+
+### PENDENTE (não inventado)
+
+- Final única: prorrogação × pênaltis em 2027 (`finalRule.extraTime: "PENDENTE"`; em 2026 foi
+  direto aos pênaltis). O motor pontua o placar gravado; se houver prorrogação, falta decidir se o
+  placar do bolão é o de 90 ou 120 minutos.
+- Regra do bolão quando um SORTEIO da CBF decidir algo que muda o bolão.
+- Ponto de congelamento do roster (acima).
+
+### Gates (registrados em `scripts/verify.mjs`, `package.json` e `gate_registry.json`)
+
+`audit_scoring.py` (Python independente: config = 2026 e = cdb2026, estrutura, leitor de pernas,
+pontos por perna, fixture do fluxo inteiro), `test_scoring_parity.mjs` (JS no mesmo fixture),
+`test_engine.mjs`, `test_full_flow.mjs`, `test_unpublished_guard.mjs`,
+`test_bracket_browser.mjs` (Playwright, desktop 1366 e mobile 390).
