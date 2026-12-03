@@ -1,5 +1,13 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.2.1-preview — sorteio segue a classificação oficial da FIFA (2026-12-03)
+
+Decisão do Eduardo (2026-12-03): "sorteio da cbf segue a classificação oficial da cbf", estendida a
+todos os bolões 2027 (plano 2027 §0). O item "PENDENTE: sorteio" saiu de "Itens a confirmar" e
+virou regra (`rules.drawDecidesPosition: "officialClassification"`, mesmo valor da Libertadores -
+2027; texto em pt-BR/es/en). Achado da auditoria de separação: era o único app 2027 com a regra
+ainda pendente. Continua não publicado.
+
 ## v0.2.0-preview — bolão COMPLETO: fase de grupos + mata-mata em bracket (2026-12-03)
 
 Decisões do Eduardo (2026-12-03): "mesmas regras de 2026 ... para todas competições" e
