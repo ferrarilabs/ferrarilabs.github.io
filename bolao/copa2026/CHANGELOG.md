@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v4.190 — nome com o ano: "Copa do Mundo - 2026" — 2026-12-03
+
+Pedido do Eduardo (2026-12-03): "renomeie as atuais para '- 2026' e as novas '- 2027'" — com os
+bolões de 2027 a caminho, cada bolão passa a se identificar pelo ano. Mudou só o NOME exibido: o
+seletor "Alternar bolão" (as três opções, em todos os apps), a marca no topo, o `<title>` e o
+`heroEyebrow` em pt-BR. Comprovantes (`receiptTitle`) NÃO mudaram — já foram emitidos com o nome
+antigo. Scoring, regras e dados inalterados; `audit_scoring.py` passa nos três apps.
+Propagação: aplicado igualmente aos três apps no mesmo patch.
+
 ## v4.189 — 2026-08-13
 
 ### READ_CUTOVER — a leitura passa a vir do modelo normalizado (segunda execucao)
