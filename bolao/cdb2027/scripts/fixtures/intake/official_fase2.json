@@ -1,0 +1,367 @@
+{
+ "contract": "cdb2027.official.v1",
+ "source": {
+  "kind": "cbf-sorteio-2a-fase",
+  "url": "https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/profissional/2027",
+  "retrievedAt": "2026-12-20T18:00:00Z",
+  "note": "AMOSTRA SINTÉTICA para teste — clubes reais, confrontos e horários INVENTADOS."
+ },
+ "draws": {
+  "fase-2": {
+   "ties": [
+    {
+     "id": "f2-1",
+     "sideA": "W:g101",
+     "sideB": "Águia de Marabá",
+     "kickoffs": {
+      "single": "2027-01-27T19:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-2",
+     "sideA": "W:g102",
+     "sideB": "Amazonas",
+     "kickoffs": {
+      "single": "2027-01-27T20:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-3",
+     "sideA": "W:g103",
+     "sideB": "Anápolis",
+     "kickoffs": {
+      "single": "2027-01-27T21:30:00-03:00"
+     }
+    },
+    {
+     "id": "f2-4",
+     "sideA": "W:g104",
+     "sideB": "Atlético-AC",
+     "kickoffs": {
+      "single": "2027-01-27T16:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-5",
+     "sideA": "W:g105",
+     "sideB": "Ferroviário",
+     "kickoffs": {
+      "single": "2027-01-27T19:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-6",
+     "sideA": "W:g106",
+     "sideB": "Brasiliense",
+     "kickoffs": {
+      "single": "2027-01-27T20:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-7",
+     "sideA": "W:g107",
+     "sideB": "Ceilândia",
+     "kickoffs": {
+      "single": "2027-01-27T21:30:00-03:00"
+     }
+    },
+    {
+     "id": "f2-8",
+     "sideA": "W:g108",
+     "sideB": "CSA",
+     "kickoffs": {
+      "single": "2027-01-27T16:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-9",
+     "sideA": "W:g109",
+     "sideB": "Floresta",
+     "kickoffs": {
+      "single": "2027-01-27T19:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-10",
+     "sideA": "W:g110",
+     "sideB": "Goiás",
+     "kickoffs": {
+      "single": "2027-01-27T20:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-11",
+     "sideA": "W:g111",
+     "sideB": "Iguatu",
+     "kickoffs": {
+      "single": "2027-01-27T21:30:00-03:00"
+     }
+    },
+    {
+     "id": "f2-12",
+     "sideA": "W:g112",
+     "sideB": "Jacuipense",
+     "kickoffs": {
+      "single": "2027-01-27T16:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-13",
+     "sideA": "W:g113",
+     "sideB": "Juazeirense",
+     "kickoffs": {
+      "single": "2027-01-27T19:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-14",
+     "sideA": "W:g114",
+     "sideB": "Luverdense",
+     "kickoffs": {
+      "single": "2027-01-27T20:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-15",
+     "sideA": "Manaus",
+     "sideB": "Maringá",
+     "kickoffs": {
+      "single": "2027-01-27T21:30:00-03:00"
+     }
+    },
+    {
+     "id": "f2-16",
+     "sideA": "Moto Club",
+     "sideB": "Nacional-AM",
+     "kickoffs": {
+      "single": "2027-01-27T16:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-17",
+     "sideA": "Náutico",
+     "sideB": "Operário-PR",
+     "kickoffs": {
+      "single": "2027-01-27T19:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-18",
+     "sideA": "Paysandu",
+     "sideB": "Ponte Preta",
+     "kickoffs": {
+      "single": "2027-01-27T20:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-19",
+     "sideA": "Portuguesa",
+     "sideB": "Real Noroeste",
+     "kickoffs": {
+      "single": "2027-01-27T21:30:00-03:00"
+     }
+    },
+    {
+     "id": "f2-20",
+     "sideA": "Retrô",
+     "sideB": "River-PI",
+     "kickoffs": {
+      "single": "2027-01-27T16:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-21",
+     "sideA": "Sampaio Corrêa",
+     "sideB": "São Bernardo",
+     "kickoffs": {
+      "single": "2027-01-27T19:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-22",
+     "sideA": "São José-RS",
+     "sideB": "Sergipe",
+     "kickoffs": {
+      "single": "2027-01-27T20:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-23",
+     "sideA": "Sousa",
+     "sideB": "Tombense",
+     "kickoffs": {
+      "single": "2027-01-27T21:30:00-03:00"
+     }
+    },
+    {
+     "id": "f2-24",
+     "sideA": "Treze",
+     "sideB": "Tuna Luso",
+     "kickoffs": {
+      "single": "2027-01-27T16:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-25",
+     "sideA": "Volta Redonda",
+     "sideB": "Ypiranga-RS",
+     "kickoffs": {
+      "single": "2027-01-27T19:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-26",
+     "sideA": "ABC",
+     "sideB": "Avaí",
+     "kickoffs": {
+      "single": "2027-01-27T20:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-27",
+     "sideA": "Botafogo-SP",
+     "sideB": "Brusque",
+     "kickoffs": {
+      "single": "2027-01-27T21:30:00-03:00"
+     }
+    },
+    {
+     "id": "f2-28",
+     "sideA": "Ceará",
+     "sideB": "Confiança",
+     "kickoffs": {
+      "single": "2027-01-27T16:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-29",
+     "sideA": "Criciúma",
+     "sideB": "CRAC",
+     "kickoffs": {
+      "single": "2027-01-27T19:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-30",
+     "sideA": "Figueirense",
+     "sideB": "Fortaleza",
+     "kickoffs": {
+      "single": "2027-01-27T20:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-31",
+     "sideA": "Goiânia",
+     "sideB": "Itabaiana",
+     "kickoffs": {
+      "single": "2027-01-27T21:30:00-03:00"
+     }
+    },
+    {
+     "id": "f2-32",
+     "sideA": "Ji-Paraná",
+     "sideB": "Lagarto",
+     "kickoffs": {
+      "single": "2027-01-27T16:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-33",
+     "sideA": "Mixto",
+     "sideB": "Novorizontino",
+     "kickoffs": {
+      "single": "2027-01-27T19:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-34",
+     "sideA": "Oeste",
+     "sideB": "Paraná",
+     "kickoffs": {
+      "single": "2027-01-27T20:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-35",
+     "sideA": "Penapolense",
+     "sideB": "Rio Branco-AC",
+     "kickoffs": {
+      "single": "2027-01-27T21:30:00-03:00"
+     }
+    },
+    {
+     "id": "f2-36",
+     "sideA": "Santa Cruz",
+     "sideB": "São Raimundo-RR",
+     "kickoffs": {
+      "single": "2027-01-27T16:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-37",
+     "sideA": "Vitória da Conquista",
+     "sideB": "XV de Piracicaba",
+     "kickoffs": {
+      "single": "2027-01-27T19:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-38",
+     "sideA": "Sport",
+     "sideB": "América-MG",
+     "kickoffs": {
+      "single": "2027-01-27T20:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-39",
+     "sideA": "Atlético-GO",
+     "sideB": "Chapecoense",
+     "kickoffs": {
+      "single": "2027-01-27T21:30:00-03:00"
+     }
+    },
+    {
+     "id": "f2-40",
+     "sideA": "Remo",
+     "sideB": "Vila Nova",
+     "kickoffs": {
+      "single": "2027-01-27T16:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-41",
+     "sideA": "Abaeté",
+     "sideB": "Londrina",
+     "kickoffs": {
+      "single": "2027-01-27T19:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-42",
+     "sideA": "Joinville",
+     "sideB": "Ituano",
+     "kickoffs": {
+      "single": "2027-01-27T20:00:00-03:00"
+     }
+    },
+    {
+     "id": "f2-43",
+     "sideA": "Guarani",
+     "sideB": "Gama",
+     "kickoffs": {
+      "single": "2027-01-27T21:30:00-03:00"
+     }
+    },
+    {
+     "id": "f2-44",
+     "sideA": "Cuiabá",
+     "sideB": "CRB",
+     "kickoffs": {
+      "single": "2027-01-27T16:00:00-03:00"
+     }
+    }
+   ]
+  }
+ }
+}
