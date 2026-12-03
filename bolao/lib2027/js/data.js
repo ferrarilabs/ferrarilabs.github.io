@@ -7,6 +7,9 @@
  * sorteio"), como no CDB2026. Este arquivo traz só o que é estrutural e o que já é público.
  *
  * COMO PREENCHER (fill-in path, na ordem do calendário)
+ *   AUTOMATIZADO: `node bolao/lib2027/scripts/import_official.mjs --source official <conmebol.json>`
+ *   valida (com este motor) e grava as vagas aqui e o JSON de cada sorteio em data/official/ —
+ *   contrato e runbook em bolao/lib2027/docs/DATA_INTAKE.md. Os passos abaixo continuam valendo.
  *   1. Sorteio das fases preliminares (DESCONHECIDO; em 2026 foi 18/12/2025, um sorteio só para as
  *      fases 1, 2 e 3): registrar `fase-1` (3 confrontos E1–E3) e `fase-2` (8 confrontos C1–C8,
  *      com os vencedores da fase 1 como "W:E1"…) pelo admin, com kickoff de cada perna. A fase 3

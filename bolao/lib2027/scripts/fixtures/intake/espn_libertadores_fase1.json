@@ -1,0 +1,148 @@
+{
+ "leagues": [
+  {
+   "slug": "conmebol.libertadores",
+   "season": {
+    "year": 2027
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "770001",
+   "date": "2027-02-03T23:00Z",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "770001",
+     "date": "2027-02-03T23:00Z",
+     "venue": {
+      "fullName": "Estadio",
+      "address": {
+       "city": "Cidade"
+      }
+     },
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "9283",
+        "displayName": "x"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "22517",
+        "displayName": "y"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "770002",
+   "date": "2027-02-10T22:00Z",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "770002",
+     "date": "2027-02-10T22:00Z",
+     "venue": {
+      "fullName": "Estadio",
+      "address": {
+       "city": "Cidade"
+      }
+     },
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "22517",
+        "displayName": "x"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "9283",
+        "displayName": "y"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "770009",
+   "date": "2027-02-05T00:00Z",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "770009",
+     "date": "2027-02-05T00:00Z",
+     "venue": {
+      "fullName": "Estadio",
+      "address": {
+       "city": "Cidade"
+      }
+     },
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "5",
+        "displayName": "x"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2029",
+        "displayName": "y"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "_note": "AMOSTRA SINTÉTICA no formato real do scoreboard ESPN conmebol.libertadores; o 3º evento não casa com nenhum confronto (tem de virar aviso)."
+}
