@@ -1883,6 +1883,13 @@ window.POWERBALL_DRAWS = [
             "26-41-54-59-67 — MB 09 — 2X", "26-45-51-56-65 — MB 10 — 2X", "28-35-50-59-69 — MB 20 — 4X",
             "42-43-50-53-62 — MB 13 — 3X"
           ]
+        },
+        {
+          serial: "22F61AF16A2C35195", qtd: 4, jogos: "28–31",
+          numeros: [
+            "01-04-19-60-63 — MB 23 — 2X", "02-37-39-41-48 — MB 19 — 2X", "16-21-35-40-45 — MB 02 — 2X",
+            "25-26-38-49-64 — MB 18 — 3X"
+          ]
         }
       ]
     },
@@ -1892,8 +1899,8 @@ window.POWERBALL_DRAWS = [
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
       creditoSorteioAnterior: 15,
-      valorUtilizado: 135, // 27 x US$5
-      valorGuardadoProximoSorteio: 0, // 120 + 15 - 135
+      valorUtilizado: 155, // 31 x US$5 (27 + 4 pelas cotas do Alan Rech e do Samuel Huller)
+      valorGuardadoProximoSorteio: 0, // 140 + 15 - 155
       ajustesPendentes: 0
     },
 
