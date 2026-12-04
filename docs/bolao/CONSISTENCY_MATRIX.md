@@ -2686,7 +2686,7 @@ Quinto app, **não publicado** (sem link no seletor, em `/bolao/`, no site ou si
 | placar de confronto | CDB2026 grava mandante/visitante por perna | orientação A/B do confronto; mandante só exibição | `INTENTIONALLY_DIFFERENT` (mandante da volta das quartas/semi desconhecido de antemão; fecha a classe AUDIT-05) |
 | palpites do mata-mata | CDB2026: lista por fase | chave visual `bolao/shared/bracket/` + placar por perna | `INTENTIONALLY_DIFFERENT` (pedido: "estilo bracket") |
 | fase de grupos | não existe no CDB2026 | placar por jogo, 6 janelas com prazo próprio | `TOURNAMENT_SPECIFIC` |
-| inscrição tardia | CDB2026 `entryRosterFrozen` | fecha no prazo da Fase 1, nunca reabre | igual |
+| início do bolão / inscrição | Copa 2026 e CDB2026: inscrição antes da 1ª fase do bolão, roster congelado (`entryRosterFrozen`) | começa na **fase de grupos** (preliminares fora); inscrição abre com o sorteio dos grupos e fecha 1h antes da rodada 1; sem entrada tardia; mata-mata nunca reabre (v0.3.0) | igual (decisão do Eduardo 2026-12-03: "mesma regra da copa do mundo/copa do brasil") |
 | persistência / e-mail / ao vivo / operador | Supabase + operador + ESPN + EmailJS | nenhum (prévia local; plano em `docs/DATABASE_PLAN.md`) | `INTENTIONALLY_DIFFERENT` até a publicação |
 | admin | hash + lockout | painel local sem senha | `INTENTIONALLY_DIFFERENT` até a publicação |
 | seletor "Alternar bolão" | presente | ausente | `INTENTIONALLY_DIFFERENT` (não publicado) |

@@ -290,7 +290,8 @@ const CHECKS = [
     why: "o caminho JS (bracket_core + config/data reais) reproduz o MESMO fixture que o audit_scoring.py — licao de julho/2026: dois motores que discordam em silencio" },
   // Libertadores - 2027 (bolao/lib2027) — app NÃO publicado; regras = mata-mata do CDB2026 (decisao
   // do Eduardo, 2026-12-03). Dois motores independentes (Python aqui, JS em lib-scoring-parity)
-  // contra UM fixture que cobre a competicao inteira (preliminares, grupos, chave, final unica).
+  // contra UM fixture que cobre o bolao inteiro (grupos, chave, final unica; sem preliminares desde
+  // 2026-12-03: o bolao comeca na fase de grupos).
   { id: "scoring-lib", group: "scoring", cmd: ["python3", "bolao/lib2027/scripts/audit_scoring.py"],
     why: "lib2027 scoring self-test: constantes = CDB2026, final SINGLE_MATCH (R1), fixture da competicao inteira nos dois modos do mata-mata" },
   { id: "lib-scoring-parity", group: "scoring", cmd: ["node", "bolao/lib2027/scripts/test_scoring_parity.mjs"],
@@ -363,9 +364,9 @@ const CHECKS = [
   { id: "cdb2027-bracket-browser", group: "browser", cmd: ["node", "bolao/cdb2027/scripts/test_bracket_browser.mjs"],
     why: "a chave da Copa do Brasil - 2027 no navegador REAL, desktop e mobile: bloco abre de uma vez, jogo unico x ida e volta, propagacao, invalidacao anunciada, salvar local, Ver palpites, zero requisicao externa" },
   { id: "lib-engine", group: "app", cmd: ["node", "bolao/lib2027/scripts/test_engine.mjs"],
-    why: "lib2027: fluxo COMPLETO em ordem de calendario ate a final de jogo unico (licao R1), R2 (sem kickoff nao abre), R3 (kickoff so antecipa prazo), inscricao fecha na fase 1 e nao reabre, casamento ESPN por id" },
+    why: "lib2027: fluxo COMPLETO em ordem de calendario ate a final de jogo unico (licao R1), R2 (sem kickoff nao abre), R3 (kickoff so antecipa prazo), nenhuma preliminar existe/pontua, inscricao abre com a rodada 1 dos grupos, fecha no prazo dela e nao reabre, chave so depois do sorteio das oitavas para quem ja esta inscrito, casamento ESPN por id" },
   { id: "lib-import-official", group: "app", cmd: ["node", "bolao/lib2027/scripts/test_import_official.mjs"],
-    why: "vagas, sorteios (preliminares em data desconhecida, grupos 17/03, oitavas 02/06/2027) e horarios da Libertadores 2027 ainda nao sairam; entram pelo importador, validados pelo proprio motor (registerDraw/registerGroupDraw/registerKnockoutDraw). Prova com amostras no contrato lib2027.official.v1 e no formato real da ESPN e com fontes malformadas: dry-run sem escrita (R11), apply idempotente, prazo so antecipa via cutoffAt (R3), final so `single` (R1), clube fora do catalogo/duas vagas/sem vaga/fora da semana oficial e formato mudado recusados" },
+    why: "vagas, sorteios (grupos 17/03, oitavas 02/06/2027; preliminares lidas e IGNORADAS — o bolao comeca na fase de grupos) e horarios da Libertadores 2027 ainda nao sairam; entram pelo importador, validados pelo proprio motor (registerDraw/registerGroupDraw/registerKnockoutDraw). Prova com amostras no contrato lib2027.official.v1 e no formato real da ESPN e com fontes malformadas: dry-run sem escrita (R11), apply idempotente, prazo so antecipa via cutoffAt (R3), final so `single` (R1), clube fora do catalogo/duas vagas/sem vaga/fora da semana oficial e formato mudado recusados" },
   { id: "lib-unpublished-guard", group: "security", cmd: ["node", "bolao/lib2027/scripts/test_unpublished_guard.mjs"],
     why: "lib2027 e previa: noindex, CSP connect-src 'self', sem cliente de banco/e-mail, nada linka para ele, nenhum workflow/supabase o menciona" },
   { id: "lib-bracket-browser", group: "browser", cmd: ["node", "bolao/lib2027/scripts/test_bracket_browser.mjs"],
