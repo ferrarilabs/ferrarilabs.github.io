@@ -1,0 +1,80 @@
+{
+  "_o_que_e": "Manifesto de abertura do sorteio Powerball de 2026-12-05, aplicado por operator_open_draw.py. SORTEIO ESPECIAL, PAGO PELO ORGANIZADOR: em 04/12/2026 o organizador (Eduardo Ferrari) comprou por engano 45 jogos de Powerball (com Power Play, US$3 cada, US$135) com o proprio dinheiro e decidiu da-los aos mesmos 12 participantes do sorteio Mega Millions de 2026-12-04. Os participantes NAO pagaram nada por este sorteio: cada uma das 12 cotas de US$10 aparece paga pelo organizador (metodo 'Fundo próprio (organizador)'). Os US$15 que faltam (US$135 - US$120) tambem sao do organizador e entram como complemento na contribuicao dele (US$25 = a cota de US$10 + US$15 de complemento). Ele continua com UMA cota, como todos: qualquer premio deste sorteio e dividido igualmente entre as 12 cotas, como num sorteio normal do bolao. O credito herdado do sorteio de 04/12 (premio + guardado, se houver) passa por este sorteio sem pagar bilhete e volta inteiro em valorGuardadoProximoSorteio. Sem referencia de pagamento: o repositorio e publico.",
+  "draw_date": "2026-12-05",
+  "jackpot": 95000000,
+  "cash_value": 40000000,
+  "contributions": [
+    {
+      "name": "Eduardo Ferrari",
+      "amount": 25,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-04T10:07:00-05:00"
+    },
+    {
+      "name": "Marcelo Moreira",
+      "amount": 10,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-04T10:07:00-05:00"
+    },
+    {
+      "name": "Ewerton Gruba Silva",
+      "amount": 10,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-04T10:07:00-05:00"
+    },
+    {
+      "name": "Marcus Steffenon",
+      "amount": 10,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-04T10:07:00-05:00"
+    },
+    {
+      "name": "Thiago Locatelli",
+      "amount": 10,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-04T10:07:00-05:00"
+    },
+    {
+      "name": "Gustavo Bossle",
+      "amount": 10,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-04T10:07:00-05:00"
+    },
+    {
+      "name": "Camila Ribeiro",
+      "amount": 10,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-04T10:07:00-05:00"
+    },
+    {
+      "name": "Marcelo Barsotti",
+      "amount": 10,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-04T10:07:00-05:00"
+    },
+    {
+      "name": "Marcelo G de Jesus",
+      "amount": 10,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-04T10:07:00-05:00"
+    },
+    {
+      "name": "Marcelo Minghetti Pereira",
+      "amount": 10,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-04T10:07:00-05:00"
+    },
+    {
+      "name": "Leandro Augustineli",
+      "amount": 10,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-04T10:07:00-05:00"
+    },
+    {
+      "name": "Rodrigo Hajj",
+      "amount": 10,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-04T10:07:00-05:00"
+    }
+  ]
+}
