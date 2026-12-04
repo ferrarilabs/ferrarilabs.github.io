@@ -73,6 +73,12 @@ export function buildParticipantConfirmationPayload({ participant, draw, estimat
  * correctionReason is only ever shown alongside that computed diff, never as
  * a standalone typed description (round-1 bug 3).
  */
+/** Texto de `sharedTickets.observacao`, aparado; null quando ausente, vazio ou nao-string. */
+export function observacaoDoSorteio(draw) {
+  const o = draw && draw.sharedTickets ? draw.sharedTickets.observacao : null;
+  return typeof o === "string" && o.trim() ? o.trim() : null;
+}
+
 export function buildTicketPublicationPayload({ draw, participants, tickets, publicationVersion, proofUrl, operatorAttestation, correctionReason, previousHash, previousTickets, ticketsPdfUrl, ticketsCsvUrl, ticketsManifestUrl, publishedAtUtc, siteUrl }) {
   const totalShares = participants.reduce((s, p) => s + (p.cotas || 0), 0);
   const f = draw.finance;
@@ -173,6 +179,10 @@ export function buildTicketPublicationPayload({ draw, participants, tickets, pub
     // and never the payload, so the delivered email always said "comprovante não
     // informado" even when a real attestation + real receipt backed the send.
     operatorAttestation: operatorAttestation || null,
+    // Observacao opcional do sorteio (`sharedTickets.observacao` no data.js), aprovada pelo
+    // organizador, exibida no topo do e-mail (ex.: sorteio de 2026-12-05, pago por ele). So entra
+    // no payload quando existe: sem ela o payload e o e-mail ficam identicos aos de antes.
+    ...(observacaoDoSorteio(draw) ? { observacao: observacaoDoSorteio(draw) } : {}),
     correctionReason: correctionReason || null,
     previousHash: previousHash || null,
     previousHashShort: shortHash(previousHash),

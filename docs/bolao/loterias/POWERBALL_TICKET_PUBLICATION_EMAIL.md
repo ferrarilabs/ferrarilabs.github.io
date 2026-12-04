@@ -38,6 +38,14 @@ tickets[]` + `sha256`), the same manifest as CSV
 data + hash, a "Como conferir" section showing the SHA-256 so the recipient
 can compare it against the PDF/CSV, and next-steps text.
 
+**Optional draw note (`sharedTickets.observacao`, 2026-12-04).** When a draw in `js/data.js`
+carries a non-empty string in `sharedTickets.observacao`, the payload gets `observacao` (trimmed)
+and the email shows it right under the title, in HTML (escaped, highlighted paragraph) and in
+text/plain (its own line). Absent, empty or non-string: the payload has no such key and the email
+is byte-identical to before (`audit_email_tests_round3.mjs`). It does not enter the manifest, the
+hash, the CSV or the PDF. First use: the 2026-12-05 Powerball draw, paid by the organizer, with
+text approved by him.
+
 ## Hash
 
 `sha256Hex(stableStringify(manifest-without-hash))` — deterministic
