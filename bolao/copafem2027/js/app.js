@@ -1,11 +1,19 @@
 /*
  * Copa do Mundo Feminina - 2027 — bolão app (PRÉVIA NÃO PUBLICADA).
  *
- * Bolão COMPLETO (Eduardo, 2026-12-03): uma entrada / uma taxa cobre
- *   1ª fase — placar de cada um dos 48 jogos da fase de grupos (fecha antes da abertura);
- *   2ª fase — bracket do mata-mata (M49–M64), aberto com as 16 classificadas OFICIAIS e fechado
- *             antes do M49. O participante volta com o código do comprovante (padrão "editar por
- *             código" da Copa 2026) e completa a MESMA entrada.
+ * Bolão COMPLETO, palpites TOTAIS (Eduardo, 2026-12-03: "entra só na fase de grupos, depois não
+ * entra mais. Palpites totais, sem abrir dessa vez"): uma entrada / uma taxa / UM prazo. Na
+ * inscrição o participante preenche
+ *   - o placar de cada um dos 48 jogos da fase de grupos, e
+ *   - o bracket inteiro do mata-mata (M49–M64), semeado pelos 1º/2º da classificação que os
+ *     PRÓPRIOS placares dele produzem (BolaoFixtures.groupSeeds; empate que o placar não resolve =
+ *     escolha do participante).
+ * Tudo trava no prazo único (antes da abertura). Não há segunda janela nem inscrição nova depois.
+ *
+ * Identidade das seleções no palpite = POSIÇÃO DO SORTEIO ("A1".."H4"): a FIFA fixa a posição no
+ * sorteio e a vencedora da repescagem herda a do marcador "Play-off N", então um palpite feito
+ * antes da repescagem continua válido. O nome só entra na exibição (teamLabel) e na pontuação
+ * (bônus de pódio e desempate de oitavas comparam SELEÇÕES: teamSeeds()).
  *
  * Shell, sections, ranking rows, podium and receipt follow the golden master bolao/copa2026.
  * Group stage scoring: bolao/shared/bracket/fixture_core.js (window.BolaoFixtures).
@@ -26,7 +34,7 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
   const LANGS = ["pt-BR", "es", "en-US"];
-  const DRAFT_KEY = "bolao_copafem_2027_draft_v2";
+  const DRAFT_KEY = "bolao_copafem_2027_draft_v3";
   let lang = "pt-BR";
 
   const DEF = Core.defineBracket({
@@ -42,10 +50,19 @@
     pickMode: (CONFIG.rules && CONFIG.rules.pickMode) || "score",
   };
   const GROUP_RULES = { scoring: CONFIG.groupScoring, combine: (CONFIG.rules && CONFIG.rules.groupCombine) || "copa2026" };
+  const BRACKET_CFG = CONFIG.bracket || {};
+  // Desempate entre participantes (config.rules.tiebreak, decisão 2026-12-03 "similar ao BR2026").
+  const TIEBREAK_FIELDS = { exactScores: "exact", r16Qualifiers: "r16Hits", champion: "championHit", runnerUp: "runnerUpHit" };
+  const TIEBREAK = ((CONFIG.rules && CONFIG.rules.tiebreak) || []).map(k => {
+    if (!TIEBREAK_FIELDS[k]) throw new Error("copafem2027: unknown tiebreak level " + k);
+    return TIEBREAK_FIELDS[k];
+  });
   const KO_BY_ID = Object.fromEntries(DATA.knockoutMatches.map(m => [m.id, m]));
   const GM_BY_ID = Object.fromEntries(DATA.groupMatches.map(m => [m.id, m]));
   const GROUP_IDS = DATA.groupMatches.map(m => m.id);
   const GROUPS = Object.keys(DATA.groups);
+  // Draw positions per group ("A1".."A4"): the team ids of every prediction (see header).
+  const GROUP_SLOTS = Object.fromEntries(GROUPS.map(g => [g, DATA.groups[g].map((_, i) => g + (i + 1))]));
   const STAGES = CONFIG.stages || {};
 
   /* ── utils ── */
@@ -89,7 +106,7 @@
 
   /* ── local state (no remote) ── */
   function emptyState() {
-    return { entries: [], deletedIds: [], paid: {}, results: {}, groupResults: {}, officialSeeds: {}, exampleMode: false, previewPhase: "auto" };
+    return { entries: [], deletedIds: [], paid: {}, results: {}, groupResults: {}, officialSeeds: {}, previewPhase: "auto" };
   }
   let _state = null;
   function state() {
@@ -109,16 +126,13 @@
     return (s.entries || []).filter(e => !del.has(e.id));
   }
 
-  /* ── seeds (knockout = official qualifiers only; see config.bracket) ── */
+  /* ── seeds ── */
+  // Official qualifiers (team NAMES, "1A".."2H"): set after the group stage. They define the REAL
+  // knockout (results, podium) and the R16-qualifiers tiebreak; they never seed anyone's bracket.
   function officialSeeds() {
     const s = state();
     if (Object.keys(s.officialSeeds || {}).length) return s.officialSeeds;
-    if (Object.keys(DATA.officialSeeds || {}).length) return DATA.officialSeeds;
-    return CONFIG.preview && s.exampleMode ? DATA.exampleSeeds : {};
-  }
-  function usingExample() {
-    const s = state();
-    return !Object.keys(s.officialSeeds || {}).length && !Object.keys(DATA.officialSeeds || {}).length && !!s.exampleMode;
+    return DATA.officialSeeds || {};
   }
   function seedsComplete(seeds) { return DEF.seedKeys.every(k => !!seeds[k]); }
   function seedLabel(key) {
@@ -133,28 +147,41 @@
     const tm = slotTeam(slot);
     return tm ? tm : t("groupSlot", { group: slot[0], n: slot[1] });
   }
+  const isSlot = (v) => /^[A-H][1-4]$/.test(String(v || ""));
+  // Display name for a prediction team id (draw position) — the bracket view's teamLabel.
+  function teamLabel(id) {
+    if (!isSlot(id)) return id;
+    return slotTeam(id) || t("posShort", { slot: id });
+  }
+  function teamFlag(id) { return isSlot(id) ? (slotTeam(id) ? flag(slotTeam(id)) : "🏳️") : flag(id); }
+  // Participant seeds (draw positions) -> team names, for scoring against the official results.
+  function teamSeeds(seeds) {
+    const out = {};
+    Object.keys(seeds || {}).forEach(k => { out[k] = isSlot(seeds[k]) ? (slotTeam(seeds[k]) || seeds[k]) : seeds[k]; });
+    return out;
+  }
+  // Predicted standings + bracket seeds from a set of group picks (+ the participant's tie choices).
+  function predict(scores, tiebreaks) {
+    return Fx.groupSeeds(GROUP_SLOTS, DATA.groupMatches, scores || {}, {
+      qualify: BRACKET_CFG.qualifyPerGroup || 2, points: BRACKET_CFG.points, manualOrder: tiebreaks || {},
+    });
+  }
 
   /* ── stages / cutoffs ── */
   function ms(iso) { return new Date(iso).getTime(); }
-  // "groups" (1ª fase aberta) | "waiting" (grupos em andamento, bracket ainda sem classificadas)
-  // | "knockout" (2ª fase aberta) | "closed". In the PREVIEW the local admin can force a phase.
+  // ONE window (decisão 2026-12-03): "open" until the group-stage cutoff, then "closed" for good.
+  // In the PREVIEW the local admin can force either one.
   function phase() {
     const s = state();
-    if (CONFIG.preview && s.previewPhase && s.previewPhase !== "auto") return s.previewPhase;
-    const now = Date.now();
-    if (now < ms(STAGES.groupCutoffIso)) return "groups";
-    if (now < ms(STAGES.knockoutCutoffIso)) return seedsComplete(officialSeeds()) ? "knockout" : "waiting";
-    return "closed";
+    if (CONFIG.preview && (s.previewPhase === "open" || s.previewPhase === "closed")) return s.previewPhase;
+    return Date.now() < ms(STAGES.groupCutoffIso) ? "open" : "closed";
   }
-  function activeCutoffIso() { return phase() === "groups" ? STAGES.groupCutoffIso : STAGES.knockoutCutoffIso; }
   function updateCountdown() {
     const el = $("#countdown"), lbl = $("#cutoffLabel");
-    const ph = phase();
-    if (lbl) lbl.textContent = t(ph === "groups" ? "cutoffLabelGroups" : "cutoffLabelKnockout");
+    if (lbl) lbl.textContent = t("cutoffLabel");
     if (!el) return;
-    if (ph === "closed") { el.textContent = t("closed"); return; }
-    const left = ms(activeCutoffIso()) - Date.now();
-    if (left <= 0) { el.textContent = t("closed"); return; }
+    const left = ms(STAGES.groupCutoffIso) - Date.now();
+    if (phase() === "closed" || left <= 0) { el.textContent = t("closed"); return; }
     const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60;
     el.textContent = t("countdownFmt", { d, h, m });
   }
@@ -189,34 +216,27 @@
 
   /* ── entry form state ── */
   let groupScores = {};      // {"A-1": {goalsA, goalsB}} being edited
-  let editingEntry = null;   // entry loaded by receipt code (stage 2)
+  let groupTiebreaks = {};   // {"A": ["A3","A2"]} — participant's order for ties the score can't break
 
-  function stageStatus() {
-    const ph = phase();
-    const g = ph === "groups" ? "open" : "closed";
-    const k = ph === "knockout" ? "open" : ph === "closed" ? "closed" : "soon";
-    return { groups: g, knockout: k };
-  }
+  function editable() { return phase() === "open"; }
   function renderStageNav() {
     const box = $("#stageNav");
     if (!box) return;
-    const st = stageStatus();
-    const item = (n, key, status) => `<li class="stage-step is-${status}"><span class="stage-step__n">${n}</span>
-      <span><strong>${escapeHtml(t(key))}</strong><br><span class="muted">${escapeHtml(t("stage_" + status))}</span></span></li>`;
-    box.innerHTML = `<ol class="stage-steps">${item(1, "stageGroupsTitle", st.groups)}${item(2, "stageKnockoutTitle", st.knockout)}</ol>
+    const st = editable() ? "open" : "closed";
+    const item = (n, key) => `<li class="stage-step is-${st}"><span class="stage-step__n">${n}</span>
+      <span><strong>${escapeHtml(t(key))}</strong><br><span class="muted">${escapeHtml(t("stage_" + st))}</span></span></li>`;
+    box.innerHTML = `<ol class="stage-steps">${item(1, "stageGroupsTitle")}${item(2, "stageKnockoutTitle")}</ol>
       <p class="muted">${escapeHtml(t("stageOneEntry", { fee: CONFIG.entryFee }))}</p>`;
   }
 
-  /* ── stage 1: group-stage score picks ── */
-  function groupsEditable() { return phase() === "groups" && !editingEntry; }
+  /* ── group-stage score picks + predicted standings ── */
   function renderGroupStage() {
     const box = $("#groupStageList");
     if (!box) return;
-    const ro = !groupsEditable();
-    const shown = editingEntry ? (editingEntry.groupScores || {}) : groupScores;
+    const ro = !editable();
     box.innerHTML = GROUPS.map(g => {
       const rows = DATA.groupMatches.filter(m => m.group === g).map(m => {
-        const p = shown[m.id] || {};
+        const p = groupScores[m.id] || {};
         const side = (slot, s) => {
           // Unknown team (before the draw): show the draw position ("A2") — the group header gives context.
           const nm = slotLabel(slot), tm = slotTeam(slot);
@@ -228,20 +248,73 @@
           <div class="gm-meta"><span class="match-badge">${escapeHtml(m.id)}</span> <span class="muted">${escapeHtml(formatDate(m.date))} · ${escapeHtml(venueCity(m.venue))}${m.pairingTbc ? " · " + escapeHtml(t("pairingTbc")) : ""}</span></div>
           <div class="gm-score">${side(m.a, "A")}<span class="gm-x" aria-hidden="true">×</span>${side(m.b, "B")}</div></div>`;
       }).join("");
-      return `<div class="card group-card" data-group-card="${g}"><h3>${escapeHtml(t("groupLabel"))} ${escapeHtml(g)}</h3>${rows}</div>`;
+      return `<div class="card group-card" data-group-card="${g}"><h3>${escapeHtml(t("groupLabel"))} ${escapeHtml(g)}</h3>${rows}
+        <div class="gm-standings" data-standings="${g}" aria-live="polite"></div></div>`;
     }).join("");
     const note = $("#groupStageNote");
-    if (note) {
-      const ph = phase();
-      note.textContent = editingEntry ? t("groupsLockedEditing")
-        : ph === "groups" ? t("groupsOpenNote") : t("groupsClosedNote");
-    }
+    if (note) note.textContent = editable() ? t("groupsOpenNote") : t("groupsClosedNote");
     $$("#groupSmartPick, #groupRandomPick").forEach(b => { b.disabled = ro; });
     updateGroupProgress();
+    renderStandings();
+  }
+  // Predicted table per group + the tie chooser. Re-rendered only inside [data-standings] so typing
+  // a score never loses focus.
+  function renderStandings(onlyGroup) {
+    const pr = predict(groupScores, groupTiebreaks);
+    GROUPS.filter(g => !onlyGroup || g === onlyGroup).forEach(g => {
+      const host = $(`#groupStageList [data-standings="${g}"]`);
+      if (!host) return;
+      const st = pr.standings[g];
+      if (!st.complete) { host.innerHTML = `<p class="muted gm-standings__hint">${escapeHtml(t("standingsIncomplete"))}</p>`; return; }
+      const q = BRACKET_CFG.qualifyPerGroup || 2;
+      const chosen = new Set(st.ties.filter(x => x.resolvedBy === "choice").flatMap(x => x.teams));
+      const rows = st.table.map(r => `<tr class="${r.pos <= q ? "is-qualified" : ""}"><td>${r.pos}º</td>
+        <td>${escapeHtml(teamFlag(r.team) + " " + teamLabel(r.team))}${chosen.has(r.team) ? ` <span class="muted" title="${escapeHtml(t("tieChosenNote"))}">✋</span>` : ""}</td>
+        <td>${r.pts}</td><td>${r.gd > 0 ? "+" + r.gd : r.gd}</td><td>${r.gf}</td></tr>`).join("");
+      // A tie that touches a qualifying position (1st/2nd) and that the score can't break: the
+      // participant orders it (a chosen order stays editable while the window is open).
+      const toChoose = st.ties.filter(x => x.from <= q);
+      const chooser = toChoose.map(x => {
+        const sel = (pos, cur) => `<label class="tie-choice"><span>${escapeHtml(t("tieChoosePos", { pos }))}</span>
+          <select data-tie-group="${g}" data-tie-pos="${pos - x.from}" data-tie-teams="${escapeHtml(x.teams.join(","))}"${editable() ? "" : " disabled"}>
+            <option value="">—</option>${x.teams.map(tm => `<option value="${escapeHtml(tm)}"${x.resolvedBy && cur === tm ? " selected" : ""}>${escapeHtml(teamLabel(tm))}</option>`).join("")}
+          </select></label>`;
+        return `<div class="tie-chooser${x.resolvedBy ? "" : " is-pending"}" role="group" aria-label="${escapeHtml(t("tieChooseTitle", { teams: x.teams.map(teamLabel).join(", ") }))}">
+          <p>${escapeHtml(t("tieChooseTitle", { teams: x.teams.map(teamLabel).join(", ") }))}</p>
+          ${x.teams.map((_, i) => sel(x.from + i, st.order[x.from - 1 + i])).join("")}</div>`;
+      }).join("");
+      host.innerHTML = `<h4>${escapeHtml(t("standingsTitle"))}</h4>
+        <table class="mini-standings"><thead><tr><th>#</th><th>${escapeHtml(t("groupLabel"))} ${escapeHtml(g)}</th>
+        <th>${escapeHtml(t("stPts"))}</th><th>${escapeHtml(t("stGd"))}</th><th>${escapeHtml(t("stGf"))}</th></tr></thead><tbody>${rows}</tbody></table>${chooser}`;
+    });
+    return pr;
+  }
+  function onTieChoice(ev) {
+    const sel = ev.target.closest("select[data-tie-group]");
+    if (!sel || !editable()) return;
+    const g = sel.dataset.tieGroup, teams = sel.dataset.tieTeams.split(",");
+    const host = sel.closest("[data-standings]");
+    const sels = $$(`select[data-tie-teams="${CSS.escape(sel.dataset.tieTeams)}"]`, host);
+    // Picking a team for one position frees it from any other position of the same tie.
+    if (sel.value) sels.forEach(o => { if (o !== sel && o.value === sel.value) o.value = ""; });
+    const picked = sels.map(o => o.value);
+    let order = (groupTiebreaks[g] || []).filter(tm => !teams.includes(tm));
+    if (picked.every(Boolean) && new Set(picked).size === teams.length) order = order.concat(picked);
+    else if (picked.filter(Boolean).length === teams.length - 1) {
+      // Only one position left: it can only be the remaining team — complete it for the participant.
+      const rest = teams.filter(tm => !picked.includes(tm));
+      order = order.concat(picked.map(v => v || rest[0]));
+    } else {
+      groupTiebreaks[g] = order; saveDraft(); return; // partial choice: wait for the rest
+    }
+    groupTiebreaks[g] = order;
+    renderStandings(g);
+    syncBracketSeeds();
+    saveDraft();
   }
   function onGroupInput(ev) {
     const inp = ev.target.closest("input[data-gm-side]");
-    if (!inp || !groupsEditable()) return;
+    if (!inp || !editable()) return;
     const id = inp.closest("[data-gm]").dataset.gm;
     const v = inp.value === "" ? null : inp.value;
     groupScores[id] = Object.assign({}, groupScores[id], { ["goals" + inp.dataset.gmSide]: v });
@@ -249,11 +322,12 @@
     row.classList.toggle("is-complete", Fx.validateScorePick(groupScores[id]) === null);
     row.classList.toggle("is-invalid", Fx.validateScorePick(groupScores[id]) === "invalidScore");
     updateGroupProgress();
+    renderStandings(GM_BY_ID[id].group);
+    syncBracketSeeds();
     saveDraft();
   }
   function updateGroupProgress() {
-    const shown = editingEntry ? (editingEntry.groupScores || {}) : groupScores;
-    const done = GROUP_IDS.length - Fx.pendingFixtures(GROUP_IDS, shown).length;
+    const done = GROUP_IDS.length - Fx.pendingFixtures(GROUP_IDS, groupScores).length;
     const pt = $("#groupProgressText"), pb = $("#groupProgressBar");
     if (pt) pt.textContent = `${done}/${GROUP_IDS.length}`;
     if (pb) {
@@ -262,31 +336,32 @@
       pb.parentElement.setAttribute("aria-valuenow", String(pct));
     }
     $$("#groupStageList .gm-row").forEach(r => {
-      const code = Fx.validateScorePick(shown[r.dataset.gm]);
+      const code = Fx.validateScorePick(groupScores[r.dataset.gm]);
       r.classList.toggle("is-complete", code === null);
       r.classList.toggle("is-invalid", code === "invalidScore");
     });
   }
 
-  /* ── stage 2: knockout bracket ── */
+  /* ── knockout bracket, seeded by the participant's own group picks ── */
   let bracket = null;
   function bracketLabels(k, v) {
     const key = "bkt." + k;
     const s = t(key, v);
     return s === key ? undefined : s;
   }
-  function bracketEditable() { return phase() === "knockout" && seedsComplete(officialSeeds()); }
+  function currentSeeds() { return predict(groupScores, groupTiebreaks).seeds; }
   function mountBracket(picks) {
     const host = $("#bracketMount");
     if (!host) return;
     bracket = View.mount(host, {
       def: DEF,
-      seeds: officialSeeds(),
+      seeds: currentSeeds(),
       picks: picks || {},
       mode: RULES.pickMode,
-      readOnly: !bracketEditable(),
+      readOnly: !editable(),
       t: bracketLabels,
-      flag,
+      flag: teamFlag,
+      teamLabel,
       seedLabel,
       matchMeta: id => { const m = KO_BY_ID[id]; return m ? `${formatDate(m.date)} · ${venueCity(m.venue)}` : ""; },
       stackWith: { "3P": "F" },
@@ -295,6 +370,15 @@
       onChange: () => { updateProgress(); saveDraft(); },
     });
     updateProgress();
+  }
+  // A group score or tie choice changed: re-seed the bracket. The shared view reconciles the picks
+  // (clears what depended on a team that is no longer there, announces it) — same as v0.1's
+  // group-pick seeding.
+  function syncBracketSeeds() {
+    if (!bracket) return;
+    bracket.setSeeds(currentSeeds());
+    updateProgress();
+    renderSeedSource();
   }
   function updateProgress() {
     if (!bracket) return;
@@ -309,91 +393,21 @@
     const champ = $("#championPreview");
     if (champ) {
       const c = r.podium.champion;
-      champ.textContent = c ? t("championPreview", { team: `${flag(c)} ${c}` }) : "";
+      champ.textContent = c ? t("championPreview", { team: `${teamFlag(c)} ${teamLabel(c)}` }) : "";
     }
   }
-  function renderKnockoutStage() {
+  function renderSeedSource() {
     const box = $("#seedSourceCard");
     if (!box) return;
-    const ph = phase(), seeds = officialSeeds();
-    let html = `<h3>${escapeHtml(t("seedOfficialTitle"))}</h3>`;
-    if (ph === "knockout" && seedsComplete(seeds)) {
-      html += `<p class="muted">${escapeHtml(t(usingExample() ? "seedExampleOn" : "seedOfficialReady"))}</p>`;
-    } else if (ph === "closed") {
-      html += `<p class="muted">${escapeHtml(t("knockoutClosedNote"))}</p>`;
-    } else {
-      html += `<p class="muted">${escapeHtml(t("knockoutOpensNote"))}</p>`;
-    }
-    if (CONFIG.preview) {
-      html += usingExample()
-        ? `<button type="button" class="secondary small-btn" id="exampleOff">${escapeHtml(t("seedExampleOff"))}</button>`
-        : (!seedsComplete(seeds) ? `<button type="button" class="small-btn" id="exampleOn">${escapeHtml(t("seedExampleBtn"))}</button>` : "");
-    }
-    box.innerHTML = html;
-    // Preview-only: show the knockout window with example teams (local, never scored as real).
-    $("#exampleOn", box)?.addEventListener("click", () => {
-      const s = state(); s.exampleMode = true; s.previewPhase = "knockout"; saveState(); onPhaseOrSeedsChanged();
-    });
-    $("#exampleOff", box)?.addEventListener("click", () => {
-      const s = state(); s.exampleMode = false; s.previewPhase = "auto"; saveState(); onPhaseOrSeedsChanged();
-    });
-    $$("#smartPick, #randomPick").forEach(b => { b.disabled = !bracketEditable(); });
-    renderEditByCode();
-  }
-  function onPhaseOrSeedsChanged() {
-    if (bracket) { bracket.setSeeds(officialSeeds()); bracket.setReadOnly(!bracketEditable()); }
-    renderAll();
-    updateProgress();
-    saveDraft();
-  }
-
-  /* ── stage 2: complete an existing entry by receipt code (copa2026 "editar por código") ── */
-  function renderEditByCode() {
-    const card = $("#editByCodeCard");
-    if (!card) return;
-    if (phase() !== "knockout") { card.classList.add("hidden"); if (editingEntry) cancelEdit(); return; }
-    card.classList.remove("hidden");
-    card.innerHTML = `<h3>${escapeHtml(t("editByCodeTitle"))}</h3><p class="muted">${escapeHtml(t("editByCodeSubtitle"))}</p>
-      <div class="form-grid"><label><span>${escapeHtml(t("editCodeLabel"))}</span>
-        <input id="editCodeInput" type="text" maxlength="32" autocomplete="off" placeholder="FEM27-XXXXXXXX" class="code-input"></label></div>
-      <div class="button-row"><button id="editCodeLoad" type="button">${escapeHtml(t("editCodeLoad"))}</button>
-        ${editingEntry ? `<button id="editCancel" type="button" class="secondary">${escapeHtml(t("editCancel"))}</button>` : ""}</div>
-      ${editingEntry ? `<div class="edit-mode-banner" role="status">${escapeHtml(t("editModeBanner", { name: editingEntry.entryName, code: editingEntry.code }))}</div>` : ""}`;
-    const load = () => loadEntryByCode(($("#editCodeInput", card).value || "").trim().toUpperCase());
-    $("#editCodeLoad", card).addEventListener("click", load);
-    $("#editCodeInput", card).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); load(); } });
-    $("#editCancel", card)?.addEventListener("click", cancelEdit);
-  }
-  function loadEntryByCode(code) {
-    const found = liveEntries().find(e => e.code === code);
-    if (!found) { showToast(t("editCodeNotFound"), "error"); return; }
-    editingEntry = found;
-    const name = $("#entryName");
-    if (name) { name.value = found.entryName || ""; name.readOnly = true; }
-    if ($("#payerName")) $("#payerName").value = found.payerName || "";
-    if ($("#participantEmail")) $("#participantEmail").value = found.participantEmail || "";
-    if ($("#paymentMethod")) $("#paymentMethod").value = found.paymentMethod || "";
-    if (bracket) { bracket.setSeeds(officialSeeds()); bracket.setPicks(found.picks || {}); }
-    renderEditByCode();
-    renderGroupStage();
-    updateProgress();
-    updateSaveButton();
-    showToast(t("editLoaded", { name: found.entryName }), "success");
-  }
-  function cancelEdit() {
-    editingEntry = null;
-    const name = $("#entryName");
-    if (name) { name.readOnly = false; name.value = ""; }
-    ["#payerName", "#participantEmail", "#paymentMethod"].forEach(s => { if ($(s)) $(s).value = ""; });
-    if (bracket) bracket.setPicks({});
-    renderEditByCode();
-    renderGroupStage();
-    updateProgress();
-    updateSaveButton();
+    const pr = predict(groupScores, groupTiebreaks);
+    const missing = GROUPS.filter(g => pr.incomplete.includes(g) || pr.unresolved[g]);
+    box.innerHTML = `<h3>${escapeHtml(t("seedFromGroupsTitle"))}</h3><p class="muted">${escapeHtml(t("seedFromGroupsNote"))}</p>` +
+      (missing.length ? `<p class="muted seed-pending">${escapeHtml(t("seedFromGroupsPending", { groups: missing.join(", ") }))}</p>` : "");
+    $$("#smartPick, #randomPick").forEach(b => { b.disabled = !editable(); });
   }
 
   /* ── simulators (informative helpers, like copa2026) ── */
-  function strength(team) { return (DATA.strength && DATA.strength[team]) || 60; }
+  function strength(id) { const tm = isSlot(id) ? slotTeam(id) : id; return (DATA.strength && DATA.strength[tm]) || 60; }
   function simScore(sa, sb, crazy) {
     if (crazy) return [Math.floor(Math.random() * 5), Math.floor(Math.random() * 5)];
     const diff = sa - sb;
@@ -402,20 +416,29 @@
     return [ga, gb];
   }
   function simulateGroups(crazy) {
-    if (!groupsEditable()) return;
+    if (!editable()) return;
     const done = GROUP_IDS.length - Fx.pendingFixtures(GROUP_IDS, groupScores).length;
     if (done && !confirm(t("overwritePicks"))) return;
     groupScores = {};
     DATA.groupMatches.forEach(m => {
-      const [ga, gb] = simScore(strength(slotTeam(m.a)), strength(slotTeam(m.b)), crazy);
+      const [ga, gb] = simScore(strength(m.a), strength(m.b), crazy);
       groupScores[m.id] = { goalsA: ga, goalsB: gb };
     });
+    // A helper, not a rule: ties the score can't break are pre-ordered by estimated strength, then
+    // draw position — shown with ✋ and editable like any choice of the participant.
+    groupTiebreaks = {};
+    const pr = predict(groupScores, {});
+    GROUPS.forEach(g => {
+      const ties = pr.standings[g].ties;
+      if (ties.length) groupTiebreaks[g] = ties.flatMap(x => x.teams.slice().sort((a, b) => strength(b) - strength(a) || a.localeCompare(b)));
+    });
     renderGroupStage();
+    syncBracketSeeds();
     saveDraft();
   }
   function simulate(crazy) {
-    if (!bracket || !bracketEditable()) return;
-    const seeds = officialSeeds();
+    if (!bracket || !editable()) return;
+    const seeds = currentSeeds();
     if (!seedsComplete(seeds)) { showToast(t("seedsMissing"), "warn"); return; }
     const done = bracket.resolve().progress.done;
     if (done && !confirm(t("overwritePicks"))) return;
@@ -437,8 +460,8 @@
   function saveDraft() {
     try {
       sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
-        at: Date.now(), groupScores, picks: bracket && !editingEntry ? bracket.getPicks() : {},
-        entryName: editingEntry ? "" : ($("#entryName")?.value || ""), payerName: $("#payerName")?.value || "",
+        at: Date.now(), groupScores, groupTiebreaks, picks: bracket ? bracket.getPicks() : {},
+        entryName: $("#entryName")?.value || "", payerName: $("#payerName")?.value || "",
         paymentMethod: $("#paymentMethod")?.value || "",
       }));
     } catch (_e) { /* draft is best-effort; the form still works without it */ }
@@ -466,11 +489,8 @@
   function updateSaveButton() {
     const btn = $("#saveEntry");
     if (!btn) return;
-    const ph = phase();
-    btn.disabled = !(ph === "groups" || (ph === "knockout" && (editingEntry || STAGES.lateKnockoutEntries)));
-    btn.textContent = ph === "knockout"
-      ? (editingEntry ? t("saveKnockoutEdit", { code: editingEntry.code }) : t("saveKnockoutNew"))
-      : t("saveEntryGroups");
+    btn.disabled = !editable();
+    btn.textContent = t("saveEntry");
   }
   function bracketPending(seeds, picks) {
     const pending = Core.pendingMatches(DEF, seeds, picks, { mode: RULES.pickMode });
@@ -488,64 +508,55 @@
       payerName: $("#payerName").value.trim(),
       participantEmail: ($("#participantEmail").value || "").trim(),
       paymentMethod: $("#paymentMethod").value,
-      groupScores: {}, seeds: {}, picks: {},
+      groupScores: {}, groupTiebreaks: {}, seeds: {}, picks: {},
       createdAt: new Date().toISOString(),
-      diagnostics: { preview: true, example: usingExample(), siteVersion: CONFIG.siteVersion },
+      diagnostics: { preview: true, siteVersion: CONFIG.siteVersion },
     }, fields);
     entry.code = receiptCode(entry);
     return entry;
   }
+  // ONE save, everything at once: form, 48 group scores, the ties that decide 1st/2nd, and the whole
+  // bracket seeded by those picks. Refused after the single cutoff — there is no later window and no
+  // late entry (decisão 2026-12-03).
   function saveEntry() {
-    const ph = phase();
-    if (ph === "groups") {
-      const err = validateForm();
-      if (err) { showToast(err, "error"); return; }
-      const pending = Fx.pendingFixtures(GROUP_IDS, groupScores);
-      if (pending.length) {
-        showToast(t("missingPick", { match: pending[0], n: pending.length }), "error");
-        $(`#groupStageList [data-gm="${pending[0]}"] input`)?.focus();
-        return;
-      }
-      const gs = {};
-      GROUP_IDS.forEach(id => { gs[id] = { goalsA: Fx.parseScore(groupScores[id].goalsA), goalsB: Fx.parseScore(groupScores[id].goalsB) }; });
-      const entry = newEntry({ groupScores: gs });
-      state().entries.push(entry);
-      saveState();
-      groupScores = {};
-      try { sessionStorage.removeItem(DRAFT_KEY); } catch (_e) { /* nothing to clear */ }
-      renderGroupStage();
-      afterSave(entry, "savedTextGroups");
-      return;
-    }
-    if (ph !== "knockout") { showToast(t("cutoffClosed"), "error"); return; }
-    const seeds = officialSeeds();
-    if (!seedsComplete(seeds)) { showToast(t("seedsMissing"), "error"); return; }
-    const picks = bracket.getPicks();
-    if (editingEntry) {
-      if (bracketPending(seeds, picks)) return;
-      const e = state().entries.find(x => x.id === editingEntry.id);
-      e.picks = picks; e.seeds = Object.assign({}, seeds); e.knockoutSavedAt = new Date().toISOString();
-      e.diagnostics = Object.assign({}, e.diagnostics, { example: usingExample(), siteVersion: CONFIG.siteVersion });
-      saveState();
-      editingEntry = null;
-      cancelEdit();
-      afterSave(e, "savedTextKnockout");
-      return;
-    }
-    if (!STAGES.lateKnockoutEntries) { showToast(t("lateEntriesClosed"), "error"); return; }
+    if (!editable()) { showToast(t("cutoffClosed"), "error"); return; }
     const err = validateForm();
     if (err) { showToast(err, "error"); return; }
+    const pending = Fx.pendingFixtures(GROUP_IDS, groupScores);
+    if (pending.length) {
+      showToast(t("missingPick", { match: pending[0], n: pending.length }), "error");
+      $(`#groupStageList [data-gm="${pending[0]}"] input`)?.focus();
+      return;
+    }
+    const pr = predict(groupScores, groupTiebreaks);
+    const tieGroup = GROUPS.find(g => pr.unresolved[g]);
+    if (tieGroup) {
+      showToast(t("tieRequired", { group: tieGroup }), "error");
+      $(`#groupStageList [data-standings="${tieGroup}"] select`)?.focus();
+      return;
+    }
+    const seeds = pr.seeds;
+    const picks = bracket.getPicks();
     if (bracketPending(seeds, picks)) return;
-    if (!confirm(t("lateEntryConfirm"))) return;
-    const entry = newEntry({ seeds: Object.assign({}, seeds), picks, knockoutSavedAt: new Date().toISOString(), lateEntry: true });
+    const gs = {};
+    GROUP_IDS.forEach(id => { gs[id] = { goalsA: Fx.parseScore(groupScores[id].goalsA), goalsB: Fx.parseScore(groupScores[id].goalsB) }; });
+    // Keep only the tie choices that are actually in force (a stale choice is not part of the entry).
+    const tb = {};
+    GROUPS.forEach(g => {
+      const used = pr.standings[g].ties.filter(x => x.resolvedBy === "choice").flatMap(x => x.teams);
+      if (used.length) tb[g] = (groupTiebreaks[g] || []).filter(tm => used.includes(tm));
+    });
+    const entry = newEntry({ groupScores: gs, groupTiebreaks: tb, seeds: Object.assign({}, seeds), picks });
     state().entries.push(entry);
     saveState();
-    bracket.setPicks({});
-    afterSave(entry, "savedTextLate");
-  }
-  function afterSave(entry, textKey) {
+    groupScores = {}; groupTiebreaks = {};
     try { sessionStorage.removeItem(DRAFT_KEY); } catch (_e) { /* nothing to clear */ }
-    renderLatestReceipt(entry, textKey);
+    renderGroupStage();
+    bracket.setSeeds({});
+    bracket.setPicks({});
+    renderSeedSource();
+    updateProgress();
+    renderLatestReceipt(entry, "savedTextAll");
     renderRanking();
     updateSaveButton();
     showToast(t("savedLocal"), "success");
@@ -557,13 +568,14 @@
       const p = (e.groupScores || {})[m.id];
       return `<tr><td>${escapeHtml(m.id)}</td><td>${escapeHtml(slotLabel(m.a))}</td><td style="text-align:center">${p ? escapeHtml(p.goalsA) + " × " + escapeHtml(p.goalsB) : "—"}</td><td>${escapeHtml(slotLabel(m.b))}</td></tr>`;
     }).join("");
-    const hasKo = Object.keys(e.picks || {}).length > 0;
     const r = Core.resolve(DEF, e.seeds || {}, e.picks || {});
+    const nm = (id) => id ? teamLabel(id) : "";
     const kRows = DEF.order.map(id => {
       const m = r.matches[id], p = (e.picks || {})[id] || {};
       const adv = m.side === "A" ? m.teamA : m.side === "B" ? m.teamB : "";
-      return `<tr><td>M${escapeHtml(id)}</td><td>${escapeHtml(m.teamA || "")}</td><td style="text-align:center">${escapeHtml(p.goalsA ?? "")} × ${escapeHtml(p.goalsB ?? "")}</td><td>${escapeHtml(m.teamB || "")}</td><td>${escapeHtml(adv)}</td></tr>`;
+      return `<tr><td>M${escapeHtml(id)}</td><td>${escapeHtml(nm(m.teamA))}</td><td style="text-align:center">${escapeHtml(p.goalsA ?? "")} × ${escapeHtml(p.goalsB ?? "")}</td><td>${escapeHtml(nm(m.teamB))}</td><td>${escapeHtml(nm(adv))}</td></tr>`;
     }).join("");
+    const sRows = GROUPS.map(g => `<tr><td>${escapeHtml(g)}</td><td>${escapeHtml(nm((e.seeds || {})["1" + g]))}</td><td>${escapeHtml(nm((e.seeds || {})["2" + g]))}</td></tr>`).join("");
     const pod = r.podium;
     const th = (k) => `<th>${escapeHtml(t(k))}</th>`;
     const table = (head, body) => `<table style="border-collapse:collapse;width:100%;font-size:13px" border="1" cellpadding="6"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
@@ -573,13 +585,15 @@
 <p style="background:#fff4d6;padding:8px 12px;border-radius:8px">${escapeHtml(t("receiptPreviewNote"))}</p>
 <p><b>${escapeHtml(t("receiptCode"))}:</b> ${escapeHtml(e.code)}<br><b>${escapeHtml(t("receiptEntry"))}:</b> ${escapeHtml(e.entryName)}<br>
 <b>${escapeHtml(t("receiptResponsible"))}:</b> ${escapeHtml(e.payerName)}<br><b>${escapeHtml(t("receiptPayment"))}:</b> ${escapeHtml(e.paymentMethod)}<br>
-<b>${escapeHtml(t("receiptSentAt"))}:</b> ${escapeHtml(new Date(e.createdAt).toLocaleString(lang))}${e.knockoutSavedAt ? `<br><b>${escapeHtml(t("receiptKnockoutAt"))}:</b> ${escapeHtml(new Date(e.knockoutSavedAt).toLocaleString(lang))}` : ""}</p>
+<b>${escapeHtml(t("receiptSentAt"))}:</b> ${escapeHtml(new Date(e.createdAt).toLocaleString(lang))}</p>
 <p>${escapeHtml(t("receiptKeepCode"))}</p>
 <h2 style="font-size:16px">${escapeHtml(t("stageGroupsTitle"))}</h2>
-${e.lateEntry ? `<p>${escapeHtml(t("receiptLateEntry"))}</p>` : table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receiptTeamB"), gRows)}
+${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receiptTeamB"), gRows)}
+<h2 style="font-size:16px">${escapeHtml(t("receiptStandings"))}</h2>
+${table(th("groupLabel") + th("seedFirstShort") + th("seedSecondShort"), sRows)}
 <h2 style="font-size:16px">${escapeHtml(t("stageKnockoutTitle"))}</h2>
-${hasKo ? `<p>🥇 ${escapeHtml(pod.champion || "")} · 🥈 ${escapeHtml(pod.runnerUp || "")} · 🥉 ${escapeHtml(pod.third || "")} · 4º ${escapeHtml(pod.fourth || "")}</p>
-${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receiptTeamB") + th("receiptWinner"), kRows)}` : `<p>${escapeHtml(t("receiptKnockoutPending"))}</p>`}
+<p>🥇 ${escapeHtml(nm(pod.champion))} · 🥈 ${escapeHtml(nm(pod.runnerUp))} · 🥉 ${escapeHtml(nm(pod.third))} · 4º ${escapeHtml(nm(pod.fourth))}</p>
+${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receiptTeamB") + th("receiptWinner"), kRows)}
 </body></html>`;
   }
   function renderLatestReceipt(e, textKey) {
@@ -593,16 +607,25 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
   }
 
   /* ── scoring of one entry (groups + bracket) ── */
+  // Slot rule (copa2026): each match of the participant's bracket is scored against the REAL match
+  // in that slot, even when the participant's teams there are others. Podium bonus and the tiebreak
+  // levels compare TEAMS (participant's draw positions -> names via teamSeeds()).
   function rankingCtx() { return { officialSeeds: officialSeeds() }; }
   function scoreFull(e) {
     const s = state();
     const fx = Fx.scoreFixtures(GROUP_IDS, e.groupScores || {}, s.groupResults || {}, GROUP_RULES);
-    const bk = Core.scoreEntry(DEF, { picks: e.picks || {}, seeds: e.seeds || {} }, s.results || {}, RULES, rankingCtx());
-    return Fx.combine(fx, bk);
+    const mine = teamSeeds(e.seeds);
+    const bk = Core.scoreEntry(DEF, { picks: e.picks || {}, seeds: mine }, s.results || {}, RULES, rankingCtx());
+    const sc = Fx.combine(fx, bk);
+    const real = new Set(Object.values(officialSeeds()));
+    sc.r16Hits = new Set(Object.values(mine).filter(tm => real.has(tm))).size;
+    sc.championHit = bk.bonus.champion > 0 ? 1 : 0;
+    sc.runnerUpHit = bk.bonus.runnerUp > 0 ? 1 : 0;
+    return sc;
   }
-  function rankAll(entries) { return Fx.rankTotals(entries.map(e => ({ entry: e, score: scoreFull(e) }))); }
+  function rankAll(entries) { return Fx.rankTotals(entries.map(e => ({ entry: e, score: scoreFull(e) })), { tiebreak: TIEBREAK }); }
 
-  /* ── ranking (copa2026 cascade) ── */
+  /* ── ranking (cascade: config.rules.tiebreak) ── */
   const _openDetails = new Set();
   function renderRanking() {
     const s = state(), box = $("#rankingList");
@@ -622,12 +645,13 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
       const row = document.createElement("div");
       row.className = "rank-row ranking-row";
       const parts = `<span class="muted rank-parts">${escapeHtml(t("rankParts", { g: sc.fixtureTotal, k: sc.bracketTotal - sc.bonus.total }))}${sc.bonus.total ? " · " + escapeHtml(t("bonusLabel")) + " +" + sc.bonus.total : ""}</span>`;
-      const pp = sc.bracket && sc.bracket.predictedPodium;
-      const champ = pp && pp.champion ? `<span class="muted">🏆 ${escapeHtml(flag(pp.champion) + " " + pp.champion)}</span>` : "";
+      const pc = e.seeds ? Core.resolve(DEF, e.seeds, e.picks || {}).podium.champion : null;
+      const champ = pc ? `<span class="muted">🏆 ${escapeHtml(teamFlag(pc) + " " + teamLabel(pc))}</span>` : "";
+      const tb = `<span class="muted rank-tb">${escapeHtml(t("rankTbParts", { e: sc.exact, r: sc.r16Hits }))}</span>`;
       const unpaid = s.paid[e.id] ? "" : ` <span class="pill pill--muted">${escapeHtml(t("unpaidTag"))}</span>`;
       row.innerHTML = `
 <div class="rank-pos ranking-row__position">${escapeHtml(medal)}</div>
-<div class="ranking-row__participant"><span class="ranking-row__name"><b>${escapeHtml(e.entryName)}</b>${unpaid}</span><span class="ranking-row__metadata">${champ} ${parts}</span></div>
+<div class="ranking-row__participant"><span class="ranking-row__name"><b>${escapeHtml(e.entryName)}</b>${unpaid}</span><span class="ranking-row__metadata">${champ} ${parts} ${tb}</span></div>
 <div class="points ranking-row__score">${escapeHtml(sc.total)}</div>
 <button type="button" class="secondary small-btn ranking-row__actions" data-rank-toggle="${escapeHtml(e.id)}" aria-expanded="${_openDetails.has(e.id)}" aria-label="${escapeHtml(t("viewPicks"))} — ${escapeHtml(e.entryName)}">${escapeHtml(t("viewPicks"))}</button>`;
       box.appendChild(row);
@@ -645,30 +669,23 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     gWrap.className = "detail-groups";
     const gp = e.groupScores || {};
     gWrap.innerHTML = `<h4>${escapeHtml(t("stageGroupsTitle"))} — ${escapeHtml(t("pointsLine", { pts: sc.fixtureTotal }))}</h4>` +
-      (e.lateEntry ? `<p class="muted">${escapeHtml(t("lateEntryTag"))}</p>` :
-      `<div class="detail-gm-grid">${DATA.groupMatches.map(m => {
+      (`<div class="detail-gm-grid">${DATA.groupMatches.map(m => {
         const p = gp[m.id], mp = sc.fixture && sc.fixture.perMatch[m.id], r = (s.groupResults || {})[m.id];
         const pts = mp ? t("pointsLine", { pts: mp.pts }) + (mp.exact ? " · " + t("exactShort") : "") : r ? t("pointsZero") : "";
         return `<div class="detail-gm${mp && mp.exact ? " is-exact" : ""}"><span class="match-badge">${escapeHtml(m.id)}</span>
           <span>${escapeHtml(slotTeam(m.a) || m.a)} <b>${p ? escapeHtml(p.goalsA) + " × " + escapeHtml(p.goalsB) : "—"}</b> ${escapeHtml(slotTeam(m.b) || m.b)}</span>
           ${r ? `<span class="muted">(${escapeHtml(t("realShort"))} ${escapeHtml(r.goalsA)} × ${escapeHtml(r.goalsB)})</span>` : ""} <span class="muted">${escapeHtml(pts)}</span></div>`;
-      }).join("")}</div>`);
+      }).join("")}</div>`) +
+      `<p class="muted">${escapeHtml(t("detailSeeds"))} ${GROUPS.map(g => `${g}: ${teamLabel((e.seeds || {})["1" + g] || "?")} / ${teamLabel((e.seeds || {})["2" + g] || "?")}`).map(escapeHtml).join(" · ")}</p>`;
     host.appendChild(gWrap);
     const h = document.createElement("h4");
     h.textContent = `${t("stageKnockoutTitle")} — ${t("pointsLine", { pts: sc.bracketTotal })}`;
     host.appendChild(h);
-    if (!Object.keys(e.picks || {}).length) {
-      const p = document.createElement("p");
-      p.className = "muted";
-      p.textContent = t("knockoutNotFilled");
-      host.appendChild(p);
-      return;
-    }
     const mount = document.createElement("div");
     host.appendChild(mount);
     View.mount(mount, {
       def: DEF, seeds: e.seeds, picks: e.picks, mode: RULES.pickMode, readOnly: true,
-      t: bracketLabels, flag, seedLabel, stackWith: { "3P": "F" }, idPrefix: "rk-" + e.id, showProgress: false,
+      t: bracketLabels, flag: teamFlag, teamLabel, seedLabel, stackWith: { "3P": "F" }, idPrefix: "rk-" + e.id, showProgress: false,
       matchMeta: id => { const m = KO_BY_ID[id]; return m ? formatDate(m.date) : ""; },
       annotate: id => {
         const mp = sc.bracket && sc.bracket.perMatch[id];
@@ -753,22 +770,27 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
         <li>${escapeHtml(t("rulesPrize", { a: pct(pz.first), b: pct(pz.second), c: pct(pz.third) }))}</li>
         <li>${escapeHtml(t("rulesFormat"))}</li>
         <li>${escapeHtml(t("rulesStages"))}</li>
+        <li>${escapeHtml(t("rulesSingleWindow"))}</li>
         <li>${escapeHtml(t("rulesGroupPick"))}</li>
+        <li>${escapeHtml(t("rulesGroupStandings"))}</li>
         <li>${escapeHtml(t("rulesBracketPick"))}</li>
-        <li>${escapeHtml(t("rulesLateEntry"))}</li>
         <li>${escapeHtml(t("rulesConsistency"))}</li>
         <li>${escapeHtml(t("rulesValidScore"))}</li>
         <li>${escapeHtml(t("rulesTie"))}</li>
         <li>${escapeHtml(t("rulesBracket"))}</li>
-        <li>${escapeHtml(t("rulesStandingsTie"))}</li>
         <li>${escapeHtml(t("rulesPrizeTie"))}</li>
         <li>${escapeHtml(t("rulesCutoff"))}</li>
         <li>${escapeHtml(t("rulesDrawOfficial"))}</li>
         <li>${escapeHtml(t("rulesInformal"))}</li>
       </ul><p class="footer-note">${escapeHtml(CONFIG.transparency.disclaimer)}</p></div>
+      <div class="card" id="rulesTiebreak"><h3>${escapeHtml(t("tbTitle"))}</h3><ol class="rules-list tb-list">
+        <li>${escapeHtml(t("tbTotal"))}</li>
+        ${(CONFIG.rules.tiebreak || []).map(k => `<li>${escapeHtml(t("tb_" + k))}</li>`).join("")}
+        <li>${escapeHtml(t("tbShared"))}</li>
+      </ol></div>
       <div class="card pending-approval" role="note"><strong>${escapeHtml(t("rulesOpenTitle"))}</strong><ul class="rules-list">
         <li>${escapeHtml(t("rulesOpenGroupRule"))}</li>
-        <li>${escapeHtml(t("rulesOpenLate"))}</li>
+        <li>${escapeHtml(t("rulesOpenRegulation"))}</li>
         <li>${escapeHtml(t("rulesOpenTimes"))}</li>
       </ul></div>`;
   }
@@ -815,10 +837,9 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     }).join("");
     const entries = liveEntries();
     const entryRows = entries.map(e => `<div class="admin-entry"><b>${escapeHtml(e.entryName)}</b> <span class="muted">${escapeHtml(e.code)}</span>
-      <span class="muted">${escapeHtml(t(Object.keys(e.picks || {}).length ? "adminHasBracket" : "adminNoBracket"))}${e.lateEntry ? " · " + escapeHtml(t("lateEntryTag")) : ""}</span>
       <label class="inline"><input type="checkbox" data-paid="${escapeHtml(e.id)}"${s.paid[e.id] ? " checked" : ""}> ${escapeHtml(t("paymentPaid"))}</label>
       <button type="button" class="danger small-btn" data-del="${escapeHtml(e.id)}">${escapeHtml(t("deleteEntry"))}</button></div>`).join("") || `<p class="muted">${escapeHtml(t("noEntries"))}</p>`;
-    const phaseOpts = ["auto", "groups", "waiting", "knockout", "closed"]
+    const phaseOpts = ["auto", "open", "closed"]
       .map(p => `<option value="${p}"${(s.previewPhase || "auto") === p ? " selected" : ""}>${escapeHtml(t("phase_" + p))}</option>`).join("");
     box.innerHTML = `
       <div class="card preview-note" role="note">${escapeHtml(t("adminLocalNote"))}</div>
@@ -835,7 +856,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
       <div class="card admin-toolbar"><button type="button" class="secondary small-btn" id="exportJson">${escapeHtml(t("adminJsonBackup"))}</button>
         <button type="button" class="danger small-btn" id="clearAll">${escapeHtml(t("adminClearLocal"))}</button></div>`;
     $("#previewPhase", box)?.addEventListener("change", ev => {
-      s.previewPhase = ev.target.value; saveState(); onPhaseOrSeedsChanged(); renderAdmin();
+      s.previewPhase = ev.target.value; saveState(); onPhaseChanged(); renderAdmin();
     });
     $$("[data-save-gresult]", box).forEach(btn => btn.addEventListener("click", () => {
       const row = btn.closest("[data-gresult]"), id = row.dataset.gresult;
@@ -854,9 +875,9 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
       $$("select[data-seed]", box).forEach(sel => { if (sel.value) next[sel.dataset.seed] = sel.value; });
       const vals = Object.values(next);
       if (new Set(vals).size !== vals.length) { showToast(t("adminDupTeam"), "error"); return; }
-      s.officialSeeds = next; saveState(); onPhaseOrSeedsChanged(); renderAdmin(); showToast(t("savedLocal"), "success");
+      s.officialSeeds = next; saveState(); renderAdmin(); renderRanking(); renderGames(); showToast(t("savedLocal"), "success");
     });
-    $("#clearSeeds", box).addEventListener("click", () => { s.officialSeeds = {}; saveState(); onPhaseOrSeedsChanged(); renderAdmin(); });
+    $("#clearSeeds", box).addEventListener("click", () => { s.officialSeeds = {}; saveState(); renderAdmin(); renderRanking(); renderGames(); });
     $$("[data-save-result]", box).forEach(btn => btn.addEventListener("click", () => {
       const row = btn.closest("[data-result]"), id = row.dataset.result;
       const ga = Core.parseScore($('[data-r="goalsA"]', row).value), gb = Core.parseScore($('[data-r="goalsB"]', row).value);
@@ -875,17 +896,22 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     $("#exportJson", box).addEventListener("click", () => downloadBlob(`bolao-copafem2027-preview-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(s, null, 2), "application/json"));
     $("#clearAll", box).addEventListener("click", () => {
       if (!confirm(t("clearDataConfirm"))) return;
-      _state = emptyState(); saveState(); editingEntry = null; onPhaseOrSeedsChanged(); renderAdmin();
+      _state = emptyState(); saveState(); onPhaseChanged(); renderAdmin();
     });
   }
 
   /* ── wiring ── */
+  function onPhaseChanged() {
+    if (bracket) bracket.setReadOnly(!editable());
+    renderAll();
+    updateProgress();
+  }
   function renderAll() {
     applyLanguage();
     updateCountdown();
     renderStageNav();
     renderGroupStage();
-    renderKnockoutStage();
+    renderSeedSource();
     renderPaymentBox();
     renderRanking();
     renderGames();
@@ -902,6 +928,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     $("#groupSmartPick")?.addEventListener("click", () => simulateGroups(false));
     $("#groupRandomPick")?.addEventListener("click", () => simulateGroups(true));
     $("#groupStageList")?.addEventListener("input", onGroupInput);
+    $("#groupStageList")?.addEventListener("change", onTieChoice);
     ["#entryName", "#payerName", "#paymentMethod"].forEach(s => $(s)?.addEventListener("input", saveDraft));
     $("#rankingList")?.addEventListener("click", ev => {
       const btn = ev.target.closest("[data-rank-toggle]");
@@ -931,6 +958,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     const draft = loadDraft();
     if (draft) {
       groupScores = draft.groupScores || {};
+      groupTiebreaks = draft.groupTiebreaks || {};
       if ($("#entryName")) $("#entryName").value = draft.entryName || "";
       if ($("#payerName")) $("#payerName").value = draft.payerName || "";
       if ($("#paymentMethod")) $("#paymentMethod").value = draft.paymentMethod || "";

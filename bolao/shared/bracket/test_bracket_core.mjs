@@ -352,5 +352,65 @@ test("fixtures: rankTotals reproduces rankEntries' cascade and output shape (pay
   eq(B.payouts(pod, 10, { first: 0.7, second: 0.2, third: 0.1 }, { tieRule: "sumPositions" }).map(p => p.amount), [7, 2], "feeds payouts");
 });
 
+test("fixtures: rankTotals opts.tiebreak — custom cascade, rank advances on ANY level, default unchanged", () => {
+  const mk = (id, total, exact, r16Hits, championHit, runnerUpHit) => ({ entry: { id, entryName: id }, score: { total, exact, r16Hits, championHit, runnerUpHit, podiumHits: 0 } });
+  const items = [mk("a", 10, 1, 5, 1, 0), mk("b", 10, 1, 5, 0, 1), mk("c", 10, 1, 6, 0, 0), mk("d", 10, 2, 0, 0, 0), mk("e", 10, 1, 5, 0, 1)];
+  const rk = F.rankTotals(items, { tiebreak: ["exact", "r16Hits", "championHit", "runnerUpHit"] });
+  eq(rk.map(r => [r.entry.id, r.rank]), [["d", 1], ["c", 2], ["a", 3], ["e", 4], ["b", 4]], "cascade + reverse-alpha in a shared rank");
+  eq(rk[0].tieKey, "10:2:0:0:0", "composite key");
+  const fn = F.rankTotals(items, { tiebreak: [s => s.r16Hits] });
+  eq(fn.map(r => r.entry.id)[0], "c", "function levels");
+  eq(F.rankTotals(items).map(r => r.rank), [1, 2, 2, 2, 2], "no opts = copa2026 cascade (exact -> podiumHits) as before");
+  throws(() => F.rankTotals(items, { tiebreak: [42] }), /tiebreak level/, "bad level");
+});
+
+const GA = ["A1", "A2", "A3", "A4"];
+const GFX = [["1", "A1", "A2"], ["2", "A3", "A4"], ["3", "A1", "A3"], ["4", "A4", "A2"], ["5", "A4", "A1"], ["6", "A2", "A3"]].map(([id, a, b]) => ({ id, group: "A", a, b }));
+const gp = (...sc) => Object.fromEntries(sc.map((x, i) => [String(i + 1), g(x[0], x[1])]));
+
+test("groupStandings: points -> goal difference -> goals scored over all matches (before head-to-head)", () => {
+  eq(F.groupStandings(GA, GFX, gp([2, 0], [1, 0], [1, 0], [0, 1], [0, 2], [0, 1])).order, ["A1", "A3", "A2", "A4"], "points");
+  eq(F.groupStandings(GA, GFX, gp([3, 0], [1, 0], [0, 1], [0, 0], [0, 1], [1, 0])).order, ["A1", "A3", "A2", "A4"], "goal difference");
+  // A3 beat A1, but A1 scored more overall: c) comes before d)
+  eq(F.groupStandings(GA, GFX, gp([2, 1], [1, 0], [0, 1], [0, 0], [0, 1], [1, 0])).order, ["A1", "A3", "A2", "A4"], "goals scored");
+  const st = F.groupStandings(GA, GFX, gp([2, 0], [1, 0], [1, 0], [0, 1], [0, 2], [0, 1]));
+  eq(st.table[0], { team: "A1", played: 3, won: 3, drawn: 0, lost: 0, gf: 5, ga: 0, gd: 5, pts: 9, pos: 1 }, "row");
+  eq([st.complete, st.ties, st.unresolved], [true, [], []], "clean");
+});
+
+test("groupStandings: head-to-head among the teams level on a-c; what stays level is left to the participant", () => {
+  eq(F.groupStandings(GA, GFX, gp([1, 0], [1, 0], [0, 1], [0, 0], [0, 1], [1, 0])).order, ["A3", "A1", "A2", "A4"], "h2h");
+  const cyc = gp([1, 0], [1, 0], [0, 1], [0, 1], [0, 1], [1, 0]);   // A1>A2>A3>A1, all beat A4
+  const open = F.groupStandings(GA, GFX, cyc, { decisive: 2 });
+  eq([open.order, open.unresolved, open.ties[0].resolvedBy], [["A1", "A2", "A3", "A4"], [["A1", "A2", "A3"]], null], "never randomised");
+  const chosen = F.groupStandings(GA, GFX, cyc, { decisive: 2, manualOrder: ["A3", "A1", "A2"] });
+  eq([chosen.order, chosen.unresolved, chosen.ties[0].resolvedBy], [["A3", "A1", "A2", "A4"], [], "choice"], "participant order");
+  const partial = F.groupStandings(GA, GFX, cyc, { decisive: 2, manualOrder: ["A3", "A1"] });
+  eq(partial.unresolved, [["A1", "A2", "A3"]], "an order that misses a tied team does not resolve it");
+  const third = F.groupStandings(GA, GFX, gp([1, 0], [0, 0], [1, 0], [0, 1], [0, 1], [1, 0]), { decisive: 2 });
+  eq([third.ties.length, third.unresolved], [1, []], "a 3rd/4th tie is reported but not required");
+});
+
+test("groupStandings: missing picks are not counted and mark the group incomplete; custom points", () => {
+  const st = F.groupStandings(GA, GFX, { "1": g(1, 0) });
+  eq([st.complete, st.table[0].team, st.table[0].played], [false, "A1", 1], "incomplete");
+  eq(F.groupStandings(GA, GFX, gp([1, 1], [0, 0], [1, 1], [0, 0], [0, 0], [1, 1]), { points: { win: 2, draw: 2 } }).table.map(r => r.pts), [6, 6, 6, 6], "points option");
+});
+
+test("groupSeeds: top 2 per complete, resolved group -> seeds; feeds seedsFromGroupPicks-shaped bracket", () => {
+  const groups = { A: GA, B: ["B1", "B2", "B3", "B4"] };
+  const bfx = GFX.map(m => ({ id: "b" + m.id, group: "B", a: m.a.replace("A", "B"), b: m.b.replace("A", "B") }));
+  const picks = Object.assign(gp([2, 0], [1, 0], [1, 0], [0, 1], [0, 2], [0, 1]), Object.fromEntries(bfx.map(m => [m.id, g(1, 1)])));
+  const r = F.groupSeeds(groups, GFX.concat(bfx), picks);
+  eq([r.seeds, r.incomplete, Object.keys(r.unresolved)], [{ "1A": "A1", "2A": "A3" }, [], ["B"]], "B needs a choice");
+  const r2 = F.groupSeeds(groups, GFX.concat(bfx), picks, { manualOrder: { B: ["B4", "B2", "B1", "B3"] } });
+  eq(r2.seeds, { "1A": "A1", "2A": "A3", "1B": "B4", "2B": "B2" }, "choice seeds B");
+  const seeded = B.resolve(DEF, Object.assign({}, SEEDS, r2.seeds), {}).matches["49"];
+  eq([seeded.teamA, seeded.teamB], ["A1", "B2"], "M49 = 1A × 2B from the predicted tables");
+  // clear winner, open tie for 2nd: 1A is seeded now, 2A waits for the choice
+  const half = F.groupSeeds({ A: GA }, GFX, gp([1, 0], [1, 0], [1, 0], [0, 1], [0, 2], [1, 1]));
+  eq([half.seeds, half.unresolved], [{ "1A": "A1" }, { A: [["A2", "A3"]] }], "decided positions only");
+});
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

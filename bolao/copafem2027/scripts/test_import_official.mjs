@@ -76,15 +76,16 @@ await test("--apply grava sorteio, horários e classificadas; data.js carrega o 
   assert(hashDir(root) === h, "2º apply mudou bytes");
 });
 
-await test("prazos só ANTECIPAM: abertura 19:00 mantém 12:00; M49 10:00 antecipa para 09:00 (R3)", async () => {
+await test("prazo único só ANTECIPA: abertura 19:00 mantém 12:00; M49 10:00 NÃO cria prazo do mata-mata (R3, v0.4)", async () => {
   const root = appCopy(); const doc = clone(OFFICIAL);
   doc.schedule.knockoutMatches.find(m => m.id === "49").timeBRT = "10:00";
   const { code, out } = await imp(root, "--source", "official", srcFile(root, doc), "--apply");
   assert(code === 0, out);
-  assert(/groupCutoffIso: mantido/.test(out) && /knockoutCutoffIso: ANTECIPADO/.test(out), out);
+  assert(/groupCutoffIso: mantido/.test(out) && !/knockoutCutoffIso/.test(out), out);
   const C = load(root, "config.js", "BOLAO_CONFIG");
   assert(C.stages.groupCutoffIso === "2027-06-24T12:00:00-03:00", C.stages.groupCutoffIso);
-  assert(C.stages.knockoutCutoffIso === "2027-07-10T09:00:00-03:00", C.stages.knockoutCutoffIso);
+  assert(!("knockoutCutoffIso" in C.stages), "a knockout deadline appeared in config.js");
+  assert(load(root, "data.js", "BOLAO_DATA").knockoutMatches.find(m => m.id === "49").timeBRT === "10:00", "M49 time stored as display data");
 });
 
 await test("abertura às 11:00 antecipa groupCutoffIso para 10:00", async () => {
