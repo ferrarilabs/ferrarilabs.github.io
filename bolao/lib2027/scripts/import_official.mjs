@@ -1,8 +1,14 @@
 #!/usr/bin/env node
 /**
  * import_official.mjs — Libertadores - 2027: recebe os dados OFICIAIS da CONMEBOL quando saírem
- * (vagas que faltam, sorteio das fases preliminares, sorteio dos grupos com os 96 jogos, sorteio
- * das oitavas/chave, horários de cada perna e da final).
+ * (vagas que faltam, sorteio dos grupos com os 96 jogos, sorteio das oitavas/chave, horários de
+ * cada perna e da final).
+ *
+ * O BOLÃO COMEÇA NA FASE DE GRUPOS (decisão do Eduardo, 2026-12-03: "Inscrições na fase de grupos,
+ * a gente começa na fase de grupos e não pré libertadores"). Sorteios/jogos das fases preliminares
+ * (fase-1, fase-2, fase-3 da pré-Libertadores) podem vir no arquivo da CONMEBOL e são LIDOS, mas
+ * IGNORADOS com aviso: nunca viram fase palpitável nem arquivo em data/official/. Eventos ESPN das
+ * preliminares não casam com nenhum confronto importado e também são só aviso.
  *
  * Pedido do Eduardo (2026-12-03): "Como temos tempo ainda é possível sim que as tabelas não existam
  * mas já deixe o framework pronto para receber quando sair." Contrato e runbook:
@@ -39,7 +45,13 @@ const AQUI = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_APP = resolve(AQUI, "..");
 export const CONTRACT = "lib2027.official.v1";
 const SEASON_FIRST = "2027-01-15", SEASON_LAST = "2027-11-30";
-const DRAW_ORDER = ["fase-1", "fase-2", "fase-3", "grupos", "mata-mata"];
+const DRAW_ORDER = ["grupos", "mata-mata"];
+// Sorteios da pré-Libertadores: reconhecidos (não são "formato desconhecido"), mas fora do bolão.
+export const PRELIM_DRAWS = ["fase-1", "fase-2", "fase-3", "preliminares"];
+// `qualified[].entry` é FATO DO TORNEIO (onde o clube entra na Libertadores), não fase do bolão.
+const ENTRY_STAGES = ["grupos", "fase-2", "fase-1"];
+// FATO [WIKI-27]: 28 clubes diretos + os 4 vencedores da fase 3 da pré-Libertadores = 32 nos grupos.
+const GROUP_CLUBS_FROM_PRELIM = 4;
 const ESPN_SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.libertadores/scoreboard";
 const ESPN_UA = "curl/8.7.1";
 const EXIT = { OK: 0, INVALID: 2, FORMAT: 3, REFUSED: 4 };
@@ -92,7 +104,7 @@ function fromOfficial(doc) {
   const p = [];
   if (doc.contract !== CONTRACT) p.push(`\`contract\` deve ser "${CONTRACT}", veio ${JSON.stringify(doc.contract)}`);
   if (!doc.source || !doc.source.url || !doc.source.retrievedAt) p.push("`source.url` e `source.retrievedAt` são obrigatórios (proveniência)");
-  const unknown = Object.keys(doc.draws || {}).filter(k => !DRAW_ORDER.includes(k));
+  const unknown = Object.keys(doc.draws || {}).filter(k => !DRAW_ORDER.includes(k) && !PRELIM_DRAWS.includes(k));
   if (unknown.length) p.push(`sorteio(s) desconhecido(s): ${unknown.join(", ")} (use ${DRAW_ORDER.join(", ")})`);
   if (p.length) throw new IntakeError(EXIT.INVALID, p);
   return doc;
@@ -136,7 +148,7 @@ export async function run(argv, log = console.log) {
         if (!slot) { P.push(`qualified[${i}]: vaga ${JSON.stringify(q.slot)} não existe em data.js`); continue; }
         const club = q.club == null ? null : String(q.club);
         if (club && !D.clubs[club]) { P.push(`${q.slot}: clube ${club} fora do catálogo (cadastre em data.js \`clubs\` com o id ESPN e o nome pt-BR)`); continue; }
-        if (q.entry && !D.phases.some(p => p.id === q.entry) && q.entry !== "grupos") P.push(`${q.slot}: fase de entrada ${JSON.stringify(q.entry)} inválida`);
+        if (q.entry && !ENTRY_STAGES.includes(q.entry)) P.push(`${q.slot}: fase de entrada ${JSON.stringify(q.entry)} inválida (use ${ENTRY_STAGES.join(", ")})`);
         if (slot.club && club && slot.club !== club) W.push(`${q.slot}: clube ${slot.club} -> ${club} (troca de vaga)`);
         slot.club = club; if (q.entry) slot.entry = q.entry;
         if (club) { slot.status = "FATO"; delete slot.candidates; }
@@ -144,6 +156,11 @@ export async function run(argv, log = console.log) {
       for (const s of D.qualified) if (s.club) { if (seenClub.has(s.club)) P.push(`clube ${s.club} (${D.clubs[s.club] ? D.clubs[s.club].name : "?"}) em duas vagas: ${seenClub.get(s.club)} e ${s.slot}`); else seenClub.set(s.club, s.slot); }
       // 2) sorteios
       for (const [id, raw] of Object.entries(doc.draws || {})) {
+        if (PRELIM_DRAWS.includes(id)) {
+          const n = (raw && (raw.ties || raw.matches) || []).length;
+          W.push(`${id}: sorteio da pré-Libertadores lido (${n} confronto(s)) e IGNORADO — o bolão começa na fase de grupos (decisão 2026-12-03)`);
+          continue;
+        }
         const payload = { source: meta.url, at: meta.at, ...clone(raw) };
         delete payload.contract;
         // R1 explícito: formato de pernas por fase
@@ -168,7 +185,10 @@ export async function run(argv, log = console.log) {
         const entryOf = new Map(D.qualified.filter(s => s.club).map(s => [s.club, s.entry]));
         for (const c of drawn.filter(Boolean).map(String)) {
           if (!vagas.has(c)) P.push(`${id}: clube ${c} sorteado sem estar em nenhuma vaga (\`qualified\`)`);
-          else if ((id === "fase-1" || id === "fase-2") && entryOf.get(c) !== id) P.push(`${id}: clube ${c} tem vaga com entrada em "${entryOf.get(c)}", não em ${id}`);
+        }
+        if (id === "grupos") {
+          const fromPrelim = drawn.filter(Boolean).map(String).filter(c => vagas.has(c) && entryOf.get(c) !== "grupos");
+          if (fromPrelim.length !== GROUP_CLUBS_FROM_PRELIM) P.push(`grupos: ${fromPrelim.length} clube(s) com entrada na pré-Libertadores (esperado ${GROUP_CLUBS_FROM_PRELIM}: os vencedores da fase 3)`);
         }
         newFiles[id] = payload;
       }
@@ -195,7 +215,9 @@ export async function run(argv, log = console.log) {
           for (const id of DRAW_ORDER) {
             const f = newFiles[id]; if (!f) continue;
             if (id === "grupos") {
-              for (const m of f.matches || []) if ([String(m.home), String(m.away)].sort().join("|") === ids) { if (m.kickoff !== iso) { m.kickoff = iso; n++; } hit = true; }
+              // Grupos: turno e returno têm o MESMO par de clubes — casa pelo par ORDENADO (mandante
+              // ESPN = mandante do jogo), senão um evento gravaria o horário nos dois jogos.
+              for (const m of f.matches || []) if ([String(m.home), String(m.away)].sort().join("|") === ids && String(m.home) === home) { if (m.kickoff !== iso) { m.kickoff = iso; n++; } hit = true; }
             } else for (const t of f.ties || []) {
               if (!t.teamA || !t.teamB || [String(t.teamA), String(t.teamB)].sort().join("|") !== ids) continue;
               const ph = D.phases.find(p => p.id === id);

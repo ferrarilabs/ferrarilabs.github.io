@@ -7,8 +7,8 @@ Migrações exigem **autorização explícita do Eduardo** (autonomia RED), cada
 com `CHANGE_INTENT.json` declarando `SUPABASE_MIGRATIONS` e idempotentes (gate
 `migration-idempotency`).
 
-Ordem: (1) Eduardo aprova as pendências da seção "Pendente" do CHANGELOG; (2) sorteio das
-fases preliminares conhecido; (3) PR de banco; (4) PR de publicação (link no seletor, cache-bust em
+Ordem: (1) Eduardo aprova as pendências da seção "Pendente" do CHANGELOG; (2) sorteio dos
+grupos conhecido (17/03/2027 — o bolão começa na fase de grupos, decisão de 2026-12-03); (3) PR de banco; (4) PR de publicação (link no seletor, cache-bust em
 `APPS`/`sync_version.yml`, workflows).
 
 ## 1. Pool e documento de estado
@@ -24,17 +24,16 @@ values ('lib2027', jsonb_build_object(
 on conflict (id) do nothing;
 ```
 
-Forma do estado = `Lib2027Engine.emptyState()` (`js/engine.js`). Confrontos por fase:
+Forma do estado = `Lib2027Engine.emptyState()` (`js/engine.js`). Só fases de grupos e mata-mata
+(as preliminares não fazem parte do bolão). Por fase:
 
 ```json
 "phases": {
-  "fase-1": { "officialDraw": {"source": "CONMEBOL …", "at": "…"}, "cutoffAt": null,
-              "ties": { "E1": { "teamA": "<id ESPN>", "teamB": "<id ESPN>", "advanceSide": null,
+  "grupos-1": { "officialDraw": {"source": "CONMEBOL …", "at": "…"}, "cutoffAt": null, "matches": { "A1-1": {"group": "A", "round": 1, "home": "<id>", "away": "<id>", "kickoff": "…",
+                                      "goalsHome": null, "goalsAway": null, "status": "SCHEDULED"} } },
+  "oitavas": { "ties": { "O1": { "teamA": "<id ESPN>", "teamB": "<id ESPN>", "advanceSide": null,
                                 "legs": { "first":  {"kickoff": "…", "home": "A", "goalsA": null, "goalsB": null, "status": "SCHEDULED"},
                                           "second": {"kickoff": "…", "home": "B", "goalsA": null, "goalsB": null, "status": "SCHEDULED"} } } } },
-  "fase-2": { "ties": { "C1": { "teamA": "<id>", "sideB": "W:E1", "legs": { … } } } },
-  "grupos-1": { "matches": { "A1-1": {"group": "A", "round": 1, "home": "<id>", "away": "<id>", "kickoff": "…",
-                                      "goalsHome": null, "goalsAway": null, "status": "SCHEDULED"} } },
   "final": { "ties": { "F": { "sideA": "W:S1", "sideB": "W:S2", "legs": { "single": { … } } } } }
 }
 ```
@@ -58,14 +57,14 @@ Forma do estado = `Lib2027Engine.emptyState()` (`js/engine.js`). Confrontos por 
 
 - Uma entrada por pessoa/pagamento para o bolão INTEIRO (`entries[]`, como CDB2026).
 - `submit_entry` (allowlist vazia desde `20260813190000_submit_entry_pool_allowlist.sql`):
-  adicionar `'lib2027'` **só** entre a abertura e o prazo da Fase 1 (inscrição fecha ali — regra
-  `registrationState()`); a partir daí só **atualização de palpites** de janelas abertas
+  adicionar `'lib2027'` **só** entre o sorteio dos grupos (rodada 1 aberta) e o prazo da rodada 1
+  dos grupos (1º kickoff − 1h; inscrição fecha ali — regra `registrationState()`); a partir daí só **atualização de palpites** de janelas abertas
   (`mergePicksForSave()`), nunca entrada nova (invariante do CDB2026 `entryRosterFrozen`).
 - A projeção pública NÃO expõe `participantEmail`/`payerName`/`paymentMethod`/`diagnostics`
   (gates `pii-*`, `public-projection-privs`).
 - Formato de `entry.picks`:
   ```json
-  { "ties": { "E1": { "legs": { "first": {"goalsA": 1, "goalsB": 0}, "second": {"goalsA": 0, "goalsB": 0} },
+  { "ties": { "O1": { "legs": { "first": {"goalsA": 1, "goalsB": 0}, "second": {"goalsA": 0, "goalsB": 0} },
                       "advanceSide": "A", "teamA": "<id>", "teamB": "<id>" } },
     "groupMatches": { "A1-1": { "goalsHome": 2, "goalsAway": 1 } } }
   ```

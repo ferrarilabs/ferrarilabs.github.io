@@ -1,5 +1,5 @@
 window.BOLAO_CONFIG = {
-  siteVersion: "v0.2.0-preview",
+  siteVersion: "v0.3.0-preview",
   // NÃO PUBLICADO. `preview: true` mostra a faixa "Prévia — nada é registrado" e mantém o app
   // 100% local: sem banco, sem e-mail, sem link no seletor de bolões nem no site.
   preview: true,
@@ -9,19 +9,23 @@ window.BOLAO_CONFIG = {
   langKey: "bolao_lang",
 
   // ── REGRAS (decisão do Eduardo, 2026-12-03: "mesmas regras de 2026 ... para todas competições")
+  // INÍCIO DO BOLÃO (decisão do Eduardo, 2026-12-03): "Libertadores: mesma regra da copa do
+  // mundo/copa do brasil. Inscrições na fase de grupos, a gente começa na fase de grupos e não pré
+  // libertadores." O bolão começa na FASE DE GRUPOS: as fases preliminares (fases 1, 2 e 3 da
+  // pré-Libertadores) NÃO fazem parte do bolão — sem palpite, sem pontuação, sem tela.
   // Valores IDÊNTICOS ao mata-mata da Copa do Brasil 2026 (bolao/cdb2026/js/config.js),
   // travados por scripts/audit_scoring.py (check RULES_MATCH_CDB2026). Pontuação COPIADA para
   // js/engine.js — não compartilhada com o CDB2026 (governança: scoring é por app).
   entryFee: 5,
   prizes: { first: 0.70, second: 0.20, third: 0.10 },
   scoring: {
-    // Por partida, mutuamente exclusivo (vale para preliminares, grupos e mata-mata).
+    // Por partida, mutuamente exclusivo (vale para grupos e mata-mata).
     match: {
       exact: 10,   // placar exato
       result: 5,   // resultado certo (vitória/empate/derrota), placar não exato
       side: 1,     // gols de um dos lados exatos (máx. 1 por lado), resultado errado
     },
-    // Quem avança no confronto (preliminares e mata-mata) — pelo TIME previsto, não pela letra A/B.
+    // Quem avança no confronto (mata-mata) — pelo TIME previsto, não pela letra A/B.
     tieBonus: 5,
     bonus: { champion: 30, runnerUp: 20 },
     // SEM PRECEDENTE EM 2026 — PROPOSTA, DESLIGADA. Bônus por acertar os classificados de cada
@@ -61,17 +65,25 @@ window.BOLAO_CONFIG = {
     // a chave inteira (oitavas → final) abre de uma vez depois do sorteio e trava no prazo das
     // oitavas (como a Copa 2026). Com `false`, cada fase do mata-mata vira uma fase de confrontos
     // comum, aberta a cada sorteio (modelo do CDB2026). Confirmar no regulamento 2027.
+    // A chave NUNCA pode ser palpitada na inscrição: o sorteio das oitavas (CONMEBOL, depois dos
+    // grupos) é que define os confrontos. Ela abre só depois do sorteio oficial, para quem JÁ está
+    // inscrito (a inscrição fechou antes da rodada 1 dos grupos).
     drawFixesPath: true,
   },
 
-  // Uma entrada / uma taxa para o bolão INTEIRO (decisão 2026-12-03).
-  // Entrada tardia — espelha o CDB2026 (`entryRosterFrozen`): a inscrição fecha no prazo da
-  // PRIMEIRA fase do bolão; reabrir palpites de fases seguintes NUNCA reabre inscrição; quem não
-  // palpitar uma fase dentro do prazo faz 0 nela e continua no bolão.
+  // Uma entrada / uma taxa para o bolão inteiro (decisão 2026-12-03).
+  // Inscrição NA FASE DE GRUPOS (decisão do Eduardo, 2026-12-03 — mesma regra da Copa do Mundo
+  // 2026 / Copa do Brasil 2026): abre quando a 1ª rodada dos grupos abre para palpites (sorteio
+  // oficial dos grupos registrado + horário oficial) e fecha no prazo dela (1º kickoff da rodada 1
+  // − 1h; um prazo manual mais cedo prevalece; o kickoff só antecipa, nunca adia).
+  // Espelha o CDB2026 (`entryRosterFrozen`): reabrir palpites de fases seguintes (mata-mata) NUNCA
+  // reabre inscrição; quem não palpitar uma fase dentro do prazo faz 0 nela e continua no bolão.
   registration: {
-    closesWithPhase: "fase-1",
+    opensWithPhase: "grupos-1",
+    closesWithPhase: "grupos-1",
     closesAt: null,              // prazo manual (opcional) — o mais cedo prevalece
-    lateEntry: { allowed: false, untilPhase: "grupos-1" },   // PROPOSTA alternativa, DESLIGADA
+    // Sem entrada tardia: a inscrição fecha antes da rodada 1 dos grupos e não reabre.
+    lateEntry: { allowed: false },
   },
 
   paymentMethods: {

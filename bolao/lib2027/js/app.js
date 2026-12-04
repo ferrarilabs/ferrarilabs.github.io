@@ -122,7 +122,7 @@
   }
 
   /* ── entry being edited ── */
-  // `work` = palpites na tela (preliminares + grupos). Os do mata-mata vivem no controlador da
+  // `work` = palpites na tela (grupos). Os do mata-mata vivem no controlador da
   // chave (bracket.getPicks()) para que propagação/invalidação sejam as do componente.
   let editingId = "";            // "" = nova entrada
   let work = { ties: {}, groupMatches: {} };
@@ -166,9 +166,10 @@
     const opts = [`<option value="">${escapeHtml(t("newEntryOption"))}</option>`]
       .concat(entries.map(e => `<option value="${escapeHtml(e.id)}"${e.id === editingId ? " selected" : ""}>${escapeHtml(e.entryName)} · ${escapeHtml(e.code)}</option>`)).join("");
     const ed = editingEntry();
+    // Inscrição na fase de grupos (decisão 2026-12-03): "ainda não abriu" ≠ "encerrada".
     const regLine = reg.open
       ? (reg.closesAtMs ? t("registrationOpenUntil", { when: fmtDateTime(new Date(reg.closesAtMs).toISOString()) }) : t("registrationOpenNoDate"))
-      : t("registrationClosed");
+      : reg.notYetOpen ? t("registrationNotYetOpen") : t("registrationClosed");
     box.innerHTML = `
       <label class="entry-select"><span>${escapeHtml(t("entrySelectLabel"))}</span><select id="entrySelect">${opts}</select></label>
       <p class="muted" id="registrationLine">${escapeHtml(regLine)}</p>
@@ -179,7 +180,7 @@
         <label><span>${escapeHtml(t("paymentMethod"))}</span><select id="paymentMethod"><option value="">${escapeHtml(t("selectOption"))}</option>${Object.keys(CONFIG.paymentMethods).map(k => `<option>${escapeHtml(k)}</option>`).join("")}</select></label>
       </div>
       ${ed ? `<p class="editing-note">${escapeHtml(t("editingEntry", { name: ed.entryName }))}</p>` : ""}
-      ${!ed && !reg.open ? `<p class="preview-note" role="note">${escapeHtml(t("registrationClosedNote"))}</p>` : ""}
+      ${!ed && !reg.open && !reg.notYetOpen ? `<p class="preview-note" role="note">${escapeHtml(t("registrationClosedNote"))}</p>` : ""}
       <div class="payment-box">${escapeHtml(t("paymentNotOpen"))} ${Object.entries(CONFIG.paymentMethods).map(([k, v]) => `<span class="pill">${escapeHtml(k)}: ${escapeHtml(v)}</span>`).join(" ")}</div>`;
     $("#entrySelect", box).addEventListener("change", ev => selectEntry(ev.target.value));
     const d = loadDraft();
@@ -259,7 +260,7 @@
       <button type="button" class="small-btn${pick.advanceSide === "B" ? "" : " secondary"}" data-adv="${tieId}" data-side="B" aria-pressed="${pick.advanceSide === "B"}">${escapeHtml(clubName(teamB))}</button>`;
   }
 
-  // preliminares (e mata-mata no modo "ties"): placar por perna + quem avança
+  // mata-mata no modo "ties" (knockout.drawFixesPath: false): placar por perna + quem avança
   function renderTies(body, phaseId) {
     const s = state(), p = E.phaseDef(DATA, phaseId);
     body.innerHTML = p.tieIds.map(id => {
@@ -519,7 +520,8 @@
     }
     let entry = editingEntry();
     if (!entry) {
-      if (!E.registrationState(s, DATA, CONFIG, n).open) { showToast(t("registrationClosed"), "error"); return; }
+      const reg = E.registrationState(s, DATA, CONFIG, n);
+      if (!reg.open) { showToast(t(reg.notYetOpen ? "registrationNotYetOpen" : "registrationClosed"), "error"); return; }
       const err = validateIdentity();
       if (err) { showToast(err, "error"); return; }
       entry = {
@@ -703,11 +705,9 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
       <table class="rules-table"><thead><tr><th>${escapeHtml(t("tblClub"))}</th><th>${escapeHtml(t("tblPts"))}</th><th>${escapeHtml(t("tblGames"))}</th><th>${escapeHtml(t("tblGd"))}</th></tr></thead><tbody>
       ${groupTable(g).map(r => `<tr><td>${escapeHtml(clubLabel(r.c))}</td><td>${r.p}</td><td>${r.j}</td><td>${r.sg}</td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`
       : `<div class="card"><p class="muted">${escapeHtml(t("groupsNotDrawn", { d: fmtDay(DATA.draws.groups.date) }))}</p></div>`;
-    const prelimHtml = html.split('<div class="card games-phase" data-games-phase="oitavas"')[0];
-    const koHtml = html.slice(prelimHtml.length);
-    box.innerHTML = `<h3 class="section-sub">${escapeHtml(t("stagePrelim"))}</h3>${prelimHtml}
-      <h3 class="section-sub">${escapeHtml(t("stageGroups"))}</h3>${groupsHtml}
-      <h3 class="section-sub">${escapeHtml(t("stageKnockout"))}</h3>${koHtml}
+    // O bolão começa na fase de grupos (2026-12-03): `html` só tem as fases do mata-mata.
+    box.innerHTML = `<h3 class="section-sub">${escapeHtml(t("stageGroups"))}</h3>${groupsHtml}
+      <h3 class="section-sub">${escapeHtml(t("stageKnockout"))}</h3>${html}
       <div class="card"><h3>${escapeHtml(t("qualifiedTitle"))}</h3><p class="muted">${escapeHtml(t("qualifiedHelp"))}</p><ul class="qualified-list">${DATA.qualified.map(q =>
         `<li><span class="pill">${escapeHtml(q.slot)}</span> ${q.club ? escapeHtml(clubLabel(q.club)) : `<i>${escapeHtml(t("berthOpen"))}</i>`} <span class="muted small">· ${escapeHtml(t("entryAt." + q.entry))} · ${escapeHtml(q.status)}</span></li>`).join("")}</ul></div>`;
   }
@@ -732,6 +732,7 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
         <li>${escapeHtml(t("rulesEntryFee", { fee: CONFIG.entryFee }))}</li>
         <li>${escapeHtml(t("rulesPrize", { a: pct(pz.first), b: pct(pz.second), c: pct(pz.third) }))}</li>
         <li>${escapeHtml(t("rulesPrizeTie"))}</li>
+        <li>${escapeHtml(t("rulesStart"))}</li>
         <li>${escapeHtml(t("rulesFormat"))}</li>
         <li>${escapeHtml(t("rulesWindows"))}</li>
         <li>${escapeHtml(t("rulesBracket"))}</li>
@@ -774,11 +775,11 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
     const entryRows = entries.map(e => `<div class="admin-entry"><b>${escapeHtml(e.entryName)}</b> <span class="muted">${escapeHtml(e.code)}</span>
       <label class="inline"><input type="checkbox" data-paid="${escapeHtml(e.id)}"${s.paid[e.id] ? " checked" : ""}> ${escapeHtml(t("paymentPaid"))}</label>
       <button type="button" class="danger small-btn" data-del="${escapeHtml(e.id)}">${escapeHtml(t("deleteEntry"))}</button></div>`).join("") || `<p class="muted">${escapeHtml(t("noEntries"))}</p>`;
-    const phaseOpts = ["fase-1", "fase-2", "fase-3", "grupos", "mata-mata"].map(k => `<option value="${k}">${escapeHtml(t("drawTarget." + k))}</option>`).join("");
+    const phaseOpts = ["grupos", "mata-mata"].map(k => `<option value="${k}">${escapeHtml(t("drawTarget." + k))}</option>`).join("");
     box.innerHTML = `
       <div class="card preview-note" role="note">${escapeHtml(t("adminLocalNote"))}</div>
       <div class="card"><h3>${escapeHtml(t("adminExampleTitle"))}</h3><p class="muted">${escapeHtml(t("adminExampleHelp"))}</p>
-        <div class="button-row">${["prelim", "groups", "knockout", "done"].map(k => `<button type="button" class="secondary small-btn" data-example="${k}">${escapeHtml(t("example." + k))}</button>`).join("")}</div></div>
+        <div class="button-row">${["groups", "knockout", "done"].map(k => `<button type="button" class="secondary small-btn" data-example="${k}">${escapeHtml(t("example." + k))}</button>`).join("")}</div></div>
       <div class="card"><h3>${escapeHtml(t("adminDrawTitle"))}</h3><p class="muted">${escapeHtml(t("adminDrawHelp"))}</p>
         <label><span>${escapeHtml(t("adminDrawPhase"))}</span><select id="drawPhase">${phaseOpts}</select></label>
         <label><span>${escapeHtml(t("adminDrawJson"))}</span><textarea id="drawJson" rows="6" spellcheck="false"></textarea></label>
@@ -797,9 +798,10 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
         const draw = JSON.parse($("#drawJson", box).value);
         const target = $("#drawPhase", box).value;
         let ns;
+        // Só grupos e mata-mata: as preliminares não são fases do bolão (decisão 2026-12-03).
         if (target === "grupos") ns = E.registerGroupDraw(state(), DATA, draw);
         else if (target === "mata-mata") ns = E.registerKnockoutDraw(state(), DATA, draw);
-        else ns = E.registerDraw(state(), DATA, target, draw);
+        else throw new Error(target);
         setState(ns); afterOperatorChange(); showToast(t("savedLocal"), "success");
       } catch (err) { showToast(t("adminDrawError", { msg: err.message }), "error"); }
     });
