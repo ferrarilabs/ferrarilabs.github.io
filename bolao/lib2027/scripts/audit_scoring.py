@@ -12,9 +12,11 @@ of the rules (never imports or evaluates the JS), checked against
      (exact 10 / result 5 / side 1, who advances 5, champion 30, runner-up 20, US$5, 70/20/10).
      A different value is only legitimate with Eduardo's approval, in the same PR as the config;
   2. the rule flags that have NO 2026 precedent or are still open (group-qualifier bonus OFF,
-     PENDENTE single-match score basis, sumPositions prize tie, DB/e-mail off);
-  3. the phase model in js/data.js — the final is a SINGLE_MATCH (lesson R1) and the other
-     knockout/preliminary phases are TWO_LEG;
+     PENDENTE single-match score basis, sumPositions prize tie, DB/e-mail off) and the pool start
+     (Eduardo, 2026-12-03: "Inscrições na fase de grupos, a gente começa na fase de grupos e não
+     pré libertadores" — registration opens/closes with grupos-1, no late entry);
+  3. the phase model in js/data.js — the pool starts at the group stage (NO preliminary phase),
+     the final is a SINGLE_MATCH (lesson R1) and the other knockout phases are TWO_LEG;
   4. scoring_fixtures.json — the SAME fixture the JS engine (js/engine.js) must reproduce in
      test_scoring_parity.mjs, in both knockout modes (bracket and per-phase ties), plus the R1
      legacy variant (final stored as {first} + phantom {second} must score identically).
@@ -399,19 +401,28 @@ def check_rule_flags():
         problems.append("penalties never count in the score (2026 rule)")
     if not re.search(r"database:\s*\{\s*enabled:\s*false", src) or not re.search(r"emailjs:\s*\{\s*enabled:\s*false", src):
         problems.append("database/emailjs must be disabled")
+    reg = _block(src, "registration") if "registration" in src else ""
+    if not re.search(r'opensWithPhase:\s*"grupos-1"', reg) or not re.search(r'closesWithPhase:\s*"grupos-1"', reg):
+        problems.append('registration must open and close with "grupos-1" (pool starts at the group stage, 2026-12-03)')
+    if not re.search(r"lateEntry:\s*\{\s*allowed:\s*false", reg):
+        problems.append("lateEntry must stay allowed:false (no late entries after the group-stage cutoff)")
     return (not problems), "; ".join(problems)
 
 
 def check_phase_model():
     phases = load_phases()
     ids = [p[0] for p in phases]
-    want = ["fase-1", "fase-2", "fase-3"] + [f"grupos-{i}" for i in range(1, 7)] + ["oitavas", "quartas", "semifinal", "final"]
+    # Eduardo, 2026-12-03: the pool starts at the group stage — no preliminary phase, ever.
+    want = [f"grupos-{i}" for i in range(1, 7)] + ["oitavas", "quartas", "semifinal", "final"]
     if ids != want:
-        return False, f"phases {ids}"
+        return False, f"phases {ids} (expected group stage -> final, no preliminaries)"
+    stages = {p[1] for p in phases}
+    if stages != {"groups", "knockout"}:
+        return False, f"stages {sorted(stages)} (only groups/knockout belong to the pool)"
     fmt = {p[0]: p[2] for p in phases}
     if fmt["final"] != "SINGLE_MATCH":
         return False, "final must be SINGLE_MATCH (lesson R1)"
-    for pid in ["fase-1", "fase-2", "fase-3", "oitavas", "quartas", "semifinal"]:
+    for pid in ["oitavas", "quartas", "semifinal"]:
         if fmt[pid] != "TWO_LEG":
             return False, f"{pid} must be TWO_LEG"
     if any(fmt[f"grupos-{i}"] != "GROUP_ROUND" for i in range(1, 7)):
@@ -492,7 +503,8 @@ def check_fixture_r1_legacy_final():
 
 
 def check_fixture_perfect_is_hand_computable():
-    """Perfect entry = 155 exact matches × 10 + 30 ties × 5 + 30 + 20 (no engine involved)."""
+    """Perfect entry = 125 exact matches (96 group + 29 knockout legs) × 10 + 15 ties × 5 + 30 + 20
+    (no engine involved; no preliminary phase since 2026-12-03)."""
     fx = _fixture()
     st = fx["state"]
     legs = sum(len(LEGS[fmt]) * len(st["phases"][pid]["ties"]) for pid, _s, fmt in load_phases() if fmt != "GROUP_ROUND")
@@ -500,22 +512,22 @@ def check_fixture_perfect_is_hand_computable():
     ties = sum(len(st["phases"][pid]["ties"]) for pid, _s, fmt in load_phases() if fmt != "GROUP_ROUND")
     want = (legs + groups) * 10 + ties * 5 + 30 + 20
     got = fx["expected"]["bracket"]["entries"]["fx-perfect"]["total"]
-    if (legs, groups, ties) != (59, 96, 30) or got != want:
+    if (legs, groups, ties) != (29, 96, 15) or got != want:
         return False, f"legs={legs} groups={groups} ties={ties} want {want} got {got}"
     return True, ""
 
 
 CHECKS = [
     ("RULES_MATCH_CDB2026: constants = CDB2026 knockout rules (decision 2026-12-03)", check_rules_match_cdb2026),
-    ("rule flags: group bonus OFF, single-match basis PENDENTE, sumPositions, DB/e-mail off", check_rule_flags),
-    ("phase model: prelims/R16/QF/SF two-leg, 6 group rounds, final SINGLE_MATCH (R1)", check_phase_model),
+    ("rule flags: group bonus OFF, single-match basis PENDENTE, sumPositions, DB/e-mail off, registration = grupos-1, no late entry", check_rule_flags),
+    ("phase model: starts at the group stage (no prelims), 6 group rounds, R16/QF/SF two-leg, final SINGLE_MATCH (R1)", check_phase_model),
     ("match points table (10 / 5 / 1, mutually exclusive)", check_match_points_table),
     ("single-match rule: single > first > phantom second ignored (R1)", check_single_match_rule),
     ("prize tie: sum of occupied positions", check_payout_sum_positions),
     ("fixture, bracket mode (same expected values as js/engine.js)", check_fixture_bracket_mode),
     ("fixture, per-phase ties mode", check_fixture_ties_mode),
     ("fixture, R1 legacy final {first}+{second} scores identically", check_fixture_r1_legacy_final),
-    ("fixture perfect entry = hand count (155×10 + 30×5 + 30 + 20)", check_fixture_perfect_is_hand_computable),
+    ("fixture perfect entry = hand count (125×10 + 15×5 + 30 + 20)", check_fixture_perfect_is_hand_computable),
 ]
 
 

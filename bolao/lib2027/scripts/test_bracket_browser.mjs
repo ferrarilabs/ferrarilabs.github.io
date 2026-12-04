@@ -5,10 +5,12 @@
  * Why: the cdb2026 lesson (test_bracket_browser.mjs) — a unit gate agreed with the engine while
  * the page rendered "undefined". This drives the real page like a participant and the operator:
  *
- *   desktop 1366: nothing drawn -> every window "aguardando sorteio" and save disabled -> operator
- *     loads the stage-1 example -> stage 1 open, stage 2 waits for clubs -> per-leg scores, level
- *     aggregate asks for the penalty winner -> save blocked without identity -> save (local entry,
- *     LIB27 code) -> knockout example: registration closed, the existing entry is edited ->
+ *   desktop 1366: nothing drawn -> no preliminary window exists, every window "aguardando
+ *     sorteio", save disabled, registration NOT open yet (the pool starts at the group stage —
+ *     Eduardo, 2026-12-03) -> operator loads the group example -> registration open until 1h
+ *     before matchday 1, six group rounds open, the bracket NOT pickable at registration -> save
+ *     blocked while incomplete -> simulator + save (local entry, LIB27 code, 96 group picks) ->
+ *     knockout example: registration closed, the existing entry is edited ->
  *     bracket clicks propagate -> a leg score that contradicts the click flips the qualifier and
  *     rebuilds the next tie -> simulator + save: the final pick has ONLY the single leg (R1) ->
  *     everything played: podium + prize banner, read-only bracket in "Ver palpites" -> EN-US.
@@ -52,7 +54,7 @@ async function openPage(viewport) {
   page.on("request", r => { if (!r.url().startsWith(`http://127.0.0.1:${PORT}/`) && !r.url().startsWith("data:")) foreign.push(r.url()); });
   page.on("dialog", d => d.accept());
   await page.goto(URL_APP);
-  await page.waitForSelector('[data-window="fase-1"]');
+  await page.waitForSelector('[data-window="grupos-1"]');
   return { ctx, page, errors, foreign };
 }
 const win = (page, w) => page.locator(`[data-window="${w}"]`);
@@ -70,50 +72,50 @@ console.log("\nlib2027 — navegador (desktop)\n");
 {
   const { ctx, page, errors, foreign } = await openPage({ width: 1366, height: 900 });
 
-  await test("nothing drawn: 10 windows waiting for the official draw, save disabled, registration open", async () => {
-    const states = await page.locator("[data-window]").evaluateAll(ws => ws.map(w => w.dataset.state));
-    assert(states.length === 10 && states.every(s => s === "WAITING_FOR_OFFICIAL_DRAW"), `states ${states}`);
+  await test("nothing drawn: 7 windows (6 group rounds + bracket), NO preliminary window, save disabled, registration not open yet", async () => {
+    const ws = await page.locator("[data-window]").evaluateAll(ws => ws.map(w => [w.dataset.window, w.dataset.state]));
+    assert(ws.length === 7 && ws.every(([, s]) => s === "WAITING_FOR_OFFICIAL_DRAW"), `windows ${JSON.stringify(ws)}`);
+    assert(!ws.some(([w]) => /^fase-/.test(w)), "a preliminary window is rendered");
     assert(await page.locator("#saveEntry").isDisabled(), "save enabled with nothing open");
-    assert(/Inscrições abertas/.test(await page.textContent("#registrationLine")), "registration line");
+    assert(/Inscrições ainda não abertas/.test(await page.textContent("#registrationLine")), "registration line");
+    assert(await page.locator("#identityFields").isHidden(), "new-entry form must be hidden before the group stage");
   });
   await shot(page, "desktop-empty");
 
-  await loadExample(page, "prelim");
-  await test("stage-1 example: stage 1 open with 3 two-leg ties; stage 2 waits for the stage-1 winners", async () => {
-    assert((await win(page, "fase-1").getAttribute("data-state")) === "PICKS_OPEN", "fase-1 not open");
-    assert((await win(page, "fase-2").getAttribute("data-state")) === "WAITING_FOR_TEAMS", "fase-2 state");
-    assert((await win(page, "fase-1").locator("[data-tie-card]").count()) === 3, "3 ties");
-    assert((await win(page, "fase-1").locator('input[data-tie="E1"]').count()) === 4, "2 legs × 2 sides");
+  await test("admin offers only group-stage and knockout draws/examples (no preliminaries)", async () => {
+    await page.click('[data-section="admin"]');
+    const opts = await page.locator("#drawPhase option").evaluateAll(os => os.map(o => o.value));
+    assert(JSON.stringify(opts) === '["grupos","mata-mata"]', `draw targets ${opts}`);
+    const ex = await page.locator("[data-example]").evaluateAll(bs => bs.map(b => b.dataset.example));
+    assert(JSON.stringify(ex) === '["groups","knockout","done"]', `examples ${ex}`);
+    await page.click('[data-section="entry"]');
   });
 
-  await test("level aggregate asks for the penalty winner; a decisive one shows the qualifier", async () => {
-    const w = win(page, "fase-1");
-    await w.locator('input[data-tie="E1"][data-leg="first"][data-side="A"]').fill("1");
-    await w.locator('input[data-tie="E1"][data-leg="first"][data-side="B"]').fill("1");
-    await w.locator('input[data-tie="E1"][data-leg="second"][data-side="A"]').fill("0");
-    await w.locator('input[data-tie="E1"][data-leg="second"][data-side="B"]').fill("0");
-    assert(await w.locator('[data-adv="E1"][data-side="A"]').isVisible(), "penalty buttons missing");
-    await w.locator('[data-adv="E1"][data-side="B"]').click();
-    assert((await w.locator('[data-adv="E1"][data-side="B"]').getAttribute("aria-pressed")) === "true", "aria-pressed");
-    await w.locator('input[data-tie="E2"][data-leg="first"][data-side="A"]').fill("2");
-    await w.locator('input[data-tie="E2"][data-leg="first"][data-side="B"]').fill("0");
-    await w.locator('input[data-tie="E2"][data-leg="second"][data-side="A"]').fill("0");
-    await w.locator('input[data-tie="E2"][data-leg="second"][data-side="B"]').fill("1");
-    assert(/Agregado 2 × 1/.test(await w.locator('[data-adv-box="E2"]').textContent()), "aggregate line");
+  await loadExample(page, "groups");
+  await test("group example: registration open until 1h before matchday 1; six rounds open; bracket NOT pickable yet", async () => {
+    assert(/Inscrições abertas até/.test(await page.textContent("#registrationLine")), "registration should be open");
+    assert(await page.locator("#identityFields").isVisible(), "new-entry form visible");
+    for (let r = 1; r <= 6; r++) assert((await win(page, "grupos-" + r).getAttribute("data-state")) === "PICKS_OPEN", `round ${r}`);
+    assert((await win(page, "mata-mata").getAttribute("data-state")) === "WAITING_FOR_OFFICIAL_DRAW", "bracket must wait for the R16 draw");
+    assert((await page.locator("#bracketMount").count()) === 0, "bracket mounted at registration");
+    assert((await page.textContent("#progressText")) === "0/96", `progress ${await page.textContent("#progressText")}`);
   });
 
-  await test("save is blocked while a tie is missing and without identity (nothing stored)", async () => {
+  await test("save is blocked while a group pick is missing and without identity (nothing stored)", async () => {
+    const w = win(page, "grupos-1");
+    await w.locator('input[data-gm="A1-1"][data-side="H"]').fill("2");
+    await w.locator('input[data-gm="A1-1"][data-side="A"]').fill("1");
     await page.click("#saveEntry");
     const st = await stored(page);
     assert(!st || st.entries.length === 0, "saved while incomplete");
   });
 
-  await test("save: local entry with LIB27 code and the stage-1 picks", async () => {
-    const w = win(page, "fase-1");
-    for (const [leg, a, b] of [["first", "0", "0"], ["second", "1", "0"]]) {
-      await w.locator(`input[data-tie="E3"][data-leg="${leg}"][data-side="A"]`).fill(a);
-      await w.locator(`input[data-tie="E3"][data-leg="${leg}"][data-side="B"]`).fill(b);
-    }
+  await test("simulator + save: local entry with LIB27 code and the 96 group picks", async () => {
+    await page.click("#smartPick");
+    assert((await page.textContent("#progressText")) === "96/96", `progress ${await page.textContent("#progressText")}`);
+    const w = win(page, "grupos-1");
+    await w.locator('input[data-gm="A1-1"][data-side="H"]').fill("2");
+    await w.locator('input[data-gm="A1-1"][data-side="A"]').fill("1");
     await page.fill("#entryName", "Teste Libertadores");
     await page.fill("#payerName", "Fixture");
     await page.selectOption("#paymentMethod", "Zelle");
@@ -123,14 +125,17 @@ console.log("\nlib2027 — navegador (desktop)\n");
     const st = await stored(page);
     const e = st.entries[0];
     assert(st.entries.length === 1 && e.diagnostics.preview === true, "local entry");
-    assert(e.picks.ties.E1.advanceSide === "B" && e.picks.ties.E2.advanceSide === "A", "advance sides");
+    assert(Object.keys(e.picks.groupMatches).length === 96 && Object.keys(e.picks.ties).length === 0, "96 group picks, no tie picks");
+    assert(e.picks.groupMatches["A1-1"].goalsHome === 2 && e.picks.groupMatches["A1-1"].goalsAway === 1, "A1-1 pick");
   });
-  await shot(page, "desktop-prelim");
+  await shot(page, "desktop-groups");
 
   await loadExample(page, "knockout");
-  await test("knockout example: registration closed, existing entry selectable, bracket window open", async () => {
+  await test("knockout example: registration closed (no late entry), existing entry selectable, bracket window open", async () => {
     assert(/Inscrições encerradas/.test(await page.textContent("#registrationLine")), "registration should be closed");
-    assert(await page.locator("#identityFields").isHidden(), "new-entry form must be hidden");
+    await page.selectOption("#entrySelect", "");
+    assert(await page.locator("#identityFields").isHidden(), "new-entry form must be hidden (no late entry)");
+    assert(await page.locator("#entryHead .preview-note").isVisible(), "registration-closed note for a new entry");
     const id = (await stored(page)).entries[0].id;
     await page.selectOption("#entrySelect", id);
     assert((await win(page, "mata-mata").getAttribute("data-state")) === "PICKS_OPEN", "knockout window");
@@ -166,7 +171,7 @@ console.log("\nlib2027 — navegador (desktop)\n");
     const ko = ["O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8", "Q1", "Q2", "Q3", "Q4", "S1", "S2", "F"];
     assert(ko.every(id => e.picks.ties[id]), "missing knockout picks");
     assert(JSON.stringify(Object.keys(e.picks.ties.F.legs)) === '["single"]', `final legs ${Object.keys(e.picks.ties.F.legs)}`);
-    assert(e.picks.ties.E1.advanceSide === "B", "closed stage-1 pick kept");
+    assert(e.picks.groupMatches["A1-1"].goalsHome === 2 && e.picks.groupMatches["A1-1"].goalsAway === 1, "closed group pick kept");
   });
   await shot(page, "desktop-bracket");
 
