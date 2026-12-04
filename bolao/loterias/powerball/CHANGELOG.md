@@ -6,6 +6,16 @@ outros três bolões.
 
 ---
 
+## 2026-12-04 — Observação opcional no e-mail de bilhetes
+
+Novo campo opcional `sharedTickets.observacao` no sorteio do `data.js`. Quando existe, o e-mail
+"Bilhetes publicados" mostra o texto logo abaixo do título, no HTML (escapado) e no texto puro.
+Motivo: o sorteio Powerball de 05/12/2026 foi pago pelo organizador e dado aos 12 participantes
+de 04/12, e o modelo do e-mail não tinha como dizer isso. O texto foi aprovado por ele.
+Sem o campo, nada muda: o payload não ganha a chave e o e-mail sai byte a byte igual ao de antes
+(testado em `audit_email_tests_round3.mjs` e conferido contra os 17 sorteios reais com bilhetes).
+Manifesto, hash, CSV e PDF não mudam.
+
 ## 2026-11-21 — Abertura do sorteio de Mega Millions de 24/11
 
 Jackpot anunciado US$645 milhões (cash US$270,8 milhões), acima do limite de US$500 milhões.
