@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Bolão Brasileirão - 2027 — palpites de G4 e Z4 (não publicado).">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' https://cdn.jsdelivr.net;
+    connect-src 'self' https://api.emailjs.com https://*.supabase.co https://ferrarilabs-support-intake.automotive-dashboard-private-status.workers.dev;
+    img-src 'self' data: https://a.espncdn.com;
+    style-src 'self' 'unsafe-inline';
+    worker-src 'self';
+    base-uri 'self';
+    frame-ancestors 'none';
+  ">
+  <link rel="icon" href="data:,">
+  <title>Bolão do Ferrari — Brasileirão - 2027</title>
+  <link rel="stylesheet" href="../shared/css/tokens.css?v=bd1e347c005b">
+  <link rel="stylesheet" href="../shared/css/reset.css?v=bd1e347c005b">
+  <link rel="stylesheet" href="../shared/css/shell.css?v=bd1e347c005b">
+  <link rel="stylesheet" href="../shared/css/navigation.css?v=bd1e347c005b">
+  <link rel="stylesheet" href="../shared/css/components.css?v=bd1e347c005b">
+  <link rel="stylesheet" href="../shared/css/forms.css?v=bd1e347c005b">
+  <link rel="stylesheet" href="../shared/css/admin.css?v=bd1e347c005b">
+  <link rel="stylesheet" href="../shared/css/responsive.css?v=bd1e347c005b">
+  <link rel="stylesheet" href="../shared/css/report.css?v=1dcedd5a2ac1">
+  <link rel="stylesheet" href="css/styles.css?v=bd1e347c005b">
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"
+          integrity="sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS"
+          crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"
+          integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug"
+          crossorigin="anonymous"></script>
+  <script src="js/config.js?v=bd1e347c005b"></script>
+  <script src="js/data.js?v=bd1e347c005b"></script>
+  <script src="js/i18n.js?v=bd1e347c005b"></script>
+  <!-- Formatador USD canônico compartilhado (BATCH 5) — precisa carregar ANTES de app.js. -->
+  <script src="../shared/js/money.js?v=bd1e347c005b"></script>
+  <script src="../shared/js/report_safe_context.js?v=1dcedd5a2ac1"></script>
+  <script src="../shared/js/report_ui.js?v=1dcedd5a2ac1"></script>
+  <script src="../shared/js/live_clock.js?v=bd1e347c005b"></script>
+  <script src="../shared/js/football_live_store.js?v=bd1e347c005b"></script>
+  <script src="../shared/js/football_hero_state.js?v=f1174fe571f1"></script>
+  <script src="../shared/js/hero_copy.js?v=f1174fe571f1"></script>
+  <script src="../shared/js/where_to_watch.js?v=bd1e347c005b"></script>
+  <script defer src="js/app.js?v=bd1e347c005b"></script>
+</head>
+<body>
+<a href="#entry" class="skip-link" data-i18n="skipToContent">Pular para o conteúdo</a>
+
+<header class="topbar">
+  <div class="brand">🇧🇷 <strong>Bolão do Ferrari</strong> <span>Brasileirão - 2027</span></div>
+  <div class="bolao-switcher">
+    <select id="bolaoSelect" aria-label="Alternar bolão">
+      <option value="/bolao/br2027/" selected>🇧🇷 Brasileirão - 2027</option>
+      <option value="/bolao/br2026/">🇧🇷 Brasileirão - 2026</option>
+      <option value="/bolao/cdb2026/">🏅 Copa do Brasil - 2026</option>
+      <option value="/bolao/copa2026/">🏆 Copa do Mundo - 2026</option>
+    </select>
+  </div>
+  <div class="support-actions" role="group" aria-label="Suporte">
+    <a id="supportWhatsappBtn" class="support-action whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Suporte WhatsApp">
+      <img src="assets/whatsapp.svg" alt="" aria-hidden="true"> <span data-i18n="supportWhatsApp">WhatsApp</span>
+    </a>
+    <!-- A ancora fica vazia quando reportProblem.enabled=false; nenhum controle ou listener nasce. -->
+    <span data-report-mount data-report-app="br2027" data-report-config="BR2027_CONFIG"></span>
+  </div>
+  <div class="lang-links" aria-label="Idioma / Language">
+    <button type="button" class="active" aria-label="Português BR">🇧🇷 PT-BR</button>
+    <button type="button" disabled aria-label="Español MX">🇲🇽 ES-MX</button>
+    <button type="button" disabled aria-label="English US">🇺🇸 EN-US</button>
+  </div>
+  <nav class="nav" aria-label="Navegação principal">
+    <button type="button" data-section="entry"        data-i18n="navPicks">Palpites</button>
+    <button type="button" data-section="ranking"      data-i18n="navRanking">Ranking</button>
+    <button type="button" data-section="participants" data-i18n="navParticipants" style="display:none">Participantes</button>
+    <button type="button" data-section="payment"      data-i18n="navPayment" style="display:none">Pagamento</button>
+    <button type="button" data-section="standings"    data-i18n="navStandings">Tabela</button>
+    <button type="button" data-section="games"        data-i18n="navGames">Jogos</button>
+    <button type="button" data-section="probs"        data-i18n="navProbs">Probabilidades</button>
+    <button type="button" data-section="rules"        data-i18n="navRules">Regras</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Hero -->
+  <div class="hero card">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow" data-i18n="heroEyebrow">Bolão Brasileirão - 2027</div>
+        <h1 data-i18n="heroTitle">Quem vai terminar o campeonato no G4 e no Z4?</h1>
+        <p id="heroTextEl" class="hero-sub" data-i18n="heroText">Valor: US$ 5 por entrada. Pontuação provisória atualizada em tempo real!</p>
+      </div>
+      <div class="count-card">
+        <div id="cutoffCountdown" aria-label="Contagem regressiva para o encerramento das apostas"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live match banner (hidden when no live game) -->
+  <div id="liveMatchCard" class="hidden" role="status" aria-live="polite"></div>
+  <!-- Live ranking movement hero — who's projected up/down right now, same style as Copa's
+       hero-live-points (hidden when no live game or no entries with a provisional rank) -->
+  <div id="liveRankingHero" class="hidden" role="status" aria-live="polite"></div>
+  <!-- Next game card (hidden when no upcoming game) -->
+  <div id="nextGameCard" class="hidden"></div>
+
+  <!-- ── Palpites ── -->
+  <section id="entry" class="page">
+    <div id="editModeBanner"></div>
+    <div id="receiptBox" class="card hidden"></div>
+    <div class="card">
+      <h2 data-i18n="entryTitle">Nova entrada</h2>
+      <div class="form-grid">
+        <label>
+          <span data-i18n="entryName">Nome da entrada</span>
+          <input id="entryName" type="text" autocomplete="name" placeholder="Eduardo #1" maxlength="80">
+        </label>
+        <label>
+          <span data-i18n="payerName">Responsável pelo pagamento</span>
+          <input id="payerName" type="text" autocomplete="name" placeholder="Eduardo" maxlength="80">
+        </label>
+        <label>
+          <span data-i18n="emailLabel">E-mail para comprovante</span>
+          <input id="participantEmail" type="email" autocomplete="email" placeholder="nome@example.com" required>
+        </label>
+        <label>
+          <span data-i18n="paymentMethod">Método de pagamento</span>
+          <select id="paymentMethod">
+            <option value="" data-i18n="selectOption">Selecione</option>
+            <option>CashApp</option>
+            <option>Zelle</option>
+            <option>Venmo</option>
+          </select>
+        </label>
+      </div>
+      <div id="paymentBox"></div>
+      <div id="pickForm"></div>
+    </div>
+    <div class="sticky-submit">
+      <button id="saveEntryBtn" type="button" data-i18n="saveEntry">Salvar entrada</button>
+    </div>
+  </section>
+
+  <!-- ── Ranking / Projeção do Bolão ── -->
+  <section id="ranking" class="page active">
+    <div id="podiumBanner" class="hidden"></div>
+    <div class="section-head section-head-row">
+      <div>
+        <h2 id="rankingTitleEl" data-i18n="rankingTitle">Projeção do Bolão</h2>
+        <p id="rankingSubtitleEl" class="muted" data-i18n="rankingSubtitle">Se o Brasileirão terminasse hoje</p>
+        <p id="projectionDisclaimerEl" class="muted small-text projection-disclaimer" data-i18n="projectionDisclaimer">Esta classificação é uma projeção baseada na tabela atual do Brasileirão. A pontuação oficial e os vencedores serão definidos somente após o encerramento da competição.</p>
+      </div>
+      <div class="pot-box">
+        <span class="muted">Pot</span>
+        <strong id="potValue">US$ 0.00</strong>
+      </div>
+    </div>
+    <div id="rankingList"></div>
+  </section>
+
+  <!-- ── Participantes ── -->
+  <section id="participants" class="page">
+    <div class="section-head">
+      <h2 data-i18n="participantsTitle">Participantes</h2>
+    </div>
+    <div id="participantsList" class="card"></div>
+  </section>
+
+  <!-- ── Pagamento ── -->
+  <section id="payment" class="page">
+    <div class="section-head">
+      <h2 data-i18n="paymentTitle">Pagamento</h2>
+      <p class="muted" data-i18n="paymentSubtitle">Valor da aposta: US$ 5 por entrada.</p>
+    </div>
+    <div id="paymentMethods" class="pay-grid"></div>
+  </section>
+
+  <!-- ── Tabela ao vivo ── -->
+  <section id="standings" class="page">
+    <div class="section-head">
+      <h2 data-i18n="navStandings">Tabela</h2>
+    </div>
+    <div id="standingsCard" class="card"></div>
+  </section>
+
+  <!-- ── Jogos ── -->
+  <section id="games" class="page">
+    <div class="section-head">
+      <h2 data-i18n="gamesTitle">Jogos</h2>
+    </div>
+    <div id="gamesList" class="card"><p class="muted" data-i18n="gamesLoading">Carregando calendário...</p></div>
+  </section>
+
+  <!-- ── Probabilidades ── -->
+  <section id="probs" class="page">
+    <div class="section-head">
+      <h2 data-i18n="probsTitle">Probabilidades</h2>
+      <p class="muted" data-i18n="probsSubtitle">Simulação Monte Carlo — 2.000 iterações. Atualiza a cada 5 min.</p>
+    </div>
+    <div id="probsContent" class="card"></div>
+  </section>
+
+  <!-- ── Regras ── -->
+  <section id="rules" class="page">
+    <div class="section-head">
+      <h2 data-i18n="rulesTitle">Regras</h2>
+    </div>
+    <div id="rulesContent"></div>
+  </section>
+
+  <!-- ── Admin ── -->
+  <section id="admin" class="page">
+    <h2 data-i18n="adminTitle">Admin</h2>
+
+    <div id="adminLogin" class="card">
+      <label>
+        <span data-i18n="adminPassword">Senha do admin</span>
+        <input id="adminPassword" type="password" autocomplete="current-password">
+      </label>
+      <div class="button-row" style="margin-top:12px">
+        <button id="adminLoginBtn" type="button" data-i18n="adminEnter">Entrar no admin</button>
+      </div>
+    </div>
+
+    <div id="adminArea" class="hidden">
+      <div class="card">
+        <div class="admin-toolbar">
+          <button id="adminLogoutBtn"    type="button" class="secondary" data-i18n="logout">Sair</button>
+          <button id="exportCsvBtn"      type="button" class="secondary small-btn" data-i18n="exportCsvBtn">📊 CSV</button>
+          <button id="exportJsonBtn"     type="button" class="secondary small-btn" data-i18n="exportJsonBtn">💾 JSON</button>
+          <button id="forceSyncBtn"      type="button" class="secondary small-btn" data-i18n="forceSyncBtn">☁️ Sync</button>
+          <button id="clearDataBtn"      type="button" class="danger small-btn" data-i18n="clearDataBtn">🗑️ Limpar tudo</button>
+        </div>
+      </div>
+      <div id="adminResults"  class="card"></div>
+      <div id="adminPayments" class="card"></div>
+      <div id="adminEntries"  class="card"></div>
+
+      <!-- Audit log -->
+      <div id="adminAuditLog" class="card"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="siteFooterBar" class="site-footer-bar"></footer>
+<div class="admin-utility">
+  <button type="button" class="admin-utility-link" data-section="admin" data-i18n="navAdmin">Admin</button>
+</div>
+
+</body>
+</html>

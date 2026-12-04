@@ -1,0 +1,217 @@
+{
+ "leagues": [
+  {
+   "slug": "fifa.wwc",
+   "season": {
+    "year": 2027
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "760100",
+   "date": "2027-06-24T22:00Z",
+   "name": "Norway at Brazil",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "760100",
+     "date": "2027-06-24T22:00Z",
+     "venue": {
+      "fullName": "Estádio do Maracanã",
+      "address": {
+       "city": "Rio de Janeiro",
+       "country": "Brazil"
+      }
+     },
+     "status": {
+      "clock": 0,
+      "displayClock": "0'",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "200",
+        "displayName": "Brazil"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "300",
+        "displayName": "Norway"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "760101",
+   "date": "2027-06-25T19:00Z",
+   "name": "Jamaica at Argentina",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "760101",
+     "date": "2027-06-25T19:00Z",
+     "venue": {
+      "fullName": "Arena Fonte Nova",
+      "address": {
+       "city": "Salvador",
+       "country": "Brazil"
+      }
+     },
+     "status": {
+      "clock": 0,
+      "displayClock": "0'",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "201",
+        "displayName": "Argentina"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "301",
+        "displayName": "Jamaica"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "760102",
+   "date": "2027-06-25T22:00Z",
+   "name": "Italy at Spain",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "760102",
+     "date": "2027-06-25T22:00Z",
+     "venue": {
+      "fullName": "Estádio Nacional Mané Garrincha",
+      "address": {
+       "city": "Brasília",
+       "country": "Brazil"
+      }
+     },
+     "status": {
+      "clock": 0,
+      "displayClock": "0'",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "202",
+        "displayName": "Spain"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "302",
+        "displayName": "Italy"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "760103",
+   "date": "2027-06-26T00:00Z",
+   "name": "Cameroon at New Zealand",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "760103",
+     "date": "2027-06-26T00:00Z",
+     "venue": {
+      "fullName": "Neo Química Arena",
+      "address": {
+       "city": "São Paulo",
+       "country": "Brazil"
+      }
+     },
+     "status": {
+      "clock": 0,
+      "displayClock": "0'",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "203",
+        "displayName": "New Zealand"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "303",
+        "displayName": "Cameroon"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "_note": "AMOSTRA SINTÉTICA no formato real do scoreboard da ESPN (.../soccer/fifa.wwc/scoreboard?dates=AAAAMMDD); confrontos derivados do sorteio sintético."
+}

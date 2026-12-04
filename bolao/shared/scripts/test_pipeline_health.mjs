@@ -13,6 +13,7 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { readdirSync, existsSync } from "node:fs";
 import { espnSnapshotHealth, outboxHealth, matchStoreHealth } from "./pipeline_health.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -55,7 +56,20 @@ for (const app of ["copa2026", "br2026", "cdb2026"]) {
   try { parsed = JSON.parse(out); } catch { parseOk = false; }
   check("CLI --json produces valid JSON", parseOk, out.slice(0, 200));
   if (parseOk) {
-    check("CLI --json output has espnSnapshots for all 3 apps", Array.isArray(parsed.espnSnapshots) && parsed.espnSnapshots.length === 3, parsed.espnSnapshots?.length);
+    // pipeline_health.mjs descobre de proposito todo bolao/<app>/data/ alem dos tres conhecidos
+    // (um pool novo aparece sem edicao manual). O esperado e calculado aqui de forma independente:
+    // os tres conhecidos SEMPRE presentes + cada diretorio de app com data/ (ex.: br2027, 2026-12-02).
+    const BOLAO = join(HERE, "..", "..");
+    const esperado = new Set(["copa2026", "br2026", "cdb2026"]);
+    for (const e of readdirSync(BOLAO, { withFileTypes: true })) {
+      if (e.isDirectory() && !["shared", "scripts", "loterias"].includes(e.name) && existsSync(join(BOLAO, e.name, "data"))) esperado.add(e.name);
+    }
+    const obtidos = (parsed.espnSnapshots || []).map((s) => s.app);
+    check("CLI --json output has espnSnapshots for the 3 known apps + every discovered app, once each",
+      Array.isArray(parsed.espnSnapshots) && parsed.espnSnapshots.length === esperado.size
+        && ["copa2026", "br2026", "cdb2026"].every((a) => obtidos.includes(a))
+        && [...esperado].every((a) => obtidos.includes(a)) && new Set(obtidos).size === obtidos.length,
+      { esperado: [...esperado], obtidos });
     check("CLI --json output's espnSnapshots all report present:true (real committed data)", parsed.espnSnapshots.every((s) => s.present === true), parsed.espnSnapshots.map((s) => s.present));
   }
 }

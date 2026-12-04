@@ -98,6 +98,39 @@ const APP_SHARED_FILES = {
   copa2026: [],
   br2026: ["../shared/js/where_to_watch.js"],
   cdb2026: ["../shared/js/where_to_watch.js"],
+  // br2027 (não publicado) carrega o mesmo where_to_watch.js; sem esta linha a tag dele não
+  // mudaria quando o arquivo compartilhado mudasse (achado da auditoria de separação, 2026-12-03).
+  br2027: ["../shared/js/where_to_watch.js"],
+  // Copa do Mundo Feminina - 2027 — NÃO PUBLICADO e fora de `APPS` de propósito (o default e o
+  // sync_version.yml continuam cobrindo só os três apps no ar). Só é exercido por
+  // `cachebust.mjs write --app=copafem2027`. O componente de bracket compartilhado entra aqui,
+  // não em SHARED_FILES, porque nenhum dos três apps no ar o carrega (mesma regra de admissão).
+  copafem2027: [
+    "../shared/bracket/bracket.css",
+    "../shared/bracket/bracket_core.js",
+    "../shared/bracket/bracket_view.js",
+    "../shared/bracket/fixture_core.js",
+  ],
+  // Libertadores - 2027 — NÃO PUBLICADO e fora de `APPS` pelo mesmo motivo do copafem2027 (só é
+  // exercido por `cachebust.mjs write --app=lib2027`). Além do bracket compartilhado, o motor puro
+  // do app (`js/engine.js`, carregado pela página e pelos testes em Node) entra aqui porque não está
+  // em APP_FILES: sem isto, mudar a regra de pontuação não mudaria o `?v=` da página.
+  lib2027: [
+    "../shared/bracket/bracket.css",
+    "../shared/bracket/bracket_core.js",
+    "../shared/bracket/bracket_view.js",
+    "js/engine.js",
+  ],
+  // Copa do Brasil - 2027 — NÃO PUBLICADO e fora de `APPS` pelo mesmo motivo do copafem2027 (só
+  // `cachebust.mjs write --app=cdb2027`). Além do bracket compartilhado, o motor puro do app
+  // (`js/engine.js`, fora dos cinco APP_FILES) entra aqui para que uma mudança de regra nele
+  // também mude o `?v=`.
+  cdb2027: [
+    "../shared/bracket/bracket.css",
+    "../shared/bracket/bracket_core.js",
+    "../shared/bracket/bracket_view.js",
+    "js/engine.js",
+  ],
 };
 
 // Lista de COMPATIBILIDADE, não a lista real de qualquer app específico. Continua sendo

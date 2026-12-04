@@ -1,0 +1,1099 @@
+{
+  "purpose": "Shared scoring fixture for copafem2027 v0.4 (palpites totais: 48 group matches + the whole bracket, seeded by each entry's OWN predicted group tables). audit_scoring.py (independent Python engine) and test_scoring_parity.mjs (bolao/shared/bracket/fixture_core.js + bracket_core.js, composed as js/app.js) must BOTH reproduce every expected value below. Synthetic data only — no participant data; the draw is synthetic too (with these groupResults position 3 wins every group).",
+  "draw": {
+    "A": [
+      "Argentina",
+      "Jamaica",
+      "Brazil",
+      "Denmark"
+    ],
+    "B": [
+      "Norway",
+      "Italy",
+      "Spain",
+      "Mexico"
+    ],
+    "C": [
+      "Netherlands",
+      "Portugal",
+      "United States",
+      "China"
+    ],
+    "D": [
+      "Iceland",
+      "Switzerland",
+      "France",
+      "Colombia"
+    ],
+    "E": [
+      "Austria",
+      "Scotland",
+      "Germany",
+      "Australia"
+    ],
+    "F": [
+      "New Zealand",
+      "Morocco",
+      "Japan",
+      "Canada"
+    ],
+    "G": [
+      "Philippines",
+      "Cameroon",
+      "England",
+      "South Korea"
+    ],
+    "H": [
+      "Algeria",
+      "Malawi",
+      "Sweden",
+      "North Korea"
+    ]
+  },
+  "officialSeeds": {
+    "1A": "Brazil",
+    "2A": "Denmark",
+    "1B": "Spain",
+    "2B": "Mexico",
+    "1C": "United States",
+    "2C": "China",
+    "1D": "France",
+    "2D": "Colombia",
+    "1E": "Germany",
+    "2E": "Australia",
+    "1F": "Japan",
+    "2F": "Canada",
+    "1G": "England",
+    "2G": "South Korea",
+    "1H": "Sweden",
+    "2H": "North Korea"
+  },
+  "groupResults": {
+    "A-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "A-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "A-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "A-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "A-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "A-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "B-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "B-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "B-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "B-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "B-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "B-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "C-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "C-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "C-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "C-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "C-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "C-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "D-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "D-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "D-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "D-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "D-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "D-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "E-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "E-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "E-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "E-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "E-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "E-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "F-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "F-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "F-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "F-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "F-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "F-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "G-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "G-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "G-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "G-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "G-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "G-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    },
+    "H-1": {
+      "goalsA": 2,
+      "goalsB": 1
+    },
+    "H-2": {
+      "goalsA": 0,
+      "goalsB": 0
+    },
+    "H-3": {
+      "goalsA": 1,
+      "goalsB": 3
+    },
+    "H-4": {
+      "goalsA": 1,
+      "goalsB": 0
+    },
+    "H-5": {
+      "goalsA": 2,
+      "goalsB": 2
+    },
+    "H-6": {
+      "goalsA": 0,
+      "goalsB": 1
+    }
+  },
+  "results": {
+    "49": {
+      "goalsA": 2,
+      "goalsB": 0,
+      "advanceSide": "A"
+    },
+    "50": {
+      "goalsA": 1,
+      "goalsB": 1,
+      "advanceSide": "B"
+    },
+    "51": {
+      "goalsA": 3,
+      "goalsB": 1,
+      "advanceSide": "A"
+    },
+    "52": {
+      "goalsA": 0,
+      "goalsB": 1,
+      "advanceSide": "B"
+    },
+    "53": {
+      "goalsA": 2,
+      "goalsB": 1,
+      "advanceSide": "A"
+    },
+    "54": {
+      "goalsA": 1,
+      "goalsB": 0,
+      "advanceSide": "A"
+    },
+    "55": {
+      "goalsA": 2,
+      "goalsB": 2,
+      "advanceSide": "A"
+    },
+    "56": {
+      "goalsA": 1,
+      "goalsB": 0,
+      "advanceSide": "A"
+    },
+    "57": {
+      "goalsA": 2,
+      "goalsB": 1,
+      "advanceSide": "A"
+    },
+    "58": {
+      "goalsA": 0,
+      "goalsB": 2,
+      "advanceSide": "B"
+    },
+    "59": {
+      "goalsA": 1,
+      "goalsB": 0,
+      "advanceSide": "A"
+    },
+    "60": {
+      "goalsA": 1,
+      "goalsB": 1,
+      "advanceSide": "B"
+    },
+    "61": {
+      "goalsA": 1,
+      "goalsB": 0,
+      "advanceSide": "A"
+    },
+    "62": {
+      "goalsA": 2,
+      "goalsB": 1,
+      "advanceSide": "A"
+    },
+    "63": {
+      "goalsA": 3,
+      "goalsB": 2,
+      "advanceSide": "A"
+    },
+    "64": {
+      "goalsA": 1,
+      "goalsB": 1,
+      "advanceSide": "B"
+    }
+  },
+  "groupPickSpecs": "'=groupResults' copies groupResults; '=all:X:Y' = every group match X-Y",
+  "groupTiebreakSpecs": "'=none' = no choice; '=draw' = each group in draw order [X1,X2,X3,X4]; '=reverse' = [X4,X3,X2,X1] (only applied to ties the scores can't break)",
+  "pickSpecs": "'=results' copies results; '=allA:X:Y' / '=allB:X:Y' = every bracket match X-Y advancing that side; override replaces single matches",
+  "entries": [
+    {
+      "id": "fx-oracle",
+      "entryName": "Oracle",
+      "note": "perfect pool; its group picks = groupResults rebuild exactly the official 16 (r16Hits 16). UNPAID: top of the ranking, no prize",
+      "groupPicks": "=groupResults",
+      "groupTiebreaks": "=none",
+      "picks": "=results",
+      "paid": false,
+      "expectedSeeds": "1A=A3 2A=A4 1B=B3 2B=B4 1C=C3 2C=C4 1D=D3 2D=D4 1E=E3 2E=E4 1F=F3 2F=F4 1G=G3 2G=G4 1H=H3 2H=H4",
+      "expected": {
+        "total": 1015,
+        "groupTotal": 720,
+        "knockoutTotal": 295,
+        "exact": 64,
+        "r16Hits": 16,
+        "championHit": 1,
+        "runnerUpHit": 1,
+        "podiumHits": 3,
+        "bonusTotal": 55,
+        "rank": 1
+      }
+    },
+    {
+      "id": "fx-pens",
+      "entryName": "Wrong penalties in the Final",
+      "note": "groups all 1-1: every group a 4-way tie no score breaks -> participant order X1,X2 -> bracket of teams that are NOT the real qualifiers (r16Hits 0). Slot rule: same knockout match points as fx-alpha; no podium bonus (different teams)",
+      "groupPicks": "=all:1:1",
+      "groupTiebreaks": "=draw",
+      "picks": "=results",
+      "override": {
+        "64": {
+          "goalsA": 1,
+          "goalsB": 1,
+          "advanceSide": "A"
+        }
+      },
+      "paid": true,
+      "expectedSeeds": "1A=A1 2A=A2 1B=B1 2B=B2 1C=C1 2C=C2 1D=D1 2D=D2 1E=E1 2E=E2 1F=F1 2F=F2 1G=G1 2G=G2 1H=H1 2H=H2",
+      "expected": {
+        "total": 347,
+        "groupTotal": 112,
+        "knockoutTotal": 235,
+        "exact": 16,
+        "r16Hits": 0,
+        "championHit": 0,
+        "runnerUpHit": 0,
+        "podiumHits": 0,
+        "bonusTotal": 0,
+        "rank": 3
+      }
+    },
+    {
+      "id": "fx-alpha",
+      "entryName": "Alpha pens",
+      "note": "same scores as fx-pens but tie order reversed (X4,X3): the real 16 in swapped positions -> same total and exact as fx-pens, r16Hits 16 -> ranks ABOVE fx-pens (2nd tiebreak)",
+      "groupPicks": "=all:1:1",
+      "groupTiebreaks": "=reverse",
+      "picks": "=results",
+      "override": {
+        "64": {
+          "goalsA": 1,
+          "goalsB": 1,
+          "advanceSide": "A"
+        }
+      },
+      "paid": true,
+      "expectedSeeds": "1A=A4 2A=A3 1B=B4 2B=B3 1C=C4 2C=C3 1D=D4 2D=D3 1E=E4 2E=E3 1F=F4 2F=F3 1G=G4 2G=G3 1H=H4 2H=H3",
+      "expected": {
+        "total": 347,
+        "groupTotal": 112,
+        "knockoutTotal": 235,
+        "exact": 16,
+        "r16Hits": 16,
+        "championHit": 0,
+        "runnerUpHit": 0,
+        "podiumHits": 0,
+        "bonusTotal": 0,
+        "rank": 2
+      }
+    },
+    {
+      "id": "fx-allA",
+      "entryName": "All Side A 1-0",
+      "note": "groups all 1-0: X1,X4 on 6 pts, X4 beat X1 head-to-head -> 1X=X4 (real 2nd), 2X=X1; knockout always side A 1-0. UNPAID",
+      "groupPicks": "=all:1:0",
+      "groupTiebreaks": "=none",
+      "picks": "=allA:1:0",
+      "paid": false,
+      "expectedSeeds": "1A=A4 2A=A1 1B=B4 2B=B1 1C=C4 2C=C1 1D=D4 2D=D1 1E=E4 2E=E1 1F=F4 2F=F1 1G=G4 2G=G1 1H=H4 2H=H1",
+      "expected": {
+        "total": 275,
+        "groupTotal": 176,
+        "knockoutTotal": 99,
+        "exact": 12,
+        "r16Hits": 8,
+        "championHit": 0,
+        "runnerUpHit": 0,
+        "podiumHits": 0,
+        "bonusTotal": 0,
+        "rank": 4
+      }
+    },
+    {
+      "id": "fx-allB",
+      "entryName": "All Side B 0-1",
+      "note": "groups all 0-0 (4-way ties, order X1..X4); knockout always side B 0-1",
+      "groupPicks": "=all:0:0",
+      "groupTiebreaks": "=draw",
+      "picks": "=allB:0:1",
+      "paid": true,
+      "expectedSeeds": "1A=A1 2A=A2 1B=B1 2B=B2 1C=C1 2C=C2 1D=D1 2D=D2 1E=E1 2E=E2 1F=F1 2F=F2 1G=G1 2G=G2 1H=H1 2H=H2",
+      "expected": {
+        "total": 219,
+        "groupTotal": 176,
+        "knockoutTotal": 43,
+        "exact": 9,
+        "r16Hits": 0,
+        "championHit": 0,
+        "runnerUpHit": 0,
+        "podiumHits": 0,
+        "bonusTotal": 0,
+        "rank": 5
+      }
+    },
+    {
+      "id": "fx-tieA",
+      "entryName": "Zeta tie",
+      "note": "same picks as fx-allB: level on every criterion -> shared rank; reverse-alphabetical display puts \"Zeta tie\" first",
+      "groupPicks": "=all:0:0",
+      "groupTiebreaks": "=draw",
+      "picks": "=allB:0:1",
+      "paid": true,
+      "expectedSeeds": "1A=A1 2A=A2 1B=B1 2B=B2 1C=C1 2C=C2 1D=D1 2D=D2 1E=E1 2E=E2 1F=F1 2F=F2 1G=G1 2G=G2 1H=H1 2H=H2",
+      "expected": {
+        "total": 219,
+        "groupTotal": 176,
+        "knockoutTotal": 43,
+        "exact": 9,
+        "r16Hits": 0,
+        "championHit": 0,
+        "runnerUpHit": 0,
+        "podiumHits": 0,
+        "bonusTotal": 0,
+        "rank": 5
+      }
+    }
+  ],
+  "pot": 30,
+  "standingsCases": [
+    {
+      "name": "points decide",
+      "scores": [
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "expectedOrder": [
+        "A1",
+        "A3",
+        "A2",
+        "A4"
+      ],
+      "expectedPoints": [
+        9,
+        6,
+        3,
+        0
+      ],
+      "expectedTies": [],
+      "expectedUnresolved": []
+    },
+    {
+      "name": "level on points, goal difference decides",
+      "scores": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "expectedOrder": [
+        "A1",
+        "A3",
+        "A2",
+        "A4"
+      ],
+      "expectedPoints": [
+        6,
+        6,
+        4,
+        1
+      ],
+      "expectedTies": [],
+      "expectedUnresolved": []
+    },
+    {
+      "name": "level on points and goal difference, goals scored decides (before head-to-head)",
+      "scores": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "expectedOrder": [
+        "A1",
+        "A3",
+        "A2",
+        "A4"
+      ],
+      "expectedPoints": [
+        6,
+        6,
+        4,
+        1
+      ],
+      "expectedTies": [],
+      "expectedUnresolved": []
+    },
+    {
+      "name": "level on a-c, head-to-head decides",
+      "scores": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "expectedOrder": [
+        "A3",
+        "A1",
+        "A2",
+        "A4"
+      ],
+      "expectedPoints": [
+        6,
+        6,
+        4,
+        1
+      ],
+      "expectedTies": [],
+      "expectedUnresolved": []
+    },
+    {
+      "name": "top two level on a-c and drew each other: participant must choose",
+      "scores": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "expectedOrder": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "expectedPoints": [
+        7,
+        7,
+        1,
+        1
+      ],
+      "expectedTies": [
+        {
+          "teams": [
+            "A1",
+            "A2"
+          ],
+          "from": 1,
+          "resolvedBy": null
+        },
+        {
+          "teams": [
+            "A3",
+            "A4"
+          ],
+          "from": 3,
+          "resolvedBy": null
+        }
+      ],
+      "expectedUnresolved": [
+        [
+          "A1",
+          "A2"
+        ]
+      ]
+    },
+    {
+      "name": "three-way cycle: head-to-head cannot separate, participant must choose",
+      "scores": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "expectedOrder": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "expectedPoints": [
+        6,
+        6,
+        6,
+        0
+      ],
+      "expectedTies": [
+        {
+          "teams": [
+            "A1",
+            "A2",
+            "A3"
+          ],
+          "from": 1,
+          "resolvedBy": null
+        }
+      ],
+      "expectedUnresolved": [
+        [
+          "A1",
+          "A2",
+          "A3"
+        ]
+      ]
+    },
+    {
+      "name": "same cycle with the participant's order",
+      "scores": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "manualOrder": [
+        "A2",
+        "A3",
+        "A1"
+      ],
+      "expectedOrder": [
+        "A2",
+        "A3",
+        "A1",
+        "A4"
+      ],
+      "expectedPoints": [
+        6,
+        6,
+        6,
+        0
+      ],
+      "expectedTies": [
+        {
+          "teams": [
+            "A2",
+            "A3",
+            "A1"
+          ],
+          "from": 1,
+          "resolvedBy": "choice"
+        }
+      ],
+      "expectedUnresolved": []
+    },
+    {
+      "name": "all draws: 4-way tie, participant must choose",
+      "scores": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "expectedOrder": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "expectedPoints": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "expectedTies": [
+        {
+          "teams": [
+            "A1",
+            "A2",
+            "A3",
+            "A4"
+          ],
+          "from": 1,
+          "resolvedBy": null
+        }
+      ],
+      "expectedUnresolved": [
+        [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ]
+      ]
+    },
+    {
+      "name": "tie only for 3rd/4th: reported, not required (does not decide a qualifier)",
+      "scores": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "expectedOrder": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "expectedPoints": [
+        9,
+        6,
+        1,
+        1
+      ],
+      "expectedTies": [
+        {
+          "teams": [
+            "A3",
+            "A4"
+          ],
+          "from": 3,
+          "resolvedBy": null
+        }
+      ],
+      "expectedUnresolved": []
+    }
+  ],
+  "rankCases": [
+    {
+      "id": "rk-a",
+      "entryName": "Alpha",
+      "total": 100,
+      "exact": 5,
+      "r16Hits": 10,
+      "championHit": 1,
+      "runnerUpHit": 0
+    },
+    {
+      "id": "rk-b",
+      "entryName": "Bravo",
+      "total": 100,
+      "exact": 5,
+      "r16Hits": 10,
+      "championHit": 0,
+      "runnerUpHit": 1
+    },
+    {
+      "id": "rk-c",
+      "entryName": "Charlie",
+      "total": 100,
+      "exact": 5,
+      "r16Hits": 12,
+      "championHit": 0,
+      "runnerUpHit": 0
+    },
+    {
+      "id": "rk-d",
+      "entryName": "Delta",
+      "total": 100,
+      "exact": 6,
+      "r16Hits": 0,
+      "championHit": 0,
+      "runnerUpHit": 0
+    },
+    {
+      "id": "rk-e",
+      "entryName": "Echo",
+      "total": 100,
+      "exact": 5,
+      "r16Hits": 10,
+      "championHit": 0,
+      "runnerUpHit": 1
+    },
+    {
+      "id": "rk-f",
+      "entryName": "Foxtrot",
+      "total": 100,
+      "exact": 5,
+      "r16Hits": 10,
+      "championHit": 0,
+      "runnerUpHit": 0
+    },
+    {
+      "id": "rk-g",
+      "entryName": "Golf",
+      "total": 101,
+      "exact": 0,
+      "r16Hits": 0,
+      "championHit": 0,
+      "runnerUpHit": 0
+    }
+  ],
+  "expectedDisplayOrder": [
+    "fx-oracle",
+    "fx-alpha",
+    "fx-pens",
+    "fx-allA",
+    "fx-tieA",
+    "fx-allB"
+  ],
+  "expectedPayouts": [
+    {
+      "id": "fx-alpha",
+      "rank": 1,
+      "amount": 21,
+      "tied": false
+    },
+    {
+      "id": "fx-pens",
+      "rank": 2,
+      "amount": 6,
+      "tied": false
+    },
+    {
+      "id": "fx-tieA",
+      "rank": 3,
+      "amount": 1.5,
+      "tied": true
+    },
+    {
+      "id": "fx-allB",
+      "rank": 3,
+      "amount": 1.5,
+      "tied": true
+    }
+  ],
+  "rankCasesExpected": [
+    {
+      "id": "rk-g",
+      "rank": 1
+    },
+    {
+      "id": "rk-d",
+      "rank": 2
+    },
+    {
+      "id": "rk-c",
+      "rank": 3
+    },
+    {
+      "id": "rk-a",
+      "rank": 4
+    },
+    {
+      "id": "rk-e",
+      "rank": 5
+    },
+    {
+      "id": "rk-b",
+      "rank": 5
+    },
+    {
+      "id": "rk-f",
+      "rank": 7
+    }
+  ],
+  "payoutNote": "Prize only among PAID entries (fx-oracle and fx-allA are unpaid), payoutTieRule sumPositions: fx-alpha 1st (70% of 30 = 21.00), fx-pens 2nd (20% = 6.00), fx-allB and fx-tieA tie for 3rd and split the 3rd share (10% = 3.00 -> 1.50 each).",
+  "tiebreakNote": "rankCases: synthetic score tuples for the participant tiebreak (config.rules.tiebreak, owner decision 2026-12-03): total -> exact scores -> R16 qualifiers right -> champion -> runner-up -> shared rank; display order inside a shared rank = entryName in reverse code-unit order (copa2026 quirk)."
+}

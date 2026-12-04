@@ -1,0 +1,119 @@
+window.BOLAO_CONFIG = {
+  siteVersion: "v0.4.0-preview",
+  // NÃO PUBLICADO. `preview: true` mostra a faixa "Prévia — nada é registrado" e mantém o app
+  // 100% local: sem banco, sem e-mail, sem link no seletor de bolões nem no site.
+  preview: true,
+  appName: "Bolão do Ferrari",
+  subtitle: "Copa do Mundo Feminina - 2027",
+  storeKey: "bolao_copafem_2027_preview_state",
+  langKey: "bolao_lang",
+
+  // ── REGRAS — DECIDIDAS (Eduardo, 2026-12-03: "mesmas regras de 2026 ... para todas
+  // competições"; "competições completas") ────────────────────────────────────────────────
+  // Bolão COMPLETO: fase de grupos (placar de cada um dos 48 jogos) + mata-mata em bracket.
+  // Valores = bolão da Copa do Mundo 2026 (bolao/copa2026/js/config.js): US$ 5 por entrada,
+  // 70/20/10, placar exato 10, quem avança 5, gols de um time 1, bônus campeã 25 / vice 15 /
+  // 3º 10 / 4º 5. UMA entrada e UMA taxa. Nada aqui movimenta dinheiro enquanto `preview` for true.
+  //
+  // Formato de palpite e desempate — decisão do Eduardo (2026-12-03, literal): "Copa Feminina:
+  // igual copa do mundo 2026, entra só na fase de grupos, depois não entra mais. Palpites totais,
+  // sem abrir dessa vez. Para desempate usa criterio similar ao BR2026."
+  //   - TUDO de uma vez na inscrição: os 48 jogos de grupos E o bracket inteiro (M49–M64),
+  //     semeado pela classificação que os PRÓPRIOS placares do participante produzem;
+  //   - um único prazo (antes da abertura); nenhuma janela depois e nenhuma inscrição nova depois.
+  entryFee: 5,
+  prizes: { first: 0.70, second: 0.20, third: 0.10 },
+  scoring: {
+    exactScore: 10,
+    advance: 5,
+    oneTeamGoals: 1
+  },
+  bonus: {
+    champion: 25,
+    runnerUp: 15,
+    third: 10,
+    fourth: 5
+  },
+  // Fase de grupos — SEM PRECEDENTE DIRETO em 2026 (a Copa 2026 só teve palpites de mata-mata).
+  // Análogo mais próximo, sinalizado no PR: a mesma fórmula da Copa 2026 (matchPoints), com
+  // "acertar quem avança" lido como "acertar o resultado" (vitória/empate/derrota). Placar exato 10
+  // OU 1 por time com gols exatos, MAIS 5 pelo resultado — máximo 15 por jogo, igual ao mata-mata.
+  // Valores iguais aos do mata-mata de propósito: audit_scoring.py trava result == scoring.advance.
+  groupScoring: {
+    exactScore: 10,
+    result: 5,
+    oneTeamGoals: 1
+  },
+  rules: {
+    // "slot" = regra da Copa 2026: cada jogo do seu bracket é comparado com o jogo REAL daquele
+    // número (lado A/B), e o time real "herda" a posição. Como o bracket agora sai dos palpites de
+    // grupos de cada um (seedMode "groupPicks"), as seleções do seu bracket podem ser outras: o
+    // jogo é pontuado pelo lado/placar do slot mesmo assim (exatamente a regra de 2026). Os bônus
+    // de pódio comparam SELEÇÕES (sua campeã × campeã real), como em 2026.
+    advanceRule: "slot",
+    pickMode: "score",
+    // Como combinar exato/resultado/gols na fase de grupos: "copa2026" (somado, ver acima) —
+    // bolao/shared/bracket/fixture_core.js. "exclusive" seria a regra do CDB2026; não se aplica.
+    groupCombine: "copa2026",
+    // Empate no pódio (decidido pelo Eduardo em dez/2026 para todos os bolões 2027): os empatados
+    // dividem a SOMA dos prêmios das posições que ocupam (1,1,3 -> 1º+2º divididos; 3º pago).
+    payoutTieRule: "sumPositions",
+    // Desempate entre participantes (Eduardo, 2026-12-03: "criterio similar ao BR2026" — BR2026
+    // rankEntries: total -> acertos secundários em ordem fixa -> posição compartilhada). Depois do
+    // total, nesta ordem (todos "mais é melhor"): placares exatos (grupos + mata-mata), seleções
+    // classificadas às oitavas acertadas (das 16 do seu bracket, quantas chegaram de fato às
+    // oitavas, em qualquer posição), acerto da campeã, acerto da vice. Persistindo: posição
+    // compartilhada e prêmio pela regra payoutTieRule. A posição avança sempre que QUALQUER nível
+    // muda (chave composta, padrão BR2026). audit_scoring.py trava esta lista.
+    tiebreak: ["exactScores", "r16Qualifiers", "champion", "runnerUp"],
+    // Sorteio (decisão do Eduardo, 2026-12-03): se a FIFA decidir uma posição por sorteio, o bolão
+    // segue a classificação oficial da FIFA — mesma regra do BR2027, CDB2027 e Libertadores - 2027.
+    drawDecidesPosition: "officialClassification"
+  },
+  bracket: {
+    // "groupPicks" (decisão do Eduardo, 2026-12-03 — "palpites totais, sem abrir dessa vez"): o
+    // bracket de cada participante é semeado pelos 1º/2º da classificação que os PRÓPRIOS placares
+    // de grupos dele produzem, e é preenchido na mesma inscrição. Substitui "official" (v0.2.0,
+    // bracket aberto só depois dos grupos), que deixa de existir. `audit_scoring.py` exige
+    // "groupPicks".
+    seedMode: "groupPicks",
+    // Classificação prevista: critérios FIFA calculáveis pelo placar — pontos, saldo, gols pró
+    // (todos os jogos do grupo); persistindo, pontos, saldo e gols pró nos jogos ENTRE os empatados
+    // (uma passada). PENDENTE: o regulamento da Copa Feminina 2027 ainda não saiu (03/12/2026) —
+    // usamos o da Copa Feminina 2023 (mesmos critérios a–f). Fair play e sorteio não saem do
+    // placar: um empate que ainda decide 1º/2º é resolvido pela ESCOLHA do participante na tela
+    // (nada de sorteio inventado). Formato 2027: 8 grupos × 4, 1º e 2º às oitavas, nenhum 3º
+    // colocado avança — então não há tabela de melhores terceiros.
+    standingsCriteria: "fifaWwc2023",
+    qualifyPerGroup: 2,
+    points: { win: 3, draw: 1 }
+  },
+  stages: {
+    // ÚNICO prazo: tudo (48 jogos de grupos + bracket inteiro) fecha antes da abertura (Brasil × A2,
+    // Maracanã, 24/06/2027). Horário DESCONHECIDO (a FIFA publica os horários depois do sorteio de
+    // 11/12/2026): valor PROVISÓRIO; preencher com 1h antes do pontapé inicial. Reescrito por
+    // scripts/import_official.mjs quando a FIFA publicar o horário — SÓ para antecipar
+    // (docs/DATA_INTAKE.md). Não existe segunda janela (o antigo `knockoutCutoffIso` saiu).
+    groupCutoffIso: "2027-06-24T12:00:00-03:00",
+    // Nenhuma inscrição depois do prazo (decisão de 2026-12-03: "entra só na fase de grupos,
+    // depois não entra mais"). `audit_scoring.py` exige false.
+    lateKnockoutEntries: false
+  },
+
+  // Mesmos meios de pagamento e mesmo grupo de WhatsApp do bolão 2026 (decisão do Eduardo).
+  paymentMethods: {
+    CashApp: "$EduardoFerrari",
+    Zelle: "914-406-5027",
+    Venmo: "Eduardo-Ferrari"
+  },
+  whatsappGroupName: "Bolão do Ferrari",
+
+  // Persistência DESLIGADA. O app não carrega o cliente Supabase nem o EmailJS (ver index.html
+  // e o CSP), então nenhum destes flags pode ser ligado sem um PR que acrescente os scripts.
+  emailjs: { enabled: false },
+  database: { enabled: false, provider: "none" },
+
+  transparency: {
+    disclaimer: "Bolão informal entre amigos. Prévia não publicada: palpites ficam só neste navegador e não valem como inscrição."
+  }
+};

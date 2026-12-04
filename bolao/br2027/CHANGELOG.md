@@ -1,0 +1,100 @@
+# Bolão Brasileirão - 2027 — CHANGELOG
+
+## v0.4 — pronto para RECEBER a tabela oficial 2027 quando a CBF/ESPN publicar (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "Como temos tempo ainda é possível sim que as tabelas não existam
+mas já deixe o framework pronto para receber quando sair." A tabela detalhada da Série A 2027
+(rodadas com datas e horários) ainda não saiu; a página da CBF 2027 existe sem competição.
+Classificação: `TOURNAMENT_SPECIFIC` + `DATA_ONLY` (nenhum outro app tocado; nada em runtime muda —
+o app continua lendo o mesmo `data/espn-normalized.json`, hoje vazio).
+
+- **Contrato de dados** `docs/DATA_INTAKE.md`: tabela (`br2027.fixtures.v1`), estádios, prazo e os
+  20 clubes; sorteio e ida e volta não existem no BR (documentado).
+- **Importador** `scripts/import_official.py fixtures --source official|cbf-html|cbf-json|espn-file|espn-live`
+  (`cbf-html` lê a página da CBF salva, no formato real `id_jogo` dos blocos `__next_f`):
+  valida (clube existe em `data.js`, sem duplicata, rodada completa, jogo único — R1, data dentro
+  da temporada 27/01–01/12/2027, horário com fuso, só jogos não iniciados), `--dry-run` padrão sem
+  escrita (R11), `--apply` idempotente, diff impresso, e o `cutoffIso` só ANTECIPA (R3). Leitura da
+  ESPN educada (uma consulta por dia, pausa, recuo). Sem e-mail, sem banco, sem workflow.
+- **Gate** `tests/test_import_official.py` (24 casos; amostras sintéticas no formato real da ESPN e
+  no contrato, mais fontes malformadas), registrado em `verify.mjs` (`br2027-import-official`),
+  `npm test` e `gate_registry.json` (só acréscimos).
+- Comentários de "onde preencher" em `js/data.js` e `js/config.js` apontam para o runbook.
+- `siteVersion` v0.4 (a v0.3 é a da #846, separação do e-mail ao admin); cache-bust regravado (`cachebust.mjs write --app=br2027`).
+
+## v0.3 — separação dos bolões (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "tudo deve ser separado". Dois achados da auditoria de separação:
+- a cópia do e-mail de nova entrada para o admin passa a ter o nome do bolão no assunto
+  ("Nova entrada (Brasileirão - 2027) — …"), para não confundir com BR2026/CDB2026 quando houver
+  vários bolões abertos;
+- `cachebust.mjs` `APP_SHARED_FILES` ganha `br2027` (carrega `../shared/js/where_to_watch.js`); sem
+  isso a tag `?v=` do br2027 não mudaria com o arquivo compartilhado. br2027 continua fora de `APPS`.
+Continua não publicado e inerte (EmailJS desligado).
+
+## v0.2 — sorteio da CBF segue a classificação oficial (2026-12-03)
+
+Decisão do Eduardo (2026-12-03): "sorteio da cbf segue a classificação oficial da cbf". Quando o
+último critério de desempate da CBF (sorteio) decidir uma posição que muda o bolão, vale a
+classificação oficial publicada pela CBF. O site continua mostrando "a definir (sorteio)" até a CBF
+publicar; o texto da regra agora diz isso. Requisito para o e-mail final do BR2027 (ainda não
+copiado): com a tabela oficial da CBF confirmada (`--confirm-table-sha`), posição decidida no
+sorteio segue a ordem confirmada, como já acontece com os cartões (BR2026 v1.140), em vez de
+recusar com `TIEBREAK_REQUIRES_DRAW`. Ainda não publicado e inerte.
+
+## v0.1 — esboço NÃO publicado, copiado do BR2026 v1.140 (2026-12-02)
+
+Pedido do Eduardo (2026-12-02): "já deixa engatilhado para o BR2027 e CDB2027 e Libertadores 2027
+também". Este é só o esboço de baixo risco do BR2027; o plano completo dos três apps de 2027, com a
+pesquisa de calendário/formatos e as regras pendentes de aprovação, está em
+`docs/bolao/2027_PLAN.md`.
+
+**O que é.** Cópia do app do BR2026 na versão v1.140 (a última da temporada 2026, com o desempate
+CBF completo, a tabela que não regride, a classificação final com pódio e o rateio com empate),
+adaptada para 2027. Classificação: `TOURNAMENT_SPECIFIC` (app novo, isolado; nenhum arquivo do
+BR2026, CDB2026 ou Copa 2026 mudou).
+
+**Não publicado e inerte** (provado por `tests/test_unpublished_scaffold.mjs`):
+- `robots noindex,nofollow`; nenhum link a partir dos outros apps nem do redirect `/bolao/`
+  (o seletor "Alternar bolão" dos apps de 2026 não ganhou a opção 2027);
+- `database.enabled: false` (`stateId: "br2027"` — a linha não existe no banco; nenhuma migração);
+- `emailjs.enabled: false` (nenhum comprovante), `reportProblem.enabled: false`,
+  `liveGateway.enabled: false` (o gateway não conhece `br2027`);
+- nenhum workflow/cron/e-mail: `scripts/` só tem `audit_scoring.py`; os scripts operacionais do
+  BR2026 (e-mail de rodada, e-mail final, sync da ESPN, CLI de operador) NÃO foram copiados;
+- snapshots `data/espn-*.json` vazios e marcados `stale` ("temporada 2027 pendente").
+
+**Adaptações para 2027:**
+- nomes de exibição com o ano após hífen (instrução do Eduardo): "Brasileirão - 2027" no título,
+  marca, eyebrow e seletor; textos corridos dizem "Brasileirão 2027";
+- globais `BR2027_CONFIG/DATA/I18N` e TODAS as chaves de `localStorage`/`sessionStorage`
+  renomeadas para `br2027_*` — mesma origem do BR2026, então reaproveitar as chaves misturaria
+  estado e sessão de admin entre os dois apps;
+- `data.js`: 16 clubes que ficaram + 4 promovidos da Série B 2026 (Novorizontino, Juventude, Vila
+  Nova, Fortaleza). PENDENTE: conferir o displayName exato dos promovidos na ESPN bra.1 2027;
+- `espn.season: 2027`; `cutoffIso` fallback 2027-01-27 12:00 de Brasília (1ª rodada em 27/01/2027
+  pelo calendário oficial da CBF; horários pendentes — o app continua congelando o prazo em
+  kickoff − 1h quando o calendário real carregar).
+
+**Regras: IGUAIS às do BR2026, PENDENTES DE APROVAÇÃO DO EDUARDO.** Taxa US$5, prêmio 70/20/10,
+pontuação G4 30/20/15/15 (+10 no G4 fora de posição), Z4 12 (+8), Sul-Americana 8. O teste do
+esboço exige igualdade com o BR2026 até a aprovação; o `audit_scoring.py` do BR2027 ganhou um check
+que lê `js/config.js` e reprova se o valor divergir da transcrição (mutação conferida).
+
+**Testes (registrados em `scripts/verify.mjs`, `bolao/scripts/gate_registry.json` e no `npm test`):**
+`scripts/audit_scoring.py` (6 checks), `tests/test_final_standings.mjs` (35 casos — as fixtures
+reais da 37ª rodada de 2026 contra o motor copiado: prova que a cópia não regrediu) e
+`tests/test_unpublished_scaffold.mjs` (8 casos). Cache-bust gravado com
+`node bolao/scripts/cachebust.mjs write --app=br2027`; o app NÃO entra em `APPS` do cachebust nem no
+`sync_version.yml` antes da publicação (passo listado no plano).
+
+**Gates que descobrem apps sozinhos (ajustados, nenhum afrouxado):**
+- `scripts/audit_email_send_safety.mjs` reprovou o `emailjs.send` do BR2027 fora do inventário —
+  correto. O arquivo entra em `BROWSER_SENDERS` (declarado em `CHANGE_INTENT.json`,
+  `REAL_SEND_GUARDS`) e passa pelos MESMOS testes de portão dos outros apps.
+- `bolao/shared/scripts/test_pipeline_health.mjs` exigia exatamente 3 snapshots, enquanto o
+  `pipeline_health.mjs` descobre de propósito todo `bolao/<app>/data/`. O teste agora calcula o
+  esperado de forma independente (os 3 conhecidos sempre + cada app descoberto, sem duplicata) —
+  mais estrito que o número fixo, e não quebra a cada pool novo.
+
+**Propagação:** nenhuma. Os apps de 2026 não mudam de comportamento.
