@@ -2706,3 +2706,19 @@ Quinto app, **não publicado** (sem link no seletor, em `/bolao/`, no site ou si
 | escopo | oitavas → final | 1ª fase → final, fase a fase após cada sorteio (Opção A) | `INTENTIONALLY_DIFFERENT` (decisão de 2026-12-03) |
 | shell, cards, ranking, pódio, CSS | golden master copa2026 | `css/styles.css` do copafem2027 + bloco próprio no fim | igual |
 | persistência / e-mail / ao vivo / operador | Supabase + operador + ESPN + EmailJS | nenhum (prévia local; plano em `bolao/cdb2027/docs/DATABASE_PLAN.md`) | `INTENTIONALLY_DIFFERENT` até a publicação |
+
+## Nota manual — Copa do Mundo Feminina - 2027: palpites totais numa janela só (v0.4.0-preview, 2026-12-03)
+
+Decisão do Eduardo (2026-12-03): "Copa Feminina: igual copa do mundo 2026, entra só na fase de
+grupos, depois não entra mais. Palpites totais, sem abrir dessa vez. Para desempate usa criterio
+similar ao BR2026." Continua **não publicado**. Substitui as linhas "2ª janela" e "inscrição" da nota
+v0.2.0 acima:
+
+| Área | referência | copafem2027 v0.4 | Status |
+|---|---|---|---|
+| janelas | copa2026: R32 + janela das oitavas ("editar por código") | UMA janela: 48 placares + bracket inteiro, tudo antes da abertura | `TOURNAMENT_SPECIFIC` (decisão 2026-12-03) — "editar por código" e entrada tardia removidos |
+| semeadura do bracket | copa2026: times reais | 1º/2º da classificação que os placares do PRÓPRIO participante produzem (`fixture_core.js` `groupSeeds`; empate não resolvido pelo placar = escolha do participante) | `TOURNAMENT_SPECIFIC` |
+| pontuação do mata-mata | copa2026 regra `slot` | mesma regra `slot` (times do participante podem diferir; vale lado/placar do slot; bônus de pódio comparam seleções) | igual |
+| desempate entre participantes | br2026 `rankEntries`: total → acertos secundários em ordem fixa → posição compartilhada | total → placares exatos → classificadas às oitavas acertadas → campeã → vice → compartilhada (chave composta) | igual ao padrão BR2026 (critérios próprios do torneio) |
+| texto "Critério de desempate" | br2026 (`tbTitle`, lista ordenada) | mesmo bloco, nos 3 idiomas | igual (br2026 tem "Maior pontuação total" só em pt — não propagado; fora do escopo) |
+| componente compartilhado | — | `fixture_core.js` v1.2: `groupStandings`, `groupSeeds`, `rankTotals(items, {tiebreak})` — só acréscimos, padrão sem `opts` idêntico | nenhum app no ar carrega; cdb2027/lib2027 não usam `fixture_core.js` |

@@ -8,8 +8,13 @@ The fourth app's equivalent of the three audit_scoring.py runs in bolao/CLAUDE.m
 philosophy as bolao/copa2026/scripts/audit_scoring.py: an INDEPENDENT Python implementation of
 the scoring rules, checked against
 
-The pool is COMPLETE (Eduardo, 2026-12-03): stage 1 = score picks for the 48 group matches,
-stage 2 = knockout bracket (M49–M64) seeded by the official qualifiers. One entry, one fee.
+The pool is COMPLETE with TOTAL picks (Eduardo, 2026-12-03: "entra só na fase de grupos, depois
+não entra mais. Palpites totais, sem abrir dessa vez. Para desempate usa criterio similar ao
+BR2026"): ONE entry, ONE fee, ONE deadline (before the opener) covering the score of the 48 group
+matches AND the whole knockout bracket (M49–M64), which is seeded by the 1st/2nd of the entry's
+OWN predicted group tables (FIFA criteria computable from scores — 2023 Women's World Cup
+regulations, the 2027 ones are PENDENTE — plus the participant's choice for ties scores can't
+break). Ranking: total -> exact scores -> R16 qualifiers right -> champion -> runner-up -> shared.
 
   1. the app's own config (bolao/copafem2027/js/config.js) — every money/points constant;
   2. the golden master's config (bolao/copa2026/js/config.js) — DECIDED 2026-12-03: "mesmas
@@ -180,6 +185,83 @@ def outcome(a, b):
     return "A" if a > b else ("B" if a < b else "D")
 
 
+# ── predicted group tables (independent of fixture_core.js groupStandings) ──────────────────────
+WIN, DRAW = 3, 1
+
+
+def table(teams, matches, picks):
+    """Points / goal difference / goals scored over the matches whose two teams are in `teams`."""
+    rows = {t: {"pts": 0, "gf": 0, "ga": 0} for t in teams}
+    for m in matches:
+        if m["a"] not in rows or m["b"] not in rows:
+            continue
+        p = picks.get(m["id"]) or {}
+        a, b = parse_score(p.get("goalsA")), parse_score(p.get("goalsB"))
+        if a is None or b is None:
+            continue
+        rows[m["a"]]["gf"] += a; rows[m["a"]]["ga"] += b
+        rows[m["b"]]["gf"] += b; rows[m["b"]]["ga"] += a
+        if a > b:
+            rows[m["a"]]["pts"] += WIN
+        elif b > a:
+            rows[m["b"]]["pts"] += WIN
+        else:
+            rows[m["a"]]["pts"] += DRAW; rows[m["b"]]["pts"] += DRAW
+    return {t: (r["pts"], r["gf"] - r["ga"], r["gf"]) for t, r in rows.items()}
+
+
+def standings(teams, matches, picks, manual=None, decisive=2):
+    """FIFA WWC 2023 a-c over all group matches, then d-f among the teams still level (one pass);
+    what is still level is ordered by the participant's `manual` list when it names every team of
+    the cluster, else reported unresolved (kept in draw order). Returns (order, points, ties, unresolved)."""
+    manual = manual or []
+    own = [m for m in matches if m["a"] in teams and m["b"] in teams]
+    full = table(teams, own, picks)
+    order, ties = [], []
+
+    def clusters(ts, key):
+        ts = sorted(ts, key=lambda t: (tuple(-x for x in key[t]), teams.index(t)))
+        out = []
+        for t in ts:
+            if out and key[out[-1][0]] == key[t]:
+                out[-1].append(t)
+            else:
+                out.append([t])
+        return out
+
+    for cl in clusters(teams, full):
+        if len(cl) == 1:
+            order.append(cl[0]); continue
+        for sub in clusters(cl, table(cl, own, picks)):
+            if len(sub) == 1:
+                order.append(sub[0]); continue
+            chosen = all(t in manual for t in sub)
+            if chosen:
+                sub = sorted(sub, key=manual.index)
+            ties.append({"teams": list(sub), "from": len(order) + 1, "resolvedBy": "choice" if chosen else None})
+            order.extend(sub)
+    unresolved = [t["teams"] for t in ties if t["resolvedBy"] is None and t["from"] <= decisive]
+    return order, [full[t][0] for t in order], ties, unresolved
+
+
+def predicted_seeds(group_matches, picks, tiebreaks):
+    """{"1A": "A3", ...} from an entry's own group picks; a group with a missing pick seeds nothing,
+    and a qualifying position inside an unresolved tie waits for the participant's choice."""
+    seeds = {}
+    for g in "ABCDEFGH":
+        teams = [f"{g}{i}" for i in range(1, 5)]
+        ms = [m for m in group_matches if m["group"] == g]
+        if any(parse_score((picks.get(m["id"]) or {}).get("goalsA")) is None or
+               parse_score((picks.get(m["id"]) or {}).get("goalsB")) is None for m in ms):
+            continue
+        order, _p, ties, _u = standings(teams, ms, picks, (tiebreaks or {}).get(g))
+        undecided = {p for t in ties if t["resolvedBy"] is None for p in range(t["from"], t["from"] + len(t["teams"]))}
+        for pos in (1, 2):
+            if pos not in undecided:
+                seeds[f"{pos}{g}"] = order[pos - 1]
+    return seeds
+
+
 def group_points(p, r, c):
     """Group-stage match: copa2026 matchPoints() with 'advance' read as win/draw/loss.
     exact XOR one point per side with exact goals, PLUS `result` when the outcome is right."""
@@ -211,8 +293,11 @@ def score_pool(topology, entry, results, group_results, official_seeds, c):
     """Whole pool = group stage + bracket (+ podium bonus). Exact scores add up across stages."""
     k = score_entry(topology, entry, results, official_seeds, c)
     g_total, g_exact = score_groups(entry, group_results, c)
+    real = set(official_seeds.values())
+    r16 = len({t for t in (entry.get("seeds") or {}).values() if t in real})
     return {"total": k["total"] + g_total, "groupTotal": g_total, "knockoutTotal": k["total"],
-            "exact": k["exact"] + g_exact, "podiumHits": k["podiumHits"], "bonusTotal": k["bonusTotal"]}
+            "exact": k["exact"] + g_exact, "podiumHits": k["podiumHits"], "bonusTotal": k["bonusTotal"],
+            "r16Hits": r16, "championHit": k["championHit"], "runnerUpHit": k["runnerUpHit"]}
 
 
 def score_entry(topology, entry, results, official_seeds, c):
@@ -232,29 +317,39 @@ def score_entry(topology, entry, results, official_seeds, c):
                 bonus[k] = c[ck]
     hits = sum(1 for k in ("champion", "runnerUp", "third") if bonus[k] > 0)
     btotal = sum(bonus.values())
-    return {"total": total + btotal, "exact": exact, "podiumHits": hits, "bonusTotal": btotal}
+    return {"total": total + btotal, "exact": exact, "podiumHits": hits, "bonusTotal": btotal,
+            "championHit": 1 if bonus["champion"] > 0 else 0, "runnerUpHit": 1 if bonus["runnerUp"] > 0 else 0}
 
 
-def rank(topology, entries, results, official_seeds, c, group_results=None):
+# Participant tiebreak (owner decision 2026-12-03, "similar ao BR2026"): after the total, in order.
+TIEBREAK = [("exactScores", "exact"), ("r16Qualifiers", "r16Hits"), ("champion", "championHit"), ("runnerUp", "runnerUpHit")]
+RANK_KEYS = ["total"] + [k for _n, k in TIEBREAK]
+
+
+def rank_scored(scored):
+    """[(entry, score)] -> ranked; rank advances whenever ANY level changes (BR2026 composite key)."""
     import functools
-    scored = [(e, score_pool(topology, e, results, group_results or {}, official_seeds, c)) for e in entries]
 
     def cmp(x, y):
-        for k in ("total", "exact", "podiumHits"):
+        for k in RANK_KEYS:
             if x[1][k] != y[1][k]:
                 return y[1][k] - x[1][k]
         a, b = x[0]["entryName"].upper(), y[0]["entryName"].upper()
         return 1 if a < b else (-1 if a > b else 0)   # reverse code-unit order (copa2026)
 
-    scored.sort(key=functools.cmp_to_key(cmp))
+    scored = sorted(scored, key=functools.cmp_to_key(cmp))
     out, r, prev = [], 0, None
     for i, (e, s) in enumerate(scored):
-        key = (s["total"], s["exact"], s["podiumHits"])
+        key = tuple(s[k] for k in RANK_KEYS)
         if key != prev:
             r = i + 1
         prev = key
         out.append({"entry": e, "score": s, "rank": r})
     return out
+
+
+def rank(topology, entries, results, official_seeds, c, group_results=None):
+    return rank_scored([(e, score_pool(topology, e, results, group_results or {}, official_seeds, c)) for e in entries])
 
 
 def payouts(ranked, pot, c):
@@ -311,8 +406,14 @@ def check_rules_flags():
         return False, 'rules.payoutTieRule must be "sumPositions" (owner decision, Dec 2026)'
     if not re.search(r'groupCombine:\s*"copa2026"', src):
         return False, 'rules.groupCombine must be "copa2026" (copa2026 matchPoints formula on group matches)'
-    if not re.search(r'seedMode:\s*"official"', src):
-        return False, 'bracket.seedMode must be "official" (bracket opens after the groups; see CHANGELOG v0.2.0)'
+    if not re.search(r'seedMode:\s*"groupPicks"', src):
+        return False, 'bracket.seedMode must be "groupPicks" (owner decision 2026-12-03: total picks, one window)'
+    if not re.search(r'qualifyPerGroup:\s*2\b', src) or not re.search(r"points:\s*\{\s*win:\s*3,\s*draw:\s*1\s*\}", src):
+        return False, "bracket.qualifyPerGroup must be 2 and points {win: 3, draw: 1} (2027 format: top 2, no best thirds)"
+    m = re.search(r"tiebreak:\s*\[([^\]]*)\]", src)
+    got = re.findall(r'"(\w+)"', m.group(1)) if m else None
+    if got != [n for n, _k in TIEBREAK]:
+        return False, f"rules.tiebreak must be {[n for n, _k in TIEBREAK]} (owner decision 2026-12-03), got {got}"
     if not re.search(r"database:\s*\{\s*enabled:\s*false", src):
         return False, "database must stay disabled in the unpublished app"
     if not re.search(r"emailjs:\s*\{\s*enabled:\s*false", src):
@@ -346,16 +447,25 @@ def _fixture():
         return p
 
     def expand_groups(spec):
-        if spec == "=none":
-            return {}
         if spec == "=groupResults":
             return {k: dict(v) for k, v in fx["groupResults"].items()}
         m = re.match(r"^=all:(\d+):(\d+)$", spec)
         return {gid: {"goalsA": int(m.group(1)), "goalsB": int(m.group(2))} for gid in GROUP_IDS}
 
-    entries = [{"id": e["id"], "entryName": e["entryName"], "picks": expand(e["picks"], e.get("override")),
-                "groupScores": expand_groups(e["groupPicks"]), "paid": e["paid"],
-                "seeds": fx["officialSeeds"], "expected": e["expected"]} for e in fx["entries"]]
+    def expand_tiebreaks(spec):
+        if spec == "=none":
+            return {}
+        return {g: [f"{g}{i}" for i in (range(1, 5) if spec == "=draw" else range(4, 0, -1))] for g in "ABCDEFGH"}
+
+    gm = load_group_matches()
+    entries = []
+    for e in fx["entries"]:
+        gs = expand_groups(e["groupPicks"])
+        slots = predicted_seeds(gm, gs, expand_tiebreaks(e["groupTiebreaks"]))
+        names = {k: fx["draw"][v[0]][int(v[1]) - 1] for k, v in slots.items()}
+        entries.append({"id": e["id"], "entryName": e["entryName"], "picks": expand(e["picks"], e.get("override")),
+                        "groupScores": gs, "paid": e["paid"], "slots": slots, "seeds": names,
+                        "expected": e["expected"], "expectedSeeds": e["expectedSeeds"]})
     return fx, entries
 
 
@@ -366,9 +476,17 @@ def check_fixture_parity():
         return False, "fixture groupResults must cover exactly the 48 group matches"
     ranked = rank(EXPECTED_TOPOLOGY, entries, fx["results"], fx["officialSeeds"], c, fx["groupResults"])
     errs = []
+    official = predicted_seeds(load_group_matches(), fx["groupResults"], {})
+    if {k: fx["draw"][v[0]][int(v[1]) - 1] for k, v in official.items()} != fx["officialSeeds"]:
+        errs.append("the real group results do not rebuild the official 16 qualifiers")
     for it in ranked:
+        sl = it["entry"]["slots"]
+        got_seeds = " ".join(f"{k}={sl[k]}" for k in sorted(sl, key=lambda k: (k[1], k[0])))
+        if len(sl) != 16 or got_seeds != it["entry"]["expectedSeeds"]:
+            errs.append(f"{it['entry']['id']}.seeds: got {got_seeds!r} want {it['entry']['expectedSeeds']!r}")
         exp, got = it["entry"]["expected"], dict(it["score"], rank=it["rank"])
-        for k in ("total", "groupTotal", "knockoutTotal", "exact", "podiumHits", "bonusTotal", "rank"):
+        for k in ("total", "groupTotal", "knockoutTotal", "exact", "r16Hits", "championHit", "runnerUpHit",
+                  "podiumHits", "bonusTotal", "rank"):
             if exp[k] != got[k]:
                 errs.append(f"{it['entry']['id']}.{k}: got {got[k]} want {exp[k]}")
     order = [it["entry"]["id"] for it in ranked]
@@ -404,21 +522,45 @@ def check_group_schedule():
 
 
 def check_stage_windows():
+    """ONE window (owner decision 2026-12-03): everything locks at the group-stage cutoff, before
+    the opener; no knockout window, no late entries."""
     src = (APP / "js" / "config.js").read_text(encoding="utf-8")
     g = re.search(r'groupCutoffIso:\s*"([^"]+)"', src)
-    k = re.search(r'knockoutCutoffIso:\s*"([^"]+)"', src)
-    if not (g and k):
-        return False, "stages.groupCutoffIso / stages.knockoutCutoffIso missing"
+    if not g:
+        return False, "stages.groupCutoffIso missing"
     from datetime import datetime
-    gi, ki = datetime.fromisoformat(g.group(1)), datetime.fromisoformat(k.group(1))
-    # Before the opener (24 Jun) and before M49 (10 Jul); the bracket window starts after the last
-    # group match (8 Jul). Times are provisional (FIFA kickoff times unknown) but dates are not.
+    gi = datetime.fromisoformat(g.group(1))
     if gi.date().isoformat() > "2027-06-24":
         return False, f"group cutoff {gi} is after the opening match day"
-    if not ("2027-07-08" < ki.date().isoformat() <= "2027-07-10"):
-        return False, f"knockout cutoff {ki} must fall after the group stage and no later than M49 day"
-    if not re.search(r"lateKnockoutEntries:\s*(true|false)", src):
-        return False, "stages.lateKnockoutEntries must be explicit"
+    if re.search(r"knockoutCutoffIso\s*:", src):
+        return False, "stages.knockoutCutoffIso must not exist: there is no second (knockout) window"
+    if not re.search(r"lateKnockoutEntries:\s*false\b", src):
+        return False, "stages.lateKnockoutEntries must be false (no entries after the group-stage cutoff)"
+    return True, ""
+
+
+def check_standings_cases():
+    fx = json.loads((HERE / "scoring_fixtures.json").read_text(encoding="utf-8"))
+    ms = [m for m in load_group_matches() if m["group"] == "A"]
+    errs = []
+    for case in fx["standingsCases"]:
+        picks = {m["id"]: {"goalsA": sc[0], "goalsB": sc[1]} for m, sc in zip(ms, case["scores"])}
+        order, pts, ties, unresolved = standings(["A1", "A2", "A3", "A4"], ms, picks, case.get("manualOrder"))
+        got = (order, pts, [{"teams": t["teams"], "from": t["from"], "resolvedBy": t["resolvedBy"]} for t in ties], unresolved)
+        want = (case["expectedOrder"], case["expectedPoints"], case["expectedTies"], case["expectedUnresolved"])
+        if got != want:
+            errs.append(f"{case['name']}: got {got} want {want}")
+    if len(fx["standingsCases"]) < 8:
+        errs.append("standingsCases shrank (points, GD, GF, head-to-head, unresolved, choice, 4-way, 3rd/4th)")
+    return (not errs), "; ".join(errs)
+
+
+def check_tiebreak_cascade():
+    fx = json.loads((HERE / "scoring_fixtures.json").read_text(encoding="utf-8"))
+    ranked = rank_scored([({"id": c["id"], "entryName": c["entryName"]}, c) for c in fx["rankCases"]])
+    got = [{"id": it["entry"]["id"], "rank": it["rank"]} for it in ranked]
+    if got != fx["rankCasesExpected"]:
+        return False, f"{got} != {fx['rankCasesExpected']}"
     return True, ""
 
 
@@ -510,17 +652,19 @@ def check_match_points_table():
 
 CHECKS = [
     ("constants = copa2026 (decided 2026-12-03) + group stage = copa2026 analogue", check_constants_are_copa2026),
-    ("rules flags: slot rule, sumPositions tie split, official seeds, DB off, e-mail off", check_rules_flags),
+    ("rules flags: slot rule, sumPositions, groupPicks seeding (top 2, 3/1 pts), BR2026-like tiebreak order, DB off, e-mail off", check_rules_flags),
     ("knockout topology = FIFA M49–M64", check_topology),
     ("group schedule = 8 round robins A-1..H-6, opener A-1 at Maracanã", check_group_schedule),
-    ("stage windows: groups before the opener, bracket after the groups / before M49", check_stage_windows),
+    ("single window: everything locks before the opener; no knockout window, no late entries", check_stage_windows),
+    ("predicted group tables: FIFA a-f from scores, unresolved ties left to the participant", check_standings_cases),
+    ("participant tiebreak: total -> exact -> R16 qualifiers -> champion -> runner-up -> shared", check_tiebreak_cascade),
     ("knockout match points table (10 / 5 / 1)", check_match_points_table),
     ("group match points table (exact 10 + result 5 / goals 1)", check_group_points_table),
     ("perfect bracket = 16×15 + 55", check_perfect_bracket),
     ("perfect pool = 48×15 + 16×15 + 55", check_perfect_pool),
     ("no podium bonus before Final / 3rd place", check_no_bonus_before_final),
     ("prize ties split the sum of occupied positions (sumPositions)", check_tie_split_sum_positions),
-    ("shared fixture parity (same expected values as fixture_core.js + bracket_core.js)", check_fixture_parity),
+    ("shared fixture parity: seeds from own group picks, scores, tiebreak levels, ranks, payouts (= fixture_core.js + bracket_core.js)", check_fixture_parity),
 ]
 
 

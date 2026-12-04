@@ -14,15 +14,18 @@
  *   2. `groupMatches`: FIFA's post-draw schedule assigns the real pairing per venue. Fix any
  *      `a`/`b` position where `pairingTbc: true`, set `timeBRT`, then delete `pairingTbc`.
  *   3. `knockoutMatches`: fill `timeBRT` (kickoff times are published after the draw).
- *   4. After the group stage (8 Jul 2027): the admin sets the 16 qualifiers (1A..2H) — or fill
- *      `officialSeeds` here — and that seeds the bracket for everyone (and opens stage 2).
- *   5. Kickoff of the opening match (`groupMatches` A-1, 24 Jun 2027, Maracanã) and of M49 are
- *      DESCONHECIDO until FIFA publishes the times: then set config.js `stages.groupCutoffIso` /
- *      `stages.knockoutCutoffIso` (1h before each kickoff, the copa2026 pattern).
+ *   4. After the group stage (8 Jul 2027): the admin sets the 16 real qualifiers (1A..2H) — or fill
+ *      `officialSeeds` here. They define the REAL knockout (results, podium) and the R16-qualifiers
+ *      tiebreak; they never seed a participant's bracket (v0.4: each bracket is seeded by that
+ *      entry's own group picks).
+ *   5. Kickoff of the opening match (`groupMatches` A-1, 24 Jun 2027, Maracanã) is DESCONHECIDO
+ *      until FIFA publishes the times: then set config.js `stages.groupCutoffIso` (1h before the
+ *      kickoff, the copa2026 pattern) — the SINGLE deadline for everything.
  *
- * The pool is COMPLETE (Eduardo, 2026-12-03): every match in `groupMatches` gets a score pick
- * (stage 1, before the opening match) and `knockoutMatches` is the bracket (stage 2). Group-match
- * ids ("A-1".."H-6") are the pick keys — never renumber them once entries exist.
+ * The pool is COMPLETE with TOTAL picks (Eduardo, 2026-12-03): one entry, before the opening
+ * match, scores every match in `groupMatches` AND fills the whole `knockoutMatches` bracket.
+ * Group-match ids ("A-1".."H-6") and draw positions ("A1".."H4") are the pick keys — never renumber
+ * them once entries exist.
  *
  * Sources (accessed 2026-12-02):
  *   - FIFA, "Women's World Cup 2027 Brazil: Maracanã match schedule unveiled" (2026-08-20)
@@ -113,14 +116,6 @@ window.BOLAO_DATA = {
     "Chinese Taipei": 64, "Ecuador": 63, "Venezuela": 64, "South Africa": 66, "Ghana": 63,
     "Algeria": 60, "Uzbekistan": 58, "Panama": 60, "Haiti": 60, "El Salvador": 55,
     "Malawi": 55, "Papua New Guinea": 50,
-  },
-
-  // Example qualifiers used ONLY by the "prévia com times de exemplo" button so the bracket can
-  // be tried before the real group stage. Never used for scoring; clearly labelled in the UI.
-  exampleSeeds: {
-    "1A": "Brazil", "2A": "Denmark", "1B": "Spain", "2B": "Mexico", "1C": "United States", "2C": "China",
-    "1D": "France", "2D": "Colombia", "1E": "Germany", "2E": "Australia", "1F": "Japan", "2F": "Canada",
-    "1G": "England", "2G": "South Korea", "1H": "Sweden", "2H": "North Korea",
   },
 
   // Group stage: dates and venues per FIFA's schedule (Wikipedia transcription). Positions

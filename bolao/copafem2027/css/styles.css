@@ -800,3 +800,20 @@ input[readonly] {
 .detail-gm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-2) var(--space-5); font-size: 13px; }
 .detail-gm { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; }
 .detail-gm.is-exact b { color: var(--green); }
+/* v0.4 — palpites totais: classificação prevista por grupo + escolha de empate ──────────────── */
+.gm-standings { margin-top: var(--space-4); }
+.gm-standings h4 { margin: 0 0 var(--space-3); font-size: 13px; }
+.gm-standings__hint { font-size: 12px; margin: 0; }
+.mini-standings { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mini-standings th, .mini-standings td { padding: 3px 4px; text-align: center; border-bottom: 1px solid var(--border); }
+.mini-standings th:nth-child(2), .mini-standings td:nth-child(2) { text-align: left; overflow-wrap: anywhere; }
+.mini-standings tr.is-qualified td:first-child { color: var(--green); font-weight: var(--font-weight-black); }
+.tie-chooser { margin-top: var(--space-3); padding: var(--space-3); border: 1px dashed var(--border); border-radius: var(--radius-md); font-size: 13px; }
+.tie-chooser.is-pending { border-color: var(--gold); }
+.tie-chooser p { margin: 0 0 var(--space-2); }
+.tie-choice { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+.tie-choice span { text-transform: none; letter-spacing: 0; margin: 0; }
+.tie-choice select { width: 100%; min-width: 0; }
+.seed-pending { color: var(--gold); }
+.rank-tb { display: inline-block; margin-left: var(--space-2); }
+.tb-list { padding-left: 18px; }
