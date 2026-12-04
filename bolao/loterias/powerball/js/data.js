@@ -1853,7 +1853,8 @@ window.POWERBALL_DRAWS = [
       { name: "Marcelo Minghetti Pereira", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "7:34:58 AM", status: "verificado", state: "NC" },
       { name: "Leandro Augustineli", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "7:50:25 AM", status: "verificado", state: "NC" },
       { name: "Rodrigo Hajj", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "8:13:34 AM", status: "verificado", state: "NC" },
-      { name: "Alan Rech", cotas: 1, valor: 10, metodo: "Cash App", data: "04/12/2026", hora: "3:40:00 PM", status: "verificado", state: "FL" }
+      { name: "Alan Rech", cotas: 1, valor: 10, metodo: "Cash App", data: "04/12/2026", hora: "3:40:00 PM", status: "verificado", state: "FL" },
+      { name: "Samuel Huller", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "4:56:38 PM", status: "verificado", state: "NC" }
     ],
 
     // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
@@ -1887,7 +1888,7 @@ window.POWERBALL_DRAWS = [
     },
 
     finance: {
-      totalArrecadado: 130, // 13 participante(s), soma das contribuicoes no banco
+      totalArrecadado: 140, // 14 participante(s), soma das contribuicoes no banco
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
       creditoSorteioAnterior: 15,
