@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T18:19:38Z",
+  "generatedAt": "2026-12-05T03:01:42Z",
   "threshold": {
     "minJackpotCents": 50000000000,
     "comparison": "strictly_greater",
@@ -16,7 +16,7 @@
       "nextDrawAt": "2026-12-06T03:59:00Z",
       "source": "https://www.powerball.com/",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-04T18:19:37Z",
+      "fetchedAt": "2026-12-05T03:01:42Z",
       "sourceHash": "6ac61b45d176321d",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
@@ -31,7 +31,7 @@
       "nextDrawAt": "2026-12-05T04:00:00Z",
       "source": "https://www.megamillions.com/cmspages/utilservice.asmx/GetLatestDrawData",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-04T18:19:38Z",
+      "fetchedAt": "2026-12-05T03:01:42Z",
       "sourceHash": "048d7fe1cda0431d",
       "eligible": true,
       "state": "ELIGIBLE",
@@ -62,8 +62,8 @@
   "currentDraw": {
     "id": "2026-12-04",
     "game": "megamillions",
-    "lifecycleState": "OPEN",
-    "reason": "recolhendo contribuições",
+    "lifecycleState": "LOCKED",
+    "reason": "bilhetes comprados; entradas encerradas",
     "result": null
   },
   "autoPurchase": false,
