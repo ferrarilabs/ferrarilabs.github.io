@@ -6,6 +6,19 @@ outros três bolões.
 
 ---
 
+## 2026-12-05 — Powerball de 05/12: sorteio especial pago pelo organizador (48 jogos)
+
+Em 04/12 o organizador comprou por engano 45 jogos de Powerball (Power Play, US$135) com o
+próprio dinheiro e os deu aos 12 participantes do Mega Millions de 04/12, que não pagaram nada.
+Cada uma dessas cotas aparece paga por ele (`Fundo próprio (organizador)`), e o complemento de
+US$15 entra na cota dele (US$25), que continua sendo uma cota só. Samuel Huller entrou com a
+própria cota de US$10 (Zelle), que pagou os jogos 46–48 (US$9). Ao todo são 13 cotas, US$145
+arrecadados e 48 jogos (US$144), e qualquer prêmio é dividido igualmente entre as 13 cotas. O
+prêmio de 04/12 (US$29) entra como crédito, não paga bilhete e segue inteiro para o próximo
+sorteio com o US$1 que sobrou (guardado US$30). O e-mail de bilhetes usa
+`sharedTickets.observacao` com o texto aprovado pelo organizador. Publicação
+`tickets/2026-12-05-v1` (48 jogos, seriais públicos).
+
 ## 2026-12-04 — Observação opcional no e-mail de bilhetes
 
 Novo campo opcional `sharedTickets.observacao` no sorteio do `data.js`. Quando existe, o e-mail
