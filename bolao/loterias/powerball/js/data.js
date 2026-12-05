@@ -1914,6 +1914,51 @@ window.POWERBALL_DRAWS = [
       breakdown: ["1x 1 + Mega Ball", "1x Mega Ball"]
     },
     profit: null
+  },
+
+  {
+    id: "2026-12-05",
+    gameType: "powerball",
+    status: "planejamento",
+    createdAt: "2026-12-04T23:30:50-05:00",
+    previousDrawId: "2026-12-04",
+
+    drawing: {
+      name: "Powerball Jackpot",
+      // jackpot/cashValue sao publicados pela loteria; ficam null ate serem informados.
+      jackpot: 95000000,
+      cashValue: 40000000,
+      jackpotSource: "powerball_official",
+      jackpotFetchedAt: "2026-12-05T04:30:51Z",
+      jackpotDrawId: "2026-12-05",
+      drawDateIso: "2026-12-05T22:59:00-05:00",
+      drawDateLabel: "05/12/2026 22:59 ET"
+    },
+
+    // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
+    participants: [],
+
+    // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
+    // de ja existirem jogos.
+    sharedTickets: {
+      compradoPor: null,
+      dataComprovante: null,
+      valorPorTicket: 3,
+      series: []
+    },
+
+    finance: {
+      totalArrecadado: 0,
+      // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
+      // arbitrado aqui.
+      creditoSorteioAnterior: 29,
+      valorUtilizado: 0,
+      valorGuardadoProximoSorteio: 0,
+      ajustesPendentes: 0
+    },
+
+    result: null,
+    profit: null
   }
 ];
 
