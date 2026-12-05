@@ -1904,7 +1904,15 @@ window.POWERBALL_DRAWS = [
       ajustesPendentes: 0
     },
 
-    result: null,
+    result: {
+      numbers: [10, 17, 23, 33, 49],
+      special: 13,
+      multiplier: 1,
+      checkedAt: "05/12/2026 04:11 ET",
+      premiosGanhos: 29,
+      jackpotHit: false,
+      breakdown: ["1x 1 + Mega Ball", "1x Mega Ball"]
+    },
     profit: null
   }
 ];
