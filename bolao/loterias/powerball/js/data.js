@@ -1852,25 +1852,55 @@ window.POWERBALL_DRAWS = [
       { name: "Marcelo G de Jesus", cotas: 1, valor: 10, metodo: "Zelle", data: "03/12/2026", hora: "8:39:51 PM", status: "verificado", state: "FL" },
       { name: "Marcelo Minghetti Pereira", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "7:34:58 AM", status: "verificado", state: "NC" },
       { name: "Leandro Augustineli", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "7:50:25 AM", status: "verificado", state: "NC" },
-      { name: "Rodrigo Hajj", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "8:13:34 AM", status: "verificado", state: "NC" }
+      { name: "Rodrigo Hajj", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "8:13:34 AM", status: "verificado", state: "NC" },
+      { name: "Alan Rech", cotas: 1, valor: 10, metodo: "Cash App", data: "04/12/2026", hora: "3:40:00 PM", status: "verificado", state: "FL" },
+      { name: "Samuel Huller", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "4:56:38 PM", status: "verificado", state: "NC" }
     ],
 
     // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
     // de ja existirem jogos.
     sharedTickets: {
-      compradoPor: null,
-      dataComprovante: null,
-      valorPorTicket: 5,
-      series: []
+      compradoPor: "Eduardo Ferrari (organizador)",
+      dataComprovante: "04/12/2026",
+      valorPorTicket: 5, // multiplicador embutido em cada aposta
+      series: [
+        {
+          serial: "284C94FB4B2BE3B2B", qtd: 20, jogos: "1–20",
+          numeros: [
+            "01-09-14-44-67 — MB 23 — 2X", "02-15-38-55-63 — MB 16 — 2X", "02-23-30-36-43 — MB 12 — 2X",
+            "03-05-25-32-70 — MB 20 — 2X", "03-13-20-48-66 — MB 11 — 3X", "04-09-33-64-66 — MB 15 — 2X",
+            "04-31-32-34-69 — MB 14 — 2X", "05-16-37-55-56 — MB 02 — 2X", "06-15-24-41-60 — MB 08 — 3X",
+            "06-23-49-57-58 — MB 24 — 2X", "07-08-11-40-70 — MB 17 — 3X", "07-29-30-38-68 — MB 04 — 3X",
+            "08-17-47-60-68 — MB 21 — 2X", "10-17-35-46-53 — MB 07 — 3X", "10-18-27-51-57 — MB 13 — 2X",
+            "11-20-46-47-52 — MB 22 — 2X", "12-19-21-42-48 — MB 17 — 4X", "12-29-44-64-65 — MB 01 — 2X",
+            "13-22-25-34-58 — MB 19 — 2X", "14-16-33-52-61 — MB 06 — 10X"
+          ]
+        },
+        {
+          serial: "2ADF9AE60DE7A5B62", qtd: 7, jogos: "21–27",
+          numeros: [
+            "18-21-36-39-54 — MB 18 — 2X", "22-28-40-49-61 — MB 03 — 2X", "24-27-31-45-62 — MB 05 — 5X",
+            "26-41-54-59-67 — MB 09 — 2X", "26-45-51-56-65 — MB 10 — 2X", "28-35-50-59-69 — MB 20 — 4X",
+            "42-43-50-53-62 — MB 13 — 3X"
+          ]
+        },
+        {
+          serial: "22F61AF16A2C35195", qtd: 4, jogos: "28–31",
+          numeros: [
+            "01-04-19-60-63 — MB 23 — 2X", "02-37-39-41-48 — MB 19 — 2X", "16-21-35-40-45 — MB 02 — 2X",
+            "25-26-38-49-64 — MB 18 — 3X"
+          ]
+        }
+      ]
     },
 
     finance: {
-      totalArrecadado: 120, // 12 participante(s), soma das contribuicoes no banco
+      totalArrecadado: 140, // 14 participante(s), soma das contribuicoes no banco
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
       creditoSorteioAnterior: 15,
-      valorUtilizado: 0,
-      valorGuardadoProximoSorteio: 0,
+      valorUtilizado: 155, // 31 x US$5 (27 + 4 pelas cotas do Alan Rech e do Samuel Huller)
+      valorGuardadoProximoSorteio: 0, // 140 + 15 - 155
       ajustesPendentes: 0
     },
 

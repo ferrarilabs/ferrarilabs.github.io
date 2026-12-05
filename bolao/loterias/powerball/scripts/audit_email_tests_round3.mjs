@@ -22,6 +22,7 @@ import {
 import { enqueueEmailJob, recordEmailResult, idempotencyKeyForParticipant } from "./email/outbox.mjs";
 import { sendEmailJob } from "./email/send.mjs";
 import { usd } from "../../../shared/scripts/money.mjs";
+import { loadRealPrizeCalculator } from "./email/prize-calc-bridge.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TMP_OUTBOX = path.join(__dirname, "email", ".test-outbox-round3.json");
@@ -360,6 +361,53 @@ await atest("runPublishTickets: the fixture-driven TEST path is unaffected by th
   const draw = fixtureAsDraw(fx, 1);
   const r = await runPublishTickets({ drawId: fx.drawId, publicationVersion: 1, testMode: true, dryRun: true, outboxFile: "/tmp/pb-round4-test-gate.json", syntheticDraw: { ...draw, __tickets: fx.ticketVersions["1"] }, proofUrl: fx.sharedTickets.proofUrl });
   assert.equal(r.ok, true, JSON.stringify(r.errors));
+});
+
+console.log("\nObservacao opcional do sorteio (sharedTickets.observacao, 2026-12-04):");
+
+// Sorteio especial de 2026-12-05 (pago pelo organizador): o texto aprovado por ele vai no topo do
+// e-mail de bilhetes. O campo e OPCIONAL e todo sorteio anterior nao o tem -- sem ele, payload e
+// e-mail tem de sair identicos aos de antes.
+const OBS = "Sorteio especial: teste <b>&</b> \"aspas\".";
+const comObs = (o) => ({ ...draw1, sharedTickets: { ...(draw1.sharedTickets || {}), observacao: o } });
+const renderPub = (d) => {
+  const { perRecipient } = buildTicketPublicationPayload({ draw: d, participants: fx.participants, tickets: fx.ticketVersions["1"], publicationVersion: 1, publishedAtUtc: "2026-12-04T00:00:00.000Z" });
+  const p = { ...perRecipient[0], generatedAtUtc: "fixo" };
+  return { p, html: renderTicketPublicationHtml(p, false), text: renderTicketPublicationText(p, false) };
+};
+
+test("sem observacao: o payload nao ganha a chave e o e-mail sai igual ao de valor vazio/invalido", () => {
+  const base = renderPub(draw1);
+  assert.ok(!("observacao" in base.p), "payload sem observacao nao pode ter a chave");
+  assert.ok(!base.html.includes("#fff3cd;border-radius:8px;padding:10px 14px;margin:0 0 12px;"), "paragrafo de observacao apareceu sem observacao");
+  for (const invalido of ["", "   ", null, 42, undefined]) {
+    const r = renderPub(comObs(invalido));
+    assert.ok(!("observacao" in r.p), `observacao ${JSON.stringify(invalido)} entrou no payload`);
+    assert.equal(r.html, base.html, `HTML mudou com observacao ${JSON.stringify(invalido)}`);
+    assert.equal(r.text, base.text, `texto mudou com observacao ${JSON.stringify(invalido)}`);
+  }
+});
+
+test("sem observacao: nenhum sorteio real do data.js ganha a chave no payload", () => {
+  const { DRAWS } = loadRealPrizeCalculator();
+  for (const d of DRAWS.filter((x) => !(x.sharedTickets && "observacao" in x.sharedTickets))) {
+    const { shared } = buildTicketPublicationPayload({ draw: d, participants: d.participants || [], tickets: [], publicationVersion: 1, publishedAtUtc: "2026-12-04T00:00:00.000Z" });
+    assert.ok(!("observacao" in shared), `${d.id}: observacao apareceu sem o campo no data.js`);
+  }
+});
+
+test("com observacao: aparece no topo do HTML (escapada) e do texto, antes da participacao", () => {
+  const { p, html, text } = renderPub(comObs(`  ${OBS}  `));
+  assert.equal(p.observacao, OBS, "observacao deve vir aparada");
+  const esperado = "Sorteio especial: teste &lt;b&gt;&amp;&lt;/b&gt; &quot;aspas&quot;.";
+  assert.ok(html.includes(esperado), `HTML sem a observacao escapada:\n${html.slice(0, 1500)}`);
+  assert.ok(!html.includes("<b>&</b>"), "observacao nao pode entrar no HTML sem escape");
+  const iH2 = html.indexOf("</h2>"), iObs = html.indexOf(esperado), iPart = html.indexOf("Sua participação");
+  assert.ok(iH2 > 0 && iH2 < iObs && iObs < iPart, "no HTML a observacao vem logo depois do titulo e antes da participacao");
+  const linhas = text.split("\n");
+  const iT = linhas.indexOf(OBS);
+  assert.ok(iT > 0 && iT <= 3, `no texto a observacao deve estar no topo:\n${linhas.slice(0, 6).join("\n")}`);
+  assert.ok(iT < linhas.indexOf("Sua participação:"), "no texto a observacao vem antes da participacao");
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -1503,6 +1503,12 @@
     ],
     [
       {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
         "name": "Camila Ribeiro",
         "cotas": 1,
         "valor": 10,
@@ -1564,6 +1570,12 @@
       },
       {
         "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
         "cotas": 1,
         "valor": 10,
         "metodo": "Zelle"
