@@ -1914,6 +1914,65 @@ window.POWERBALL_DRAWS = [
       breakdown: ["1x 1 + Mega Ball", "1x Mega Ball"]
     },
     profit: null
+  },
+
+  {
+    id: "2026-12-05",
+    gameType: "powerball",
+    status: "planejamento",
+    createdAt: "2026-12-04T23:30:50-05:00",
+    previousDrawId: "2026-12-04",
+
+    drawing: {
+      name: "Powerball Jackpot",
+      // jackpot/cashValue sao publicados pela loteria; ficam null ate serem informados.
+      jackpot: 95000000,
+      cashValue: 40000000,
+      jackpotSource: "powerball_official",
+      jackpotFetchedAt: "2026-12-05T04:30:51Z",
+      jackpotDrawId: "2026-12-05",
+      drawDateIso: "2026-12-05T22:59:00-05:00",
+      drawDateLabel: "05/12/2026 22:59 ET"
+    },
+
+    // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
+    participants: [
+      { name: "Camila Ribeiro", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Eduardo Ferrari", cotas: 1, valor: 25, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Ewerton Gruba Silva", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Gustavo Bossle", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Leandro Augustineli", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Marcelo Barsotti", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "ON" },
+      { name: "Marcelo G de Jesus", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "FL" },
+      { name: "Marcelo Minghetti Pereira", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Marcelo Moreira", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Marcus Steffenon", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Rodrigo Hajj", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Thiago Locatelli", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "TX" },
+      { name: "Samuel Huller", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "4:56:38 PM", status: "verificado", state: "NC" }
+    ],
+
+    // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
+    // de ja existirem jogos.
+    sharedTickets: {
+      compradoPor: null,
+      dataComprovante: null,
+      valorPorTicket: 3,
+      series: []
+    },
+
+    finance: {
+      totalArrecadado: 145, // 13 participante(s), soma das contribuicoes no banco
+      // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
+      // arbitrado aqui.
+      creditoSorteioAnterior: 29,
+      valorUtilizado: 0,
+      valorGuardadoProximoSorteio: 0,
+      ajustesPendentes: 0
+    },
+
+    result: null,
+    profit: null
   }
 ];
 
