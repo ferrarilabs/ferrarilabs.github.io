@@ -1586,6 +1586,86 @@
         "valor": 10,
         "metodo": "Zelle"
       }
+    ],
+    [
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 25,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      }
     ]
   ]
 }
