@@ -17,7 +17,7 @@ explicitamente** — um push com `GITHUB_TOKEN` não acorda workflow nenhum. Ver
 comparando o `?v=` ao vivo com o do repositório.
 
 - Main site: `www.ferrarilabs.com` — plus `/financial-crimes/`, `/small-business/` and `/small-business/pt/`
-- Bolão root: `www.ferrarilabs.com/bolao/` — redirects to Brasileirão (see below)
+- Bolão root: `www.ferrarilabs.com/bolao/` — hub (since 2026-12-06): "Bolões 2027" cards ("Em breve", no link until each 2027 pool is published) + link to `/bolao/anteriores/`, the archive of the finished 2026 pools (champion, podium, link to each frozen app). The three 2026 apps show a "Bolão encerrado" banner linking to both.
 - Copa do Mundo 2026: `www.ferrarilabs.com/bolao/copa2026/` (moved here 2026-07-19, v4.159 — see "Copa do Mundo 2026 archive" below)
 - Brasileirão 2026: `www.ferrarilabs.com/bolao/br2026/` (not published yet)
 - Copa do Brasil 2026: `www.ferrarilabs.com/bolao/cdb2026/` (published 2026-07-19, in production)
@@ -66,7 +66,8 @@ only done the latter). A real redirect at `bolao/index.html` required moving the
 archived Ranking would still have a URL of its own — so the entire Copa app (was directly under
 `bolao/`) moved to `bolao/copa2026/` (v4.159), matching the `br2026/`/`cdb2026/` folder pattern.
 
-- `bolao/index.html` is now a redirect (meta refresh + JS `location.replace`) to `/bolao/br2026/`.
+- `bolao/index.html` was a redirect to `/bolao/br2026/` from 2026-07-19 to 2026-12-06; it is now
+  the static bolões hub (see "Bolão root" above).
 - `bolao/audit-report.html`, `audit-detail-picks.html`, `audit-detail-governance.html`, and
   `classificacao-geral.html` are redirect stubs pointing into `bolao/copa2026/` — these paths
   were already emailed to real participants before the move and must keep resolving.
