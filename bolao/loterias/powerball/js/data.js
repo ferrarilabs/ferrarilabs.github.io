@@ -2020,6 +2020,48 @@ window.POWERBALL_DRAWS = [
       breakdown: ["2x Powerball"]
     },
     profit: null
+  },
+
+  {
+    id: "2026-12-08",
+    gameType: "megamillions",
+    status: "planejamento",
+    createdAt: "2026-12-06T18:41:17-05:00",
+    previousDrawId: "2026-12-05",
+
+    drawing: {
+      name: "Mega Millions Jackpot",
+      // jackpot/cashValue sao publicados pela loteria; ficam null ate serem informados.
+      jackpot: 781000000,
+      cashValue: 328000000,
+      drawDateIso: "2026-12-08T23:00:00-05:00",
+      drawDateLabel: "08/12/2026 23:00 ET"
+    },
+
+    // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
+    participants: [],
+
+    // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
+    // de ja existirem jogos.
+    sharedTickets: {
+      compradoPor: null,
+      dataComprovante: null,
+      valorPorTicket: 5,
+      series: []
+    },
+
+    finance: {
+      totalArrecadado: 0,
+      // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
+      // arbitrado aqui.
+      creditoSorteioAnterior: 46,
+      valorUtilizado: 0,
+      valorGuardadoProximoSorteio: 0,
+      ajustesPendentes: 0
+    },
+
+    result: null,
+    profit: null
   }
 ];
 
