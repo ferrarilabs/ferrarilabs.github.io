@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.copa_do_brazil",
   "provider": "espn",
-  "generatedAt": "2026-12-06T19:09:40Z",
-  "sourceUpdatedAt": "2026-12-06T19:09:40Z",
+  "generatedAt": "2026-12-06T19:45:55Z",
+  "sourceUpdatedAt": "2026-12-06T19:45:55Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "f935d3de8eb4e4b47c607803609317ed7d790587ebe4ef7aa9642c98549f4cca",
+  "payloadHash": "7b43f200d7cfc6925145942116c1e84a020de923d89def4ca3dfd53e81bc524a",
   "matches": [
     {
       "id": "401858546",
@@ -14652,23 +14652,23 @@
       "id": "401913106",
       "date": "2026-12-06T19:00Z",
       "state": "in",
-      "statusName": "STATUS_FIRST_HALF",
-      "statusDescription": "First Half",
-      "statusShortDetail": "5'",
-      "statusDetail": "5'",
+      "statusName": "STATUS_IN_PROGRESS",
+      "statusDescription": "In Progress",
+      "statusShortDetail": "42'",
+      "statusDetail": "42'",
       "completed": false,
       "homeTeam": "Grêmio",
       "awayTeam": "Palmeiras",
       "homeTeamId": "6273",
       "awayTeamId": "2029",
       "homeScore": 0,
-      "awayScore": 0,
+      "awayScore": 2,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Arena BRB Mané Garrincha",
       "city": "Brasília",
-      "clockSec": 300.0,
-      "clockStr": "5'",
+      "clockSec": 2520.0,
+      "clockStr": "42'",
       "period": 1,
       "details": [
         {
@@ -14687,6 +14687,63 @@
             {
               "displayName": "Wálter Kannemann",
               "shortName": "W. Kannemann"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "6273"
+          },
+          "clock": {
+            "value": 670.0,
+            "displayValue": "12'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Carlos Vinícius",
+              "shortName": "C. Vinícius"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Penalty - Scored"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "2029"
+          },
+          "clock": {
+            "value": 1502.0,
+            "displayValue": "26'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "José Manuel López",
+              "shortName": "J. López"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "2029"
+          },
+          "clock": {
+            "value": 2393.0,
+            "displayValue": "40'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Jhon Arias",
+              "shortName": "J. Arias"
             }
           ]
         }
