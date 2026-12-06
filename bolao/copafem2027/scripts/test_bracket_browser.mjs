@@ -8,7 +8,7 @@
  * v0.4 (Eduardo, 2026-12-03: "entra só na fase de grupos, depois não entra mais. Palpites totais,
  * sem abrir dessa vez"): ONE entry, ONE window, everything at once.
  *
- *   desktop 1366 (real clock: before the opener):
+ *   desktop 1366 (fixed clock AGORA = 2026-12-01: before the opener):
  *     bracket placeholders before any group pick -> one window, no edit-by-code / late-entry UI ->
  *     keyboard score entry -> a complete group shows its predicted table and seeds the bracket
  *     (M49 side A = group A winner) -> a tie the score can't break asks the participant, blocks
@@ -38,6 +38,8 @@ const PORT = 8317;   // único: ver bolao/scripts/test_harness_ports_unique.mjs
 const URL_APP = `http://127.0.0.1:${PORT}/bolao/copafem2027/`;
 const SHOTS = process.env.COPAFEM_SHOTS_DIR || "";
 
+// Instante fixo de todos os contextos: antes da abertura da temporada 2027 (o prazo único (CONFIG.groupCutoffIso, 2027-06-24) ainda não passou).
+const AGORA = new Date("2026-12-01T12:00:00-03:00");
 let pass = 0, fail = 0;
 async function test(n, f) {
   try { await f(); console.log(`  ✓ ${n}`); pass++; }
@@ -53,6 +55,9 @@ const browser = await chromium.launch();
 
 async function openPage(viewport) {
   const ctx = await browser.newContext({ viewport });
+  // Relógio FIXO (mesmo padrão de bolao/scripts/audit_countdown_layout.mjs, #876): sem ele a suíte
+  // dependia da data real e quebraria sozinha quando o prazo único (CONFIG.groupCutoffIso, 2027-06-24) ainda não passou.
+  await ctx.clock.install({ time: AGORA });
   const page = await ctx.newPage();
   const errors = [], foreign = [];
   page.on("pageerror", e => errors.push(e.message));
