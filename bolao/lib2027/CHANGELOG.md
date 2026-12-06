@@ -1,5 +1,24 @@
 # Bolão Libertadores - 2027 — CHANGELOG
 
+## Regras: as quatro decisões do Eduardo escritas por extenso (2026-12-06) — só texto
+
+Depois da final do CDB2026 (2026-12-06) o Eduardo teve de decidir ao vivo pontos que o texto das
+regras deixava abertos; as decisões valem para todos os bolões. Esta entrada só ESCREVE o que o
+código já faz — a pontuação (`js/engine.js`, `scripts/audit_scoring.py`, `js/config.js`) não mudou.
+Classificação: `TOURNAMENT_SPECIFIC` (texto). Item `rulesSlot` de `js/i18n.js` (pt-BR, es, en-US):
+
+1. semifinal e final: o placar vale pela VAGA, mesmo com os times do palpite errados;
+2. os 5 pontos de classificado/quem avança valem pelo TIME (só quem escolheu exatamente o time
+   que avançou);
+3. na final, quem acertou o campeão ganha também os 5 de classificado, somados aos bônus de
+   campeão e de vice;
+4. vice = o time previsto perdendo a final, pelo time;
+
+com um exemplo curto. Conferido contra o motor (`js/engine.js`) e o autoaudit Python: os dois já
+implementam exatamente essas quatro regras. Propagação: cdb2027 e lib2027 (mesma regra, mesmo
+código); copafem2027 NÃO (o motor de lá conta o classificado pelo LADO — divergência reportada ao
+Eduardo, texto em PR separada, não mesclada); br2027 não tem mata-mata.
+
 ## v0.3.0-preview — o bolão começa na FASE DE GRUPOS; preliminares fora (2026-12-03)
 
 Decisão do Eduardo (2026-12-03, literal): "Libertadores: mesma regra da copa do mundo/copa do
