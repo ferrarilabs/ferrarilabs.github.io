@@ -14,6 +14,10 @@
 //   2. `blocks[]` (quais fases um mesmo sorteio fixa — hoje = REC 2026 Art. 14–16 e 20);
 //   3. `phases[].dates` se a CBF mudar o calendário (hoje = calendário 2027, FATO);
 //   4. `finalRule` em js/config.js (prorrogação × pênaltis na final única — PENDENTE).
+//
+// SORTEIOS E HORÁRIOS de cada fase (quando a CBF publicar): `scripts/import_official.mjs --phase <fase>`
+// lê a página da CBF salva ou o contrato oficial, valida com o motor e grava data/official/<fase>.json
+// para o admin cadastrar — contrato e runbook em docs/DATA_INTAKE.md.
 window.CDB2027_DATA = {
   competition: "Copa do Brasil - 2027",
   // INFERÊNCIA/CONFLITO: o REC 2026 tem 126 clubes; o plano 2027 (docs/bolao/2027_PLAN.md §1.2)

@@ -39,37 +39,31 @@ pela RPC `submit_entry(p_pool_id, …)` com **allowlist vazia por desenho**
 3. **Leitura:** confirmar que `bolao_state_normalized_public` projeta o pool novo sem
    `participantEmail`/`payerName`/`paymentMethod`/`diagnostics` (gates `pii-*`,
    `public-projection-privs`).
-4. **Escrita de entrada (1ª fase):** adicionar `'copafem2027'` à allowlist de `submit_entry` **só
+4. **Escrita de entrada (única):** adicionar `'copafem2027'` à allowlist de `submit_entry` **só
    quando as quatro condições do cabeçalho daquela migração valerem** (prazo no servidor, caminho
    normalizado, etc.). O `cutoffAt` de topo é o que a função consulta — por isso ele vai na linha.
-   **Entrada nova na 2ª fase** (`lateKnockoutEntries: true`, precedente Copa 2026) também é um
-   INSERT, mas depois do `cutoffAt`: exige o mesmo caminho da RPC nova abaixo (janela própria),
-   nunca relaxar o prazo do `submit_entry`.
-4b. **Escrita do bracket (2ª fase) — RPC NOVA, a desenhar:** `submit_knockout_picks(p_pool_id,
-   p_code, p_picks)` — SECURITY DEFINER com `search_path` fixo (gates `function-creation-discipline`,
-   `security-definer-exposure`), que:
-   - aceita só `p_pool_id = 'copafem2027'` (allowlist própria, vazia por padrão);
-   - só entre "16 classificadas lançadas" e `knockoutCutoffAt`, com o relógio do SERVIDOR;
-   - localiza a entrada pelo `code` e altera SOMENTE `picks`, `seeds` (copiadas das
-     `officialSeeds` do servidor, nunca do cliente) e `knockoutSavedAt` — `groupScores` e
-     identidade são imutáveis depois do `cutoffAt`;
-   - revalida as 16 escolhas com a regra do core (placar 0–20, empate com `advanceSide`,
-     `advanceSide` coerente com placar decisivo, times = propagação das `officialSeeds`).
-   Precedente de produto: o "editar por código" da Copa 2026 (janela das oitavas). O código de
-   comprovante hoje é derivável de `id|createdAt` (hash local) — para servir de credencial ele
-   precisa virar um segredo gerado no servidor (ou exigir também o e-mail). Decisão de segurança
-   a registrar no PR da migração.
+   Desde a v0.4 (decisão do Eduardo, 2026-12-03: "entra só na fase de grupos, depois não entra
+   mais. Palpites totais, sem abrir dessa vez") existe **um único INSERT, antes do `cutoffAt`**, com
+   grupos E bracket: não há segunda janela, não há RPC de "completar por código" e não há entrada
+   nova depois do prazo (`lateKnockoutEntries: false`). O servidor deve revalidar: 48 placares
+   0–20; `seeds` = o 1º/2º que os PRÓPRIOS `groupScores` + `groupTiebreaks` produzem
+   (`BolaoFixtures.groupSeeds`, recalculado no servidor, nunca confiado do cliente); os 16 jogos do
+   bracket com a regra do core (empate com `advanceSide`, `advanceSide` coerente com placar
+   decisivo, times = propagação dessas `seeds`).
 5. **Formato da entrada** (o que o navegador já produz hoje, em `localStorage`):
    ```json
    { "id": "fem27-…", "entryName": "…", "code": "FEM27-XXXXXXXX", "createdAt": "…",
      "groupScores": {"A-1": {"goalsA": 2, "goalsB": 0}, "…": "48 jogos A-1..H-6"},
-     "seeds": {"1A": "Brazil", "…": "…"},
-     "picks": {"49": {"goalsA": 2, "goalsB": 0, "advanceSide": "A", "teamA": "Brazil", "teamB": "Mexico"}},
-     "knockoutSavedAt": "…", "lateEntry": false }
+     "groupTiebreaks": {"B": ["B3", "B1"]},
+     "seeds": {"1A": "A1", "2A": "A3", "…": "posições do sorteio"},
+     "picks": {"49": {"goalsA": 2, "goalsB": 0, "advanceSide": "A", "teamA": "A1", "teamB": "B3"}} }
    ```
-   1ª fase: `groupScores` com os 48 jogos (inteiros 0–20), `seeds`/`picks` vazios. 2ª fase:
-   `picks` com os 16 jogos. Entrada nova na 2ª fase: `groupScores` vazio e `lateEntry: true`.
-   Resultados: `results` (M49–M64, com `advanceSide`) e `groupResults` (`{goalsA, goalsB}`).
+   Seleções nos palpites = **posição do sorteio** (`A1`..`H4`), não o nome: a vencedora da
+   repescagem herda a posição do marcador "Play-off N", então o palpite não muda de sentido. O
+   nome entra só na exibição e na pontuação (bônus de pódio e desempate de oitavas).
+   `groupTiebreaks` guarda só a ordem escolhida para empates que o placar não desempata.
+   Resultados: `results` (M49–M64, com `advanceSide`) e `groupResults` (`{goalsA, goalsB}`); as
+   16 classificadas reais (`officialSeeds`, nomes) definem o mata-mata real.
 6. **Resultados e classificadas:** só por caminho de operador (como `operator_cli.py` da Copa),
    nunca pelo navegador. `audit_scoring.py` roda antes de qualquer envio.
 7. **E-mail:** nenhum workflow até um PR próprio (`NOTIFICATION_WORKFLOWS` é `DECLARE_TO_CHANGE`).

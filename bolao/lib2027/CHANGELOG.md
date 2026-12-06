@@ -1,5 +1,101 @@
 # Bolão Libertadores - 2027 — CHANGELOG
 
+## v0.3.0-preview — o bolão começa na FASE DE GRUPOS; preliminares fora (2026-12-03)
+
+Decisão do Eduardo (2026-12-03, literal): "Libertadores: mesma regra da copa do mundo/copa do
+brasil. Inscrições na fase de grupos, a gente começa na fase de grupos e não pré libertadores."
+Substitui o escopo "fases preliminares, grupos e mata-mata" da v0.1.0 (registrado em
+`docs/bolao/2027_PLAN.md` §0, item 6). Classificação: `TOURNAMENT_SPECIFIC` (regra de negócio
+autorizada pelo Eduardo). Nenhum outro app tocado; `bolao/shared/` não foi alterado.
+
+**O que mudou na regra**
+
+- **Preliminares fora do bolão.** As fases 1, 2 e 3 da pré-Libertadores saíram de `data.phases`
+  (e `prelimThirdStage`/`draws.prelim` saíram de `js/data.js`): sem palpite, sem pontuação, sem
+  janela, sem tela, sem sorteio no admin. `registerDraw("fase-1")` é recusado; palpite de
+  preliminar é ignorado no salvamento e não pontua. As vagas (`qualified[].entry`) continuam como
+  FATO DO TORNEIO, com o rótulo "pré-Libertadores (fora do bolão)".
+- **Inscrição na fase de grupos.** Novo `registration.opensWithPhase: "grupos-1"`: a inscrição só
+  abre quando a rodada 1 dos grupos abre para palpites (sorteio oficial dos grupos + horário
+  oficial, R2) e fecha no prazo dela (`closesWithPhase: "grupos-1"`: 1º kickoff − 1h; prazo manual
+  mais cedo prevalece; o kickoff só antecipa — `picks.cutoffOffsetMs`/`requireKickoffToOpen`
+  inalterados). Antes disso a tela diz "Inscrições ainda não abertas". **Sem entrada tardia**
+  (`lateEntry: { allowed: false }`); a abertura do mata-mata nunca reabre a inscrição; quem não
+  palpitar uma fase faz 0 nela.
+- **Pontuação: inalterada** — já era a da Copa do Mundo 2026 / Copa do Brasil 2026 (10/5/1, quem
+  avança 5, campeão 30, vice 20), travada por `audit_scoring.py` (RULES_MATCH_CDB2026). Bônus de
+  classificados do grupo continua DESLIGADO; desempate de participantes = CDB2026.
+  `SCORING_RULE_VERSION` → `rules-2026-07-13+lib2027-groupstart` (o que pontua mudou: sem
+  preliminares); `ENGINE_VERSION` → `lib2027-engine-2`.
+- **Mata-mata mantido em `knockout.drawFixesPath: true`.** A CONMEBOL sorteia as oitavas depois dos
+  grupos, então a chave não pode ser palpitada na inscrição: ela abre inteira (oitavas → final) só
+  depois do sorteio oficial, para quem JÁ está inscrito, e trava no prazo das oitavas (como a Copa
+  2026). O código não deu motivo para mudar: com `true` não existe janela intermediária entre
+  oitavas e final para reabrir, e o modo `false` (fase a fase, CDB2026) continua implementado e
+  testado. PENDENTE: confirmar no regulamento 2027 que o sorteio das oitavas fixa o caminho.
+
+**Código**
+
+- `js/engine.js`: `registrationState()` ganha `opensWithPhase` e devolve `notYetOpen`;
+  `buildExampleState()` sem preliminares (exemplos `groups` | `knockout` | `done`; 32 clubes
+  mais fortes do catálogo, sem ids sintéticos).
+- `js/app.js`: sem bloco "Fases preliminares" em Jogos; admin só registra `grupos`/`mata-mata`;
+  linha de inscrição distingue "ainda não abertas" de "encerradas"; regra nova "O bolão começa na
+  fase de grupos" na aba Regras.
+- `js/i18n.js` (pt-BR, es, en-US): hero, inscrição e regras dizem que o bolão começa na fase de
+  grupos e que a inscrição fecha 1h antes da rodada 1; chaves `phase.fase-*`, `drawTarget.fase-*`,
+  `stagePrelim`, `example.prelim` removidas; `rulesStart` e `registrationNotYetOpen` novas.
+- `scripts/import_official.mjs`: sorteios `fase-1`/`fase-2`/`fase-3`/`preliminares` são LIDOS e
+  IGNORADOS com aviso (nunca viram `data/official/fase-*.json`); nos grupos exige exatamente 4
+  clubes vindos da pré-Libertadores. **Correção encontrada no caminho:** o casamento ESPN dos jogos
+  de grupo usava o par de clubes SEM ordem — turno e returno têm o mesmo par, então um evento
+  gravava o horário nos dois jogos. Agora o par é ordenado (mandante ESPN = `home` do jogo), com
+  teste.
+- `docs/DATA_INTAKE.md`, `docs/DATABASE_PLAN.md`, `docs/bolao/2027_PLAN.md` atualizados.
+
+**Testes**
+
+- `audit_scoring.py`: modelo de fases = só grupos + mata-mata (sem estágio `prelim`); flags de
+  inscrição (`grupos-1`, sem entrada tardia); entrada perfeita = 125×10 + 15×5 + 30 + 20 = 1375.
+- `scoring_fixtures.json`: derivado do anterior removendo as fases 1–3 e os palpites delas
+  (grupos, chave, resultados e demais palpites intactos); `expected` recalculado pelo motor JS e
+  reproduzido de forma independente pelo Python.
+- `test_engine.mjs` (19): nenhuma preliminar existe/abre/pontua; antes do sorteio dos grupos a
+  inscrição não abre; sorteio dos grupos sem horário não abre (R2); inscrição fecha exatamente no
+  prazo da rodada 1, prazo manual mais cedo vence (R3), sem entrada tardia, nunca reabre; a chave
+  só abre depois do sorteio das oitavas e só para quem já está inscrito; fluxo completo em ordem de
+  calendário a partir do sorteio dos grupos.
+- `test_import_official.mjs` (25): amostra nova do sorteio dos grupos (96 jogos) com um sorteio da
+  fase 1 embutido que tem de ser ignorado; arquivo só com preliminares não grava nada; returno não
+  herda o horário do turno; R3 nos grupos (recusa) e na chave (`cutoffAt`).
+- `test_bracket_browser.mjs` (18): sem janela de preliminar; inscrição "ainda não abertas" antes do
+  sorteio; grupos abertos sem chave; simulador + salvar 96 palpites; chave depois do sorteio só
+  para a entrada existente.
+- `siteVersion` v0.3.0-preview; cache-bust regravado. Continua prévia local e inerte (sem banco,
+  sem e-mail).
+
+## v0.2.0-preview — pronto para RECEBER vagas, sorteios e horários oficiais da CONMEBOL (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "Como temos tempo ainda é possível sim que as tabelas não existam
+mas já deixe o framework pronto para receber quando sair." Faltam as vagas abertas, os sorteios
+(preliminares, grupos 17/03, oitavas 02/06/2027) e os horários. Classificação: `TOURNAMENT_SPECIFIC`
++ `DATA_ONLY` (nenhum outro app tocado; runtime inalterado — só um comentário em `js/data.js`).
+
+- **Contrato de dados** `docs/DATA_INTAKE.md` (`lib2027.official.v1`): vagas, sorteio por fase,
+  grupos + 96 jogos, oitavas + chave, horários por perna; sedes e clube novo à mão.
+- **Importador** `scripts/import_official.mjs --source official|espn-file|espn-live`: valida com o
+  PRÓPRIO motor (`registerDraw`/`registerGroupDraw`/`registerKnockoutDraw`, as funções do admin),
+  mais vagas (catálogo por id ESPN, duas vagas, fase de entrada), forma das pernas (final só
+  `single` — R1), kickoff com fuso, na temporada e na semana oficial da fase. Prazo só antecipa
+  (R3): horário mais tarde preserva o prazo via `cutoffAt`; nos grupos, adiar é recusado. Grava
+  as vagas em `js/data.js` e o JSON de cada sorteio em `data/official/<fase>.json` (o que o admin
+  cola em "Registrar sorteio"). ESPN completa horários pelo par de ids. `--dry-run` padrão (R11),
+  `--apply` idempotente com autoverificação.
+- **Gate** `scripts/test_import_official.mjs` (23 casos; amostras sintéticas com ids reais do
+  catálogo e no formato real da ESPN, mais fontes malformadas), em `verify.mjs`
+  (`lib-import-official`), `npm test` e `gate_registry.json` (só acréscimos).
+- `siteVersion` v0.2.0-preview; cache-bust regravado. Continua prévia local e inerte.
+
 ## v0.1.0-preview — prévia NÃO PUBLICADA da Libertadores inteira (2026-12-03)
 
 Pedido do Eduardo (2026-12-03): "libertadores - toda, completa, para todas competições completas em
