@@ -1,5 +1,17 @@
 # Bolão Copa do Brasil - 2027 — CHANGELOG
 
+## Pré-envio dos vencedores: trilha de palpites + autoaudit (2026-12-06) — depende da PR do banco
+
+Pedido do Eduardo depois da auditoria da final do CDB2026, que não conseguiu provar que nenhum
+palpite mudou depois do prazo. Novo `scripts/winners_precheck.py`: antes de qualquer e-mail de
+vencedores deste app, roda o autoaudit de pontuação (`scripts/audit_scoring.py`) e depois o
+auditor público da trilha de palpites (`bolao/shared/scripts/pick_history_audit.py`, que lê
+`public.pool_pick_audit('cdb2027')`); qualquer falha RECUSA o envio (`SELF_AUDIT_FAILED` /
+`PICK_HISTORY_FAILED`). Não envia nada, não lê PII; o app continua sem remetente. A trilha no
+banco é a migração `20261206120000_pools_2027_pick_audit_trail` (merge só com o "pode" do
+Eduardo). Classificação: `PLATFORM_SHARED` (mesmo pré-envio nos quatro apps 2027). Pontuação
+inalterada.
+
 ## Regras: as quatro decisões do Eduardo escritas por extenso (2026-12-06) — só texto
 
 Depois da final do CDB2026 (2026-12-06) o Eduardo teve de decidir ao vivo pontos que o texto das
