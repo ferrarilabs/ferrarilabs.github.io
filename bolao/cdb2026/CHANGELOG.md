@@ -1,5 +1,18 @@
 # Bolão Copa do Brasil 2026 — CHANGELOG
 
+## v3.159 — final sem bônus de classificado: só Campeão e Vice (2026-12-06)
+
+Decisão do Eduardo depois da final (Grêmio 1 × 2 Palmeiras): "sem os +5 pois não tem classificado,
+é só campeão e vice" / "classificado só vale para as outras fases". O site somava +5 de classificado
+na final além do Campeão +30 para quem acertou o Palmeiras.
+
+- `scoreEntry()` (app.js), `audit_scoring.score_entry_site()` e `winners_independent_scoring.score()`
+  deixam de dar `tieBonus` na fase `final`. Campeão/Vice continuam 30/20.
+- Regras: "Acertar quem se classifica no confronto (não vale na final: lá contam só Campeão e Vice)".
+- Golden master e auditoria estática atualizados: só os 5 da final mudam (105 → 100 nas fixtures).
+- Efeito real: todo mundo que acertou o Palmeiras campeão perde 5. Pódio: Alan CDB 178,
+  Marcelo Giovannetti #1 159 e Rodrigo Hajj 159 (Marcelo à frente no 1º desempate, acertou campeão).
+
 ## v3.158 — a final ao vivo aparece e o ranking ao vivo conta o palpite da final (2026-12-03)
 
 Pedido do Eduardo (2026-12-03): "checagem frenética de bugs para tentar se antecipar ... os jogos

@@ -591,7 +591,9 @@ def score_entry_site(entry, phases):
                     continue
                 detail["matches"][f"{tie_id}:{leg}"] = r
                 total += r["pts"]
-            if _truthy(_get(tie, "qualifiedTeamId")):
+            # Final: sem bonus de classificado, so campeao/vice (decisao do Eduardo, 2026-12-06),
+            # igual a scoreEntry() do site.
+            if _truthy(_get(tie, "qualifiedTeamId")) and phase_id != "final":
                 pick_qual = pick_by_tie_id(_get(picks, "qualified"), tie_id, legado)
                 if _truthy(pick_qual):
                     if phase_id in DERIVED_PHASES:
@@ -810,8 +812,11 @@ def check_site_scorer_slot_pick_and_team_qualifier():
     total, detail = score_entry_site(entry, phases)
     # quartas 5+5+0+5; sf-1 ida exata (palpite da VAGA) 10 + Alfa 5; sf-2 ida exata 10, mas
     # classificado "A" = Zeta previsto, nao Eps real -> 0 (letra igual, TIME diferente); final
-    # exata 10 + Alfa 5 + campeao Alfa 30; vice previsto Zeta, real Eps -> 0.
-    esperado = 15 + 15 + 10 + 10 + 5 + 30
+    # exata 10 + campeao Alfa 30 (na final nao ha bonus de classificado, so campeao/vice --
+    # Eduardo, 2026-12-06); vice previsto Zeta, real Eps -> 0.
+    esperado = 15 + 15 + 10 + 10 + 30
+    if "r-alfa_eps" in detail["ties"]:
+        return False, f"bonus de classificado na FINAL: {detail['ties']['r-alfa_eps']}"
     if total != esperado:
         return False, f"total={total}, esperado {esperado}; detail={detail}"
     if detail["ties"].get("r-eps_teta", {}).get("type") != "miss":

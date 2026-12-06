@@ -155,11 +155,13 @@ expect("predictedPodium no pick",       api.predictedPodium(state.entries[2], st
 
 // ── scoreEntry totals (the numbers that pay real money) ──────────────────────────────────────
 const totals = Object.fromEntries(state.entries.map(e => [e.id, api.scoreEntry(e, state).total]));
-expect("scoreEntry totals", totals, { "e-alpha": 105, "e-bravo": 15, "e-charlie": 0, "e-delta": 105 });
+// 2026-12-06 (Eduardo): na FINAL nao ha bonus de classificado, so campeao/vice -> alpha e delta
+// perdem os 5 do classificado da final (105 -> 100); hashes de detalhe/snapshot mudam so por isso.
+expect("scoreEntry totals", totals, { "e-alpha": 100, "e-bravo": 15, "e-charlie": 0, "e-delta": 100 });
 
 // Per-entry detail hash — catches a changed breakdown even when the total happens to match.
-expect("scoreEntry detail hash (e-alpha)", sha(api.scoreEntry(state.entries[0], state).detail), "dadc32e2f50ddc80");
-expect("scoreEntry detail hash (e-bravo)", sha(api.scoreEntry(state.entries[1], state).detail), "39659e81abd3fd54");
+expect("scoreEntry detail hash (e-alpha)", sha(api.scoreEntry(state.entries[0], state).detail), "db1943fb27d43d75");
+expect("scoreEntry detail hash (e-bravo)", sha(api.scoreEntry(state.entries[1], state).detail), "2172e0643157e54b");
 
 // ── Determinism: same input, repeated, must give the identical result ────────────────────────
 {
@@ -185,7 +187,7 @@ expect("scoreEntry detail hash (e-bravo)", sha(api.scoreEntry(state.entries[1], 
   const ranked = api.rankEntriesBy(state.entries, e => api.scoreEntry(e, state));
   expect("ranking order (ids)", ranked.map(r => r.e.id), ["e-alpha", "e-delta", "e-bravo", "e-charlie"]);
   expect("ranking ranks",       ranked.map(r => r.rank), [1, 1, 3, 4]);
-  expect("ranking totals",      ranked.map(r => r.total), [105, 105, 15, 0]);
+  expect("ranking totals",      ranked.map(r => r.total), [100, 100, 15, 0]);
   expect("identical entries share rank 1", ranked[0].rank === ranked[1].rank, true);
 }
 
@@ -248,7 +250,7 @@ expect("scoreEntry detail hash (e-bravo)", sha(api.scoreEntry(state.entries[1], 
   // 2026-08-01: hash moves only because ranking ORDER between e-alpha/e-delta changed (the
   // reverse-alpha name tiebreak was removed, see the comment above) — totals/ranks/podium/scoring
   // are all otherwise identical to the original golden master.
-  expect("full behavioural snapshot hash", sha(snapshot), "f013dbc96d2537e2");
+  expect("full behavioural snapshot hash", sha(snapshot), "48d3ab870290a85b");
 }
 
 console.log("\n" + (failures === 0 ? "✓ ALL CHECKS PASSED" : `✗ GOLDEN MASTER FAILED — ${failures} check(s)`));

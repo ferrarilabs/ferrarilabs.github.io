@@ -220,7 +220,8 @@ def score(state, entry):
                     items.append((f"{tid}:{leg}", r[0], r[1]))
             real_w = _winner(tie)
             choice = _pick(pq, tid, slot_id)
-            if real_w and choice:
+            # Final: sem bonus de classificado, so campeao/vice (decisao do Eduardo, 2026-12-06).
+            if real_w and choice and phase != "final":
                 if phase == "semifinal":
                     sides = pred_semis.get(slot_id) or (None, None)
                 elif phase == "final":

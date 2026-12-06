@@ -224,7 +224,7 @@ window.CDB2026_I18N = {
     rulesMatchExact: "Placar exato da partida",
     rulesMatchResult: "Resultado certo (vitória/derrota/empate), placar não exato",
     rulesMatchSide: "Gols de um dos dois times exatos",
-    rulesTieBonus: "Acertar quem se classifica no confronto",
+    rulesTieBonus: "Acertar quem se classifica no confronto (não vale na final: lá contam só Campeão e Vice)",
     rulesScoreNote: "A pontuação de cada partida nunca soma — vale só a categoria mais alta que você acertou (placar exato substitui resultado certo, que substitui gols de um time certos).",
     rulesFormat: "Formato da competição",
     rulesFormatText: "1ª a 4ª fase e a Final são disputadas em partida única. Da 5ª fase até a Semifinal (incluindo Oitavas e Quartas de Final), os confrontos são em ida e volta, com placar agregado.",

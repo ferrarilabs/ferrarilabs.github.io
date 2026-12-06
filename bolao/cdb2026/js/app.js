@@ -2882,7 +2882,9 @@ function scoreEntry(entry, s) {
         detail.matches[`${tieId}:${leg}`] = r;
         total += r.pts;
       });
-      if (tie.qualifiedTeamId) {
+      // Final (2026-12-06, decisão do Eduardo): "classificado só vale para as outras fases" — na
+      // final não há classificado, só Campeão (+30) e Vice (+20) via officialPodium/predictedPodium.
+      if (tie.qualifiedTeamId && phase.id !== "final") {
         const pickQual = pickByTieId(entry.picks?.qualified, tieId, legado);
         if (pickQual) {
           // SIDE vs TEAM (#440): numa fase derivada, o mesmo lado A/B pode passar a ser ocupado
