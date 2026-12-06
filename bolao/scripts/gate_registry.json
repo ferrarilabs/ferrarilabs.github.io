@@ -671,6 +671,9 @@
     "bolao/shared/scripts/test_live_store_lifecycle.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "bolao/shared/scripts/test_ui_util.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "bolao/shared/scripts/test_money_interop.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
