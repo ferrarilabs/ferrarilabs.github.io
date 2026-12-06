@@ -1,5 +1,20 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## Regras: as quatro decisões do Eduardo de 2026-12-06 — TEXTO À FRENTE DO MOTOR, NÃO MESCLAR SOZINHO
+
+Depois da final do CDB2026 (2026-12-06) o Eduardo decidiu, para todos os bolões: placar da
+semifinal/final pela VAGA; os 5 pontos de quem avança pela SELEÇÃO; na final, quem acertou a
+campeã leva também os 5 de quem avança, além dos bônus de campeã e vice; vice = seleção prevista
+perdendo a final. Esta entrada reescreve `rulesBracket` (pt-BR, es, en-US) com esses pontos e um
+exemplo.
+
+**O motor deste app NÃO implementa os itens 2 e 3:** `bolao/shared/bracket/bracket_core.js`
+(`advanceRule: "slot"`, `advanceCorrect = pSide === rSide`) e `scripts/audit_scoring.py`
+(`side_of(p) == r["advanceSide"]`) dão os 5 pontos pelo LADO. O modo `"team"` do núcleo zera os
+gols quando o par previsto difere, o que quebraria o item 1. Esta mudança de texto só pode entrar
+junto com (ou depois de) uma mudança de pontuação autorizada pelo Eduardo; até lá o texto antigo
+(pelo lado) continua sendo o que o código faz.
+
 ## v0.4.0-preview — palpites TOTAIS numa janela só; desempate no padrão BR2026 (2026-12-03)
 
 Decisão do Eduardo (2026-12-03, literal): "Copa Feminina: igual copa do mundo 2026, entra só na fase
