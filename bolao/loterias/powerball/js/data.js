@@ -2034,6 +2034,9 @@ window.POWERBALL_DRAWS = [
       // jackpot/cashValue sao publicados pela loteria; ficam null ate serem informados.
       jackpot: 781000000,
       cashValue: 328000000,
+      jackpotSource: "megamillions_official",
+      jackpotFetchedAt: "2026-12-06T23:56:11Z",
+      jackpotDrawId: "2026-12-08",
       drawDateIso: "2026-12-08T23:00:00-05:00",
       drawDateLabel: "08/12/2026 23:00 ET"
     },
