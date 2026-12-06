@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Bolão do Ferrari — bolões anteriores: campeões, pódios e rankings finais.">
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'none';
+  style-src 'unsafe-inline';
+  img-src data:;
+  base-uri 'self';
+  form-action 'none';
+">
+<link rel="canonical" href="https://www.ferrarilabs.com/bolao/anteriores/">
+<link rel="icon" href="data:,">
+<title>Bolões anteriores — Bolão do Ferrari</title>
+<!--
+  Arquivo dos bolões encerrados (2026-12-06). Pódios e prêmios copiados do banner "Resultado
+  Final do Bolão" que cada app exibe no ranking (lidos ao vivo em 2026-12-06); campeão da
+  competição: Espanha (Copa, bolao/copa2026), Flamengo (tabela final ESPN em
+  bolao/br2026/data/espn-standings-normalized.json), Palmeiras (podium-final-line do CDB2026).
+  Os apps de 2026 continuam no ar, congelados, com um aviso "Bolão encerrado" apontando para cá.
+  Página estática, sem JavaScript. Mesmo estilo de /bolao/ (hub).
+-->
+<style>
+  :root {
+    --bg: #07141b; --bg2: #0d2028; --bg3: #10252d; --border: #1f3b45; --border2: #29444d;
+    --green: #2fe56e; --green-dk: #03130b; --text: #eef7f1; --muted: #9cb2b9; --gold: #f59e0b;
+    --font-family: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-family);
+    font-size: 15px; line-height: 1.5;
+  }
+  a { color: var(--green); }
+  a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 6px; }
+  .topbar {
+    border-bottom: 1px solid var(--border); background: var(--bg2);
+    padding: 10px 18px;
+  }
+  .brand { max-width: 1140px; margin: 0 auto; font-size: 1.05rem; }
+  .brand span { color: var(--muted); margin-left: 6px; }
+  main { max-width: 1140px; margin: 0 auto; padding: 18px 16px 40px; }
+  .card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 18px;
+    padding: 18px; margin-bottom: 14px; box-shadow: 0 8px 32px rgba(0, 0, 0, .22);
+  }
+  .hero { background: linear-gradient(135deg, #0f2c22 0%, var(--bg2) 60%); }
+  .eyebrow {
+    color: var(--green); font-weight: 900; font-size: .78rem; letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 6px 0 8px; }
+  h2 { font-size: 1.25rem; margin: 26px 0 12px; }
+  .hero p { color: var(--muted); margin: 0; max-width: 62ch; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) { .grid.four { grid-template-columns: repeat(4, 1fr); } }
+  .pool { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .pool .icon { font-size: 1.8rem; line-height: 1; }
+  .pool h3 { font-size: 1.05rem; margin: 4px 0 0; }
+  .pool .what { color: var(--muted); font-size: .9rem; margin: 0; flex: 1; }
+  .status {
+    align-self: flex-start; margin-top: 6px; padding: 3px 10px; border-radius: 999px;
+    font-size: .8rem; font-weight: 700; border: 1px solid var(--border2);
+    background: var(--bg3); color: var(--muted);
+  }
+  .status::before { content: ""; display: inline-block; width: 7px; height: 7px;
+    border-radius: 50%; background: var(--gold); margin-right: 6px; vertical-align: 1px; }
+  .note { color: var(--muted); font-size: .88rem; margin: 12px 2px 0; }
+  .archive-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    text-decoration: none; color: var(--text);
+  }
+  .archive-link:hover { border-color: var(--border2); }
+  .archive-link strong { display: block; font-size: 1.05rem; }
+  .archive-link small { display: block; color: var(--muted); font-size: .88rem; margin-top: 2px; }
+  .archive-link .go {
+    flex: none; color: var(--green-dk); background: var(--green); font-weight: 900;
+    border-radius: 999px; padding: 8px 14px; font-size: .9rem; white-space: nowrap;
+  }
+  @media (max-width: 500px) {
+    h1 { font-size: 1.4rem; }
+    .archive-link { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+<style>
+  .back { display: inline-block; margin: 0 0 12px; padding: 3px 0; font-weight: 700; text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  .past { margin: 0; }
+  .past-head { display: flex; align-items: center; gap: 10px; }
+  .past-head .icon { font-size: 1.8rem; line-height: 1; }
+  .past h3 { font-size: 1.1rem; margin: 0; }
+  .past .when { color: var(--muted); font-size: .85rem; }
+  .champ { margin: 12px 0 0; font-size: .92rem; }
+  .champ b { color: var(--gold); }
+  .champ .final { color: var(--muted); display: block; font-size: .85rem; }
+  .podium { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .podium li {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px;
+  }
+  .podium .medal { font-size: 1.2rem; }
+  .podium .name { font-weight: 700; overflow-wrap: anywhere; }
+  .podium .name small { display: block; color: var(--muted); font-weight: 400; font-size: .78rem; }
+  .podium .prize { font-weight: 900; color: var(--green); white-space: nowrap; }
+  .open { display: inline-block; margin-top: 12px; padding: 3px 0; font-weight: 700; text-decoration: none; }
+  .open:hover { text-decoration: underline; }
+  @media (min-width: 1000px) { .grid.three { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🏆 <strong>Bolão do Ferrari</strong><span>bolões anteriores</span></div>
+</header>
+
+<main>
+  <a class="back" href="/bolao/">← Bolões 2027</a>
+  <section class="card hero" aria-labelledby="t2026">
+    <div class="eyebrow">Arquivo</div>
+    <h1 id="t2026">Bolões anteriores</h1>
+    <p>Resultados finais dos bolões já encerrados. Cada bolão continua no ar, congelado, com o
+      ranking final, os palpites e a auditoria.</p>
+  </section>
+
+  <h2>Temporada 2026</h2>
+  <div class="grid three" role="list" aria-label="Bolões de 2026">
+    <article class="card past" role="listitem" aria-labelledby="cdb2026">
+      <div class="past-head"><span class="icon" aria-hidden="true">🏅</span>
+        <div><h3 id="cdb2026">Copa do Brasil - 2026</h3><div class="when">Encerrado em 06/12/2026</div></div></div>
+      <p class="champ">Campeão: <b>Palmeiras</b><span class="final">Final: Grêmio 1 × 2 Palmeiras</span></p>
+      <ol class="podium" aria-label="Pódio do bolão">
+        <li><span class="medal" aria-hidden="true">🥇</span><span class="name">Alan CDB<small>1º lugar</small></span><span class="prize">$42</span></li>
+        <li><span class="medal" aria-hidden="true">🥈</span><span class="name">Marcelo Giovannetti #1<small>2º lugar</small></span><span class="prize">$12</span></li>
+        <li><span class="medal" aria-hidden="true">🥉</span><span class="name">Nathalia<small>3º lugar</small></span><span class="prize">$6</span></li>
+      </ol>
+      <a class="open" href="/bolao/cdb2026/">Ver ranking final →</a>
+    </article>
+    <article class="card past" role="listitem" aria-labelledby="br2026">
+      <div class="past-head"><span class="icon" aria-hidden="true">🇧🇷</span>
+        <div><h3 id="br2026">Brasileirão - 2026</h3><div class="when">Encerrado em 02/12/2026</div></div></div>
+      <p class="champ">Campeão: <b>Flamengo</b></p>
+      <ol class="podium" aria-label="Pódio do bolão">
+        <li><span class="medal" aria-hidden="true">🥇</span><span class="name">Matheus The Client<small>1º lugar · 94 pts</small></span><span class="prize">$38.50</span></li>
+        <li><span class="medal" aria-hidden="true">🥈</span><span class="name">Simone<small>2º lugar · 88 pts</small></span><span class="prize">$11</span></li>
+        <li><span class="medal" aria-hidden="true">🥉</span><span class="name">Marcelo Giovannetti<small>3º lugar · 88 pts</small></span><span class="prize">$5.50</span></li>
+      </ol>
+      <a class="open" href="/bolao/br2026/">Ver ranking final →</a>
+    </article>
+    <article class="card past" role="listitem" aria-labelledby="copa2026">
+      <div class="past-head"><span class="icon" aria-hidden="true">🏆</span>
+        <div><h3 id="copa2026">Copa do Mundo - 2026</h3><div class="when">Encerrado em 19/07/2026</div></div></div>
+      <p class="champ">Campeão: <b>Espanha</b></p>
+      <ol class="podium" aria-label="Pódio do bolão">
+        <li><span class="medal" aria-hidden="true">🥇</span><span class="name">Simone Hirle #4<small>1º lugar</small></span><span class="prize">$80.50</span></li>
+        <li><span class="medal" aria-hidden="true">🥈</span><span class="name">Mitch is the best<small>2º lugar</small></span><span class="prize">$23</span></li>
+        <li><span class="medal" aria-hidden="true">🥉</span><span class="name">Aline<small>3º lugar</small></span><span class="prize">$11.50</span></li>
+      </ol>
+      <a class="open" href="/bolao/copa2026/">Ver ranking final →</a>
+    </article>
+  </div>
+</main>
+</body>
+</html>
