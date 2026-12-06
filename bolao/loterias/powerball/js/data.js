@@ -2010,7 +2010,15 @@ window.POWERBALL_DRAWS = [
       ajustesPendentes: 0
     },
 
-    result: null,
+    result: {
+      numbers: [3, 8, 36, 38, 44],
+      special: 7,
+      multiplier: 2,
+      checkedAt: "06/12/2026 08:56 ET",
+      premiosGanhos: 16,
+      jackpotHit: false,
+      breakdown: ["2x Powerball"]
+    },
     profit: null
   }
 ];
