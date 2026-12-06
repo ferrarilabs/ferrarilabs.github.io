@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.copa_do_brazil",
   "provider": "espn",
-  "generatedAt": "2026-11-26T01:35:42Z",
-  "sourceUpdatedAt": "2026-11-26T01:35:42Z",
+  "generatedAt": "2026-12-06T19:06:03Z",
+  "sourceUpdatedAt": "2026-12-06T19:06:03Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "cbb0dfdb36ebe3f1ee0634751cf094a6d61fdcc2616c9db20a54475b22620a50",
+  "payloadHash": "4a4f8f5d527e93ffa8540b54e89bc3e95057078b8944314d96f0c4c6984d0a53",
   "matches": [
     {
       "id": "401858546",
@@ -14651,11 +14651,11 @@
     {
       "id": "401913106",
       "date": "2026-12-06T19:00Z",
-      "state": "pre",
-      "statusName": "STATUS_SCHEDULED",
-      "statusDescription": "Scheduled",
-      "statusShortDetail": "Scheduled",
-      "statusDetail": "Sun, December 6th at 2:00 PM EST",
+      "state": "in",
+      "statusName": "STATUS_FIRST_HALF",
+      "statusDescription": "First Half",
+      "statusShortDetail": "2'",
+      "statusDetail": "2'",
       "completed": false,
       "homeTeam": "Grêmio",
       "awayTeam": "Palmeiras",
@@ -14667,9 +14667,9 @@
       "awayWinner": false,
       "venue": "Arena BRB Mané Garrincha",
       "city": "Brasília",
-      "clockSec": 0.0,
-      "clockStr": "0'",
-      "period": null,
+      "clockSec": 120.0,
+      "clockStr": "2'",
+      "period": 1,
       "details": []
     }
   ]
