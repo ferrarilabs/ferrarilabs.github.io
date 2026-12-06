@@ -1,5 +1,7 @@
 window.CDB2026_I18N = {
   "pt-BR": {
+    seasonClosedTitle: "Bolão encerrado", seasonClosedText: "— o resultado final está no Ranking.",
+    seasonClosedArchive: "Bolões anteriores", seasonClosedHub: "Bolões 2027 →",
     savedSuccessPostCommitWarning: "Palpite salvo. A tela pode não ter atualizado — recarregue para conferir.",
     newVersionAvailable: "Nova versão disponível — recarregue ao terminar",
     liveDataUnavailable: "Dados ao vivo temporariamente indisponíveis",

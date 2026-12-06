@@ -1,6 +1,6 @@
 /**
  * notification_fixtures.mjs — shared synthetic fixtures for NotificationRepository tests and
- * the Supabase test-execution runbook (docs/bolao/FOOTBALL_HARDENING_SUPABASE_TEST_COMMANDS.md).
+ * the Supabase test-execution runbook (commit fe300930; the runbook doc it used to cite never landed).
  * Fictional pool/team/participant names only — never real data, safe to reference from a real
  * (test-only) Supabase project without any privacy concern.
  */
