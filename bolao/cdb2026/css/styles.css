@@ -767,6 +767,14 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 .season-closed-banner strong { color: var(--text); }
 .season-closed-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
-.season-closed-links a { color: var(--green); font-weight: var(--font-weight-bold); text-decoration: none; }
+.season-closed-links a {
+  /* alvo de toque >= 24px (gates accessibility e responsive-14-width) */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--green);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
 .season-closed-links a:hover,
 .season-closed-links a:focus-visible { text-decoration: underline; }
