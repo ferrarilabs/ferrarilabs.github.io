@@ -279,6 +279,7 @@ window.BR2027_I18N = {
     liveDataDelayed: "Atualização ao vivo atrasada — o placar pode estar alguns minutos atrás",
     nextMatchLabel: "Próxima partida",
     nextMatchUnknown: "Próxima partida ainda não disponível",
+    heroLoading: "Carregando…",
     // Language names (kept for compatibility)
     langPt: "PT-BR",
     langEs: "ES",
