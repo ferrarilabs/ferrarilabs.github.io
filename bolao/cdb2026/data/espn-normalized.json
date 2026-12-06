@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "competitionId": "bra.copa_do_brazil",
   "provider": "espn",
-  "generatedAt": "2026-12-06T20:35:57Z",
-  "sourceUpdatedAt": "2026-12-06T20:35:57Z",
+  "generatedAt": "2026-12-06T21:05:55Z",
+  "sourceUpdatedAt": "2026-12-06T21:05:55Z",
   "stale": false,
   "staleReason": null,
-  "payloadHash": "7c08ae69c2d26029966fa94ec255c88bbcfe1a232f04fe05ee5a4dec99088e14",
+  "payloadHash": "75e8469af0a737ac059071c97aecde82f063d18a7c7d94171879e1030b4f4100",
   "matches": [
     {
       "id": "401858546",
@@ -14654,21 +14654,21 @@
       "state": "in",
       "statusName": "STATUS_SECOND_HALF",
       "statusDescription": "Second Half",
-      "statusShortDetail": "69'",
-      "statusDetail": "69'",
+      "statusShortDetail": "90'+9'",
+      "statusDetail": "90'+9'",
       "completed": false,
       "homeTeam": "Grêmio",
       "awayTeam": "Palmeiras",
       "homeTeamId": "6273",
       "awayTeamId": "2029",
-      "homeScore": 0,
+      "homeScore": 1,
       "awayScore": 2,
       "homeWinner": false,
       "awayWinner": false,
       "venue": "Arena BRB Mané Garrincha",
       "city": "Brasília",
-      "clockSec": 4140.0,
-      "clockStr": "69'",
+      "clockSec": 5400.0,
+      "clockStr": "90'+9'",
       "period": 2,
       "details": [
         {
@@ -14763,6 +14763,120 @@
             {
               "displayName": "Gustavo Gómez",
               "shortName": "G. Gómez"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Red Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "6273"
+          },
+          "clock": {
+            "value": 4071.0,
+            "displayValue": "68'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Wálter Kannemann",
+              "shortName": "W. Kannemann"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "2029"
+          },
+          "clock": {
+            "value": 4293.0,
+            "displayValue": "72'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Arthur Gabriel",
+              "shortName": "Arthur Gabriel"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "2029"
+          },
+          "clock": {
+            "value": 4533.0,
+            "displayValue": "76'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Ramón Sosa",
+              "shortName": "R. Sosa"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Goal"
+          },
+          "scoringPlay": true,
+          "team": {
+            "id": "6273"
+          },
+          "clock": {
+            "value": 4700.0,
+            "displayValue": "79'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Wallace",
+              "shortName": "Wallace"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Red Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "2029"
+          },
+          "clock": {
+            "value": 4920.0,
+            "displayValue": "82'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Vitor Roque",
+              "shortName": "V. Roque"
+            }
+          ]
+        },
+        {
+          "type": {
+            "text": "Yellow Card"
+          },
+          "scoringPlay": false,
+          "team": {
+            "id": "2029"
+          },
+          "clock": {
+            "value": 5390.0,
+            "displayValue": "90'"
+          },
+          "athletesInvolved": [
+            {
+              "displayName": "Alexander Barboza",
+              "shortName": "A. Barboza"
             }
           ]
         }
