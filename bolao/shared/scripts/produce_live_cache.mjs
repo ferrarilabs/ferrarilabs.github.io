@@ -53,8 +53,12 @@ const FETCH_TIMEOUT_MS = 15_000;
 /**
  * Competições que o gateway serve HOJE. Copa está arquivada e o seu app não chama o gateway, então
  * produzir cache para ela seria tráfego para ninguém.
+ *
+ * 2026-12-06: VAZIA. br2026 e cdb2026 terminaram e foram arquivados (bolões encerrados, e-mails
+ * finais enviados); com a lista vazia o produtor encerra na primeira volta, sem rede e sem escrita.
+ * Os apps de 2027 entram aqui no PR que os publicar.
  */
-export const PRODUCED_COMPETITIONS = ["br2026", "cdb2026"];
+export const PRODUCED_COMPETITIONS = [];
 
 /**
  * Janela de atividade, DERIVADA do calendário commitado de cada app — nunca chutada.

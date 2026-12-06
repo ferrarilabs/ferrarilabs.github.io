@@ -6,11 +6,9 @@ name: Bolão CDB2026 — Emails de resultado (auto)
 # antemão) -- mesma janela de horário da Copa (jogos tipicamente à noite, horário do Brasil).
 
 on:
-  schedule:
-    # Every 10 min, 16:00-23:50 UTC = 1:00 PM–8:50 PM EDT / 12:00 PM-7:50 PM BRT-ish window
-    - cron: '*/10 16-23 * * *'
-    # Every 10 min, 00:00-05:50 UTC = 9:00 PM–2:50 AM EDT (covers late kickoffs + completion)
-    - cron: '*/10 0-5 * * *'
+  # 2026-12-06: AGENDAMENTO APOSENTADO. Os bolões de 2026 terminaram (e-mails finais enviados,
+  # prêmios pagos) e o Eduardo pediu para arquivá-los. Sem `schedule:`; o disparo manual continua
+  # disponível. Para um bolão novo, crie o workflow do app novo em vez de religar este.
   workflow_dispatch:
     inputs:
       tie_id:

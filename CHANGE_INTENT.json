@@ -1,0 +1,18 @@
+{
+  "declarations": [
+    {
+      "surface_id": "NOTIFICATION_WORKFLOWS",
+      "affected_workflows": [
+        "BR2026_ROUND_EMAILS",
+        "CDB2026_RESULT_EMAILS",
+        "COPA2026_AUTO_RESULTS",
+        "CDB2026_ENTRY_SAVED_CONFIRMATION",
+        "CDB2026_SCHEDULE_WATCH",
+        "BOLAO_PROVIDER_SNAPSHOT"
+      ],
+      "reason": "Os tres boloes de 2026 (Copa do Mundo, Brasileirao, Copa do Brasil) terminaram: final da Copa do Brasil apurada em 2026-12-06, e-mails finais de vencedores enviados, premios pagos. Pedido do Eduardo (2026-12-06): arquivar os de 2026. Os crons desses boloes continuavam acordando (snapshot ESPN de 10 em 10 min, e-mails de resultado, vigias, comprovante de 5 em 5 min, Onde assistir do BR2026), e o da Copa voltaria a acordar em junho de 2027 pelo filtro de meses. O agendamento e aposentado; os workflows, apps e dados ficam.",
+      "expected_behavior_change": "Sem `schedule:` em auto_results, bolao_provider_snapshot, br2026_round_emails, br2026_broadcast_epg, br2026_broadcast_coverage, cdb2026_result_emails, cdb2026_result_email_watch, cdb2026_schedule_watch e cdb2026_entry_saved_confirmation; todos mantem o workflow_dispatch manual, os guards BOLAO_ALLOW_REAL_SEND, comandos e passos identicos. live_cache_producer perde os jobs que acionavam o e-mail de resultado do CDB2026 e o snapshot br2026/cdb2026; o job que aciona o e-mail das loterias e o produtor ficam (PRODUCED_COMPETITIONS vazia: encerra na primeira volta sem rede nem escrita). Nenhum e-mail novo; nenhum cron das loterias alterado. Manifesto e cron_coverage.test.mjs passam a declarar esses workflows como UNSCHEDULED, com motivo.",
+      "tests_required": ["cron-coverage", "email-send-safety", "safety-contract", "powerball-workflow-arming", "snapshot-window-coverage", "snapshot-publication-guard", "live-cache-producer"]
+    }
+  ]
+}
