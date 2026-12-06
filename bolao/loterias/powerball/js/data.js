@@ -1959,7 +1959,9 @@ window.POWERBALL_DRAWS = [
     // registro privado.
     sharedTickets: {
       compradoPor: "Eduardo Ferrari (organizador)",
-      dataComprovante: "04/12/2026 (jogos 1–20 10:07 AM ET, 21–45 10:09 AM ET; 46–48 depois do Zelle do Samuel Huller)",
+      // Frase aprovada pelo organizador (05/12/2026), exibida so no site (cabecalho dos tickets; o
+      // e-mail e o PDF nao leem este campo). Os pagamentos no banco continuam como fundo proprio.
+      dataComprovante: "04/12/2026 (jogos 1–20 10:07 AM ET, 21–45 10:09 AM ET; 46–48 depois do Zelle do Samuel Huller). Já reembolsaram o organizador: Marcus Steffenon, Ewerton Gruba Silva, Marcelo Moreira, Marcelo Barsotti, Marcelo Minghetti Pereira, Camila Ribeiro, Thiago Locatelli e Rodrigo Hajj.",
       valorPorTicket: 3, // Power Play
       observacao: "Sorteio especial: os jogos 1–45 foram comprados pelo organizador com o próprio dinheiro e dados de presente aos participantes do Mega Millions de 04/12. Samuel Huller também entrou, com US$10, que pagaram os jogos 46–48. Qualquer prêmio será dividido igualmente entre as 13 cotas.",
       series: [

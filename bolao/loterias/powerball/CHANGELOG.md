@@ -6,6 +6,14 @@ outros três bolões.
 
 ---
 
+## 2026-12-05 — Powerball de 05/12: reembolsos ao organizador (só no site)
+
+A pedido do organizador, o cabeçalho dos tickets do sorteio de 05/12 passa a dizer quem já o
+reembolsou. A frase foi aprovada por ele. Ela entra em `sharedTickets.dataComprovante`, campo que só
+o site lê: o e-mail de bilhetes, o PDF e o código de conferência não mudam. No banco, essas cotas
+continuam registradas como fundo próprio do organizador, que pagou os jogos antes. Valores, cotas e
+caixa não mudam.
+
 ## 2026-12-05 — Powerball de 05/12: sorteio especial pago pelo organizador (48 jogos)
 
 Em 04/12 o organizador comprou por engano 45 jogos de Powerball (Power Play, US$135) com o
