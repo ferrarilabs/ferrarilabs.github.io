@@ -21,8 +21,9 @@ comparando o `?v=` ao vivo com o do repositório.
 - Main site: `www.ferrarilabs.com` — plus `/financial-crimes/`, `/small-business/` and `/small-business/pt/`
 - Bolão root: `www.ferrarilabs.com/bolao/` — hub (since 2026-12-06): "Bolões 2027" cards ("Em breve", no link until each 2027 pool is published) + link to `/bolao/anteriores/`, the archive of the finished 2026 pools (champion, podium, link to each frozen app). The three 2026 apps show a "Bolão encerrado" banner linking to both.
 - Copa do Mundo 2026: `www.ferrarilabs.com/bolao/copa2026/` (moved here 2026-07-19, v4.159 — see "Copa do Mundo 2026 archive" below)
-- Brasileirão 2026: `www.ferrarilabs.com/bolao/br2026/` (not published yet)
-- Copa do Brasil 2026: `www.ferrarilabs.com/bolao/cdb2026/` (published 2026-07-19, in production)
+- Brasileirão 2026: `www.ferrarilabs.com/bolao/br2026/` (closed 2026-12, archived)
+- Copa do Brasil 2026: `www.ferrarilabs.com/bolao/cdb2026/` (published 2026-07-19; final 2026-12-06; archived)
+- 2027 apps (`bolao/br2027/`, `bolao/cdb2027/`, `bolao/lib2027/`, `bolao/copafem2027/`): unpublished previews, no public link. Versions and state of all seven apps: `docs/bolao/APPS.md`.
 
 To preview locally:
 ```bash
@@ -32,9 +33,9 @@ python3 -m http.server 8080
 
 ## Repository structure
 
-Three independent sub-projects:
+Sub-projects: the main site, the three 2026 bolão apps (archived) and the four 2027 bolão apps (unpublished; see "2027 apps" below and `docs/bolao/APPS.md`):
 
-**Main site** (`index.html`, `financial-crimes/index.html`, `small-business/index.html`, `small-business/pt/index.html`, `insights.html`, `index.pt.html`, `index.es.html`, `index.jp.html`, `styles.css`) — static FerrariLabs site. Since 2026-09-30 the homepage (`index.html`) is a short umbrella page linking to two service areas: `/financial-crimes/` (the former homepage content, moved there intact — AML/fraud/sanctions/digital-asset consulting) and `/small-business/` (practical technology for local small businesses). The root PT/ES/JP pages are translations of the financial-crimes content, so their `hreflang="en"` / EN switcher point at `/financial-crimes/`. The small-business line has its own Portuguese localization at `/small-business/pt/`; EN/PT-BR alternate links must remain reciprocal. New pages use root-absolute paths (`/styles.css`). Contact form uses Formspree + Cloudflare Turnstile (keys must be set manually in the HTML); the same form is on `/`, `/financial-crimes/` and `/small-business/` (the last with `_subject` "Ferrari Labs — small business inquiry"). `/small-business/` carries schema.org `ProfessionalService` JSON-LD with locality and service area only — never a street address.
+**Main site** (`index.html`, `financial-crimes/index.html`, `small-business/index.html`, `small-business/pt/index.html`, `insights.html`, `index.pt.html`, `index.es.html`, `index.jp.html`, `styles.css`) — static FerrariLabs site. Since 2026-09-30 the homepage (`index.html`) is a short umbrella page linking to two service areas: `/financial-crimes/` (the former homepage content, moved there intact — AML/fraud/sanctions/digital-asset consulting) and `/small-business/` (practical technology for local small businesses). The root PT/ES/JP pages are translations of the financial-crimes content, so their `hreflang="en"` / EN switcher point at `/financial-crimes/`. The small-business line has its own Portuguese localization at `/small-business/pt/`; EN/PT-BR alternate links must remain reciprocal. New pages use root-absolute paths (`/styles.css`). Contact form uses Formspree + Cloudflare Turnstile, already configured in the HTML (to rotate, see `README.md`); the same form is on `/`, `/small-business/` and `/small-business/pt/` (the small-business ones with `_subject` "Ferrari Labs — small business inquiry"). `/financial-crimes/` is professional background and writing only: the commercial offer is paused and the page carries no contact form (see `README.md`). `/small-business/` carries schema.org `ProfessionalService` JSON-LD with locality and service area only — never a street address.
 
 ### Corporate website brand system
 
@@ -53,9 +54,19 @@ For the **Main site only**, the canonical visual system is documented in `docs/w
 
 **Copa do Mundo 2026** (`bolao/copa2026/`) — bracket pool, tournament concluded (Spain champion, 2026-07-19) and archived. Vanilla JS, no framework, no build system. URL: `www.ferrarilabs.com/bolao/copa2026/`. See "Copa do Mundo 2026 archive" below.
 
-**Brasileirão 2026** (`bolao/br2026/`) — G4/Z4 classification picks with live ESPN standings. Not published yet (no link from main site). URL: `www.ferrarilabs.com/bolao/br2026/`.
+**Brasileirão 2026** (`bolao/br2026/`) — G4/Z4 classification picks with live ESPN standings. Closed 2026-12 and archived ("Bolão encerrado" banner, listed in `/bolao/anteriores/`). URL: `www.ferrarilabs.com/bolao/br2026/`.
 
-**Copa do Brasil 2026** (`bolao/cdb2026/`) — knockout-round picks with real teams. Published 2026-07-19 (in production, invited by email). URL: `www.ferrarilabs.com/bolao/cdb2026/`.
+**Copa do Brasil 2026** (`bolao/cdb2026/`) — knockout-round picks with real teams. Published 2026-07-19; final 2026-12-06; archived ("Bolão encerrado" banner, listed in `/bolao/anteriores/`). URL: `www.ferrarilabs.com/bolao/cdb2026/`.
+
+### 2027 apps (unpublished)
+
+`bolao/br2027/` (Brasileirão - 2027, copy of the BR2026 app), `bolao/cdb2027/` (Copa do Brasil - 2027),
+`bolao/lib2027/` (Libertadores - 2027) and `bolao/copafem2027/` (Copa do Mundo Feminina - 2027).
+All four are `noindex` previews with no link from any page, no database and no e-mail; the
+"unpublished" guards fail any link, workflow or `supabase/` mention before a deliberate
+publication PR. Each has a `README.md` and `docs/DATA_INTAKE.md`; the season plan is
+`docs/bolao/2027_PLAN.md`; versions and state are in `docs/bolao/APPS.md`. Their scoring
+constants, engines and `audit_scoring.py` are critical surfaces like the 2026 ones.
 
 ## Copa do Mundo 2026 archive (v4.157–v4.159, 2026-07-19)
 
@@ -99,7 +110,7 @@ archived Ranking would still have a URL of its own — so the entire Copa app (w
 | `js/config.js` | Runtime config: scoring, payments, Supabase, EmailJS, cutoff date, admin hash |
 | `js/data.js` | Fixture data: 72 group + 32 knockout matches, team flags, strength ratings |
 | `js/i18n.js` | All UI strings in **3 languages**: `pt-BR`, `es`, `en-US` |
-| `js/app.js` | Single IIFE (~1430 lines): all state, rendering, validation, scoring, admin |
+| `js/app.js` | Single IIFE (several thousand lines): all state, rendering, validation, scoring, admin |
 | `css/styles.css` | All styles — mobile-first, responsive |
 | `index.html` | Single page; sections shown/hidden by JS |
 
@@ -129,8 +140,8 @@ silently drifted from the site's own scoring logic — see CHANGELOG v4.57):
   shape sane) right before trusting it enough to save + email — see `check_match_is_real()`
   and `check_result_shape()` in `bolao/copa2026/scripts/audit_scoring.py`.
 - **After every change you make to this repo — whether or not it looks scoring-related —
-  run `python3 bolao/copa2026/scripts/audit_scoring.py`, `python3 bolao/br2026/scripts/audit_scoring.py`,
-  and `python3 bolao/cdb2026/scripts/audit_scoring.py`, and say so in your summary to Eduardo, even
+  run `npm run test:scoring` (it runs the `audit_scoring.py` of all seven apps, the 2026 ones and
+  the 2027 ones; `node scripts/gates.mjs` runs them too), and say so in your summary to Eduardo, even
   if the answer is just "scoring untouched, audit still passes."** Don't assume a change is
   unrelated; the two bugs found in the July 2026 audit were both in code that looked
   unrelated to whatever was being worked on at the time.
@@ -195,7 +206,8 @@ git push
 
 ## Full documentation
 
-All extended documentation is in `docs/bolao/`:
+All extended documentation is in `docs/bolao/`; the full index is `docs/bolao/README.md` and the
+app/version table is `docs/bolao/APPS.md`. The historical core set:
 
 - `PROJECT_CONTEXT.md` — product vision, rules, scoring, tournament facts
 - `REQUIREMENTS.md` — all features as implemented
@@ -211,15 +223,16 @@ All extended documentation is in `docs/bolao/`:
 Also see `bolao/copa2026/docs/` for low-level setup guides (Supabase SQL, API-Football, deploy steps).
 
 <!-- AUTO:PLATFORM_RULES:START -->
-## Platform governance (three apps)
+## Platform governance (2026 archive + 2027 apps)
 
-This repo runs **three independent bolão apps** that share one design system and one set of
-conventions: `bolao/copa2026/` (Copa do Mundo 2026, **concluded and archived** 2026-07-19 —
-no longer the default `/bolao/` destination, see "Copa do Mundo 2026 archive" above),
-`bolao/br2026/` (Brasileirão 2026, not published — entries closed 2026-07-16, now the default
-`/bolao/` destination), and `bolao/cdb2026/` (Copa do Brasil 2026,
-**published 2026-07-19, in production**). They do not share code (no imports between them) but
-they are audited together.
+This repo runs **seven bolão apps** that share one design system and one set of conventions (table:
+`docs/bolao/APPS.md`). The 2026 archive: `bolao/copa2026/` (Copa do Mundo 2026, archived
+2026-07-19), `bolao/br2026/` (Brasileirão 2026, archived 2026-12) and `bolao/cdb2026/` (Copa do
+Brasil 2026, archived after the final of 2026-12-06); they receive only small display fixes now.
+The 2027 apps (`bolao/br2027/`, `bolao/cdb2027/`, `bolao/lib2027/`, `bolao/copafem2027/`) are
+unpublished previews. `/bolao/` is the hub (2027 cards + `/bolao/anteriores/`). The 2026 apps do
+not import each other; the 2027 ones share `bolao/shared/` (bracket, hero, helpers). They are
+audited together.
 
 **Propagation rule — mandatory:**
 
@@ -239,8 +252,8 @@ Additional rules:
   generalizar entre apps.
 - Quando uma alteração não for propagada, o motivo deve ser registrado (no changelog do app e,
   se for uma decisão de plataforma, em `docs/bolao/CONSISTENCY_MATRIX.md`).
-- Nunca alterar scoring ou regras de negócio em nenhum dos três apps sem autorização explícita
-  do Eduardo — os três movimentam dinheiro real por entrada.
+- Nunca alterar scoring ou regras de negócio em nenhum app sem autorização explícita
+  do Eduardo — todos movimentam dinheiro real por entrada.
 - O bolão da Copa está em produção e deve receber apenas patches pequenos, testados e
   reversíveis.
 - Mudanças no bolão da Copa devem ser avaliadas nos outros dois apps.
@@ -250,7 +263,7 @@ Additional rules:
 Full detail, change classification categories, and the area-by-area audit:
 
 - `docs/bolao/PLATFORM_GOVERNANCE.md` — governance rules and change classification
-- `docs/bolao/CONSISTENCY_MATRIX.md` — area-by-area consistency audit across the three apps
+- `docs/bolao/CONSISTENCY_MATRIX.md` — area-by-area consistency audit across the apps
 - `docs/bolao/QA_MASTER_CHECKLIST.md` — cross-app QA checklist (pre-change through post-change)
 
 ## Permanent rules
@@ -264,7 +277,7 @@ banco. Os dois defeitos achados na auditoria de julho/2026 estavam justamente em
 parecia não ter relação com o que estava sendo mexido.
 
 `npm run check` compõe: classificação da mudança + contrato de segurança + a suíte canônica
-(`scripts/verify.mjs`, 150 checks, agregados) + verificação de árvore/evidência. Ele é a única
+(`scripts/verify.mjs`, todos os checks agregados — `node scripts/verify.mjs --list`) + verificação de árvore/evidência. Ele é a única
 porta de entrada — não crie um segundo comando canônico e não invente uma suíte paralela.
 
 Variantes: `npm run check -- --with-npm-test` (roda também a cadeia literal do `npm test`);
@@ -308,7 +321,7 @@ Funcionalidade Crítica").
 um comando da cadeia do `npm test`, introduzir um `skip`, esvaziar as assertions de um gate,
 alargar o `ALLOWLIST.json`, estreitar um gatilho de CI ou apagar um cron. Todos esses caminhos
 são detectados contra a base do git e todos têm mutação provando que mordem
-(`npm run safety:mutations`, 16/16). Se um gate está errado, corrija o gate e diga que corrigiu —
+(`npm run safety:mutations`; mutações M1…M35 em `scripts/safety/test_safety_contract.mjs`). Se um gate está errado, corrija o gate e diga que corrigiu —
 não o silencie.
 
 ### Repository is the source of truth (all devices, all sessions)
@@ -346,7 +359,7 @@ justification for skipping validation.
 
 - Identificar a categoria da mudança (`PLATFORM_SHARED` / `TOURNAMENT_SPECIFIC` / `DATA_ONLY` /
   `SECURITY` / `EMERGENCY_HOTFIX` — ver `PLATFORM_GOVERNANCE.md`).
-- Identificar quais dos três aplicativos (`bolao/copa2026/`, `bolao/br2026/`, `bolao/cdb2026/`) são
+- Identificar quais aplicativos (`bolao/<app>/`, lista em `docs/bolao/APPS.md`) são
   afetados.
 - Verificar a necessidade de propagação para os demais aplicativos.
 - Analisar riscos antes de editar (ver seção "Risk Assessment" em `QA_MASTER_CHECKLIST.md`).
@@ -372,7 +385,7 @@ justification for skipping validation.
 - Atualizar `docs/bolao/CONSISTENCY_MATRIX.md` quando a mudança resolve, cria ou altera uma
   divergência já catalogada.
 - Atualizar a documentação relevante junto com o código, no mesmo patch.
-- Comparar a implementação equivalente entre os três aplicativos antes de considerar a mudança
+- Comparar a implementação equivalente entre os aplicativos antes de considerar a mudança
   concluída.
 
 Toda alteração visual, de componente, acessibilidade, segurança, banco, email, admin, PDF,
@@ -381,7 +394,7 @@ tarefa — ver a regra de propagação acima.
 
 ### Toda vez que um componente visual for alterado
 
-1. Localizar **todas** as ocorrências desse componente na plataforma (nos três apps, e em mais
+1. Localizar **todas** as ocorrências desse componente na plataforma (em todos os apps, e em mais
    de um lugar dentro do mesmo app quando aplicável — ex.: um símbolo de time pode aparecer no
    card de jogo, no formulário de palpites e no ranking).
 2. Comparar visualmente todas elas (tamanho, cor, posição, comportamento responsivo).
@@ -406,7 +419,7 @@ aplicar `docs/bolao/AUDIT_PROTOCOL.md`.
 - Não corrigir silenciosamente tudo que a auditoria encontrar. Primeiro apresentar os findings
   e o plano; implementar somente os itens autorizados pelo usuário.
 - Depois de implementar, executar uma auditoria de regressão direcionada ao que foi alterado.
-- Componentes equivalentes entre os três apps devem seguir `docs/bolao/DESIGN_SYSTEM.md`;
+- Componentes equivalentes entre os apps devem seguir `docs/bolao/DESIGN_SYSTEM.md`;
   diferenças não corrigidas devem ser registradas como `INTENTIONALLY_DIFFERENT` ou dívida
   técnica, nunca deixadas sem registro.
 
