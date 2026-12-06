@@ -1,5 +1,7 @@
 window.BR2026_I18N = {
   "pt-BR": {
+    seasonClosedTitle: "Bolão encerrado", seasonClosedText: "— o resultado final está no Ranking.",
+    seasonClosedArchive: "Bolões anteriores", seasonClosedHub: "Bolões 2027 →",
     newVersionAvailable: "Nova versão disponível — recarregue ao terminar",
     // Nav
     skipToContent: "Pular para o conteúdo",

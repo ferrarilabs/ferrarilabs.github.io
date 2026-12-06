@@ -1,5 +1,7 @@
 window.BOLAO_I18N = {
   "pt-BR": {
+    seasonClosedTitle: "Bolão encerrado", seasonClosedText: "— o resultado final está no Ranking.",
+    seasonClosedArchive: "Bolões anteriores", seasonClosedHub: "Bolões 2027 →",
     close: "Fechar",
     skipToContent: "Pular para o conteúdo",
     navPicks: "Palpites", navRanking: "Ranking", navParticipants: "Participantes",
@@ -263,6 +265,8 @@ window.BOLAO_I18N = {
   },
 
   "es": {
+    seasonClosedTitle: "Porra finalizada", seasonClosedText: "— el resultado final está en el Ranking.",
+    seasonClosedArchive: "Porras anteriores", seasonClosedHub: "Porras 2027 →",
     close: "Cerrar",
     skipToContent: "Saltar al contenido",
     navPicks: "Pronósticos", navRanking: "Clasificación", navParticipants: "Participantes",
@@ -526,6 +530,8 @@ window.BOLAO_I18N = {
   },
 
   "en-US": {
+    seasonClosedTitle: "Pool closed", seasonClosedText: "— the final result is in the Ranking.",
+    seasonClosedArchive: "Past pools", seasonClosedHub: "2027 pools →",
     close: "Close",
     skipToContent: "Skip to content",
     navPicks: "Picks", navRanking: "Ranking", navParticipants: "Participants",

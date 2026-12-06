@@ -18,29 +18,29 @@
   ">
   <link rel="icon" href="data:,">
   <title>Bolão do Ferrari — Copa do Mundo - 2026</title>
-  <link rel="stylesheet" href="../shared/css/tokens.css?v=2da65af22032">
-  <link rel="stylesheet" href="../shared/css/reset.css?v=2da65af22032">
-  <link rel="stylesheet" href="../shared/css/shell.css?v=2da65af22032">
-  <link rel="stylesheet" href="../shared/css/navigation.css?v=2da65af22032">
-  <link rel="stylesheet" href="../shared/css/components.css?v=2da65af22032">
-  <link rel="stylesheet" href="../shared/css/forms.css?v=2da65af22032">
-  <link rel="stylesheet" href="../shared/css/admin.css?v=2da65af22032">
-  <link rel="stylesheet" href="../shared/css/responsive.css?v=2da65af22032">
-  <link rel="stylesheet" href="css/styles.css?v=2da65af22032">
+  <link rel="stylesheet" href="../shared/css/tokens.css?v=8710a4e33be9">
+  <link rel="stylesheet" href="../shared/css/reset.css?v=8710a4e33be9">
+  <link rel="stylesheet" href="../shared/css/shell.css?v=8710a4e33be9">
+  <link rel="stylesheet" href="../shared/css/navigation.css?v=8710a4e33be9">
+  <link rel="stylesheet" href="../shared/css/components.css?v=8710a4e33be9">
+  <link rel="stylesheet" href="../shared/css/forms.css?v=8710a4e33be9">
+  <link rel="stylesheet" href="../shared/css/admin.css?v=8710a4e33be9">
+  <link rel="stylesheet" href="../shared/css/responsive.css?v=8710a4e33be9">
+  <link rel="stylesheet" href="css/styles.css?v=8710a4e33be9">
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"
           integrity="sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS"
           crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"
           integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug"
           crossorigin="anonymous"></script>
-  <script src="js/config.js?v=2da65af22032"></script>
-  <script src="js/data.js?v=2da65af22032"></script>
-  <script src="js/i18n.js?v=2da65af22032"></script>
+  <script src="js/config.js?v=8710a4e33be9"></script>
+  <script src="js/data.js?v=8710a4e33be9"></script>
+  <script src="js/i18n.js?v=8710a4e33be9"></script>
   <!-- Formatador USD canônico compartilhado (BATCH 5) — precisa carregar ANTES de app.js. -->
-  <script src="../shared/js/money.js?v=2da65af22032"></script>
-  <script src="../shared/js/live_clock.js?v=2da65af22032"></script>
-  <script src="../shared/js/football_live_store.js?v=2da65af22032"></script>
-  <script defer src="js/app.js?v=2da65af22032"></script>
+  <script src="../shared/js/money.js?v=8710a4e33be9"></script>
+  <script src="../shared/js/live_clock.js?v=8710a4e33be9"></script>
+  <script src="../shared/js/football_live_store.js?v=8710a4e33be9"></script>
+  <script defer src="js/app.js?v=8710a4e33be9"></script>
 </head>
 <body>
 <a href="#entry" class="skip-link" data-i18n="skipToContent">Pular para o conteúdo</a>
@@ -87,6 +87,15 @@
 </header>
 
 <main>
+  <!-- Bolão encerrado (2026-12-06): temporada 2026 arquivada; /bolao/ virou o hub dos bolões 2027 e
+       /bolao/anteriores/ o arquivo. Aviso estático e discreto — não muda ranking nem dados. -->
+  <div class="season-closed-banner" role="note">
+    <span class="season-closed-text"><span aria-hidden="true">🏁</span> <strong data-i18n="seasonClosedTitle">Bolão encerrado</strong> <span data-i18n="seasonClosedText">— o resultado final está no Ranking.</span></span>
+    <span class="season-closed-links">
+      <a href="/bolao/anteriores/" data-i18n="seasonClosedArchive">Bolões anteriores</a>
+      <a href="/bolao/" data-i18n="seasonClosedHub">Bolões 2027 →</a>
+    </span>
+  </div>
   <!-- Hero -->
   <section id="heroCard" class="hero card">
     <button id="heroToggle" class="hero-toggle" aria-label="toggle hero">▼</button>
