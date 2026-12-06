@@ -14,7 +14,7 @@
  *       o prazo é aplicado ali (PICK_CUTOFF_CLOSED) e o override exige a MESMA transação (txid);
  *   T5  leitura pública: lista fechada de pools, só fase com prazo passado, sem fonte de PII,
  *       dono delimitado, EXECUTE para anon; override sem EXECUTE para cliente;
- *   T6  pré-envio de vencedores: cada app 2027 tem `winners_presend_checks.py`, que roda o
+ *   T6  pré-envio de vencedores: cada app 2027 tem `winners_precheck.py`, que roda o
  *       autoaudit ANTES da trilha com `require_all_closed=True`; qualquer remetente ou workflow
  *       de vencedores/final de app 2027 que exista tem de passar por ele.
  *
@@ -109,26 +109,26 @@ test("T5 leitura pública: lista fechada, só fase fechada, sem PII, dono delimi
 });
 
 test("T6 pré-envio de vencedores 2027: autoaudit ANTES da trilha, todas as fases fechadas; remetentes/workflows passam por ele", () => {
-  const shared = ler("bolao/shared/scripts/winners_presend_2027.py");
+  const shared = ler("bolao/shared/scripts/winners_precheck_2027.py");
   const iSelf = shared.indexOf("ok, out = self_audit(app)"), iTrail = shared.indexOf("pha.audit_pool(");
   assert(iSelf > 0 && iTrail > iSelf, "ordem autoaudit → trilha não garantida");
   assert(/require_all_closed=True/.test(shared.slice(iTrail, iTrail + 300)), "pré-envio sem require_all_closed=True");
   assert(/SELF_AUDIT_FAILED/.test(shared) && /PICK_HISTORY_FAILED/.test(shared), "códigos de recusa ausentes");
   for (const a of APPS) {
-    const p = `bolao/${a}/scripts/winners_presend_checks.py`;
+    const p = `bolao/${a}/scripts/winners_precheck.py`;
     assert(existsSync(join(RAIZ, p)), `${p} ausente`);
     const w = ler(p);
-    assert(w.includes(`APP = "${a}"`) && w.includes("from winners_presend_2027 import"), `${p} não aponta para o próprio app`);
+    assert(w.includes(`APP = "${a}"`) && w.includes("from winners_precheck_2027 import"), `${p} não aponta para o próprio app`);
     assert(existsSync(join(RAIZ, `bolao/${a}/scripts/audit_scoring.py`)), `${a} sem autoaudit`);
     const remetentes = readdirSync(join(RAIZ, `bolao/${a}/scripts`))
-      .filter((f) => /winner|vencedor|final_email|send_.*final/i.test(f) && f !== "winners_presend_checks.py" && !f.startsWith("test_"));
+      .filter((f) => /winner|vencedor|final_email|send_.*final/i.test(f) && f !== "winners_precheck.py" && !f.startsWith("test_"));
     for (const r of remetentes) {
-      assert(ler(`bolao/${a}/scripts/${r}`).includes("winners_presend_checks"), `bolao/${a}/scripts/${r} não chama winners_presend_checks`);
+      assert(ler(`bolao/${a}/scripts/${r}`).includes("winners_precheck"), `bolao/${a}/scripts/${r} não chama winners_precheck`);
     }
   }
   for (const f of readdirSync(join(RAIZ, ".github/workflows"))) {
     if (!/(br2027|cdb2027|lib2027|copafem2027)/.test(f) || !/winner|vencedor|final/i.test(f)) continue;
-    assert(ler(".github/workflows/" + f).includes("winners_presend_checks.py"), `.github/workflows/${f} sem o passo de pré-envio`);
+    assert(ler(".github/workflows/" + f).includes("winners_precheck.py"), `.github/workflows/${f} sem o passo de pré-envio`);
   }
 });
 

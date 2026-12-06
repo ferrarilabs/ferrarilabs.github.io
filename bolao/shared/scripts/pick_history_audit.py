@@ -25,7 +25,7 @@ Uso (código de saída 0 = aprovado, 1 = reprovado; nunca envia nada):
   python3 pick_history_audit.py --pool br2027 --file doc.json --state-file estado.json
   python3 pick_history_audit.py --pool cdb2027 --acknowledge-override 3 --anchor ancora.json
 
-Usado pelo `winners_presend_checks.py` de cada app 2027, ao lado do autoaudit de pontuação: o
+Usado pelo `winners_precheck.py` de cada app 2027, ao lado do autoaudit de pontuação: o
 e-mail de vencedores é RECUSADO se este auditor reprovar.
 """
 from __future__ import annotations

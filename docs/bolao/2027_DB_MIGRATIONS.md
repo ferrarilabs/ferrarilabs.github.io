@@ -87,7 +87,7 @@ entrada): "arrume isso para os próximos bolões para termos mais confiança".
 - **Auditor:** `python3 bolao/shared/scripts/pick_history_audit.py --pool <pool>` recalcula a cadeia
   e reprova palpite mudado depois do prazo, override não reconhecido (`--acknowledge-override ID`)
   e (com `--anchor`) cadeia reescrita desde a última verificação.
-- **Pré-envio dos e-mails de vencedores 2027:** `bolao/<app>/scripts/winners_presend_checks.py`
+- **Pré-envio dos e-mails de vencedores 2027:** `bolao/<app>/scripts/winners_precheck.py`
   roda o autoaudit de pontuação e depois o auditor com todas as fases fechadas; o gate
   `pick-audit-trail` reprova remetente/workflow de vencedores 2027 que não passe por ele.
 - **Para os escritores de palpite que ainda vão existir (cdb2027/lib2027/copafem2027):** gravar em

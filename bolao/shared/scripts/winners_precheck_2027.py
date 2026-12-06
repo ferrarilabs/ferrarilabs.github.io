@@ -1,9 +1,9 @@
 """
-winners_presend_2027.py — checagens OBRIGATÓRIAS antes de qualquer e-mail de vencedores dos
+winners_precheck_2027.py — checagens OBRIGATÓRIAS antes de qualquer e-mail de vencedores dos
 bolões 2027 (br2027, cdb2027, lib2027, copafem2027). Cada app expõe isto em
-`bolao/<app>/scripts/winners_presend_checks.py`; o `send_winners_email.py` de cada app (quando
+`bolao/<app>/scripts/winners_precheck.py`; o `send_winners_email.py` de cada app (quando
 existir) chama `run()` ANTES de renderizar ou enviar qualquer coisa, e o workflow roda o CLI como
-passo próprio. `bolao/scripts/test_2027_winners_presend_wiring.mjs` reprova um remetente ou
+passo próprio. o gate `pick-audit-trail` (scripts/db/test_pick_audit_trail.mjs, T6) reprova um remetente ou
 workflow de vencedores 2027 que não passe por aqui.
 
 Ordem (a primeira falha recusa o envio, com código):
@@ -14,7 +14,7 @@ Ordem (a primeira falha recusa o envio, com código):
                              fase com prazo ainda está aberta, ou há override não reconhecido pelo
                              organizador (`--acknowledge-override ID`).
 
-Uso: python3 bolao/<app>/scripts/winners_presend_checks.py [--file doc.json] [--state-file s.json]
+Uso: python3 bolao/<app>/scripts/winners_precheck.py [--file doc.json] [--state-file s.json]
          [--acknowledge-override ID ...] [--anchor ancora.json]
 """
 from __future__ import annotations

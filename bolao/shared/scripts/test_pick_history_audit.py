@@ -197,7 +197,7 @@ def _():
         assert json.loads((Path(t) / "a.json").read_text())["entry"]["seq"] > 0
 
 
-import winners_presend_2027 as P  # noqa: E402
+import winners_precheck_2027 as P  # noqa: E402
 
 
 @test("pré-envio: autoaudit reprovado recusa ANTES de olhar a trilha (SELF_AUDIT_FAILED)")
