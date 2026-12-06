@@ -1,5 +1,22 @@
 # Bolão Copa do Brasil 2026 — CHANGELOG
 
+## v3.159 — aviso "Bolão encerrado" e link para os bolões anteriores — 2026-12-06
+
+Pedido do Eduardo (2026-12-06): "agora podemos arquivar os de 2026 e assim abrir os de 2027,
+você poderia botar no site um link para bolões anteriores". Os três bolões de 2026 estão
+encerrados, com e-mail final enviado e prêmios pagos. Mudanças:
+
+- Aviso estático e discreto no topo do `<main>`: "🏁 Bolão encerrado — o resultado final está no
+  Ranking", com links para `/bolao/anteriores/` (arquivo com campeão e pódio de cada bolão de 2026)
+  e `/bolao/` (que deixou de ser um redirect para o Brasileirão e virou o hub dos bolões 2027).
+  Componente `.season-closed-banner` idêntico nos três apps (copa2026 como golden master), só
+  tokens compartilhados; textos em `i18n.js` (`seasonClosed*`, pt-BR — o único idioma do app).
+- O seletor "Alternar bolão" não mudou.
+
+Scoring, ranking, pódio, regras, dados e e-mails inalterados; `audit_scoring.py` passa nos três
+apps. Propagação: aplicado igualmente aos três apps de 2026 no mesmo patch. Os apps de 2027
+não foram tocados (prévias não publicadas).
+
 ## v3.158 — a final ao vivo aparece e o ranking ao vivo conta o palpite da final (2026-12-03)
 
 Pedido do Eduardo (2026-12-03): "checagem frenética de bugs para tentar se antecipar ... os jogos
