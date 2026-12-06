@@ -941,6 +941,16 @@
     "scripts/db/test_pools_2027_separation.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "scripts/db/test_pick_audit_trail.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "scripts/db/test_pick_audit_trail_pglite.mjs": {
+      "classification": "INTENTIONALLY_STANDALONE_WITH_REASON",
+      "reason": "Executa a cadeia de DDL real num PostgreSQL efemero (PGlite) e exercita a trilha de palpites 2027 (registro, prazo no servidor, override, so-acrescenta, leitura publica, A/B do cdb2026) e o auditor Python sobre a saida real. Exige @electric-sql/pglite, que NAO e dependencia do repositorio de proposito (CI hermetico); sem PGLITE_DIR sai com SKIP explicito. O par estatico test_pick_audit_trail.mjs e o teste do auditor (fixtures gravados por este) rodam no CI. Resultado registrado no PR."
+    },
+    "bolao/shared/scripts/test_pick_history_audit.py": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "scripts/db/test_pools_2027_separation_pglite.mjs": {
       "classification": "INTENTIONALLY_STANDALONE_WITH_REASON",
       "reason": "Executa a cadeia de DDL real num PostgreSQL efemero (PGlite) e exercita as guardas de separacao dos pools 2027. Exige @electric-sql/pglite, que NAO e dependencia do repositorio de proposito (CI hermetico, sem pacote novo); sem PGLITE_DIR sai com SKIP explicito. O par estatico test_pools_2027_separation.mjs roda no CI. Resultado da execucao registrado no PR da migracao."
