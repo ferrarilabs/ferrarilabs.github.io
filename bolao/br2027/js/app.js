@@ -251,7 +251,21 @@ async function callNarrowRpc(fnName, args) {
     err.serverBody = body;
     throw err;
   }
-  return { ok: true, data: await r.json().catch(() => null) };
+  // Corpo 2xx ilegível também FALHA FECHADA. Antes era `r.json().catch(() => null)` devolvendo
+  // `{ ok: true, data: null }`: o chamador (submit_entry) não olha `ok`, só `skipped`, então um
+  // corpo corrompido virava "salvo" sem `entryId` — o mesmo "sucesso falso" que o `!r.ok` acima
+  // impede. Lançar cai no `catch` do chamador (toast `syncFailed`, botão liberado) e o reenvio é
+  // idempotente: `_entryClientRef` só é zerado depois de um sucesso.
+  let data;
+  try {
+    data = await r.json();
+  } catch (parseErr) {
+    const err = new Error(`RPC ${fnName} respondeu ${r.status} com corpo que não é JSON: ${parseErr.message}`);
+    err.httpStatus = r.status;
+    err.parseError = true;
+    throw err;
+  }
+  return { ok: true, data };
 }
 
 // Instante de um registro de auditoria. Duas formas legítimas convivem no documento:
@@ -4626,7 +4640,9 @@ init();
 })();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/bolao/sw.js').catch(() => {});
+  // O app funciona sem service worker (só perde o cache offline), então a falha não interrompe
+  // nada — mas não some em silêncio: fica um aviso no console para quem estiver depurando.
+  navigator.serviceWorker.register('/bolao/sw.js').catch(err => console.warn("[BR2027] service worker não registrado", err));
 }
 
 // Reload when a new deploy is detected — on tab focus and every 10 min

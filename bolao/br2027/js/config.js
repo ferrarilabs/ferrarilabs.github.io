@@ -4,7 +4,7 @@
 // Regras (pontuação, prêmio, taxa, prazo) = as do BR2026, PENDENTES DE APROVAÇÃO DO EDUARDO.
 // Plano completo: docs/bolao/2027_PLAN.md. Ligar qualquer chave abaixo exige PR próprio aprovado.
 window.BR2027_CONFIG = {
-  siteVersion: "v0.5",
+  siteVersion: "v0.6",
 
   /**
    * Reportar problema (Issue #321). DESLIGADO ate a provisao de producao estar completa.
