@@ -57,6 +57,7 @@
     "test:powerball-metadata-concurrency": "python3 bolao/loterias/powerball/scripts/test_metadata_concurrency.py",
     "test:powerball-combo-next-label": "node bolao/loterias/powerball/scripts/test_combo_next_label.mjs",
     "test:anon-key-shape": "node bolao/scripts/test_anon_key_shape.mjs",
+    "test:ui-util": "node bolao/shared/scripts/test_ui_util.mjs",
     "test:cdb-trusted-state-access": "node bolao/cdb2026/scripts/test_trusted_state_access.mjs",
     "test:cdb-invitation-email": "python3 bolao/cdb2026/scripts/test_invitation_email.py",
     "test:m8m9-no-silent-fallback": "python3 bolao/scripts/test_m8m9_no_silent_fallback.py",

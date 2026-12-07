@@ -361,6 +361,8 @@ const CHECKS = [
     why: "os sorteios e horarios da Copa do Brasil 2027 ainda nao sairam (REC 2027 desconhecido); entram fase a fase pelo importador, validados pelo proprio motor (registerDraw). Prova com a pagina da CBF no formato real (blocos __next_f com id_jogo) e com o contrato cdb2027.official.v1, e com fontes malformadas: dry-run sem escrita (R11), apply idempotente, jogo unico com UMA perna e final unica sem ida/volta (R1), prazo so antecipa via cutoffAt (R3), clube repetido/confronto a menos/volta sem inverter mando/data longe do calendario e formato mudado recusados" },
   { id: "cdb2027-unpublished-guard", group: "security", cmd: ["node", "bolao/cdb2027/scripts/test_unpublished_guard.mjs"],
     why: "cdb2027 e previa: noindex, CSP connect-src 'self', sem banco/e-mail/remetente, nada linka para ele, nenhum workflow/supabase o menciona" },
+  { id: "ui-util-2027", group: "app", cmd: ["node", "bolao/shared/scripts/test_ui_util.mjs"],
+    why: "helpers de UI dos apps 2027 vieram para bolao/shared/js/ui_util.js: mesma saida das copias antigas (corpus de escape de HTML, data curta), toast/download num DOM falso, cada app carrega o modulo antes do app.js e o declara no cache-bust, e os apps de 2026 nao o carregam" },
   { id: "cdb2027-bracket-browser", group: "browser", cmd: ["node", "bolao/cdb2027/scripts/test_bracket_browser.mjs"],
     why: "a chave da Copa do Brasil - 2027 no navegador REAL, desktop e mobile: bloco abre de uma vez, jogo unico x ida e volta, propagacao, invalidacao anunciada, salvar local, Ver palpites, zero requisicao externa" },
   { id: "lib-engine", group: "app", cmd: ["node", "bolao/lib2027/scripts/test_engine.mjs"],

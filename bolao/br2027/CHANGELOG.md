@@ -1,5 +1,19 @@
 # Bolão Brasileirão - 2027 — CHANGELOG
 
+## v0.5 — escape de HTML vem do módulo compartilhado `ui_util.js` (2026-12-06)
+
+Classificação: `PLATFORM_SHARED` (refatoração sem mudança de comportamento). Nenhum app de 2026
+tocado; nada visual, nenhum texto, nenhuma regra de pontuação.
+
+- `esc()` virou um alias de `window.BOLAO_UI.escapeHtml` (`bolao/shared/js/ui_util.js`, carregado
+  antes de `js/app.js`). Mesmo resultado para toda entrada (provado em
+  `bolao/shared/scripts/test_ui_util.mjs` contra o corpo antigo).
+- `showToast` e `downloadBlob` deste app **ficam locais de propósito**: o toast tem fade-out e
+  duração por chamada, e o download grava `charset=utf-8` e revoga a URL em 5 s — comportamentos
+  diferentes das cópias dos outros apps 2027.
+- `siteVersion` v0.5; cache-bust regravado (`cachebust.mjs write --app=br2027`, que agora inclui
+  `ui_util.js` em `APP_SHARED_FILES.br2027`).
+
 ## v0.4 — pronto para RECEBER a tabela oficial 2027 quando a CBF/ESPN publicar (2026-12-03)
 
 Pedido do Eduardo (2026-12-03): "Como temos tempo ainda é possível sim que as tabelas não existam
