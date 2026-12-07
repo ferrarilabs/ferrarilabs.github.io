@@ -28,7 +28,7 @@
 > Itens que continuam genuinamente abertos (não tocados nesta branch): H-2 (estrutura de cards
 > de Regras, decisão editorial pendente), H-4 (`.rules-table` sem wrapper de overflow), H-6
 > (recibo/comprovante ausente em BR2026/CDB2026). Detalhe completo:
-> `docs/bolao/FASE2.2_CORRECAO_FINAL_REPORT.md`. O texto abaixo foi mantido como registro
+> `docs/bolao/archive/FASE2.2_CORRECAO_FINAL_REPORT.md`. O texto abaixo foi mantido como registro
 > histórico do estado em 2026-08-02, não reescrito.
 
 Relatório final da auditoria visual e de UX completa entre os três aplicativos bolão
@@ -127,7 +127,7 @@ encontrada que não estivesse já resolvida. Arquivos criados/atualizados:
 
 - `docs/bolao/VISUAL_PARITY_MATRIX.md` — novo, matriz completa componente-a-componente pedida
   pela tarefa (§4 da especificação original).
-- `docs/bolao/VISUAL_STANDARDIZATION_REPORT.md` — este documento (§19 da especificação
+- `docs/bolao/archive/VISUAL_STANDARDIZATION_REPORT.md` — este documento (§19 da especificação
   original).
 - `docs/bolao/DESIGN_SYSTEM.md` / `docs/bolao/PLATFORM_DESIGN_SYSTEM.md` — não alterados: a
   auditoria desta sessão não encontrou nenhum padrão real do código canônico (Copa) que não

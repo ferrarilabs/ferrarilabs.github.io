@@ -1,5 +1,5 @@
 window.BOLAO_CONFIG = {
-  siteVersion: "v0.4.1-preview",
+  siteVersion: "v0.5.0-preview",
   // NÃO PUBLICADO. `preview: true` mostra a faixa "Prévia — nada é registrado" e mantém o app
   // 100% local: sem banco, sem e-mail, sem link no seletor de bolões nem no site.
   preview: true,
@@ -45,12 +45,14 @@ window.BOLAO_CONFIG = {
     oneTeamGoals: 1
   },
   rules: {
-    // "slot" = regra da Copa 2026: cada jogo do seu bracket é comparado com o jogo REAL daquele
-    // número (lado A/B), e o time real "herda" a posição. Como o bracket agora sai dos palpites de
-    // grupos de cada um (seedMode "groupPicks"), as seleções do seu bracket podem ser outras: o
-    // jogo é pontuado pelo lado/placar do slot mesmo assim (exatamente a regra de 2026). Os bônus
-    // de pódio comparam SELEÇÕES (sua campeã × campeã real), como em 2026.
-    advanceRule: "slot",
+    // "teamAdvance" (decisão do Eduardo, 2026-12-06, a mesma dos bolões 2027 de mata-mata): cada jogo do
+    // seu bracket é comparado com o jogo REAL daquele número. O PLACAR vale pela VAGA (lado A/B do
+    // slot), mesmo que as seleções que você pôs ali estejam erradas. Os 5 pontos de quem avança
+    // valem pela SELEÇÃO: só ganha quem escolheu exatamente a seleção que avançou (resolvida do SEU
+    // bracket). Na final, isso quer dizer +5 para quem acertou a campeã, somado aos bônus de
+    // campeã e vice. Os bônus de pódio comparam SELEÇÕES, como em 2026. Até 2026-12-06 era "slot"
+    // (os 5 pontos iam pelo lado). Motor: bolao/shared/bracket/bracket_core.js scoreMatch().
+    advanceRule: "teamAdvance",
     pickMode: "score",
     // Como combinar exato/resultado/gols na fase de grupos: "copa2026" (somado, ver acima) —
     // bolao/shared/bracket/fixture_core.js. "exclusive" seria a regra do CDB2026; não se aplica.

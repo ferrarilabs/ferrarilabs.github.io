@@ -1384,7 +1384,7 @@ Ver `docs/bolao/ROADMAP.md` para a lista completa e priorizada. Resumo:
 Depois da auditoria/correção cirúrgica (v3.55), uma segunda rodada modernizou a estrutura ao
 redor da regra sem alterar o resultado que ela produz — golden master fixado ANTES de qualquer
 limpeza, hash de comportamento confirmado idêntico do início ao fim. Relatório completo:
-`docs/bolao/CDB2026_MODERNIZATION_REPORT_2026-08.md`; documentação de plataforma nova:
+`docs/bolao/archive/CDB2026_MODERNIZATION_REPORT_2026-08.md`; documentação de plataforma nova:
 `CDB2026_CODE_INVENTORY.md`, `CDB2026_DATA_DICTIONARY.md`,
 `CDB2026_REQUIREMENTS_TRACEABILITY_MATRIX.md`, `CDB2026_DATA_LINEAGE.md`,
 `CDB2026_RISK_CONTROL_MATRIX.md`, `CDB2026_DEPENDENCY_INVENTORY.md`,

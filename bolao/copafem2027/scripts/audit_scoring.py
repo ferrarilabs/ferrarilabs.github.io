@@ -165,8 +165,11 @@ def resolve(topology, seeds, picks):
     return teams, pod
 
 
-def match_points(p, r, c):
-    """copa2026 matchPoints(), slot rule: same side advancing + side-by-side goals."""
+def match_points(p, r, c, pick_teams=None, real_teams=None):
+    """Knockout match, rule "teamAdvance" (owner decision 2026-12-06; = bracket_core.js scoreMatch):
+    goals compared side by side in the SLOT (the score counts for the slot even with other teams),
+    the advance point only when the TEAM the entry sent through (resolved from its own bracket) is
+    the team that really went through. Without team context the advance point is never awarded."""
     if not p or not r or r.get("advanceSide") not in ("A", "B"):
         return None
     pa, pb = parse_score(p.get("goalsA")), parse_score(p.get("goalsB"))
@@ -176,9 +179,13 @@ def match_points(p, r, c):
     exact = pa == ra and pb == rb
     pts = c["scoring.exactScore"] if exact else (
         (c["scoring.oneTeamGoals"] if pa == ra else 0) + (c["scoring.oneTeamGoals"] if pb == rb else 0))
-    if side_of(p) == r["advanceSide"]:
+    ps = side_of(p)
+    p_win = (pick_teams or (None, None))[0 if ps == "A" else 1] if ps in ("A", "B") else None
+    r_win = (real_teams or (None, None))[0 if r["advanceSide"] == "A" else 1]
+    advance = p_win is not None and p_win == r_win
+    if advance:
         pts += c["scoring.advance"]
-    return {"pts": pts, "exact": exact}
+    return {"pts": pts, "exact": exact, "advance": advance}
 
 
 def outcome(a, b):
@@ -302,8 +309,10 @@ def score_pool(topology, entry, results, group_results, official_seeds, c):
 
 def score_entry(topology, entry, results, official_seeds, c):
     total, exact = 0, 0
+    pred_teams, _pp = resolve(topology, entry.get("seeds") or official_seeds, entry["picks"])
+    real_teams, _rp = resolve(topology, official_seeds, results)
     for mid in topology:
-        mp = match_points(entry["picks"].get(mid), results.get(mid), c)
+        mp = match_points(entry["picks"].get(mid), results.get(mid), c, pred_teams.get(mid), real_teams.get(mid))
         if mp:
             total += mp["pts"]
             exact += 1 if mp["exact"] else 0
@@ -400,8 +409,8 @@ def check_constants_are_copa2026():
 
 def check_rules_flags():
     src = (APP / "js" / "config.js").read_text(encoding="utf-8")
-    if not re.search(r'advanceRule:\s*"slot"', src):
-        return False, 'rules.advanceRule must be "slot" (copa2026 semantics)'
+    if not re.search(r'advanceRule:\s*"teamAdvance"', src):
+        return False, 'rules.advanceRule must be "teamAdvance" (owner decision 2026-12-06: score by slot, +5 by team)'
     if not re.search(r'payoutTieRule:\s*"sumPositions"', src):
         return False, 'rules.payoutTieRule must be "sumPositions" (owner decision, Dec 2026)'
     if not re.search(r'groupCombine:\s*"copa2026"', src):
@@ -641,24 +650,74 @@ def check_match_points_table():
         ({"goalsA": 0, "goalsB": 1, "advanceSide": "B"}, {"goalsA": 3, "goalsB": 1, "advanceSide": "A"}, 1),
         ({"goalsA": 0, "goalsB": 3, "advanceSide": "B"}, {"goalsA": 1, "goalsB": 2, "advanceSide": "B"}, 5),
     ]
+    same = ("X", "Y")
     for p, r, want in cases:
-        got = match_points(p, r, c)["pts"]
+        got = match_points(p, r, c, same, same)["pts"]
         if got != want:
             return False, f"{p} vs {r}: {got} != {want}"
     if match_points({"goalsA": 1, "goalsB": 0}, {"goalsA": 1, "goalsB": 0}, c) is not None:
         return False, "result without advanceSide must not be scored"
+    # Rule teamAdvance (owner decision 2026-12-06): score by SLOT, +5 only for the right TEAM.
+    win = {"goalsA": 2, "goalsB": 1, "advanceSide": "A"}
+    team_cases = [
+        (("X", "Y"), ("Z", "W"), 10, "right side, wrong team: exact by slot, no +5"),
+        (("X", "Y"), ("X", "W"), 15, "right team, other opponent: exact by slot + 5"),
+        (("Y", "X"), ("X", "Y"), 10, "wrong finalists order (side A = Y): no +5 even with both teams right"),
+    ]
+    for pt, rt, want, why in team_cases:
+        got = match_points(win, win, c, pt, rt)["pts"]
+        if got != want:
+            return False, f"{why}: {got} != {want}"
+    if match_points(win, win, c)["pts"] != 10:
+        return False, "without team context the +5 must never be awarded (fail closed)"
+    return True, ""
+
+
+def check_final_advance_by_team():
+    """Final, rule teamAdvance: +5 to whoever picked the CHAMPION (on top of Campeão); wrong
+    finalists keep only the slot score; same side with the wrong champion gets no +5."""
+    c = load_app_constants()
+    seeds = {f"{p}{g}": f"T{p}{g}" for g in "ABCDEFGH" for p in "12"}
+    all_a = {mid: {"goalsA": 2, "goalsB": 0, "advanceSide": "A"} for mid in EXPECTED_TOPOLOGY}
+    entry = {"picks": {k: dict(v) for k, v in all_a.items()}, "seeds": seeds}
+    teams, pod = resolve(EXPECTED_TOPOLOGY, seeds, all_a)
+    # 1) the real final has the entry's champion against another team: +5 and the Campeão bonus
+    res = {k: dict(v) for k, v in all_a.items()}
+    semi_b = EXPECTED_TOPOLOGY[FINAL][1][1:]          # the semi-final feeding side B of the Final
+    res[semi_b] = {"goalsA": 0, "goalsB": 2, "advanceSide": "B"}
+    rt, rpod = resolve(EXPECTED_TOPOLOGY, seeds, res)
+    if rpod["champion"] != pod["champion"] or rpod["runnerUp"] == pod["runnerUp"]:
+        return False, "fixture setup: champion must match and runner-up differ"
+    mp = match_points(entry["picks"][FINAL], res[FINAL], c, teams[FINAL], rt[FINAL])
+    if mp["pts"] != c["scoring.exactScore"] + c["scoring.advance"]:
+        return False, f"final with the right champion: {mp['pts']}"
+    s = score_entry(EXPECTED_TOPOLOGY, entry, res, seeds, c)
+    if s["championHit"] != 1 or s["runnerUpHit"] != 0:
+        return False, "Campeão bonus must stack with the +5; runner-up wrong"
+    # 2) wrong finalists: real final between two other teams, side A wins -> slot score, no +5
+    res2 = {k: dict(v) for k, v in all_a.items()}
+    semi_a = EXPECTED_TOPOLOGY[FINAL][0][1:]
+    res2[semi_a] = {"goalsA": 0, "goalsB": 2, "advanceSide": "B"}
+    res2[semi_b] = {"goalsA": 0, "goalsB": 2, "advanceSide": "B"}
+    rt2, _ = resolve(EXPECTED_TOPOLOGY, seeds, res2)
+    if set(rt2[FINAL]) & set(teams[FINAL]):
+        return False, "fixture setup: finalists must both differ"
+    mp2 = match_points(entry["picks"][FINAL], res2[FINAL], c, teams[FINAL], rt2[FINAL])
+    if mp2["pts"] != c["scoring.exactScore"] or mp2["advance"]:
+        return False, f"wrong finalists must keep only the slot score: {mp2}"
     return True, ""
 
 
 CHECKS = [
     ("constants = copa2026 (decided 2026-12-03) + group stage = copa2026 analogue", check_constants_are_copa2026),
-    ("rules flags: slot rule, sumPositions, groupPicks seeding (top 2, 3/1 pts), BR2026-like tiebreak order, DB off, e-mail off", check_rules_flags),
+    ("rules flags: teamAdvance (score by slot, +5 by team), sumPositions, groupPicks seeding (top 2, 3/1 pts), BR2026-like tiebreak order, DB off, e-mail off", check_rules_flags),
     ("knockout topology = FIFA M49–M64", check_topology),
     ("group schedule = 8 round robins A-1..H-6, opener A-1 at Maracanã", check_group_schedule),
     ("single window: everything locks before the opener; no knockout window, no late entries", check_stage_windows),
     ("predicted group tables: FIFA a-f from scores, unresolved ties left to the participant", check_standings_cases),
     ("participant tiebreak: total -> exact -> R16 qualifiers -> champion -> runner-up -> shared", check_tiebreak_cascade),
-    ("knockout match points table (10 / 5 / 1)", check_match_points_table),
+    ("knockout match points table (10 / 5 / 1); +5 only for the right TEAM (teamAdvance)", check_match_points_table),
+    ("final: +5 to whoever picked the champion, on top of Campeão; wrong finalists keep only the slot score", check_final_advance_by_team),
     ("group match points table (exact 10 + result 5 / goals 1)", check_group_points_table),
     ("perfect bracket = 16×15 + 55", check_perfect_bracket),
     ("perfect pool = 48×15 + 16×15 + 55", check_perfect_pool),
