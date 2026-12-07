@@ -23,7 +23,7 @@
  * accepted temporarily via toCanonical()/fromCanonical() compatibility functions below — three
  * production call sites (send_result_email.py x2, send_round_email.py) still use the old names
  * and were not force-migrated in the same patch as this contract (see
- * docs/bolao/FOOTBALL_HARDENING_PERSISTENCE_ARCHITECTURE.md). Do not add a THIRD field-name
+ * commit fe300930; the doc it used to cite never landed). Do not add a THIRD field-name
  * variant anywhere — extend the canonical set or extend the compatibility adapter, never both a
  * new ad-hoc name and the canonical one for the same concept.
  * ============================================================================================
