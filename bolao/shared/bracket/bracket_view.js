@@ -56,9 +56,10 @@
   function fmt(s, vars) {
     return String(s).replace(/\{(\w+)\}/g, function (_, k) { return vars && vars[k] != null ? vars[k] : ""; });
   }
-  // Mobile view chosen with the "Ver em lista" / "Ver chave" switch. Module-level on purpose: the
-  // apps remount brackets (language switch, new seeds, ranking details) and the choice must not
-  // silently flip back within the same page session. Never persisted (no storage here).
+  // Last mobile view chosen with the "Ver em lista" / "Ver chave" switch. Module-level on purpose:
+  // the apps remount brackets (new seeds, ranking details) and a new mount must not silently flip
+  // back to the default within the same page session; each mount keeps its own `view` afterwards.
+  // Never persisted (no storage here).
   var mobileView = "tree";
   function reducedMotion() {
     return !!(typeof self !== "undefined" && self.matchMedia && self.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -375,8 +376,7 @@
       });
       if (user && list && rootEl.scrollIntoView) tabs.scrollIntoView({ block: "nearest" });
     }
-    // Tree view: bring column i into the component's own scroller (never the page sideways), then
-    // make its first match visible vertically (later rounds sit centred between their feeders).
+    // Tree view: bring column i into the component's own scroller (never the page sideways).
     function scrollToColumn(i, user) {
       var col = panels[i];
       if (!col || !isTreeMobile()) return;

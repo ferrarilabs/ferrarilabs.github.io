@@ -2649,7 +2649,7 @@ Quarto app, **não publicado** (sem link no seletor, em `/bolao/`, no site ou si
 | Área | copa2026 (golden master) | copafem2027 | Status |
 |---|---|---|---|
 | tokens, shell, nav, cards, ranking-row, pódio, CSS | canônico | `css/styles.css` copiado literalmente + bloco próprio no fim | igual |
-| palpites do mata-mata | lista de cards com `<select>` "quem avança" | **bracket visual** `bolao/shared/bracket/` (árvore no desktop, abas por fase no mobile) | `INTENTIONALLY_DIFFERENT` (pedido do Eduardo: "estilo bracket") |
+| palpites do mata-mata | lista de cards com `<select>` "quem avança" | **bracket visual** `bolao/shared/bracket/` (árvore no desktop e, desde a v1.1 de 2026-12-07, também no celular; lista por fase opcional no celular) | `INTENTIONALLY_DIFFERENT` (pedido do Eduardo: "estilo bracket") |
 | pontuação/desempate/prêmio | 10/5/1, bônus 25/15/10/5, 70/20/10 | idênticos — **PENDENTE DE APROVAÇÃO** | igual (proposta) |
 | empate no prêmio | grupo divide a 1ª posição; a seguinte fica sem dono | igual por padrão; `rules.payoutTieRule: "sumPositions"` pronto (regra do CDB2026 de 2026-12-02) | decisão pendente |
 | persistência / e-mail / ao vivo / operador | Supabase + operador + ESPN + EmailJS | nenhum (prévia local) | `INTENTIONALLY_DIFFERENT` até a publicação |
@@ -2738,3 +2738,23 @@ Faltava a nota do BR2027 (os outros três apps 2027 têm a sua acima). Cópia do
 
 Contrato de segurança: desde o PR de extensão das superfícies críticas aos apps 2027, o `config.js`
 do BR2027 está no fingerprint de `SCORING_CONSTANTS` e o `js/app.js` em `LIVE_MATCH_HEROES`.
+
+## Nota manual — chave em árvore também no celular (`bolao/shared/bracket/` v1.1, 2026-12-07)
+
+Pedido do Eduardo: "sim, bracket no celular". Até a v1.0 o componente mostrava a árvore só acima do
+breakpoint (900px); no celular virava uma fase por vez atrás de abas. Na v1.1 o celular também
+mostra a ÁRVORE (com conectores), num rolador horizontal do próprio componente (nunca da página),
+com `scroll-snap` por fase, pílulas das fases (`role="toolbar"`, `aria-current`, setas/Home/End) e
+o nome da fase repetido em cada cartão. A lista por fase (abas v1.0, intactas) virou alternativa
+opcional atrás de "Ver em lista". Desktop sem mudança (capturas 1280px idênticas byte a byte, antes
+e depois, nos três consumidores).
+
+| Área | copa2026 (golden master) | copafem2027 v0.7 / cdb2027 v0.3 / lib2027 v0.4 | Status |
+|---|---|---|---|
+| mata-mata no celular | lista de cards (a Copa não tem chave) | árvore com rolagem horizontal interna, edição na própria árvore (placar e quem avança), alvos >= 44px, inputs 16px | `INTENTIONALLY_DIFFERENT` (mesmo motivo da linha "palpites do mata-mata": pedido "estilo bracket"); tokens, `.match-card`, pílulas `--tabs-min-height` e botão `secondary` vêm do design system |
+| lista por fase | — | opcional ("Ver em lista" / "Ver chave"); escolha vale para a sessão da página, sem armazenamento | — |
+| apps 2026 | não carregam o componente | — | sem efeito (cdb2026 mantém a própria chave) |
+
+Achado fora do escopo (não alterado): o topbar fixo (`.topbar`, `position: sticky`) ocupa ~195px de
+844px no celular (idiomas + 5 abas em duas linhas); numa chave alta isso reduz a área útil. Por isso
+as pílulas da chave NÃO são fixas (somariam mais ~50px fixos).

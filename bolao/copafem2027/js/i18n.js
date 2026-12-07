@@ -179,6 +179,7 @@ window.BOLAO_I18N = {
     "bkt.announceReview": "{n} palpite(s) com adversária nova: {list}.",
     "bkt.prevRound": "← Fase anterior", "bkt.nextRound": "Próxima fase →",
     "bkt.roundsNav": "Fases do mata-mata",
+    "bkt.viewList": "Ver em lista", "bkt.viewTree": "Ver chave",
     "bkt.progress": "{done}/{total} jogos completos",
   },
 
@@ -359,6 +360,7 @@ window.BOLAO_I18N = {
     "bkt.announceReview": "{n} pronóstico(s) con rival nueva: {list}.",
     "bkt.prevRound": "← Fase anterior", "bkt.nextRound": "Fase siguiente →",
     "bkt.roundsNav": "Fases de eliminatoria",
+    "bkt.viewList": "Ver en lista", "bkt.viewTree": "Ver cuadro",
     "bkt.progress": "{done}/{total} partidos completos",
   },
 
@@ -539,6 +541,7 @@ window.BOLAO_I18N = {
     "bkt.announceReview": "{n} pick(s) with a new opponent: {list}.",
     "bkt.prevRound": "← Previous round", "bkt.nextRound": "Next round →",
     "bkt.roundsNav": "Knockout rounds",
+    "bkt.viewList": "List view", "bkt.viewTree": "Bracket view",
     "bkt.progress": "{done}/{total} matches complete",
   },
 };
