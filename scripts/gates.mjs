@@ -89,19 +89,23 @@ if (!quick) {
   }
   record("no NUL bytes in tracked text files", offenders.length === 0, offenders.join(" | ") || "0 offenders");
 
-  // ── 8. scoring audits in the site repo — the standing rule is to run all three on every change
-  const SITE = join(ROOT, "..", "ferrarilabs.github.io");
-  if (existsSync(SITE)) {
-    for (const app of ["copa2026", "br2026", "cdb2026"]) {
-      const script = join(SITE, "bolao", app, "scripts", "audit_scoring.py");
-      if (!existsSync(script)) { record(`scoring ${app}`, false, "audit_scoring.py not found"); continue; }
-      try {
-        const out = execFileSync("python3", [script], { cwd: SITE, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-        record(`scoring ${app}`, /ALL CHECKS PASSED/.test(out), (out.trim().split("\n").pop() || "").slice(0, 80));
-      } catch (e) { record(`scoring ${app}`, false, `${e.stdout || ""}${e.stderr || ""}`.trim().slice(-160)); }
-    }
-  } else {
-    record("scoring audits", false, "site repo not found next to this one — cannot verify, so this is a FAIL not a skip");
+  // ── 8. scoring audits — the standing rule is to run them on every change, for EVERY bolão app
+  //       (the three 2026 apps and the four 2027 apps). Two fixes (2026-12-06):
+  //       - the list was only the three 2026 apps, so a 2027 scoring regression passed this runner;
+  //       - the site was resolved as `ROOT/../ferrarilabs.github.io`, i.e. the MAIN checkout. From a
+  //         worktree this audited the main tree instead of the code being committed. The audits now
+  //         live in this same repo, so they run against ROOT.
+  //       Pass = exit 0 AND the audit's own success line ("ALL CHECKS PASSED", or "PASS" alone on a
+  //       line for cdb2027). A missing audit is a FAIL, never a skip.
+  const SCORING_APPS = ["copa2026", "br2026", "cdb2026", "br2027", "cdb2027", "lib2027", "copafem2027"];
+  for (const app of SCORING_APPS) {
+    const script = join(ROOT, "bolao", app, "scripts", "audit_scoring.py");
+    if (!existsSync(script)) { record(`scoring ${app}`, false, "audit_scoring.py not found"); continue; }
+    try {
+      const out = execFileSync("python3", [script], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+      const passed = /ALL CHECKS PASSED/.test(out) || /^PASS\s*$/m.test(out);
+      record(`scoring ${app}`, passed, (out.trim().split("\n").pop() || "").slice(0, 80));
+    } catch (e) { record(`scoring ${app}`, false, `${e.stdout || ""}${e.stderr || ""}`.trim().slice(-160)); }
   }
 }
 

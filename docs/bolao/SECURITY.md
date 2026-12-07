@@ -70,7 +70,7 @@ frame-ancestors 'none';
 - All three apps (Copa, BR2026, CDB2026) share the same Supabase project and `bolao_state` table,
   distinguished only by row `id` (`main` / `br2026` / `cdb2026` — see `config.database.stateId`
   in each app). RLS policies restrict all operations to those three specific ids for the anon
-  role — see `docs/bolao/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" for the
+  role — see `bolao/copa2026/docs/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" for the
   exact SQL. Until that SQL is run, BR2026/CDB2026 rows are rejected by RLS even with
   `database.enabled: true` in their config — the local-first fallback swallows the error
   silently, so this fails safe (no data loss, no crash) but also fails silently (no sync

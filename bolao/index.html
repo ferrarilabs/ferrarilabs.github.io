@@ -4,32 +4,144 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="refresh" content="0; url=/bolao/br2026/">
+<meta name="description" content="Bolão do Ferrari — bolões de 2027 e resultados dos bolões anteriores.">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'none';
-  script-src 'unsafe-inline';
+  style-src 'unsafe-inline';
+  img-src data:;
   base-uri 'self';
+  form-action 'none';
 ">
-<link rel="canonical" href="https://ferrarilabs.github.io/bolao/br2026/">
+<link rel="canonical" href="https://www.ferrarilabs.com/bolao/">
+<link rel="icon" href="data:,">
 <title>Bolão do Ferrari</title>
-<script>location.replace("/bolao/br2026/");</script>
+<!--
+  Hub dos bolões (2026-12-06). Até aqui esta página era só um redirect para /bolao/br2026/.
+  Eduardo: "agora podemos arquivar os de 2026 e assim abrir os de 2027, você poderia botar no
+  site um link para bolões anteriores". Os quatro bolões de 2027 aparecem como "Em breve", SEM
+  link: são prévias não publicadas (inscrição depende da migração de banco e da aprovação de
+  cada um). Quando um abrir, troque o <span class="status"> do card por um <a> para o app. Os
+  guardas de "não publicado" dos apps de 2027 reprovam qualquer menção ao caminho deles aqui,
+  então o link só entra no PR que publicar o bolão.
+
+  Os bolões de 2026 ficam em /bolao/anteriores/. Os stubs de redirect desta pasta
+  (audit-report.html etc.) continuam apontando para a Copa 2026 — já foram enviados por e-mail.
+  Sem JavaScript, sem CSS externo: estilo inline com os tokens de bolao/shared/css/tokens.css.
+-->
+<style>
+  :root {
+    --bg: #07141b; --bg2: #0d2028; --bg3: #10252d; --border: #1f3b45; --border2: #29444d;
+    --green: #2fe56e; --green-dk: #03130b; --text: #eef7f1; --muted: #9cb2b9; --gold: #f59e0b;
+    --font-family: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-family);
+    font-size: 15px; line-height: 1.5;
+  }
+  a { color: var(--green); }
+  a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 6px; }
+  .topbar {
+    border-bottom: 1px solid var(--border); background: var(--bg2);
+    padding: 10px 18px;
+  }
+  .brand { max-width: 1140px; margin: 0 auto; font-size: 1.05rem; }
+  .brand span { color: var(--muted); margin-left: 6px; }
+  main { max-width: 1140px; margin: 0 auto; padding: 18px 16px 40px; }
+  .card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 18px;
+    padding: 18px; margin-bottom: 14px; box-shadow: 0 8px 32px rgba(0, 0, 0, .22);
+  }
+  .hero { background: linear-gradient(135deg, #0f2c22 0%, var(--bg2) 60%); }
+  .eyebrow {
+    color: var(--green); font-weight: 900; font-size: .78rem; letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  h1 { font-size: 1.7rem; line-height: 1.2; margin: 6px 0 8px; }
+  h2 { font-size: 1.25rem; margin: 26px 0 12px; }
+  .hero p { color: var(--muted); margin: 0; max-width: 62ch; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) { .grid.four { grid-template-columns: repeat(4, 1fr); } }
+  .pool { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .pool .icon { font-size: 1.8rem; line-height: 1; }
+  .pool h3 { font-size: 1.05rem; margin: 4px 0 0; }
+  .pool .what { color: var(--muted); font-size: .9rem; margin: 0; flex: 1; }
+  .status {
+    align-self: flex-start; margin-top: 6px; padding: 3px 10px; border-radius: 999px;
+    font-size: .8rem; font-weight: 700; border: 1px solid var(--border2);
+    background: var(--bg3); color: var(--muted);
+  }
+  .status::before { content: ""; display: inline-block; width: 7px; height: 7px;
+    border-radius: 50%; background: var(--gold); margin-right: 6px; vertical-align: 1px; }
+  .note { color: var(--muted); font-size: .88rem; margin: 12px 2px 0; }
+  .archive-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    text-decoration: none; color: var(--text);
+  }
+  .archive-link:hover { border-color: var(--border2); }
+  .archive-link strong { display: block; font-size: 1.05rem; }
+  .archive-link small { display: block; color: var(--muted); font-size: .88rem; margin-top: 2px; }
+  .archive-link .go {
+    flex: none; color: var(--green-dk); background: var(--green); font-weight: 900;
+    border-radius: 999px; padding: 8px 14px; font-size: .9rem; white-space: nowrap;
+  }
+  @media (max-width: 500px) {
+    h1 { font-size: 1.4rem; }
+    .archive-link { flex-direction: column; align-items: flex-start; }
+  }
+</style>
 </head>
 <body>
-<!--
-  Copa do Mundo 2026 encerrada (Espanha campeã). Eduardo: "Deixe o default do site como o
-  Brasileiro agora" -- confirmado que queria um redirect de verdade, não só o dropdown mudando de
-  opção (v4.158 tinha feito só isso). Para isso sem derrubar o Ranking arquivado da Copa (pódio +
-  auditoria + "Ver palpites", v4.157), o app inteiro da Copa foi movido para bolao/copa2026/
-  (v4.159) -- esta página passou a ser só um redirect.
+<header class="topbar">
+  <div class="brand">🏆 <strong>Bolão do Ferrari</strong><span>bolões entre amigos</span></div>
+</header>
 
-  Links já enviados por e-mail continuam funcionando: audit-report.html, audit-detail-picks.html,
-  audit-detail-governance.html e classificacao-geral.html têm stubs de redirect próprios nesta
-  mesma pasta, apontando para bolao/copa2026/. Só a raiz /bolao/ (esta página) muda de
-  comportamento.
+<main>
+  <section class="card hero" aria-labelledby="t2027">
+    <div class="eyebrow">Temporada 2027</div>
+    <h1 id="t2027">Bolões 2027</h1>
+    <p>Os bolões da próxima temporada estão sendo preparados. Assim que as inscrições de cada
+      um abrirem, o link aparece aqui.</p>
+  </section>
 
-  Reversível: para reabrir a Copa como destino padrão, troque a URL acima (meta refresh + script)
-  de volta para /bolao/copa2026/.
--->
-<p><a href="/bolao/br2026/">Redirecionando para o Bolão do Brasileirão…</a></p>
+  <div class="grid four" role="list" aria-label="Bolões 2027">
+    <article class="card pool" role="listitem">
+      <div class="icon" aria-hidden="true">🇧🇷</div>
+      <h3>Brasileirão - 2027</h3>
+      <p class="what">Campeonato Brasileiro Série A</p>
+      <span class="status">Em breve</span>
+    </article>
+    <article class="card pool" role="listitem">
+      <div class="icon" aria-hidden="true">🏅</div>
+      <h3>Copa do Brasil - 2027</h3>
+      <p class="what">Mata-mata, rodada a rodada</p>
+      <span class="status">Em breve</span>
+    </article>
+    <article class="card pool" role="listitem">
+      <div class="icon" aria-hidden="true">🌎</div>
+      <h3>Libertadores - 2027</h3>
+      <p class="what">CONMEBOL Libertadores</p>
+      <span class="status">Em breve</span>
+    </article>
+    <article class="card pool" role="listitem">
+      <div class="icon" aria-hidden="true">⚽</div>
+      <h3>Copa do Mundo Feminina - 2027</h3>
+      <p class="what">Copa do Mundo Feminina FIFA, no Brasil</p>
+      <span class="status">Em breve</span>
+    </article>
+  </div>
+  <p class="note">Inscrições ainda não abertas. O convite de cada bolão chega pelos canais de sempre.</p>
+
+  <h2 id="tanteriores">Bolões anteriores</h2>
+  <a class="card archive-link" href="/bolao/anteriores/" aria-describedby="tanteriores">
+    <span>
+      <strong>Temporada 2026</strong>
+      <small>Copa do Mundo, Brasileirão e Copa do Brasil — campeões, pódios e rankings finais.</small>
+    </span>
+    <span class="go" aria-hidden="true">Ver resultados →</span>
+  </a>
+</main>
 </body>
 </html>

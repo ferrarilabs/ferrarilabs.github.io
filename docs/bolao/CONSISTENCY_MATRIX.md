@@ -306,7 +306,7 @@ próxima auditoria formal, ver convenção no topo deste arquivo):
   remoto preservada, não removida (ver decisão registrada em `PROJECT_MEMORY.md`).
 - **Pendência que impedia isso de funcionar de fato**: as policies de RLS do Supabase só
   liberavam `id='main'`. SQL para estender aos três ids entregue em
-  `docs/bolao/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" — **rodado por
+  `bolao/copa2026/docs/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" — **rodado por
   Eduardo em 2026-07-13**. `CONSISTENT` no código e, a partir de agora, também
   operacionalmente — os três apps devem estar sincronizando de verdade. Confirmação prática
   ainda recomendada: criar uma entrada em cada app e checar em duas abas/dispositivos.
@@ -2269,7 +2269,7 @@ Auditoria de persistência ponta a ponta. Relatório e evidência:
 | Área | Categoria | Situação |
 |---|---|---|
 | `bolao_state_normalized_public` perde `picks` contra slug sem linha em `bolao.ties` (`sf-1`, `sf-2`, `final-1`) | **CRITICAL_DIVERGENCE — CDB2026, correção pendente de autorização** | O `readTable` do navegador monta `picks.qualified` com `JOIN bolao.ties`. Confronto virtual não tem linha ali, então some. Medido: 5 das 12 entradas aparecem com 15 palpites em `bolao_state` e **12** na projeção, sem campeão nem vice. Efeito hoje: ranking, card de pódio, "Ver palpites" e CSV mostram campeão "—". Efeito quando a final for jogada: `predictedPodium()` devolve `null` e os 30 + 20 de bônus não são somados. O dado NÃO está em risco — o navegador não grava mais o documento inteiro e o participante edita a partir de `cdb_my_entry`, que lê o documento autoritativo. O caminho de ESCRITA já trata o caso (`bolao.cdb_authoritative_document()` remescla o resíduo); falta o mesmo na LEITURA. |
-| Asserção `MIRROR_DIVERGENCE` de `cdb_mirror_entry_picks` não pode pegar a divergência acima | **FALSO-VERDE ESTRUTURAL — registrado** | `_mirror_want` é montada com **o mesmo** `join bolao.ties` que depois é comparado com `bolao.predictions`. Valor esperado e valor medido passam pelo mesmo filtro. Classe: "expected value imported from the same implementation table" (`docs/bolao/FALSE_GREEN_AUDIT.md`). Qualquer asserção de espelho nova deve derivar o esperado do payload ACEITO, não da projeção do payload. |
+| Asserção `MIRROR_DIVERGENCE` de `cdb_mirror_entry_picks` não pode pegar a divergência acima | **FALSO-VERDE ESTRUTURAL — registrado** | `_mirror_want` é montada com **o mesmo** `join bolao.ties` que depois é comparado com `bolao.predictions`. Valor esperado e valor medido passam pelo mesmo filtro. Classe: "expected value imported from the same implementation table". Qualquer asserção de espelho nova deve derivar o esperado do payload ACEITO, não da projeção do payload. |
 | `receipt_render.ties_virtuais()` exigia `topology` já achatada | **CORRIGIDO 2026-08-16** | Contrato implícito cumprido só por `receipt_catchup_tool.snapshot_de()`. `slots_da_topologia()` passou a aceitar as duas formas; o fixture de `test_receipt.py` passou a ser o documento real e o §12 prova que as duas produzem HTML idêntico. Não aplicável a Copa2026/BR2026 — nenhum dos dois tem fase derivada. |
 | `.rollback.sql` moravam em `supabase/migrations/` | **CORRIGIDO 2026-08-16 — movidos para `supabase/rollbacks/`** | O Supabase CLI trata todo `*.sql` do diretório como migração: `db push --include-all` lista os arquivos de rollback junto com os de avanço, e dois arquivos compartilhando o mesmo prefixo de versão fazem o ledger reportar a versão como parcialmente aplicada. Consequência prática: **`db push` não é utilizável neste repositório** — migração nova tem de ser aplicada arquivo a arquivo. Os 14 arquivos foram movidos byte a byte com `git mv` (0 linhas alteradas, nenhum executado) para `supabase/rollbacks/`, com README próprio; a regra 5 de `supabase/migrations/README.md` passou a proibir rollback naquele diretório. Efeito medido: `db push --include-all --dry-run` caiu de **17** para **5** arquivos. As 2 migrações antigas que ainda apareciam foram reconciliadas em seguida — ver a linha seguinte. |
 
@@ -2722,3 +2722,19 @@ v0.2.0 acima:
 | desempate entre participantes | br2026 `rankEntries`: total → acertos secundários em ordem fixa → posição compartilhada | total → placares exatos → classificadas às oitavas acertadas → campeã → vice → compartilhada (chave composta) | igual ao padrão BR2026 (critérios próprios do torneio) |
 | texto "Critério de desempate" | br2026 (`tbTitle`, lista ordenada) | mesmo bloco, nos 3 idiomas | igual (br2026 tem "Maior pontuação total" só em pt — não propagado; fora do escopo) |
 | componente compartilhado | — | `fixture_core.js` v1.2: `groupStandings`, `groupSeeds`, `rankTotals(items, {tiebreak})` — só acréscimos, padrão sem `opts` idêntico | nenhum app no ar carrega; cdb2027/lib2027 não usam `fixture_core.js` |
+
+## Nota manual — Brasileirão - 2027 (`bolao/br2027/`, ESBOÇO NÃO PUBLICADO) (2026-12-06)
+
+Faltava a nota do BR2027 (os outros três apps 2027 têm a sua acima). Cópia do app do BR2026
+(v1.140), **não publicada** (`noindex`, sem link, banco/e-mail/gateway desligados), guardada por
+`br2027-unpublished-scaffold`.
+
+| Área | br2026 | br2027 | Status |
+|---|---|---|---|
+| pontuação/desempate/prêmio | regras do BR2026 | idênticas (`audit_scoring.py` confere config.js = transcrição) | igual até o Eduardo aprovar as regras de 2027 |
+| app (`js/app.js`), CSS, hero ao vivo | — | cópia (fork); ~110 linhas diferem | `TECH_DEBT`: decidir no revamp entre módulo compartilhado + config por temporada e manter o fork |
+| dados | ESPN + correções | importador oficial (`scripts/import_official.py`), tabela 2027 ainda não publicada | `INTENTIONALLY_DIFFERENT` |
+| persistência / e-mail / ao vivo | Supabase + EmailJS + gateway | desligados; plano em `bolao/br2027/docs/DATABASE_PLAN.md` | `INTENTIONALLY_DIFFERENT` até a publicação |
+
+Contrato de segurança: desde o PR de extensão das superfícies críticas aos apps 2027, o `config.js`
+do BR2027 está no fingerprint de `SCORING_CONSTANTS` e o `js/app.js` em `LIVE_MATCH_HEROES`.
