@@ -14,7 +14,7 @@ ou `EMERGENCY_HOTFIX` (ver `PLATFORM_GOVERNANCE.md`). Para mudanças `TOURNAMENT
 - [ ] Confirmar branch correta antes de editar (`git status`, `git branch --show-current`).
 - [ ] `git status` limpo antes de começar — nenhuma mudança não commitada de terceiros sendo
       sobrescrita sem querer.
-- [ ] Backup do estado relevante antes de mudanças destrutivas (ex.: `bolao/backups/`, export
+- [ ] Backup do estado relevante antes de mudanças destrutivas (ex.: `bolao/<app>/backups/`, fora do git, export
       manual do Supabase se a mudança tocar dados de produção).
 - [ ] Listar explicitamente quais dos três aplicativos (`bolao/`, `bolao/br2026/`,
       `bolao/cdb2026/`) são afetados pela mudança.
@@ -318,7 +318,7 @@ mudança de comportamento em relação ao que já existia); migração de estado
 aplicável — confirmado que não existem entradas reais).
 
 Confirmado: `bolao/` (Copa) e `bolao/br2026/` (Brasileirão) não foram tocados nesta rodada —
-`python3 bolao/scripts/audit_scoring.py` rodado após a mudança, 5/5, sem impacto.
+`npm run test:scoring` (o `audit_scoring.py` de cada app) rodado após a mudança, 5/5, sem impacto.
 
 ## QA — classificação ao vivo + movimento de ranking (BR2026 v1.23, 2026-07-13)
 
