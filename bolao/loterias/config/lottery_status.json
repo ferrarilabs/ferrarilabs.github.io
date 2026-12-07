@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T18:11:32Z",
+  "generatedAt": "2026-12-07T02:51:25Z",
   "threshold": {
     "minJackpotCents": 50000000000,
     "comparison": "strictly_greater",
@@ -10,12 +10,17 @@
     "powerball": {
       "game": "powerball",
       "label": "Powerball",
-      "advertisedAnnuityCents": null,
-      "cashValueCents": null,
-      "nextDrawDate": null,
+      "advertisedAnnuityCents": 11000000000,
+      "cashValueCents": 4630000000,
+      "nextDrawDate": "2026-12-07",
+      "nextDrawAt": "2026-12-08T03:59:00Z",
+      "source": "https://www.powerball.com/",
+      "verificationState": "PRIMARY_CONFIRMED",
+      "fetchedAt": "2026-12-07T02:51:25Z",
+      "sourceHash": "cdb447ae9ce076f0",
       "eligible": false,
-      "state": "UNKNOWN",
-      "error": "ResultadoInvalido: oficial: ResultadoInvalido: CASCA_SEM_CONTEUDO: 10 de 10 respostas de https://www.powerball.com/ vieram sem 'Estimated Jackpot'; nc_education_lottery: ResultadoInvalido: JACKPOT_NAO"
+      "state": "BELOW_THRESHOLD",
+      "error": null
     },
     "megamillions": {
       "game": "megamillions",
@@ -26,7 +31,7 @@
       "nextDrawAt": "2026-12-09T04:00:00Z",
       "source": "https://www.megamillions.com/cmspages/utilservice.asmx/GetLatestDrawData",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-06T18:11:32Z",
+      "fetchedAt": "2026-12-07T02:51:25Z",
       "sourceHash": "2282216512f9e63c",
       "eligible": true,
       "state": "ELIGIBLE",
@@ -55,27 +60,11 @@
     "ledgerEntries": 75
   },
   "currentDraw": {
-    "id": "2026-12-05",
-    "game": "powerball",
-    "lifecycleState": "SETTLED",
-    "reason": "resultado oficial gravado e prêmio creditado",
-    "result": {
-      "numbers": [
-        3,
-        8,
-        36,
-        38,
-        44
-      ],
-      "special": 7,
-      "multiplier": 2,
-      "checkedAt": "06/12/2026 08:56 ET",
-      "premiosGanhos": 16,
-      "jackpotHit": false,
-      "breakdown": [
-        "2x Powerball"
-      ]
-    }
+    "id": "2026-12-08",
+    "game": "megamillions",
+    "lifecycleState": "OPEN",
+    "reason": "recolhendo contribuições",
+    "result": null
   },
   "autoPurchase": false,
   "_doc": "Documento gerado; nao editar a mao. A UI e o e-mail leem daqui para que exista UMA resposta para 'ha bolao novo?'. Elegibilidade e ESTRITAMENTE > US$500M sobre a anuidade anunciada do PROXIMO sorteio."
