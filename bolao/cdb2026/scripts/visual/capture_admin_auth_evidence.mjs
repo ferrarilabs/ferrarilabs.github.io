@@ -36,7 +36,7 @@
  * render into the same #adminArea in one page, so a single fullPage screenshot per viewport
  * already shows toolbar, entries, payments, and audit log together for br2026/cdb2026). It does
  * NOT click into individual export buttons or trigger destructive actions (clicking "Limpar
- * tudo" etc.) — those remain unphotographed. See docs/bolao/FASE2.2_CORRECAO_FINAL_REPORT.md for
+ * tudo" etc.) — those remain unphotographed. See docs/bolao/archive/FASE2.2_CORRECAO_FINAL_REPORT.md for
  * what's still open.
  */
 import { launchChromium } from "./playwright_loader.mjs";

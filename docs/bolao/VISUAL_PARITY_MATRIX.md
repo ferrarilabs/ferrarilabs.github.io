@@ -21,7 +21,7 @@
 >   (`bolao/scripts/test_aria_current_nav.mjs`). **Não é mais uma pendência P2.**
 >
 > Detalhe completo de cada correção: `docs/bolao/CONSISTENCY_MATRIX.md` (nota manual "branch
-> `fase2.2-correcao-final`") e `docs/bolao/FASE2.2_CORRECAO_FINAL_REPORT.md`. As linhas
+> `fase2.2-correcao-final`") e `docs/bolao/archive/FASE2.2_CORRECAO_FINAL_REPORT.md`. As linhas
 > originais abaixo foram mantidas como registro histórico do estado em 2026-08-02, não
 > reescritas — confirme sempre contra o código atual antes de tratar qualquer linha como lista
 > de trabalho.
@@ -109,4 +109,4 @@ re-lido byte-a-byte nesta sessão · **[shot]** = confirmado por screenshot real
   resolveram os itens que originalmente seriam P1 (badge/status, ranking, tokens, ícone
   quebrado, folga de padding, tabs).
 - Itens marcados P2/P3 sem ação nesta rodada estão listados na seção "Pendências" de
-  `docs/bolao/VISUAL_STANDARDIZATION_REPORT.md`.
+  `docs/bolao/archive/VISUAL_STANDARDIZATION_REPORT.md`.

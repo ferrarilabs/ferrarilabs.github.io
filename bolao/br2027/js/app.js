@@ -8,8 +8,9 @@ const C    = window.BR2027_CONFIG;
 const DATA = window.BR2027_DATA;
 const $    = id => document.getElementById(id);
 const $$   = sel => [...document.querySelectorAll(sel)];
-const esc  = s => String(s ?? "").replace(/[&<>"']/g, c =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Escape HTML: bolao/shared/js/ui_util.js (comum aos apps 2027). showToast/downloadBlob deste app
+// continuam locais de propósito — têm fade-out/duração e charset/revogação diferentes das cópias.
+const esc  = s => window.BOLAO_UI.escapeHtml(s);
 // CSV/formula injection: a cell starting with =, +, -, @ (or tab/CR) can be read as a formula by
 // Excel/Sheets when the exported file is opened — prefix with an apostrophe so it's always
 // literal text. Real risk: entryName/payerName are free text fully controlled by whoever submits

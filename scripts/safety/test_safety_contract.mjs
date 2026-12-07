@@ -231,8 +231,14 @@ test("M2 token compartilhado de aparencia removido => PEGA", () => {
 
 test("M3 constante de scoring alterada => PEGA", () => {
   // Rateio do premio: 70/20/10 -> 60/30/10. Dinheiro real por entrada.
-  mutate("prizes do BR2026 alterado", "bolao/br2026/js/config.js",
-    (t) => t.replace("first: 0.70, second: 0.20", "first: 0.60, second: 0.30"), "S1");
+  // CHANGE_INTENT.json sai JUNTO com a mutacao (mesmo motivo do M34): num PR que declara
+  // SCORING_CONSTANTS de forma legitima (ex.: copafem2027, 2026-12-06), a declaracao REAL cobriria
+  // a mutacao sintetica e S1 ficaria verde sem o gate ter falhado em nada.
+  const file = "bolao/br2026/js/config.js";
+  const t = readFileSync(abs(file), "utf8");
+  const mutated = t.replace("first: 0.70, second: 0.20", "first: 0.60, second: 0.30");
+  assert(mutated !== t, "mutacao M3 nao alterou nada (prizes do BR2026 mudou de formato?)");
+  mutateFixtures("prizes do BR2026 alterado", [[file, mutated], ["CHANGE_INTENT.json", null]], "S1");
 });
 
 test("M4 gate removido da cadeia do npm test => PEGA", () => {
@@ -703,16 +709,30 @@ function mutateFixtures(label, pairs, expectId) {
   }
 }
 
+/**
+ * Roda `fn` com a base do contrato no proprio HEAD (SAFETY_BASE_SHA), como o teste "LIMITE
+ * CONHECIDO". Para mutacoes que supoem "a superficie X nao esta no diff desta suite": num PR que
+ * muda X de verdade (com declaracao legitima) essa suposicao cai, e a mutacao reprovaria o PR certo.
+ * Com base = HEAD o unico diff e o que a propria mutacao escreve.
+ */
+function comBaseNoHead(fn) {
+  const headSha = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ARVORE, encoding: "utf8" }).stdout.trim();
+  const prev = process.env.SAFETY_BASE_SHA;
+  process.env.SAFETY_BASE_SHA = headSha;
+  try { return fn(); }
+  finally { if (prev === undefined) delete process.env.SAFETY_BASE_SHA; else process.env.SAFETY_BASE_SHA = prev; }
+}
+
 test("M27 declaracao lifecycle=one_shot (explicito) cujo caminho nao esta no diff => PEGA por staleness", () => {
   // A propriedade central: uma declaracao que NAO e conditional (explicitamente one_shot, ou por
   // downgrade de uma que antes era conditional) volta a staleness por diff normal — exatamente o
   // que reativar D3's autolimpeza deveria fazer. SCORING_CONSTANTS (nao tem check registrado, e
   // por isso nunca pode ser conditional valida) e usada aqui so como superficie real,
   // DECLARE_TO_CHANGE, cujos caminhos nunca estao no diff desta suite.
-  mutateFixture("one_shot com caminho fora do diff", "CHANGE_INTENT.json",
+  comBaseNoHead(() => mutateFixture("one_shot com caminho fora do diff", "CHANGE_INTENT.json",
     syntheticConditionalIntent({ surface_id: "SCORING_CONSTANTS", lifecycle: "one_shot", exit_conditions: undefined,
       condition_id: undefined, related_issue: undefined }),
-    "D3");
+    "D3"));
 });
 
 test("M28 campo lifecycle ausente (default one_shot) cujo caminho nao esta no diff => PEGA por staleness", () => {
@@ -720,8 +740,8 @@ test("M28 campo lifecycle ausente (default one_shot) cujo caminho nao esta no di
   const decl = JSON.parse(syntheticConditionalIntent()).declarations[0];
   delete decl.lifecycle; delete decl.condition_id; delete decl.related_issue; delete decl.exit_conditions;
   decl.surface_id = "SCORING_CONSTANTS";
-  mutateFixture("lifecycle ausente com caminho fora do diff", "CHANGE_INTENT.json",
-    JSON.stringify({ declarations: [decl] }, null, 2), "D3");
+  comBaseNoHead(() => mutateFixture("lifecycle ausente com caminho fora do diff", "CHANGE_INTENT.json",
+    JSON.stringify({ declarations: [decl] }, null, 2), "D3"));
 });
 
 test("M29 condition_id removido de declaracao conditional => PEGA", () => {
@@ -924,6 +944,13 @@ test("M35 bump normal de siteVersion NAO pode ressuscitar uma declaracao SCORING
   // Muta DOIS arquivos de proposito: o bump precisa estar no diff para reproduzir o defeito, e a
   // declaracao obsoleta precisa existir para haver o que detectar. Se algum dia o D3 voltar a
   // perguntar "o arquivo foi tocado?" em vez de "a chave observada driftou?", esta mutacao reprova.
+  //
+  // Isolado do diff DESTE PR (2026-12-06), pelo mesmo motivo e do mesmo jeito do teste "LIMITE
+  // CONHECIDO" acima: SAFETY_BASE_SHA = HEAD. Sem isso, um PR que muda uma constante de scoring DE
+  // VERDADE (com declaracao legitima, ex.: copafem2027 rules.advanceRule) tem drift real no
+  // fingerprint contra origin/main, a declaracao sintetica deixa de ser obsoleta, D3 fica verde e
+  // esta mutacao "nao pega" -- reprovando justamente o PR que fez tudo certo. Com a base no HEAD, o
+  // unico diff e o bump sintetico de siteVersion que este teste escreve, que e o cenario a provar.
   const ciFile = "CHANGE_INTENT.json";
   const cfgFile = "bolao/cdb2026/js/config.js";
   const ci = lerOpcional(ciFile);
@@ -931,7 +958,10 @@ test("M35 bump normal de siteVersion NAO pode ressuscitar uma declaracao SCORING
   const cfgOriginal = readFileSync(abs(cfgFile), "utf8");
   touched.add(ciFile); touched.add(cfgFile);
   if (!hashesBefore.has(cfgFile)) hashesBefore.set(cfgFile, sha(cfgFile));
+  const headSha = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ARVORE, encoding: "utf8" }).stdout.trim();
+  const prevBaseEnv = process.env.SAFETY_BASE_SHA;
   try {
+    process.env.SAFETY_BASE_SHA = headSha;
     const bumped = cfgOriginal.replace(/siteVersion:\s*"([^"]+)"/, 'siteVersion: "v99.999"');
     assert(bumped !== cfgOriginal, "a mutacao sintetica nao alterou siteVersion");
     writeFileSync(abs(cfgFile), bumped);
@@ -945,6 +975,8 @@ test("M35 bump normal de siteVersion NAO pode ressuscitar uma declaracao SCORING
   } finally {
     ci.restaurar();
     writeFileSync(abs(cfgFile), cfgOriginal);
+    if (prevBaseEnv === undefined) delete process.env.SAFETY_BASE_SHA;
+    else process.env.SAFETY_BASE_SHA = prevBaseEnv;
   }
 });
 
