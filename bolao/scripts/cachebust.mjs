@@ -26,7 +26,7 @@
  *
  * Scope note: `bolao/loterias/powerball/` is NOT covered by this shared module. Fase 2.2-correção
  * treats Powerball as explicitly out of scope for this branch (separate, already-registered PII
- * findings — see docs/bolao/FASE2.2_CORRECAO_FINAL_REPORT.md and CLAUDE.md "hard rules"), so
+ * findings — see docs/bolao/archive/FASE2.2_CORRECAO_FINAL_REPORT.md and CLAUDE.md "hard rules"), so
  * `sync_version.yml` keeps Powerball on its previous, unchanged sed-based step rather than
  * pointing this new module at a directory this branch must not touch.
  *

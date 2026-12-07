@@ -537,7 +537,7 @@ nunca sobrescreve o resultado oficial salvo em `s.phases[...].matches[leg]`.
 
 ## Auditoria de código — 2026-08 (v3.54 → v3.55)
 
-Relatório completo: `docs/bolao/CDB2026_CODE_AUDIT_2026-08.md`.
+Relatório completo: `docs/bolao/archive/CDB2026_CODE_AUDIT_2026-08.md`.
 
 **O modelo de torneio e a pontuação NÃO mudaram.** Nenhum valor de pontuação, regra de
 classificação, bônus de pódio (30/20), formato de fase ou dado esportivo foi alterado. O motor
@@ -569,7 +569,7 @@ Confirmações relevantes para este documento:
 
 ## Fase 2 — modernização controlada (2026-08)
 
-Relatório completo: `docs/bolao/CDB2026_MODERNIZATION_REPORT_2026-08.md`. Resumo do que interessa
+Relatório completo: `docs/bolao/archive/CDB2026_MODERNIZATION_REPORT_2026-08.md`. Resumo do que interessa
 a este documento (regras/modelo):
 
 - **Nenhuma constante de scoring, critério de desempate, ou regra de avanço mudou.** Confirmado

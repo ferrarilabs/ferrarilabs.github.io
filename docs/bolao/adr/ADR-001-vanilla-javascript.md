@@ -35,7 +35,7 @@ TypeScript. HTML gerado via template strings + `innerHTML`, sanitizado manualmen
 - **Positivo:** deploy trivial, sem CI, sem `node_modules` em produção, superfície de ataque de
   supply chain menor (só 2 dependências CDN: `@emailjs/browser`, `@supabase/supabase-js`).
 - **Negativo:** sem VDOM/diffing, todo `render*()` reconstrói o HTML inteiro do container a cada
-  chamada (ver `CDB2026_MODERNIZATION_REPORT_2026-08.md` §C4) — aceito como tradeoff conhecido,
+  chamada (ver `docs/bolao/archive/CDB2026_MODERNIZATION_REPORT_2026-08.md` §C4) — aceito como tradeoff conhecido,
   não um defeito a corrigir nesta modernização.
 - **Negativo:** sanitização manual (`esc()`) em vez de escaping automático de um framework —
   risco de XSS existe se um site de interpolação for esquecido. Verificado nesta auditoria
