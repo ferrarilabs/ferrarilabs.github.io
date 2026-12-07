@@ -13,7 +13,7 @@ Este inventário é a base para `CDB2026_DATA_DICTIONARY.md` (campos que cada se
 ## Como ler esta tabela
 
 - **Área** = agrupamento lógico por cabeçalho de seção real do arquivo (não uma proposta de novos
-  arquivos — ver `CDB2026_MODERNIZATION_REPORT_2026-08.md` §7 para a avaliação de separação em
+  arquivos — ver `archive/CDB2026_MODERNIZATION_REPORT_2026-08.md` §7 para a avaliação de separação em
   módulos, que ficou como plano, não implementação).
 - **Crítica?** = `SIM` se a função participa de scoring, ranking, pagamento, resultado oficial,
   cutoff ou dado histórico (ver regra "Preserve as áreas críticas" do mega-prompt). Funções

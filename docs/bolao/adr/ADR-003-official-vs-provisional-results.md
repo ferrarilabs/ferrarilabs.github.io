@@ -30,7 +30,7 @@ Um resultado só se torna "oficial" por dois caminhos:
   (jogo encerrado) e o campo `winner` de um dos competidores, o sistema pode travar
   `qualifiedTeamId` sozinho, sem clique do admin (ver `espnSyncAutoDisclaimer` em `i18n.js` —
   texto corrigido nesta modernização para descrever esse comportamento com precisão, ver
-  `CDB2026_MODERNIZATION_REPORT_2026-08.md`).
+  `docs/bolao/archive/CDB2026_MODERNIZATION_REPORT_2026-08.md`).
 
 ## Por que isso importa
 
@@ -44,7 +44,7 @@ risco de um caminho de código futuro confundir os dois é real), pagaria a pess
 
 - A tela ao vivo é claramente uma prévia — pontos por partida podem aparecer, pontos de pódio
   nunca aparecem até a Final ser oficialmente resolvida.
-- Um jogo adiado/cancelado (`postponed`, ver `AUDIT-06` no `CDB2026_CODE_AUDIT_2026-08.md`) nunca
+- Um jogo adiado/cancelado (`postponed`, ver `AUDIT-06` no `docs/bolao/archive/CDB2026_CODE_AUDIT_2026-08.md`) nunca
   vira resultado oficial por engano — a guarda `!postponed` em `fetchEspnCandidates()` impede que
   um placar "0-0" fantasma de um jogo adiado seja gravado como FINAL.
 - Esta ADR não muda nenhum comportamento — documenta uma garantia já existente e testada, para
