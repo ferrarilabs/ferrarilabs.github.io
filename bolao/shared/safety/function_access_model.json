@@ -27,6 +27,10 @@
     "public.lottery_public_open_draws/0": [
       "anon",
       "authenticated"
+    ],
+    "public.pool_pick_audit/1": [
+      "anon",
+      "authenticated"
     ]
   },
   "_heranca": "As entradas abaixo sao EXPOSICAO HERDADA, nao ratificacao. Cada uma e uma funcao de servico ou interna que a DDL deixa alcancavel por papel de cliente porque nunca revogou o que o default concedeu no nascimento. A lista e um CATRACA: o gate reprova qualquer assinatura alcancavel por cliente que nao esteja aqui, entao ela nao pode CRESCER; e cada item que ganhar o seu `revoke` sai daqui e nao pode voltar. Ela NAO e permissao -- e divida registrada, com Issue. ATUALIZADO 2026-08-21: a lista caiu de 14 para 3. Onze entradas sairam porque `bolao/shared/sql/032_codify_notification_function_client_revokes.sql` passou a revogar `anon`/`authenticated` nominalmente delas, alinhando a reconstrucao ao que producao ja tem. As tres que ficam estao explicadas item a item em `whyStillHere`, e sao de dois tipos diferentes: duas sao exposicao REAL ao vivo (Issue #282) e uma e divergencia de ORDEM DE REPLAY. ATUALIZADO 2026-08-22: a lista caiu de 3 para 1. As duas entradas da Issue #282 sairam porque a exposicao foi REVOGADA EM PRODUCAO (migracao 20260822110933), nao porque a DDL mudou de opiniao sobre elas. ATUALIZADO 2026-08-22 (#292): a catraca chegou a ZERO. `delete_canary_job` saiu porque a ordem de replay passou a ser a real; os dois helpers sairam porque foram revogados em producao (#282). Uma lista vazia aqui e o estado PRETENDIDO: qualquer funcao de servico alcancavel por cliente agora reprova, sem excecao declarada.",
@@ -351,6 +355,21 @@
       "class": "SERVICE_RPC",
       "secdef": true,
       "why": "GRANT EXECUTE explicito a service_role em 030_br_round_notification_durability.sql"
+    },
+    "public.op_pool2027_confirm_payment/3": {
+      "class": "SERVICE_RPC",
+      "secdef": true,
+      "why": "GRANT EXECUTE explicito so a service_role (revoke de public, anon, authenticated) em 20261203120300_submit_entry_normalized_writer_2027.sql. Operador dos pools 2027: pagamento/remocao de UMA entrada de UM pool, espelhando o legado."
+    },
+    "public.op_pool2027_remove_entry/2": {
+      "class": "SERVICE_RPC",
+      "secdef": true,
+      "why": "GRANT EXECUTE explicito so a service_role (revoke de public, anon, authenticated) em 20261203120300_submit_entry_normalized_writer_2027.sql. Operador dos pools 2027: pagamento/remocao de UMA entrada de UM pool, espelhando o legado."
+    },
+    "public.pool_pick_audit/1": {
+      "class": "CLIENT_RPC",
+      "secdef": true,
+      "why": "leitura publica da trilha de palpites dos pools 2027, so fases fechadas (20261206120000)"
     }
   },
   "remediated": [

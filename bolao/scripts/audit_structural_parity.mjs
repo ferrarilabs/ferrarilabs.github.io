@@ -132,7 +132,10 @@ async function main() {
     for (const app of APPS) {
       const page = await browser.newPage({ viewport: { width: 1024, height: 900 } });
       await page.goto(`${BASE}/bolao/${app}/`, { waitUntil: "load", timeout: 20000 });
-      await page.waitForTimeout(700);
+      // Era `waitForTimeout(700)`: espera o app RENDERIZAR (a nav existe), não o relógio. A ausência
+      // real da nav continua decidida pela assercao de game-card abaixo, nao por este catch.
+      await page.waitForSelector(".nav button", { timeout: 10000 })
+        .catch(() => { /* ausencia real e decidida pela assercao de game-card abaixo */ });
       // BR2026's Jogos list needs a seeded schedule (real ESPN fetch fails offline in this
       // sandbox) — same seed-then-reload pattern capture_evidence.mjs uses, reusing its exact
       // fixture helper rather than reimplementing it.
@@ -140,7 +143,9 @@ async function main() {
         const siteVersion = await page.evaluate(() => window.BR2026_CONFIG?.siteVersion);
         await seedBr2026Schedule(page, siteVersion);
         await page.reload({ waitUntil: "load", timeout: 20000 });
-        await page.waitForTimeout(700);
+        // Era `waitForTimeout(700)`: mesma condicao de cima (app renderizado depois do reload).
+        await page.waitForSelector(".nav button", { timeout: 10000 })
+          .catch(() => { /* ausencia real e decidida pela assercao de game-card abaixo */ });
       }
       // Unhide nav for archived Copa so Jogos is reachable (harness-only, same technique
       // bolao/cdb2026/scripts/visual/game_fixtures.mjs's unhideCopaJogosForHarness() uses —
