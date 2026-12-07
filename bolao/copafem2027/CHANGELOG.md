@@ -1,5 +1,47 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.6.0-preview — caminho de inscrição pelo servidor, construído e DESLIGADO (2026-12-07)
+
+Pedido do Eduardo: construir o caminho de inscrição da Copa Feminina seguindo o br2027, testado de
+ponta a ponta na homologação local, sem publicar nada. Classificação: `TOURNAMENT_SPECIFIC` (app) +
+`SUPABASE_MIGRATIONS` (migração nova `20261207120000_copafem2027_entry_writer`, **NÃO MESCLAR sem
+autorização do Eduardo** — merge em `supabase/` implanta em produção). **Nada muda para quem abre a
+prévia publicada:** `preview: true`, `database.enabled: false`, `emailjs.enabled: false`, CSP
+`connect-src 'self'`, nenhum script externo.
+
+- **Banco (PR, não aplicado):** fases `grupos`/`mata-mata` e os 64 jogos da edição 2027 da Copa
+  Feminina (`provider_match_ref` prefixado `copafem2027:`), escritor do copafem2027 no
+  `submit_entry` (allowlist continua VAZIA) que revalida TUDO no servidor — 48 placares 0–20,
+  desempates só com posições do próprio grupo e sem repetição, 16 jogos com `advanceSide`
+  obrigatório e coerente — e projeção pública com `groupScores`/`groupTiebreaks`/`picks`.
+  Seleções e sementes não são gravadas: o bracket é derivado dos próprios palpites na pontuação.
+  Detalhe: `docs/DATABASE_PLAN.md` e `docs/bolao/2027_DB_MIGRATIONS.md`.
+- **App (atrás de `database.enabled`):** inscrição pela RPC `submit_entry` (fetch REST, clientRef de
+  idempotência), leitura da projeção pública, comprovante por EmailJS (participante + cópia do
+  admin, mesmo portão `emailSendAllowed()` → `productionWritesAllowed()` do br2027, inventariado no
+  gate `email-send-safety`). Com o banco desligado, o salvar continua local exatamente como antes.
+- **Prazo como o servidor** (achado do br2027, onde o app aceita no instante exato e o servidor
+  recusa): o app fecha quando `floor(agora ao segundo) >= prazo`, igual ao
+  `date_trunc('second', now()) >= entry_cutoff_at` do servidor; com o banco ligado o prazo é o do
+  servidor (`cutoffAt` da projeção) e prazo ausente = fechado. Na prévia (banco desligado) a única
+  diferença é imperceptível (frações de segundo antes do prazo de config).
+- **Sementes sempre derivadas** (`entrySeeds(e)` = `predict(groupScores, groupTiebreaks)`) no
+  ranking, no detalhe, no comprovante e na pontuação — entradas do servidor não trazem `seeds`. Para
+  as entradas locais da prévia o resultado é o mesmo (as `seeds` salvas vinham do mesmo `predict`).
+  Pontuação inalterada: `test_scoring_parity.mjs` e `audit_scoring.py` verdes.
+- **Mensagens de recusa do servidor** nos 3 idiomas (prazo, inscrições fechadas, nome, e-mail, meio,
+  pagador, formato, placar de grupo, desempate, mata-mata) e e-mail obrigatório quando o banco está
+  ligado (o servidor exige). **Textos novos = RASCUNHO** (toasts, nota do comprovante, assunto do
+  e-mail "Copa do Mundo Feminina 2027 — <entrada>"): o Eduardo aprova antes da publicação.
+- `config.js` passa a ter os identificadores PÚBLICOS do br2027 (url do projeto, chave
+  `sb_publishable_`, ids do EmailJS, `adminEmail`), desligados. **Guarda "não publicado"
+  estreitada** (mesma forma da #847): config só com esses valores, conferidos por igualdade com o
+  br2027; o único `fetch(` do app fica em `fetchJson`, chamado só pelos dois caminhos que retornam
+  primeiro quando o banco está desligado. CSP, noindex, links, workflows e allowlist: inalterados.
+- Testes: `scripts/db/test_copafem2027_entry_writer.mjs` (CI), `scripts/db/test_copafem2027_entry_pglite.mjs`
+  (PGlite, local), `scripts/staging/e2e_copafem2027.mjs` (Playwright no staging, local).
+- Não propagado: nenhum outro app muda (cdb2027/lib2027 ganham escritor em PRs próprios).
+
 ## Pré-envio dos vencedores: trilha de palpites + autoaudit (2026-12-06) — depende da PR do banco
 
 Pedido do Eduardo depois da auditoria da final do CDB2026, que não conseguiu provar que nenhum

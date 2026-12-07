@@ -11,7 +11,8 @@
  *   S1  cada migração 2027 tem rollback em supabase/rollbacks/;
  *   S2  toda lista de pools nas migrações 2027 é EXATAMENTE {br2027,cdb2027,lib2027,copafem2027}
  *       — nenhuma lista mistura pool de 2026 com pool de 2027;
- *   S3  allowlist do submit_entry VAZIA; escritor normalizado só para br2027; e a regra dos
+ *   S3  allowlist do submit_entry VAZIA; escritor normalizado só para br2027 e copafem2027
+ *       (este desde 20261207120000); e a regra dos
  *       guardas "não publicado" REPROVA quando a allowlist ganha o pool (mutação);
  *   S4  submit_entry: idempotência e espelho com o pool no contrato; nenhum literal de 2026;
  *   S5  projeção 2027 não lê participants, bolao_entry_private nem bolao_state;
@@ -44,6 +45,9 @@ const MIGRACOES_2027 = [
   "20261203120200_pools_2027_public_projection.sql",
   "20261203120300_submit_entry_normalized_writer_2027.sql",
   "20261203120400_pool_entry_access_scope.sql",
+  // 2026-12-07: escritor do copafem2027 (redefine submit_entry e a projeção 2027) — entra em TODAS
+  // as provas abaixo, inclusive S6 (não toca cdb2026) e S7 (teto 0 de literais de 2026).
+  "20261207120000_copafem2027_entry_writer.sql",
 ];
 // S7 — onde um literal de 2026 é legítimo, e quantos: registro lê a competição do pool 2026
 // (2: 'br2026','cdb2026'); projeção mantém as 3 linhas vivas inalteradas e prova que a função
@@ -54,6 +58,8 @@ const TETO_LITERAIS_2026 = {
   "20261203120200_pools_2027_public_projection.sql": 10,
   "20261203120300_submit_entry_normalized_writer_2027.sql": 2,
   "20261203120400_pool_entry_access_scope.sql": 0,
+  // escritor copafem2027: o mesmo `'main'` de entry_label (ordinal) do br2027 em pool_entries (1).
+  "20261207120000_copafem2027_entry_writer.sql": 1,
 };
 
 let pass = 0, fail = 0;
@@ -79,8 +85,12 @@ test("S2 toda lista de pools das migrações 2027 é exatamente os quatro pools 
     for (const m of semComentario(sql[f]).matchAll(/\bin\s*\(([^()]*'[a-z0-9]+2027'[^()]*)\)/gi)) {
       const ids = [...m[1].matchAll(/'([a-z0-9_]+)'/g)].map((x) => x[1]);
       listas++;
-      // A única lista de UM pool permitida é a do escritor (S3 cobre); as demais são as quatro.
+      // A única lista menor permitida é a dos ESCRITORES (`p_pool_id not in (...)`), que S3 prova
+      // ser exatamente br2027+copafem2027 desde 20261207120000; as demais são as quatro.
       if (ids.length === 1 && ids[0] === "br2027") continue;
+      if (ids.every((x) => POOLS_2027.includes(x))
+          && JSON.stringify([...ids].sort()) === JSON.stringify([...writerPools()].sort())
+          && new RegExp(`p_pool_id\\s+not\\s+in\\s*\\(${m[1].replace(/[()]/g, "")}\\)`).test(semComentario(sql[f]))) continue;
       assert(JSON.stringify([...ids].sort()) === JSON.stringify([...POOLS_2027].sort()),
         `${f}: lista ${ids.join(",")} não é exatamente os quatro pools 2027`);
     }
@@ -88,9 +98,10 @@ test("S2 toda lista de pools das migrações 2027 é exatamente os quatro pools 
   assert(listas >= 8, `esperava ao menos 8 listas de pools, achei ${listas} — o parser ficou cego?`);
 });
 
-test("S3 allowlist VAZIA, escritor só do br2027, e a regra 'não publicado' morde (mutação)", () => {
+test("S3 allowlist VAZIA, escritores só br2027 e copafem2027, e a regra 'não publicado' morde (mutação)", () => {
   assert(allowedPools().length === 0, `allowlist não vazia: ${allowedPools().join(",")}`);
-  assert(JSON.stringify(writerPools()) === '["br2027"]', `escritores: ${writerPools().join(",")}`);
+  // 2026-12-07: copafem2027 ganhou escritor (20261207120000) — continua FORA da allowlist.
+  assert(JSON.stringify(writerPools()) === '["br2027","copafem2027"]', `escritores: ${writerPools().join(",")}`);
   const tracked = MIGRACOES_2027.map((f) => `supabase/migrations/${f}`);
   for (const p of POOLS_2027) {
     assert(unpublishedSupabaseProblems(tracked, (f) => ler(f), p).length === 0, `${p} reprovaria hoje`);
@@ -103,7 +114,7 @@ test("S3 allowlist VAZIA, escritor só do br2027, e a regra 'não publicado' mor
 
 test("S4 submit_entry: contrato de idempotência com o pool, espelho do próprio pool, sem literal de 2026", () => {
   const def = latestFunctionBody("public.submit_entry");
-  assert(def && def.file === "20261203120300_submit_entry_normalized_writer_2027.sql", `definição vigente em ${def && def.file}`);
+  assert(def && def.file === "20261207120000_copafem2027_entry_writer.sql", `definição vigente em ${def && def.file}`);
   const b = semComentario(def.body);
   assert(/v_contract\s*:=\s*'submit_entry:'\s*\|\|\s*p_pool_id/.test(b), "contrato de idempotência sem o pool");
   assert(/ri\.contract\s*=\s*v_contract/.test(b), "busca de idempotência não filtra pelo contrato do pool");

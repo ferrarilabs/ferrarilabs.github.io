@@ -124,6 +124,74 @@ Na mesma PR: `bolao/br2027/js/config.js` `database.enabled: true` e o teste
 (nunca apagado). Quando a CBF publicar os horários, antecipar `entry_cutoff_at` (e o `cutoffAt` do
 app) para kickoff − 1h — prazo só antecipa (R3).
 
+## Escritor do COPAFEM2027 (`20261207120000_copafem2027_entry_writer`) — construído, FECHADO
+
+Mesmo caminho de criação de entrada do br2027 (`submit_entry` → normalizado → espelho legado),
+sem abrir nada: allowlist VAZIA, pool `frozen`, prazo `NULL`. NÃO MESCLAR sem autorização do
+Eduardo (merge em `supabase/` implanta em produção).
+
+- **Fases e jogos próprios:** a edição 2027 da Copa Feminina ganha as fases `grupos` (1) e
+  `mata-mata` (2), ambas com `cutoff_at` NULL, e 64 jogos em `bolao.matches` com
+  `provider_match_ref` prefixado pelo pool (`copafem2027:A-1` … `copafem2027:64`) — o índice de
+  `provider_match_ref` é global e a Copa 2026 usa 73..104 sem prefixo; o prefixo impede colisão
+  por construção. Lados: posição do sorteio (`A1`..`H4`) nos grupos, chave de semente (`1A`..)
+  nas oitavas e referência estrutural (jogo de origem + `winner`/`loser`, padrão Q39-A1) das
+  quartas à final. Nenhum time. Sem confronto (`bolao.ties`): jogo único, então G3 não se aplica.
+  `scripts/db/test_copafem2027_entry_writer.mjs` exige a lista IGUAL à de
+  `bolao/copafem2027/js/data.js`: se a FIFA mudar um pareamento (`pairingTbc`), o gate reprova até
+  uma migração nova acertar os jogos (antes de qualquer entrada).
+- **`submit_entry` revalida tudo no servidor:** `p_picks` = exatamente
+  `{groupScores, groupTiebreaks, picks}`; 48 placares de grupo (as chaves são as dos jogos de
+  grupo DA EDIÇÃO no banco), inteiros 0–20; `groupTiebreaks` só com grupos da edição, listas de 2
+  a 4 posições do próprio grupo, sem repetição; 16 jogos do mata-mata com placar 0–20 e
+  `advanceSide` A/B obrigatório e coerente com placar decisivo. Uma mensagem por regra
+  (`submit_entry: placar invalido no jogo …`, `… advanceSide incoerente com o placar no jogo …`,
+  `… groupTiebreaks[X]: posicao fora do grupo`, etc.). O ramo do br2027 é o mesmo texto.
+- **O que é gravado (mínimo canônico):** `bolao.predictions` — 48 linhas de grupo (placar) + 16
+  do mata-mata (placar + lado que avança); `bolao.classification_predictions` — escolhas de
+  empate, zona `tiebreak:<grupo>`, ordinal = ordem escolhida, valor = posição do sorteio. PII só
+  em `bolao.participants`/`bolao_entry_private`; idempotência `submit_entry:copafem2027`.
+  **Seleções e sementes NÃO são gravadas:** o bracket de cada entrada é derivado na pontuação dos
+  próprios placares + escolhas de empate (`audit_scoring.py predicted_seeds`, app `predict()`),
+  por isso o critério de classificação (PR #906) pode mudar sem migração.
+- **Trilha:** cada linha passa pelo gatilho `predictions_pick_audit` (fase `grupos`/`mata-mata`,
+  prazo da fase) ou `classification_predictions_pick_audit` (fase `entry`, prazo do pool), com
+  caminho `rpc:submit_entry`; G1 recusa palpite apontando para jogo de outra edição.
+- **Projeção:** `bolao.pool2027_public_document('copafem2027')` emite `groupScores`,
+  `groupTiebreaks` e `picks` de cada entrada (mesma forma do app); br2027/cdb2027/lib2027 iguais.
+- Testes: `scripts/db/test_copafem2027_entry_writer.mjs` (CI, estático),
+  `scripts/db/test_copafem2027_entry_pglite.mjs` (local, PGlite) e
+  `scripts/staging/e2e_copafem2027.mjs` (local, Playwright no staging).
+
+## Ativação do COPAFEM2027 (PR de publicação, junto com `database.enabled:true`)
+
+Não aplicar antes de o app ser publicado. Texto da migração (nome com timestamp do dia). O prazo é
+ÚNICO (decisão de 2026-12-03): pool e as duas fases recebem o MESMO instante, na mesma transação.
+`<PRAZO_UTC>` = 1h antes do pontapé inicial da abertura (A-1, 24/06/2027) quando a FIFA publicar os
+horários — **decisão pendente** (horário ainda DESCONHECIDO); deve ser igual a `stages.groupCutoffIso`
+do app. Se o br2027 já estiver ativo, a allowlist vira `array['br2027','copafem2027']`.
+
+```sql
+-- <timestamp>_submit_entry_activate_copafem2027.sql
+begin;
+create or replace function bolao.submit_entry_allowed_pools()
+returns text[] language sql immutable set search_path = pg_catalog
+as $$ select array['copafem2027']::text[] $$;
+update bolao.pools set entry_cutoff_at = '<PRAZO_UTC>'::timestamptz
+ where slug = 'copafem2027' and entry_cutoff_at is null;
+update bolao.competition_edition_phases ph set cutoff_at = pl.entry_cutoff_at
+  from bolao.pools pl
+ where pl.slug = 'copafem2027' and ph.competition_edition_id = pl.competition_edition_id
+   and ph.slug in ('grupos', 'mata-mata') and ph.cutoff_at is null;
+update bolao.pools set status = 'open' where slug = 'copafem2027' and status = 'frozen';
+commit;
+```
+
+Na mesma PR: `bolao/copafem2027/js/config.js` `preview: false`, `database.enabled: true`,
+`emailjs.enabled: true` (com os textos do e-mail aprovados), o CSP do `index.html` abrindo
+`connect-src` para o Supabase/EmailJS e a tag do `@emailjs/browser`, e o
+`scripts/test_unpublished_guard.mjs` substituído pelas asserções do estado publicado (nunca apagado).
+
 ## Adiado (próximas migrações)
 
 1. **Chave/confrontos de cdb2027, lib2027, copafem2027 (lição R1).** `bolao.ties.shape text not
