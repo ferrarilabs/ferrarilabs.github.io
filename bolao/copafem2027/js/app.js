@@ -146,6 +146,7 @@
   function predict(scores, tiebreaks) {
     return Fx.groupSeeds(GROUP_SLOTS, DATA.groupMatches, scores || {}, {
       qualify: BRACKET_CFG.qualifyPerGroup || 2, points: BRACKET_CFG.points, manualOrder: tiebreaks || {},
+      criteria: BRACKET_CFG.standingsCriteria,
     });
   }
 
@@ -772,7 +773,6 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
       </ol></div>
       <div class="card pending-approval" role="note"><strong>${escapeHtml(t("rulesOpenTitle"))}</strong><ul class="rules-list">
         <li>${escapeHtml(t("rulesOpenGroupRule"))}</li>
-        <li>${escapeHtml(t("rulesOpenRegulation"))}</li>
         <li>${escapeHtml(t("rulesOpenTimes"))}</li>
       </ul></div>`;
   }
