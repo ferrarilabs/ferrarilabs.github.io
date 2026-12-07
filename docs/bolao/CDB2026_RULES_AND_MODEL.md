@@ -638,3 +638,33 @@ Cobertura de regressão: `bolao/cdb2026/scripts/test_legacy_derived_pick_continu
 E pontuação, id de slot nunca id real — o único caminho que existiu de verdade neste torneio) e
 `bolao/cdb2026/scripts/test_final_podium_after_materialization.mjs` (palpite já salvo sob id
 real, e sobrevivência a um resultado real que discorda do palpite).
+
+## Barras de probabilidade do confronto: modelo corrigido para 2027 (2026-12-06)
+
+Na final de 2026-12-06 o card ao vivo do CDB2026 mostrou o Grêmio com ~60% de chance de título
+**perdendo por 0–2** para o Palmeiras. O modelo de `bolao/cdb2026/js/app.js`
+(`legLambdas`/`tieAdvanceProb`/`tieProbBarsHtml`) tinha três defeitos:
+
+1. **Placar ao vivo ignorado.** O card ao vivo chamava o modelo pré-jogo, de propósito
+   ("não depende do placar ao vivo"), sem dizer isso na tela.
+2. **Mando de campo em campo neutro.** `HOME_ADV_ELO = 65` ia sempre para o mandante nominal; a
+   final foi no Mané Garrincha. Era isso que punha o lado mais fraco (força 75 × 85) na frente.
+3. **Empate contado duas vezes.** A expectativa Elo já é vitória + ½ empate, mas era ajustada como
+   vitória pura, e depois o ½ empate dos pênaltis entrava de novo.
+
+**Decisão:** o CDB2026 é arquivo congelado e não terá mais partidas ao vivo; ele **mantém o
+modelo antigo** (mexer em `app.js` arrastaria `LIVE_MATCH_HEROES` e o cache-bust de um app
+arquivado por um número que não aparece mais). O modelo corrigido fica em
+`bolao/shared/js/tie_prob.js`, provado por `bolao/shared/scripts/test_tie_prob.mjs` (gate
+`tie-prob-model`), e é a base para os apps de mata-mata de 2027 (cdb2027, lib2027), que ainda
+não têm barras:
+
+- `liveTieAdvanceProb()` usa o placar e o minuto (gols restantes escalados por `(90−min)/90`) e,
+  na volta, soma a ida; a saída vem sempre na **ordem do confronto** (teamA, teamB), também na
+  volta, em que o mandante é o teamB;
+- `legLambdas(..., { neutralVenue: true })` zera o mando;
+- o ajuste Elo é feito sobre vitória + ½ empate;
+- `probBarsMode(aoVivo, estado)` devolve `"prematch-labelled"` quando a partida está ao vivo sem
+  placar utilizável: o app que adotar o módulo tem de mostrar o rótulo `"pré-jogo"` nesse caso.
+
+Ao adotar o módulo num app, acrescentá-lo a `APP_SHARED_FILES` em `bolao/scripts/cachebust.mjs`.

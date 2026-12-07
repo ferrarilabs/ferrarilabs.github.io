@@ -2722,3 +2722,19 @@ v0.2.0 acima:
 | desempate entre participantes | br2026 `rankEntries`: total → acertos secundários em ordem fixa → posição compartilhada | total → placares exatos → classificadas às oitavas acertadas → campeã → vice → compartilhada (chave composta) | igual ao padrão BR2026 (critérios próprios do torneio) |
 | texto "Critério de desempate" | br2026 (`tbTitle`, lista ordenada) | mesmo bloco, nos 3 idiomas | igual (br2026 tem "Maior pontuação total" só em pt — não propagado; fora do escopo) |
 | componente compartilhado | — | `fixture_core.js` v1.2: `groupStandings`, `groupSeeds`, `rankTotals(items, {tiebreak})` — só acréscimos, padrão sem `opts` idêntico | nenhum app no ar carrega; cdb2027/lib2027 não usam `fixture_core.js` |
+
+## Nota manual — Brasileirão - 2027 (`bolao/br2027/`, ESBOÇO NÃO PUBLICADO) (2026-12-06)
+
+Faltava a nota do BR2027 (os outros três apps 2027 têm a sua acima). Cópia do app do BR2026
+(v1.140), **não publicada** (`noindex`, sem link, banco/e-mail/gateway desligados), guardada por
+`br2027-unpublished-scaffold`.
+
+| Área | br2026 | br2027 | Status |
+|---|---|---|---|
+| pontuação/desempate/prêmio | regras do BR2026 | idênticas (`audit_scoring.py` confere config.js = transcrição) | igual até o Eduardo aprovar as regras de 2027 |
+| app (`js/app.js`), CSS, hero ao vivo | — | cópia (fork); ~110 linhas diferem | `TECH_DEBT`: decidir no revamp entre módulo compartilhado + config por temporada e manter o fork |
+| dados | ESPN + correções | importador oficial (`scripts/import_official.py`), tabela 2027 ainda não publicada | `INTENTIONALLY_DIFFERENT` |
+| persistência / e-mail / ao vivo | Supabase + EmailJS + gateway | desligados; plano em `bolao/br2027/docs/DATABASE_PLAN.md` | `INTENTIONALLY_DIFFERENT` até a publicação |
+
+Contrato de segurança: desde o PR de extensão das superfícies críticas aos apps 2027, o `config.js`
+do BR2027 está no fingerprint de `SCORING_CONSTANTS` e o `js/app.js` em `LIVE_MATCH_HEROES`.

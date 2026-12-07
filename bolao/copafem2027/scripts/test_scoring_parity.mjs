@@ -114,7 +114,7 @@ test("real data.js has the 48 group matches A-1..H-6 and the fixture covers exac
 test("config: decided rule flags (2026-12-03) — groupPicks seeding, single window, BR2026-like cascade", () => {
   eq(CONFIG.groupScoring, { exactScore: CONFIG.scoring.exactScore, result: CONFIG.scoring.advance, oneTeamGoals: CONFIG.scoring.oneTeamGoals }, "groupScoring");
   eq([CONFIG.rules.advanceRule, CONFIG.rules.payoutTieRule, CONFIG.rules.groupCombine, CONFIG.bracket.seedMode],
-     ["slot", "sumPositions", "copa2026", "groupPicks"], "flags");
+     ["teamAdvance", "sumPositions", "copa2026", "groupPicks"], "flags");
   eq(CONFIG.rules.tiebreak, ["exactScores", "r16Qualifiers", "champion", "runnerUp"], "tiebreak order");
   eq([CONFIG.bracket.qualifyPerGroup, CONFIG.bracket.points], [2, { win: 3, draw: 1 }], "qualifiers / points");
   eq(CONFIG.stages.lateKnockoutEntries, false, "no late entries");
@@ -169,9 +169,13 @@ for (const it of ranked) {
   });
 }
 
-test("slot rule with different teams: fx-pens/fx-alpha score the real knockout matches by side, no podium bonus", () => {
+test("teamAdvance with different teams (owner decision 2026-12-06): fx-pens/fx-alpha keep the score by SLOT, never the +5, no podium bonus", () => {
   const pens = ranked.find(r => r.entry.id === "fx-pens").score, alpha = ranked.find(r => r.entry.id === "fx-alpha").score;
-  eq([pens.bracket.matchTotal, alpha.bracket.matchTotal], [235, 235], "same match points as the real bracket sides");
+  eq([pens.bracket.matchTotal, alpha.bracket.matchTotal], [160, 160], "16 exact scores by slot x 10, no +5 (no slot holds the right team)");
+  for (const sc of [pens, alpha]) {
+    const pm = Object.values(sc.bracket.perMatch).filter(Boolean);
+    eq([pm.length, pm.filter(m => m.exact).length, pm.filter(m => m.advanceCorrect).length], [16, 16, 0], "per match: exact by slot, advance by team");
+  }
   eq([pens.bonus.total, alpha.bonus.total], [0, 0], "teams differ from the real podium -> no bonus");
   const m49 = Core.resolve(DEF, teamSeeds(ENTRIES.find(e => e.id === "fx-pens").seeds), {}).matches["49"];
   eq([m49.teamA, m49.teamB], ["Argentina", "Italy"], "fx-pens M49 is not the real Brazil × Mexico");

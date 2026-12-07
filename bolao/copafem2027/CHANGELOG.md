@@ -1,5 +1,48 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.5.0-preview — os 5 pontos de quem avança passam a ir pela SELEÇÃO (2026-12-06)
+
+Decisão do Eduardo (2026-12-06, depois da final do CDB2026, para todos os bolões): "o placar vale
+[pela vaga], só ganha extra se acertou exatamente quem se classificou". Classificação:
+`TOURNAMENT_SPECIFIC` (regra de pontuação autorizada pelo dono) + extensão aditiva do componente
+compartilhado `bolao/shared/bracket/bracket_core.js`. Os VALORES não mudaram (10/5/1, bônus
+25/15/10/5, grupos 10/5/1, 70/20/10, US$ 5); muda a quem vão os 5 pontos de quem avança.
+
+1. **Placar pela VAGA** (já era assim): cada jogo do seu bracket é comparado com o jogo real do
+   mesmo número, lado A com lado A, mesmo que as seleções que você pôs ali estejam erradas
+   (semifinal e final inclusive).
+2. **Os 5 pontos de quem avança pela SELEÇÃO** (novo): só ganha quem mandou adiante exatamente a
+   seleção que avançou, resolvida do SEU próprio bracket. Antes ia pelo LADO A/B do slot.
+3. **Final** (novo): os 5 vão para quem acertou a campeã, somados ao bônus de campeã (e ao de vice,
+   se acertou também a vice). Quem errou as finalistas fica só com o placar da vaga.
+4. **Vice** = a seleção prevista perdendo a final (já era assim).
+
+Código:
+- `bolao/shared/bracket/bracket_core.js`: modo novo `advanceRule: "teamAdvance"` em `scoreMatch()`
+  (placar como `"slot"`, ponto de avanço como `"team"`; o `"team"` antigo zera os gols quando o par
+  previsto difere, por isso não servia). `"slot"`, o padrão, não mudou: nenhum outro app muda.
+- `js/config.js`: `rules.advanceRule: "teamAdvance"`.
+- `scripts/audit_scoring.py`: a mesma regra (`match_points` recebe as seleções previstas e reais);
+  casos novos: lado certo com seleção errada, finalistas erradas, +5 da final para a campeã.
+- `scripts/scoring_fixtures.json`: totais do mata-mata de fx-alpha/fx-pens/fx-allA/fx-allB/fx-tieA
+  recalculados (ex.: fx-alpha 235 → 160, pois nenhuma vaga dele tem a seleção certa); ranking,
+  ordem e prêmios do fixture não mudaram. Os dois motores (Python e JS) reproduzem o mesmo fixture.
+- `js/i18n.js`: `rulesBracket` (pt-BR, es, en-US) com os quatro pontos e um exemplo (texto da
+  antiga PR #879, agora igual ao código).
+- `?v=` reescrito em copafem2027, cdb2027 e lib2027 (os três carregam `bracket_core.js`; cdb2027 e
+  lib2027 pontuam com o próprio `js/engine.js` e não mudam de comportamento).
+## v0.4.1-preview — helpers de UI vêm do módulo compartilhado `ui_util.js` (2026-12-06)
+
+Classificação: `PLATFORM_SHARED` (refatoração sem mudança de comportamento). Nenhum app de 2026
+tocado; nada visual, nenhum texto, nenhuma regra de pontuação.
+
+- `escapeHtml`, `showToast` (3,8 s), `downloadBlob` e `formatDate` viraram aliases finos de
+  `window.BOLAO_UI` (`bolao/shared/js/ui_util.js`, carregado antes de `js/app.js`). Os corpos eram
+  cópias idênticas das de outros apps 2027; o teste `bolao/shared/scripts/test_ui_util.mjs` prova
+  que a saída é a mesma do corpo antigo.
+- `flag()` fica local de propósito (aqui é por nome de seleção; em outro app é por id de clube).
+- `siteVersion` v0.4.1-preview; cache-bust regravado (`cachebust.mjs write --app=copafem2027`).
+
 ## v0.4.0-preview — palpites TOTAIS numa janela só; desempate no padrão BR2026 (2026-12-03)
 
 Decisão do Eduardo (2026-12-03, literal): "Copa Feminina: igual copa do mundo 2026, entra só na fase

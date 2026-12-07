@@ -374,7 +374,14 @@
    *          scored against the real match played in that slot ("o time real herda a posição").
    *   "team": advance point only when the predicted advancing TEAM is the real advancing team;
    *           goal points only when the predicted pairing is exactly the real pairing.
-   * For "team", pass ctx = {pickTeams:{teamA,teamB}, realTeams:{teamA,teamB}}.
+   *   "teamAdvance" (copafem2027, owner decision 2026-12-06 — the same rule the 2027 knock-out apps apply
+   *           in their own engines): goals compared by SLOT, exactly as "slot" ("o placar vale pela
+   *           vaga"), but the advance point only when the predicted advancing TEAM is the real one
+   *           ("só ganha extra se acertou exatamente quem se classificou"). In the final this means
+   *           the +5 goes to whoever picked the champion, on top of the champion/runner-up bonus.
+   *           Differs from "team" only in that a wrong pairing does NOT zero the goal points.
+   * For "team" and "teamAdvance", pass ctx = {pickTeams:{teamA,teamB}, realTeams:{teamA,teamB}}
+   * (scoreEntry does). Without ctx the advance point is never awarded (fail closed).
    */
   function scoreMatch(p, r, rules, ctx) {
     if (!p || !r) return null;
@@ -390,12 +397,12 @@
     var pSide = outcomeSide(p);
     var advanceRule = rules.advanceRule || "slot";
     var sameTeams = true, advanceCorrect;
-    if (advanceRule === "team") {
+    if (advanceRule === "team" || advanceRule === "teamAdvance") {
       var pt = (ctx && ctx.pickTeams) || {}, rt = (ctx && ctx.realTeams) || {};
       var pWin = pSide === "A" ? pt.teamA : pSide === "B" ? pt.teamB : null;
       var rWin = rSide === "A" ? rt.teamA : rt.teamB;
       advanceCorrect = !!pWin && pWin === rWin;
-      sameTeams = !!pt.teamA && pt.teamA === rt.teamA && pt.teamB === rt.teamB;
+      if (advanceRule === "team") sameTeams = !!pt.teamA && pt.teamA === rt.teamA && pt.teamB === rt.teamB;
     } else {
       advanceCorrect = pSide === rSide;
     }
