@@ -180,7 +180,7 @@ window.BOLAO_I18N = {
     "bkt.roundsNav": "Fases do mata-mata",
     "bkt.viewList": "Ver em lista", "bkt.viewTree": "Ver chave",
     "bkt.progress": "{done}/{total} jogos completos",
-    // Inscrição pelo servidor (v0.6 — só com database.enabled; textos RASCUNHO até o Eduardo aprovar)
+    // Inscrição pelo servidor (v0.6 — só com database.enabled; textos aprovados pelo Eduardo em 2026-12-07)
     saving: "Enviando…",
     savedServer: "Inscrição registrada no servidor. Guarde o código do comprovante.",
     savedServerText: "Inscrição registrada (grupos + mata-mata). Guarde o código; o pagamento é confirmado depois pelo organizador.",
@@ -380,7 +380,7 @@ window.BOLAO_I18N = {
     "bkt.roundsNav": "Fases de eliminatoria",
     "bkt.viewList": "Ver en lista", "bkt.viewTree": "Ver cuadro",
     "bkt.progress": "{done}/{total} partidos completos",
-    // Inscripción por el servidor (v0.6 — solo con database.enabled; textos BORRADOR)
+    // Inscripción por el servidor (v0.6 — solo con database.enabled; textos aprobados por Eduardo el 2026-12-07)
     saving: "Enviando…",
     savedServer: "Inscripción registrada en el servidor. Guarda el código del comprobante.",
     savedServerText: "Inscripción registrada (grupos + eliminatorias). Guarda el código; el organizador confirma el pago después.",
@@ -580,7 +580,7 @@ window.BOLAO_I18N = {
     "bkt.roundsNav": "Knockout rounds",
     "bkt.viewList": "List view", "bkt.viewTree": "Bracket view",
     "bkt.progress": "{done}/{total} matches complete",
-    // Server entry (v0.6 — only with database.enabled; DRAFT texts)
+    // Server entry (v0.6 — only with database.enabled; texts approved by Eduardo on 2026-12-07)
     saving: "Sending…",
     savedServer: "Entry registered on the server. Keep the receipt code.",
     savedServerText: "Entry registered (groups + knockouts). Keep the code; the organizer confirms the payment later.",

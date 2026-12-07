@@ -765,7 +765,7 @@
   // Receipt e-mail — same mechanism as br2027 (EmailJS, participant + admin copy, 30 s throttle),
   // behind emailSendAllowed() BEFORE any provider call. Inert unless emailjs.enabled AND the
   // EmailJS library is on the page (index.html does not load it before the publication PR).
-  // The text is the receipt page (receiptHtml) — RASCUNHO até o Eduardo aprovar.
+  // The text is the receipt page (receiptHtml) — aprovado pelo Eduardo em 2026-12-07.
   function emailSubjectSafe(s) { return String(s == null ? "" : s).replace(/\//g, "-"); }
   async function sendReceipt(entry) {
     if (!MAIL.enabled || !window.emailjs) return;

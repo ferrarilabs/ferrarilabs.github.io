@@ -14,7 +14,7 @@ Conferido em: **2026-12-07** (main depois de #894, #888, #881 e #891).
 | Brasileirão 2027 | `bolao/br2027/` | v0.7 | esboço **não publicado** (`noindex`, sem link) | — |
 | Copa do Brasil 2027 | `bolao/cdb2027/` | v0.3.0-preview | prévia **não publicada** (`preview: true`) | — |
 | Libertadores 2027 | `bolao/lib2027/` | v0.4.0-preview | prévia **não publicada** (`preview: true`) | — |
-| Copa do Mundo Feminina 2027 | `bolao/copafem2027/` | v0.8.0-preview | prévia **não publicada** (`preview: true`) | — |
+| Copa do Mundo Feminina 2027 | `bolao/copafem2027/` | v0.8.1-preview | prévia **não publicada** (`preview: true`) | — |
 
 `www.ferrarilabs.com/bolao/` é o hub: cartões "Bolões 2027" ("Em breve", sem link até cada um ser
 publicado) e o link para `/bolao/anteriores/`, o arquivo dos bolões de 2026. Os apps 2027 não têm

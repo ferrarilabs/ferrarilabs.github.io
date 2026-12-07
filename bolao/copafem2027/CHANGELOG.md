@@ -1,5 +1,12 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.8.1-preview — textos da inscrição e do comprovante aprovados (2026-12-07)
+
+Decisão do Eduardo (2026-12-07, literal): "aprovo todos os textos". Valem como aprovados os textos
+novos da v0.6–v0.8 (toasts e recusas do servidor `srv*` nos 3 idiomas, nota do comprovante e o
+assunto do e-mail "Copa do Mundo Feminina 2027 — <entrada>"). Só comentários mudam ("RASCUNHO" →
+aprovado); nenhum texto exibido muda. Classificação: `DATA_ONLY`.
+
 ## v0.8.0-preview — caminho de inscrição pelo servidor, construído e DESLIGADO (2026-12-07)
 
 Pedido do Eduardo: construir o caminho de inscrição da Copa Feminina seguindo o br2027, testado de
