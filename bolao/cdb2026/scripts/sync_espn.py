@@ -27,7 +27,14 @@ import espn_provider as ep  # noqa: E402
 _DAYS_BACK = int(os.environ.get("ESPN_WINDOW_DAYS_BACK", "2"))
 _DAYS_AHEAD = int(os.environ.get("ESPN_WINDOW_DAYS_AHEAD", "10"))
 
-_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.copa_do_brazil/scoreboard"
+# Temporada do bolão, lida do config do PRÓPRIO app (`espn.season` em js/config.js), nunca de uma
+# constante. A URL pede `season=` e o provider descarta evento de outra temporada (falha fechada)
+# — ver "GUARDA DE TEMPORADA" em bolao/shared/scripts/espn_provider.py. read_app_season() nunca
+# levanta: este CONFIG é importado por send_result_email.py.
+SEASON = ep.read_app_season(HERE.parent / "js" / "config.js")
+
+_SCOREBOARD_URL = ep.with_season_param(
+    "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.copa_do_brazil/scoreboard", SEASON)
 _OUTPUT = str(HERE.parent / "data" / "espn-normalized.json")
 
 CONFIG = {
@@ -42,6 +49,7 @@ CONFIG = {
     # App-specific alias found in production 2026-08-01 (see checkpoint A audit) — kept here,
     # not duplicated client-side anymore.
     "aliases": {"Vasco da Gama": "Vasco"},
+    "season": SEASON,
 }
 
 if __name__ == "__main__":

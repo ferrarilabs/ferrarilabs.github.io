@@ -1,0 +1,66 @@
+{
+ "meta": {
+  "version": "normalized/1",
+  "updatedAt": "2026-12-06T21:33:29.000Z"
+ },
+ "paid": {},
+ "entries": [
+  {
+   "id": "12d9cf32-c65c-4ed2-ab14-2be86a50327a",
+   "picks": {
+    "g4": [
+     "Flamengo",
+     "Palmeiras",
+     "Botafogo",
+     "Fluminense"
+    ],
+    "z4": [
+     "Ceará",
+     "Juventude",
+     "Sport",
+     "Fortaleza"
+    ],
+    "sa6": [
+     "Corinthians",
+     "Bahia",
+     "Cruzeiro",
+     "Vasco da Gama",
+     "Internacional",
+     "Mirassol"
+    ]
+   },
+   "createdAt": "2026-12-06T21:33:29Z",
+   "entryName": "Time B"
+  },
+  {
+   "id": "96758da4-e02b-4978-9e8b-e3aeeaed65e7",
+   "picks": {
+    "g4": [
+     "Flamengo",
+     "Palmeiras",
+     "Botafogo",
+     "Fluminense"
+    ],
+    "z4": [
+     "Ceará",
+     "Juventude",
+     "Sport",
+     "Santos"
+    ],
+    "sa6": [
+     "Corinthians",
+     "Bahia",
+     "Cruzeiro",
+     "Vasco da Gama",
+     "Internacional",
+     "Grêmio"
+    ]
+   },
+   "createdAt": "2026-12-06T21:33:29Z",
+   "entryName": "Time A"
+  }
+ ],
+ "results": null,
+ "cutoffAt": "2026-12-06T21:33:29.707Z",
+ "deletedIds": []
+}
