@@ -122,5 +122,5 @@ competição 2027 ou a ESPN passa a ter jogos de `bra.1` em 2027.
    para aceitar. Código 3 = a fonte mudou de formato: adaptar o adaptador num PR próprio, com teste.
 5. Gravar: o mesmo comando com `--apply`. Rodar de novo: tem de dizer "sem mudança".
 6. Release: entrada no `CHANGELOG.md`, `siteVersion` +1, `node bolao/scripts/cachebust.mjs write --app=br2027`,
-   os três `audit_scoring.py`, `npm run check`, PR. Mudança de **horário mais tarde** que o prazo
+   `npm run test:scoring` (o `audit_scoring.py` dos sete apps), `npm run check`, PR. Mudança de **horário mais tarde** que o prazo
    atual não move o prazo: adiar exige decisão do Eduardo e edição manual registrada no CHANGELOG.

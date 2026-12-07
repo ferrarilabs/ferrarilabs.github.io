@@ -83,5 +83,6 @@ competição, uma fase nova ou jogos com times/horários, ou quando a ESPN passa
    `--allow-count-change`.
 5. `--apply`; rodar de novo e ver "sem mudança".
 6. Cadastrar no admin (linhas impressas) — na publicação, o mesmo JSON vai para o operador do banco.
-7. Release: CHANGELOG, `siteVersion`, `audit_scoring.py` dos apps, `npm run check`, PR.
+7. Release: CHANGELOG, `siteVersion`, `node bolao/scripts/cachebust.mjs write --app=cdb2027` (se
+   `data.js` mudou), `audit_scoring.py` dos apps, `npm run check`, PR.
    PENDENTE do Eduardo (inalterado): prorrogação × pênaltis na final única (`finalRule`).

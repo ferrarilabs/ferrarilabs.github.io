@@ -4,7 +4,7 @@ independent GitHub Actions runs (football-hardening follow-up, section 2 finding
 
 ================================================================================================
 NOT FOR PRODUCTION USE. Eduardo's explicit architecture decision (see
-docs/bolao/FOOTBALL_HARDENING_PERSISTENCE_ARCHITECTURE.md): production notification-job
+commit fe300930 "feat(batch1): durable notification outbox"; the doc it used to cite never landed): production notification-job
 persistence is Supabase (bolao/shared/scripts/supabase_notification_repository.mjs), matching
 this repo's existing production pattern. This file stays in the repo ONLY as a cross-process
 durability abstraction proof-of-concept — it proved two real things (ephemeral CI filesystems
@@ -35,7 +35,7 @@ real diff, and pushes — with retry-on-conflict (another concurrent runner push
 pull --rebase + retry, up to `max_retries` times.
 
 This is deliberately NOT wired into the real production workflows in this pass — see
-docs/bolao/FOOTBALL_HARDENING_DURABILITY_AUDIT.md for why (a live money-critical email cron is
+commit fe300930 (the audit doc it used to cite never landed) for why (a live money-critical email cron is
 not the place to land a first, hastily-reviewed git-push-based locking mechanism) — it is a
 tested, working prototype + the concrete fix path, not yet the production wiring.
 """
