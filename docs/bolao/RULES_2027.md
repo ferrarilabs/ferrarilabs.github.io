@@ -58,8 +58,9 @@ Implementação: cdb2027 e lib2027 no próprio `js/engine.js` (`tieBonus`); copa
 - Grupos: exato 10 + resultado 5 / gols de um lado 1 (fórmula da Copa 2026).
 - Mata-mata: exato 10 / gols de um lado 1 pela vaga; classificado 5 pelo time (as quatro decisões
   acima). Bônus de pódio pelo time: campeã 25, vice 15, 3º 10, 4º 5.
-- O bracket de cada um sai dos próprios palpites de grupo (2 por grupo, 3/1 pontos, critérios FIFA;
-  empate que o placar não decide, a entrada escolhe).
+- O bracket de cada um sai dos próprios palpites de grupo (2 por grupo, 3/1 pontos, critérios FIFA
+  do regulamento 2027, art. 13.1: empatadas em pontos -> confronto direto (pontos, saldo, gols pró)
+  antes do saldo e gols pró gerais; empate que o placar não decide, a entrada escolhe).
 - Desempate: total → placares exatos → classificadas às oitavas → campeã → vice; persistindo, divide.
 
 ### Brasileirão - 2027 (`bolao/br2027/`)

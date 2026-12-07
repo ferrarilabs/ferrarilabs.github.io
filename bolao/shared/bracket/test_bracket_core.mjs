@@ -437,6 +437,42 @@ test("groupStandings: head-to-head among the teams level on a-c; what stays leve
   eq([third.ties.length, third.unresolved], [1, []], "a 3rd/4th tie is reported but not required");
 });
 
+test("groupStandings fifaWwc2027: head-to-head BEFORE overall goal difference (2027 regulations, art. 13.1)", () => {
+  const W = { criteria: "fifaWwc2027", decisive: 2 };
+  // A1 and A3 on 6 pts; A1 has the better overall goal difference, but A3 won the match between them
+  const h2hFirst = gp([3, 0], [1, 0], [0, 1], [0, 0], [0, 1], [1, 0]);
+  eq(F.groupStandings(GA, GFX, h2hFirst, W).order, ["A3", "A1", "A2", "A4"], "2027: head-to-head decides");
+  eq(F.groupStandings(GA, GFX, h2hFirst).order, ["A1", "A3", "A2", "A4"], "2023 default unchanged: overall GD decides");
+  // head-to-head drawn -> d) overall goal difference (A1 +3, A3 +2); A2/A4 drew 0-0 -> d) A4 -2 above A2 -3
+  eq(F.groupStandings(GA, GFX, gp([2, 0], [1, 0], [1, 1], [0, 0], [0, 1], [0, 1]), W).order, ["A1", "A3", "A4", "A2"], "step 2 -> d)");
+});
+
+test("groupStandings fifaWwc2027: step 2 re-applies a)-c) to the remaining teams only; then d)-e) without restarting", () => {
+  const W = { criteria: "fifaWwc2027", decisive: 2 };
+  // A1, A2, A3 on 6 pts. Among the three: A2 (3 pts, GD 0, 3 goals) > A1 = A3 (3 pts, GD 0, 2 goals);
+  // re-applied to A1/A3 only: A3 beat A1. Overall A1 is +5 — irrelevant before step 2's d).
+  const reapply = gp([2, 1], [1, 0], [0, 1], [0, 1], [0, 5], [2, 1]);
+  eq(F.groupStandings(GA, GFX, reapply, W).order, ["A2", "A3", "A1", "A4"], "2027 step 1 + step 2 re-application");
+  eq(F.groupStandings(GA, GFX, reapply).order, ["A1", "A2", "A3", "A4"], "2023 default unchanged");
+  eq(F.groupStandings(GA, GFX, reapply, W).ties, [], "fully decided: nothing for the participant to choose");
+  // A1, A2, A3 drew each other 1-1 (equal among themselves): d) overall GD puts A1 (+3) first, A2/A3 (+1)
+  // go on to e) goals scored (4 vs 3) — not back to head-to-head.
+  eq(F.groupStandings(GA, GFX, gp([1, 1], [1, 0], [1, 1], [1, 2], [0, 3], [1, 1]), W).order, ["A1", "A2", "A3", "A4"], "d) then e)");
+});
+
+test("groupStandings fifaWwc2027: still level after e) -> participant's choice, never randomised", () => {
+  const W = { criteria: "fifaWwc2027", decisive: 2 };
+  const flat = gp([0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]);
+  const open = F.groupStandings(GA, GFX, flat, W);
+  eq([open.order, open.unresolved, open.ties[0].resolvedBy], [GA, [GA], null], "unresolved, draw order placeholder");
+  const chosen = F.groupStandings(GA, GFX, flat, Object.assign({ manualOrder: ["A4", "A2", "A1", "A3"] }, W));
+  eq([chosen.order, chosen.unresolved, chosen.ties[0].resolvedBy], [["A4", "A2", "A1", "A3"], [], "choice"], "choice");
+  const cyc = gp([1, 0], [1, 0], [0, 1], [0, 1], [0, 1], [1, 0]);   // A1>A2>A3>A1 1-0 each, all beat A4 1-0
+  eq(F.groupStandings(GA, GFX, cyc, W).unresolved, [["A1", "A2", "A3"]], "perfect cycle stays the participant's choice");
+  const seeds = F.groupSeeds({ A: GA }, GFX, gp([3, 0], [1, 0], [0, 1], [0, 0], [0, 1], [1, 0]), { criteria: "fifaWwc2027" });
+  eq(seeds.seeds, { "1A": "A3", "2A": "A1" }, "groupSeeds forwards opts.criteria");
+});
+
 test("groupStandings: missing picks are not counted and mark the group incomplete; custom points", () => {
   const st = F.groupStandings(GA, GFX, { "1": g(1, 0) });
   eq([st.complete, st.table[0].team, st.table[0].played], [false, "A1", 1], "incomplete");

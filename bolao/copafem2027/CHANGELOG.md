@@ -1,5 +1,33 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.6.0-preview — classificação dos grupos pelo regulamento FIFA 2027 (2026-12-07)
+
+O regulamento oficial da Copa do Mundo Feminina 2027 (FIFA, versão de março/2026, art. 13.1) já
+existia; o app usava, como provisório, os critérios de 2023 ("PENDENTE" desde a v0.4). Na
+conferência com as fontes oficiais de 07/12 a ordem se mostrou DIFERENTE: em 2027 o confronto
+direto vem ANTES do saldo geral. Classificação: `TOURNAMENT_SPECIFIC` (regra de classificação
+prevista, que semeia o bracket de cada participante) + extensão aditiva de
+`bolao/shared/bracket/fixture_core.js` (v1.3). Nenhum valor de pontuação muda.
+
+- **Ordem nova** (empatadas em pontos em todos os jogos do grupo): pontos, saldo e gols pró nos
+  jogos ENTRE elas; continuando empatadas, os mesmos três critérios só entre as que restaram
+  (repetido enquanto separa alguém); se isso não decide, saldo e depois gols pró em todos os jogos,
+  em ordem, sem voltar ao confronto direto. Fair play e ranking FIFA não saem do placar: o empate
+  que ainda decide 1º/2º continua sendo escolha do participante.
+- Exemplo que muda: A1 e A3 com 6 pontos, A1 com saldo geral melhor, mas A3 venceu A1. Antes A1
+  era 1º; agora A3 é 1º (e o bracket do participante é semeado assim).
+- `fixture_core.js` v1.3: `opts.criteria: "fifaWwc2027"` em `groupStandings`/`groupSeeds`; sem a
+  opção o comportamento de 2023 continua byte a byte (único consumidor é este app).
+- `js/config.js`: `bracket.standingsCriteria: "fifaWwc2027"`; `js/app.js` repassa ao `groupSeeds`.
+- `scripts/audit_scoring.py`: implementação independente da mesma regra; exige `"fifaWwc2027"`.
+- `scripts/scoring_fixtures.json`: os dois casos que codificavam a ordem de 2023 foram trocados por
+  casos de 2027 (confronto direto antes do saldo geral; confronto empatado -> saldo geral) e
+  entraram dois novos (reaplicação do passo 2 só entre as que restaram; d) e depois e) sem
+  reiniciar). Mínimo de casos 8 -> 11.
+- `js/i18n.js`: texto da regra nos 3 idiomas; saiu o item "PENDENTE: regulamento 2027".
+
+Fonte: https://digitalhub.fifa.com/asset/1b63b1c0-3612-40ed-8ef2-ab281e6f8f41/Regulations-for-the-FIFA-Women-s-World-Cup-2027_EN.pdf (art. 13.1).
+
 ## v0.5.0-preview — os 5 pontos de quem avança passam a ir pela SELEÇÃO (2026-12-06)
 
 Decisão do Eduardo (2026-12-06, depois da final do CDB2026, para todos os bolões): "o placar vale
