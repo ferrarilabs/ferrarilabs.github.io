@@ -73,7 +73,7 @@ saveEntry() (app.js:721)
   formulário → validatePicks() → entry = {id, entryName, ..., picks, createdAt}
   s.entries.push(entry) → saveState(s)
   queueReceipt(entry) → sendReceipt(entry) [EmailJS, best-effort, ver
-    CDB2026_MODERNIZATION_REPORT_2026-08.md §6]
+    archive/CDB2026_MODERNIZATION_REPORT_2026-08.md §6]
 
                     ↓ entry armazenada em s.entries, nunca duplicada/reescrita fora daqui
                       (exceto edição pelo próprio participante via findEntryByEmailAndCode)

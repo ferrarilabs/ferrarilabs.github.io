@@ -11,14 +11,10 @@
       "id": "BR2026_ROUND_EMAILS",
       "file": ".github/workflows/br2026_round_emails.yml",
       "triggers": [
-        "schedule",
         "workflow_dispatch"
       ],
-      "cron": [
-        "*/30 21-23 * * *",
-        "*/30 0-4 * * *"
-      ],
-      "cron_intent": "Janela noturna dos jogos do Brasileirao (18:00-20:50 e 20:00-00:50 EDT), cobrindo inicio tardio e o fechamento da rodada.",
+      "cron": [],
+      "cron_intent": "Sem cron desde 2026-12-06: os boloes de 2026 terminaram e foram arquivados (e-mails finais enviados, premios pagos), e o agendamento foi aposentado -- e-mail de rodada do BR2026 (rodada 38 concluida). So disparo manual.",
       "real_send_guard": "BOLAO_ALLOW_REAL_SEND",
       "armed": true,
       "command": "python3 send_round_email.py --auto",
@@ -36,14 +32,10 @@
       "id": "CDB2026_RESULT_EMAILS",
       "file": ".github/workflows/cdb2026_result_emails.yml",
       "triggers": [
-        "schedule",
         "workflow_dispatch"
       ],
-      "cron": [
-        "*/10 16-23 * * *",
-        "*/10 0-5 * * *"
-      ],
-      "cron_intent": "Janela dos confrontos da Copa do Brasil, incluindo a apuracao apos o apito final.",
+      "cron": [],
+      "cron_intent": "Sem cron desde 2026-12-06: os boloes de 2026 terminaram e foram arquivados (e-mails finais enviados, premios pagos), e o agendamento foi aposentado -- e-mail de resultado do CDB2026 (final de 06/12 apurada). Correcao de uma perna continua possivel pelo disparo manual com alvo explicito. So disparo manual.",
       "real_send_guard": "BOLAO_ALLOW_REAL_SEND",
       "armed": true,
       "command": "python3 send_result_email.py --auto",
@@ -60,14 +52,10 @@
       "id": "COPA2026_AUTO_RESULTS",
       "file": ".github/workflows/auto_results.yml",
       "triggers": [
-        "schedule",
         "workflow_dispatch"
       ],
-      "cron": [
-        "*/10 16-23 * 6-7 *",
-        "*/10 0-5 * 6-7 *"
-      ],
-      "cron_intent": "Restrito aos meses 6-7 (junho/julho), a duracao real da Copa. A Copa foi concluida e arquivada em 2026-07-19; a restricao de mes e o que impede o ciclo de acordar fora do torneio.",
+      "cron": [],
+      "cron_intent": "Sem cron desde 2026-12-06: os boloes de 2026 terminaram e foram arquivados (e-mails finais enviados, premios pagos), e o agendamento foi aposentado -- e-mail de resultado da Copa do Mundo 2026 (encerrada 19/07). O filtro de meses 6-7 o faria acordar de novo em junho de 2027 sobre um bolao encerrado. So disparo manual.",
       "real_send_guard": "BOLAO_ALLOW_REAL_SEND",
       "armed": true,
       "command": "python3 send_result_email.py --auto",
@@ -84,13 +72,10 @@
       "id": "CDB2026_ENTRY_SAVED_CONFIRMATION",
       "file": ".github/workflows/cdb2026_entry_saved_confirmation.yml",
       "triggers": [
-        "schedule",
         "workflow_dispatch"
       ],
-      "cron": [
-        "*/5 * * * *"
-      ],
-      "cron_intent": "Confirmacao de entrada salva: a pessoa acabou de palpitar e espera o comprovante em minutos, nao em horas.",
+      "cron": [],
+      "cron_intent": "Sem cron desde 2026-12-06: os boloes de 2026 terminaram e foram arquivados (e-mails finais enviados, premios pagos), e o agendamento foi aposentado -- consumidor do comprovante de entrada salva do CDB2026 (roster congelado desde 07/08, competicao encerrada). So disparo manual.",
       "real_send_guard": "BOLAO_ALLOW_REAL_SEND",
       "armed": true,
       "command": "python3 bolao/cdb2026/scripts/send_entry_saved_confirmation.py --run --max 3",
@@ -143,13 +128,10 @@
       "id": "CDB2026_SCHEDULE_WATCH",
       "file": ".github/workflows/cdb2026_schedule_watch.yml",
       "triggers": [
-        "schedule",
         "workflow_dispatch"
       ],
-      "cron": [
-        "40 */2 * * *"
-      ],
-      "cron_intent": "A publicacao oficial da tabela pode sair a qualquer hora; de 2 em 2 horas a janela de atraso e pequena perto do intervalo ate o primeiro jogo. Cadencia menor seria polling por ansiedade.",
+      "cron": [],
+      "cron_intent": "Sem cron desde 2026-12-06: os boloes de 2026 terminaram e foram arquivados (e-mails finais enviados, premios pagos), e o agendamento foi aposentado -- vigia da tabela oficial da fase do CDB2026 (competicao encerrada). So disparo manual.",
       "real_send_guard": "BOLAO_ALLOW_REAL_SEND",
       "armed": true,
       "command": "python3 send_invitation_email.py",
@@ -206,13 +188,10 @@
       "id": "BOLAO_PROVIDER_SNAPSHOT",
       "file": ".github/workflows/bolao_provider_snapshot.yml",
       "triggers": [
-        "schedule",
         "workflow_dispatch"
       ],
-      "cron": [
-        "*/10 * * * *"
-      ],
-      "cron_intent": "Snapshot da ESPN a cada 10 min. E a fonte que alimenta o hero ao vivo e a classificacao.",
+      "cron": [],
+      "cron_intent": "Sem cron desde 2026-12-06: os boloes de 2026 terminaram e foram arquivados (e-mails finais enviados, premios pagos), e o agendamento foi aposentado -- snapshot da ESPN de br2026/cdb2026 (competicoes encerradas, snapshot final commitado). So disparo manual.",
       "real_send_guard": "NONE_STRUCTURALLY_INCAPABLE",
       "armed": false,
       "command": "npm run sync:espn",
@@ -229,17 +208,17 @@
       "id": "SYNC_VERSION",
       "file": ".github/workflows/sync_version.yml",
       "triggers": [
-        "push"
+        "workflow_dispatch"
       ],
       "cron": [],
-      "cron_intent": "Sem cron: reage a push em main, e so nos caminhos de js/css dos quatro apps — os arquivos cujo ?v= precisa subir.",
+      "cron_intent": "Sem cron e, desde 2026-12-06, sem push: o bump direto em main era recusado pelo ruleset (GH013) desde 2026-10-14 (30/30 execucoes vermelhas). So disparo manual, como verificacao de ?v= sem commit; quem garante o ?v= em todo PR e o npm run check.",
       "real_send_guard": "NONE_STRUCTURALLY_INCAPABLE",
       "armed": false,
-      "command": "bump de ?v= + disparo explicito do deploy do Pages",
+      "command": "verificacao de ?v= (cachebust.mjs write no runner + git diff; nada e commitado)",
       "recipient_resolver": null,
       "dedupe_family": null,
       "provider_path": "nenhum",
-      "why_critical": "Um push com GITHUB_TOKEN nao acorda workflow nenhum — por isso este dispara o deploy do Pages EXPLICITAMENTE. Remover esse disparo faz o cache-bust ser commitado e nunca publicado.",
+      "why_critical": "Era o bot que subia o ?v= e pedia o deploy do Pages. Aposentado como bot (o ruleset recusa push direto em main); o ?v= e exigido pelo npm run check em todo PR e escrito no proprio PR com cachebust.mjs write, e o deploy roda no push do merge.",
       "required_gates": [
         "cachebust-integration"
       ]

@@ -1,11 +1,9 @@
 name: Bolão BR2026 — Emails de rodada (auto)
 
 on:
-  schedule:
-    # Every 30 min, 21:00-23:50 UTC = 6:00 PM-8:50 PM EDT (typical BR2026 evening kickoffs)
-    - cron: '*/30 21-23 * * *'
-    # Every 30 min, 00:00-04:50 UTC = 8:00 PM-12:50 AM EDT (covers late kickoffs + completion)
-    - cron: '*/30 0-4 * * *'
+  # 2026-12-06: AGENDAMENTO APOSENTADO. Os bolões de 2026 terminaram (e-mails finais enviados,
+  # prêmios pagos) e o Eduardo pediu para arquivá-los. Sem `schedule:`; o disparo manual continua
+  # disponível. Para um bolão novo, crie o workflow do app novo em vez de religar este.
   workflow_dispatch: {}
 
 # Queue rather than cancel — avoids double-sends if jobs overlap

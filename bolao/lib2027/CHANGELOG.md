@@ -12,6 +12,15 @@ banco é a migração `20261206120000_pools_2027_pick_audit_trail` (merge só co
 Eduardo). Classificação: `PLATFORM_SHARED` (mesmo pré-envio nos quatro apps 2027). Pontuação
 inalterada.
 
+## v0.3.1-preview — helpers de UI vêm do módulo compartilhado `ui_util.js` (2026-12-06)
+
+Registro atrasado do PR #884 (a entrada esperou o #878, que tinha este arquivo aberto).
+Refatoração sem mudança de comportamento: `escapeHtml`, `fmtDay`, `showToast` (4,2 s) e
+`downloadBlob` passam a ser apelidos finos de `window.BOLAO_UI` (`bolao/shared/js/ui_util.js`),
+carregado antes de `js/app.js`; os pontos de chamada não mudaram. `flag()` (por clube) e
+`fmtDateTime` (recebe ISO) ficam locais. `?v=` reescrito (`cachebust.mjs write --app=lib2027`). Testes: `bolao/shared/scripts/test_ui_util.mjs` (saídas iguais
+às das cópias antigas), guarda de "não publicado", `audit_scoring.py`. Pontuação inalterada.
+
 ## Regras: as quatro decisões do Eduardo escritas por extenso (2026-12-06) — só texto
 
 Depois da final do CDB2026 (2026-12-06) o Eduardo teve de decidir ao vivo pontos que o texto das

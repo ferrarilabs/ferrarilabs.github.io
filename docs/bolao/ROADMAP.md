@@ -1,5 +1,10 @@
 # Roadmap — Bolão do Ferrari
 
+> **HISTÓRICO.** Este documento descreve o app da Copa do Mundo 2026 como era em 2026-06/07, durante a Copa e não foi
+> mantido depois disso. A Copa está arquivada desde 2026-07-19 e a plataforma hoje tem sete apps.
+> Estado atual: `bolao/CLAUDE.md` e o índice `docs/bolao/README.md`; QA atual:
+> `docs/bolao/QA_MASTER_CHECKLIST.md`.
+
 This documents items that were discussed or requested but not yet built. Nothing here is committed — it is a parking lot for future sessions.
 
 ## Near-term (during Copa 2026, before July 19)

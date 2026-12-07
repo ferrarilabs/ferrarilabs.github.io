@@ -214,7 +214,9 @@ await test("sem calendário conhecido o produtor NAO se cala", () => {
 });
 
 await test("as competições produzidas são as que o gateway serve", () => {
-  eq(PRODUCED_COMPETITIONS.join(","), "br2026,cdb2026", "Copa esta arquivada e nao chama o gateway");
+  // 2026-12-06: br2026 e cdb2026 arquivados com o fim da temporada 2026 (Copa ja estava). Nenhuma
+  // competicao ativa ate um bolao de 2027 ser publicado.
+  eq(PRODUCED_COMPETITIONS.join(","), "", "bolões de 2026 encerrados; nenhum de 2027 publicado ainda");
 });
 
 console.log(`\n  ${pass} passed, ${fail} failed`);

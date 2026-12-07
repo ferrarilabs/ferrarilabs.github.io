@@ -19,8 +19,9 @@
 name: BR2026 — "Onde assistir" via grade de TV (EPG)
 
 on:
-  schedule:
-    - cron: "17 */3 * * *"
+  # 2026-12-06: AGENDAMENTO APOSENTADO. Os bolões de 2026 terminaram (e-mails finais enviados,
+  # prêmios pagos) e o Eduardo pediu para arquivá-los. Sem `schedule:`; o disparo manual continua
+  # disponível. Para um bolão novo, crie o workflow do app novo em vez de religar este.
   workflow_dispatch:
     inputs:
       dry_run:

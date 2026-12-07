@@ -101,7 +101,7 @@ Ver `ADR-004` para as limitações deste log como trilha de auditoria.
 | `scoring.bonus.{champion,runnerUp}` | `scoreEntry()` | 30/20 |
 | `database.{url,anonKey,table,stateId}` | `saveRemoteState()`/`loadRemoteState()` | `stateId = "cdb2026"` |
 | `espn.scoreboardUrl` | `fetchEspnCandidates()` | endpoint público da ESPN, sem chave |
-| `emailjs.{serviceId,participantTemplateId,adminTemplateId,publicKey,limitRateMs}` | `sendReceipt()`/`queueReceipt()` | ver `CDB2026_MODERNIZATION_REPORT_2026-08.md` §6 sobre os limites da fila |
+| `emailjs.{serviceId,participantTemplateId,adminTemplateId,publicKey,limitRateMs}` | `sendReceipt()`/`queueReceipt()` | ver `archive/CDB2026_MODERNIZATION_REPORT_2026-08.md` §6 sobre os limites da fila |
 
 ## Confirmado NÃO existir neste modelo de dados (relevante para `audit_integrity.py`)
 

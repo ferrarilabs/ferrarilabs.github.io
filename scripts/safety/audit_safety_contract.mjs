@@ -35,7 +35,7 @@ import { join } from "node:path";
 import {
   ROOT, loadSurfaces, loadWorkflows, loadIntent, POLICIES,
   pathMatches, resolveBase, readAtRef, changedPaths,
-  npmTestFiles, npmTestChain, verifyChecks, assertionCount, skipMarkers,
+  npmTestFiles, npmTestChain, npmScriptChain, verifyChecks, assertionCount, skipMarkers,
   LIFECYCLES, makeInvariantChecks, validateLifecycle, evaluateConditionalInvariants,
 } from "./surfaces.mjs";
 
@@ -119,20 +119,45 @@ const pkgText = read("package.json");
 const pkgBase = readBase("package.json");
 const verifyBase = readBase("scripts/verify.mjs");
 
+// O runner canonico. Desde 2026-12-07 (C4, aprovado pelo Eduardo) o `npm test` e EXATAMENTE isto:
+// antes ele encadeava as sub-suites e rodava de novo 234 comandos que o verify.mjs ja roda.
+const RUNNER = "node scripts/verify.mjs";
+
 {
   const surf = reg.surfaces.find((s) => s.id === "TEST_CHAIN");
   const required = surf.structural_invariants.required_subsuites;
-  const testScript = JSON.parse(pkgText).scripts.test || "";
-  const missing = required.filter((r) => !testScript.includes(r));
-  check("G1", "npm test ainda encadeia todas as sub-suites", missing.length === 0,
-    `sub-suites removidas de \`npm test\`: ${missing.join(", ")}`);
+  const scripts = JSON.parse(pkgText).scripts || {};
+  const testScript = (scripts.test || "").trim();
+  if (testScript === RUNNER) {
+    // Forma atual: o npm test E o verify. A garantia de antes ("o npm test roda todas as
+    // sub-suites") continua valendo por dominancia: cada sub-suite obrigatoria precisa continuar
+    // EXISTINDO no package.json e cada comando dela precisa ser um check do verify.mjs.
+    const missing = required.filter((r) => !scripts[r]);
+    const fora = [];
+    for (const r of required.filter((x) => scripts[x])) {
+      for (const cmd of npmScriptChain(pkgText, r)) {
+        const m = /(?:^|\s)(?:node|python3)\s+(\S+)/.exec(cmd);
+        if (m && !vchecks.files.has(m[1])) fora.push(`${r}: ${m[1]}`);
+      }
+    }
+    check("G1", "npm test = verify.mjs, e toda sub-suite obrigatoria existe e roda dentro dele",
+      missing.length === 0 && fora.length === 0,
+      `${missing.length ? `sub-suites removidas do package.json: ${missing.join(", ")}` : ""}` +
+      `${missing.length && fora.length ? " ; " : ""}` +
+      `${fora.length ? `comandos de sub-suite fora do verify.mjs: ${fora.slice(0, 8).join(", ")}` : ""}`);
+  } else {
+    const missing = required.filter((r) => !testScript.includes(r));
+    check("G1", "npm test ainda encadeia todas as sub-suites", missing.length === 0,
+      `sub-suites removidas de \`npm test\`: ${missing.join(", ")}`);
+  }
 }
 
 {
   // verify.mjs precisa DOMINAR a cadeia do npm test. Enquanto isso vale, rodar o verify implica
   // rodar tudo que o npm test roda — e o `npm run check` nao precisa pagar as suites de
   // navegador duas vezes. Se a dominancia quebrar, o contrato reprova e a suposicao acaba junto.
-  const orphan = [...npmTestFiles(pkgText)].filter((f) => !vchecks.files.has(f));
+  // O proprio runner domina a si mesmo por definicao (npm test = RUNNER, ver G1).
+  const orphan = [...npmTestFiles(pkgText)].filter((f) => f !== "scripts/verify.mjs" && !vchecks.files.has(f));
   check("G2", "verify.mjs cobre todo gate da cadeia do npm test (sem excecao)", orphan.length === 0,
     `no npm test e ausentes do verify.mjs: ${orphan.join(", ")}`);
 }

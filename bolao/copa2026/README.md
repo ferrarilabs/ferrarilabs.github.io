@@ -1,18 +1,18 @@
 # Bolão do Ferrari — Copa do Mundo 2026
 
-Static app for a friend/family prediction bracket. Hosted on GitHub Pages at `/bolao-teste/`.
+Static app for a friend/family prediction bracket. Hosted on GitHub Pages at `https://www.ferrarilabs.com/bolao/copa2026/` (archived; `/bolao-teste/` is a legacy redirect).
 
 ## Quick start
 
 ```
 python3 -m http.server 8080
 ```
-Open `http://localhost:8080/bolao-teste/`.
+Open `http://localhost:8080/bolao/copa2026/`.
 
 ## Files
 
 ```
-bolao-teste/
+bolao/copa2026/
   index.html          — single-page app shell
   css/styles.css      — dark/green theme, responsive
   js/

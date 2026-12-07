@@ -12,6 +12,57 @@ banco é a migração `20261206120000_pools_2027_pick_audit_trail` (merge só co
 Eduardo). Classificação: `PLATFORM_SHARED` (mesmo pré-envio nos quatro apps 2027). Pontuação
 inalterada.
 
+## v0.7 — RPC com corpo ilegível falha fechada; falha do service worker não some em silêncio (2026-12-06)
+
+Classificação: `TOURNAMENT_SPECIFIC` (higiene de erro, só neste app; nada visual, nenhum texto novo,
+nenhuma regra de pontuação). O BR2026 tem o mesmo código, mas está arquivado e não foi tocado.
+
+- `callNarrowRpc()`: um 2xx cujo corpo não é JSON agora **lança** (com `httpStatus` e
+  `parseError: true`), igual ao ramo `!r.ok`. Antes devolvia `{ ok: true, data: null }`, e o único
+  chamador (`submit_entry`) só testa `skipped`: o participante veria "salvo" sem `entryId`. Agora
+  cai no `catch` existente (toast `syncFailed`, botão liberado); o reenvio é idempotente pelo
+  `clientRef`, que só é zerado depois de sucesso.
+- `serviceWorker.register(...).catch(() => {})` virou `console.warn` — o app segue funcionando sem
+  service worker, mas a falha fica visível para depuração.
+- `siteVersion` v0.7; cache-bust regravado (`cachebust.mjs write --app=br2027`).
+
+## v0.6 — hero sem flash de "Próxima partida ainda não disponível" no primeiro load (2026-12-06)
+
+Classificação: `TOURNAMENT_SPECIFIC` (só o BR2027; apresentação, nenhuma regra/scoring/dado).
+
+**Causa raiz:** o ticker de 1 s chama `renderLiveCard()` antes de `fetchSchedule()` ou da primeira
+observação ao vivo responderem. Com `_schedule` ainda `[]`, `nextUpcomingGame()` é `null`, a
+política compartilhada do hero (`shared/js/football_hero_state.js`) devolve `SCHEDULE_UNKNOWN` — ela
+não tem como distinguir "carregando" de "desconhecido" — e o hero afirmava "Próxima partida ainda
+não disponível" por ~1 s, mesmo com a próxima partida a caminho.
+
+**Correção:** sinal `_heroBootResolved`, ligado quando `fetchSchedule()` termina por qualquer
+caminho (dado novo, cache de sessão/memória, resposta inválida ou erro: `try/finally` num envelope
+em volta da busca, renomeada `fetchScheduleFromSource()`), quando a primeira observação ao vivo é
+aplicada, ou pelo teto de segurança de 8 s em `init()`. Até lá o hero continua MONTADO (invariante
+do #246) e diz "Carregando…" (`heroLoading`) com `aria-busy="true"`; `data-hero-boot` no card
+expõe o estado para diagnóstico. Depois, comportamento idêntico ao anterior.
+
+- Gate novo `tests/test_hero_boot_loading.mjs` (`br2027-hero-boot-loading` no `verify.mjs`, fim
+  do `test:browser`, `gate_registry.json`): relógio fixo, calendário pendurado/vazio/com jogo;
+  demonstrado falhando (3 casos) contra o `app.js` anterior.
+- **Não propagado** ao BR2026/CDB2026: arquivados (#880/#881), sem jogos futuros; o mesmo código
+  existe no BR2026 (`app.js`, mesmas linhas) e uma versão mais curta do flash no CDB2026.
+
+## v0.5 — escape de HTML vem do módulo compartilhado `ui_util.js` (2026-12-06)
+
+Classificação: `PLATFORM_SHARED` (refatoração sem mudança de comportamento). Nenhum app de 2026
+tocado; nada visual, nenhum texto, nenhuma regra de pontuação.
+
+- `esc()` virou um alias de `window.BOLAO_UI.escapeHtml` (`bolao/shared/js/ui_util.js`, carregado
+  antes de `js/app.js`). Mesmo resultado para toda entrada (provado em
+  `bolao/shared/scripts/test_ui_util.mjs` contra o corpo antigo).
+- `showToast` e `downloadBlob` deste app **ficam locais de propósito**: o toast tem fade-out e
+  duração por chamada, e o download grava `charset=utf-8` e revoga a URL em 5 s — comportamentos
+  diferentes das cópias dos outros apps 2027.
+- `siteVersion` v0.5; cache-bust regravado (`cachebust.mjs write --app=br2027`, que agora inclui
+  `ui_util.js` em `APP_SHARED_FILES.br2027`).
+
 ## v0.4 — pronto para RECEBER a tabela oficial 2027 quando a CBF/ESPN publicar (2026-12-03)
 
 Pedido do Eduardo (2026-12-03): "Como temos tempo ainda é possível sim que as tabelas não existam
