@@ -2,7 +2,7 @@
 
 **O que é:** placares da fase de grupos + bracket completo (M49–M64) numa janela só, sobre o bracket compartilhado.
 
-**Estado:** prévia **não publicada** (`preview: true`, `noindex`, palpites só no navegador, sem banco/e-mail). Prazo único antes da abertura (`stages.groupCutoffIso` em `js/config.js`).
+**Estado:** prévia **não publicada** (`preview: true`, `noindex`, palpites só no navegador, sem banco/e-mail ligados). Desde a v0.6 o caminho de inscrição pelo servidor (padrão br2027) existe e está DESLIGADO — `docs/DATABASE_PLAN.md`. Prazo único antes da abertura (`stages.groupCutoffIso` em `js/config.js`).
 A versão atual é o `siteVersion` de `js/config.js`; o histórico e as decisões do Eduardo estão em
 `CHANGELOG.md`. Publicar este app é um PR deliberado: os guardas de "não publicado" reprovam
 qualquer link, workflow ou menção em `supabase/` antes disso.

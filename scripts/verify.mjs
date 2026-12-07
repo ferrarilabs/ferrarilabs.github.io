@@ -472,6 +472,8 @@ const CHECKS = [
     why: "gateway: cache, degradacao, injecao de falha da ESPN, seguranca contra proxy aberto" },
   { id: "pools-2027-separation", group: "app", cmd: ["node", "scripts/db/test_pools_2027_separation.mjs"],
     why: "os pools 2027 (br2027, cdb2027, lib2027, copafem2027) sao separados: listas de pools exatas, allowlist do submit_entry vazia, contrato de idempotencia com o pool, projecao sem fonte de PII, nenhum toque em objeto do cdb2026, guardas no dado presentes" },
+  { id: "copafem2027-entry-writer", group: "app", cmd: ["node", "scripts/db/test_copafem2027_entry_writer.mjs"],
+    why: "o escritor normalizado do copafem2027 (20261207120000) esta construido e FECHADO: allowlist vazia, os 64 jogos da migracao iguais aos do app (pareamento novo da FIFA reprova), uma recusa no servidor por regra (48 placares 0-20, desempates do proprio grupo sem repeticao, 16 jogos com advanceSide coerente), nada de time/semente gravado, rollback byte a byte, ativacao documentada na forma executada pelos testes locais, e o app com o mesmo payload, mensagem especifica para cada recusa nos 3 idiomas e o prazo comparado como o servidor" },
   { id: "pick-audit-trail", group: "app", cmd: ["node", "scripts/db/test_pick_audit_trail.mjs"],
     why: "trilha de palpites 2027: historico so-acrescenta, toda tabela de palpite com gatilho, horario/ator/cadeia calculados no servidor, prazo aplicado no banco, leitura publica so de fase fechada e sem PII, pre-envio de vencedores 2027 passando pela trilha" },
   { id: "pick-history-auditor", group: "app", cmd: ["python3", "bolao/shared/scripts/test_pick_history_audit.py"],

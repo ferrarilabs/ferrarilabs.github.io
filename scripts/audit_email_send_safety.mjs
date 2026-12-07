@@ -52,6 +52,10 @@ const BROWSER_SENDERS = [
   // BR2027 (2026-12-02): esboco NAO publicado, copia do BR2026 com o mesmo portao de envio e
   // `emailjs.enabled: false`. Inventariado para que os MESMOS testes de portao valham para ele.
   "bolao/br2027/js/app.js",
+  // COPAFEM2027 (2026-12-07): previa NAO publicada que ganhou o comprovante do br2027 (mesmo
+  // portao, `emailjs.enabled: false`, sem a biblioteca do EmailJS na pagina). Inventariado para
+  // que os MESMOS testes de portao valham antes da publicacao.
+  "bolao/copafem2027/js/app.js",
 ];
 const PYTHON_SENDERS = [
   "bolao/br2026/scripts/send_round_email.py",

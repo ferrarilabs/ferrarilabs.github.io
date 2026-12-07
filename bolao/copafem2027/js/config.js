@@ -1,5 +1,5 @@
 window.BOLAO_CONFIG = {
-  siteVersion: "v0.7.0-preview",
+  siteVersion: "v0.8.0-preview",
   // NÃO PUBLICADO. `preview: true` mostra a faixa "Prévia — nada é registrado" e mantém o app
   // 100% local: sem banco, sem e-mail, sem link no seletor de bolões nem no site.
   preview: true,
@@ -112,10 +112,31 @@ window.BOLAO_CONFIG = {
   },
   whatsappGroupName: "Bolão do Ferrari",
 
-  // Persistência DESLIGADA. O app não carrega o cliente Supabase nem o EmailJS (ver index.html
-  // e o CSP), então nenhum destes flags pode ser ligado sem um PR que acrescente os scripts.
-  emailjs: { enabled: false },
-  database: { enabled: false, provider: "none" },
+  // Persistência DESLIGADA (prévia). Desde a v0.6 o app TEM o caminho do servidor — o mesmo do
+  // br2027: inscrição pela RPC `submit_entry` (migração 20261207120000, allowlist VAZIA), leitura
+  // pela projeção pública, comprovante por EmailJS —, mas nada roda enquanto estes `enabled` forem
+  // false. E mesmo ligados por engano, o CSP do index.html (`connect-src 'self'`, sem script do
+  // EmailJS) impede qualquer conexão: abrir isso é o PR de publicação (docs/bolao/2027_DB_MIGRATIONS.md,
+  // "Ativação do COPAFEM2027"). Valores = os do br2027 (mesmo projeto, mesma chave PÚBLICA
+  // `sb_publishable_`, mesmos modelos de e-mail); `test_unpublished_guard.mjs` exige essa igualdade.
+  adminEmail: "emferrari@gmail.com",
+  emailjs: {
+    enabled: false,
+    publicKey: "GBZFujsJBET6modve",
+    serviceId: "service_o4hyzxr",
+    participantTemplateId: "template_xq7yzzb",
+    adminTemplateId: "template_4sgp5r9",
+    limitRateMs: 30000
+  },
+  database: {
+    enabled: false,
+    provider: "supabase",
+    url: "https://cmhqkkfczotdnssupkni.supabase.co",
+    anonKey: "sb_publishable_9eJsJzMcROuj9SFOMVUTvA_mWVz0fG5",
+    // Leitura: projeção pública (sem e-mail/pagador/meio). Escrita: só a RPC submit_entry.
+    readTable: "bolao_state_normalized_public",
+    stateId: "copafem2027"
+  },
 
   transparency: {
     disclaimer: "Bolão informal entre amigos. Prévia não publicada: palpites ficam só neste navegador e não valem como inscrição."

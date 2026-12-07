@@ -19,8 +19,15 @@
  * Group stage scoring: bolao/shared/bracket/fixture_core.js (window.BolaoFixtures).
  * Knockout: bolao/shared/bracket/bracket_core.js + bracket_view.js.
  *
- * Persistence is LOCAL ONLY (localStorage key CONFIG.storeKey). There is no database client,
- * no e-mail client and no network call in this file — see index.html's CSP (connect-src 'self').
+ * Persistence: LOCAL ONLY while `database.enabled` is false (the state of the published preview
+ * today — localStorage key CONFIG.storeKey). The server path (v0.6) follows br2027: inscrição pela
+ * RPC estreita `submit_entry` (fetch REST, `callNarrowRpc`), leitura pela projeção pública
+ * (`loadRemoteState`), comprovante por EmailJS (`sendReceipt`), as two gates fail closed
+ * (`productionWritesAllowed` / `emailSendAllowed`). Nothing in it runs until the publication PR
+ * turns `database.enabled`/`emailjs.enabled` on AND opens the CSP (index.html is still
+ * `connect-src 'self'`, no EmailJS script). The server stores only scores, tie choices and the
+ * advancing side; every bracket (teams, seeds) is DERIVED from the entry's own group picks
+ * (`entrySeeds`), never trusted from storage.
  */
 (function () {
   "use strict";
@@ -108,6 +115,112 @@
     return (s.entries || []).filter(e => !del.has(e.id));
   }
 
+  /* ── server path (br2027 pattern; inert while database.enabled is false) ── */
+  const DB = CONFIG.database || {};
+  const MAIL = CONFIG.emailjs || {};
+  function dbOn() { return DB.enabled === true; }
+  // TEST ISOLATION (P0, 2026-08-07 — propagated from cdb2026/br2027, docs/bolao/TEST_ISOLATION.md):
+  // the production url/key live in config.js, so any harness loading this page would write to the
+  // real database. Fail closed: only the production origins (the CNAME's www.ferrarilabs.com, plus
+  // the two hosts that 301 to it) and never under automation, unless the deliberate override below.
+  // Override: sessionStorage.setItem("copafem2027_allow_production_writes", "I UNDERSTAND")
+  const PRODUCTION_ORIGINS = [
+    "https://www.ferrarilabs.com",
+    "https://ferrarilabs.com",
+    "https://ferrarilabs.github.io",
+  ];
+  const ALLOW_PROD_WRITES_KEY = "copafem2027_allow_production_writes";
+  function productionWriteBlockReason() {
+    if (typeof location !== "undefined" && !PRODUCTION_ORIGINS.includes(location.origin)) {
+      return "origem não-produção (" + location.origin + ")";
+    }
+    if (typeof navigator !== "undefined" && navigator.webdriver) {
+      return "navegador sob automação (navigator.webdriver)";
+    }
+    return null;
+  }
+  function productionWritesAllowed() {
+    const reason = productionWriteBlockReason();
+    if (!reason) return { allowed: true };
+    let override = null;
+    // sessionStorage can throw (restricted mode/file://): treating it as absent is the safe side.
+    try { override = sessionStorage.getItem(ALLOW_PROD_WRITES_KEY); } catch (_e) { override = null; }
+    if (override === "I UNDERSTAND") return { allowed: true, overridden: true, reason };
+    return { allowed: false, reason };
+  }
+  // AUD-01: the e-mail gate is never more permissive than the write gate — it delegates to it.
+  function emailSendAllowed() {
+    const gate = productionWritesAllowed();
+    return gate.allowed ? { allowed: true, overridden: !!gate.overridden } : { allowed: false, reason: gate.reason };
+  }
+  async function fetchJson(url, opts) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), (opts && opts.timeoutMs) || 10000);
+    try { return await fetch(url, Object.assign({}, opts, { signal: ctrl.signal })); }
+    finally { clearTimeout(timer); }
+  }
+  // The ONLY mutation the browser makes (br2027 N22): a narrow RPC. Fails closed — a non-2xx or an
+  // unreadable body throws; it never falls back to a local "saved".
+  async function callNarrowRpc(fnName, args) {
+    if (!dbOn()) return { ok: false, skipped: true, reason: "database.enabled=false" };
+    const gate = productionWritesAllowed();
+    if (!gate.allowed) {
+      console.warn("[COPAFEM2027] TEST ISOLATION: mutação remota BLOQUEADA — " + gate.reason);
+      return { ok: false, skipped: true, reason: gate.reason };
+    }
+    if (gate.overridden) console.warn("[COPAFEM2027] TEST ISOLATION: override ATIVO — " + gate.reason);
+    const r = await fetchJson(DB.url + "/rest/v1/rpc/" + fnName, {
+      method: "POST",
+      headers: { apikey: DB.anonKey, Authorization: "Bearer " + DB.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify(args),
+    });
+    if (!r.ok) {
+      const body = await r.text().catch(() => "");
+      const err = new Error("RPC " + fnName + " respondeu " + r.status + (body ? ": " + body.slice(0, 300) : ""));
+      err.httpStatus = r.status;
+      try { err.serverMessage = JSON.parse(body).message || ""; } catch (_e) { err.serverMessage = ""; } // non-JSON error body: no server message
+      throw err;
+    }
+    let data;
+    try { data = await r.json(); }
+    catch (parseErr) {
+      const err = new Error("RPC " + fnName + " respondeu " + r.status + " com corpo que não é JSON: " + parseErr.message);
+      err.httpStatus = r.status;
+      throw err;
+    }
+    return { ok: true, data };
+  }
+  // Reads the PUBLIC projection (no e-mail/payer/payment method). The server document is the
+  // authority for entries, paid, deletedIds and the cutoff; results stay local until a server
+  // results path exists (operator-only, a later PR).
+  let _remoteLoaded = false;
+  let _clientRef = null;   // idempotência de submissão (br2027 N22): reenvio devolve a MESMA entrada
+  let _submitting = false;
+  async function loadRemoteState() {
+    if (!dbOn()) return false;
+    try {
+      const r = await fetchJson(DB.url + "/rest/v1/" + DB.readTable + "?id=eq." + encodeURIComponent(DB.stateId) + "&select=state", {
+        headers: { apikey: DB.anonKey, Authorization: "Bearer " + DB.anonKey },
+      });
+      if (!r.ok) return false;
+      const rows = await r.json();
+      const doc = rows && rows[0] && rows[0].state;
+      if (!doc) return false;
+      const s = state();
+      // Receipt code from the server's own id + createdAt, so every viewer derives the same one.
+      s.entries = (Array.isArray(doc.entries) ? doc.entries : []).map(e => Object.assign({}, e, { code: receiptCode(e) }));
+      s.paid = doc.paid || {};
+      s.deletedIds = Array.isArray(doc.deletedIds) ? doc.deletedIds : [];
+      s.cutoffAt = doc.cutoffAt || null;
+      _remoteLoaded = true;
+      saveState();
+      return true;
+    } catch (err) {
+      console.warn("[COPAFEM2027] leitura do servidor falhou", err);
+      return false;
+    }
+  }
+
   /* ── seeds ── */
   // Official qualifiers (team NAMES, "1A".."2H"): set after the group stage. They define the REAL
   // knockout (results, podium) and the R16-qualifiers tiebreak; they never seed anyone's bracket.
@@ -149,21 +262,36 @@
       criteria: BRACKET_CFG.standingsCriteria,
     });
   }
+  // An entry's bracket seeds are ALWAYS derived from its own group scores + tie choices (the server
+  // stores neither teams nor seeds — migration 20261207120000). Same result as the `seeds` a local
+  // preview entry saved, since those came from this same predict().
+  function entrySeeds(e) { return predict(e.groupScores || {}, e.groupTiebreaks || {}).seeds; }
 
   /* ── stages / cutoffs ── */
   function ms(iso) { return new Date(iso).getTime(); }
+  // The deadline in force. With the database on and its document loaded, it is the SERVER's
+  // (`cutoffAt` of the public projection = bolao.pools.entry_cutoff_at), and NULL there means closed
+  // — exactly what submit_entry enforces. Otherwise the configured one.
+  function cutoffMs() {
+    if (dbOn() && _remoteLoaded) { const c = state().cutoffAt; return c ? ms(c) : NaN; }
+    return ms(STAGES.groupCutoffIso);
+  }
+  // Same comparison as the server: submit_entry refuses when date_trunc('second', now()) >= cutoff,
+  // so the window is open only while the current WHOLE second is before the cutoff (at the exact
+  // cutoff instant it is closed; an unknown cutoff is closed).
+  function openAt(nowMs, cut) { return Number.isFinite(cut) && Math.floor(nowMs / 1000) * 1000 < cut; }
   // ONE window (decisão 2026-12-03): "open" until the group-stage cutoff, then "closed" for good.
   // In the PREVIEW the local admin can force either one.
   function phase() {
     const s = state();
-    if (CONFIG.preview && (s.previewPhase === "open" || s.previewPhase === "closed")) return s.previewPhase;
-    return Date.now() < ms(STAGES.groupCutoffIso) ? "open" : "closed";
+    if (CONFIG.preview && !dbOn() && (s.previewPhase === "open" || s.previewPhase === "closed")) return s.previewPhase;
+    return openAt(Date.now(), cutoffMs()) ? "open" : "closed";
   }
   function updateCountdown() {
     const el = $("#countdown"), lbl = $("#cutoffLabel");
     if (lbl) lbl.textContent = t("cutoffLabel");
     if (!el) return;
-    const left = ms(STAGES.groupCutoffIso) - Date.now();
+    const left = cutoffMs() - Date.now();
     if (phase() === "closed" || left <= 0) { el.textContent = t("closed"); return; }
     const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60;
     el.textContent = t("countdownFmt", { d, h, m });
@@ -465,6 +593,8 @@
     const pm = $("#paymentMethod")?.value || "";
     if (!name) return t("requiredEntryName");
     if (!payer) return t("requiredPayerName");
+    // The server requires the e-mail (submit_entry); the local-only preview never did.
+    if (!email && dbOn()) return t("requiredEmail");
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return t("invalidEmail");
     if (!pm) return t("requiredPaymentMethod");
     return null;
@@ -472,8 +602,8 @@
   function updateSaveButton() {
     const btn = $("#saveEntry");
     if (!btn) return;
-    btn.disabled = !editable();
-    btn.textContent = t("saveEntry");
+    btn.disabled = !editable() || _submitting;
+    btn.textContent = t(_submitting ? "saving" : "saveEntry");
   }
   function bracketPending(seeds, picks) {
     const pending = Core.pendingMatches(DEF, seeds, picks, { mode: RULES.pickMode });
@@ -529,9 +659,13 @@
       const used = pr.standings[g].ties.filter(x => x.resolvedBy === "choice").flatMap(x => x.teams);
       if (used.length) tb[g] = (groupTiebreaks[g] || []).filter(tm => used.includes(tm));
     });
+    if (dbOn()) { submitRemote(gs, tb, picks); return; }
     const entry = newEntry({ groupScores: gs, groupTiebreaks: tb, seeds: Object.assign({}, seeds), picks });
     state().entries.push(entry);
     saveState();
+    resetFormAfterSave(entry, "savedTextAll", t("savedLocal"));
+  }
+  function resetFormAfterSave(entry, textKey, toast) {
     groupScores = {}; groupTiebreaks = {};
     try { sessionStorage.removeItem(DRAFT_KEY); } catch (_e) { /* nothing to clear */ }
     renderGroupStage();
@@ -539,10 +673,130 @@
     bracket.setPicks({});
     renderSeedSource();
     updateProgress();
-    renderLatestReceipt(entry, "savedTextAll");
+    renderLatestReceipt(entry, textKey);
     renderRanking();
     updateSaveButton();
-    showToast(t("savedLocal"), "success");
+    if (toast) showToast(toast, "success");
+  }
+
+  // What the server keeps for the bracket: score + the side that advances, per match — never the
+  // teams (`teamA`/`teamB` snapshots of the bracket view stay in the browser).
+  function knockoutPayload(picks) {
+    const out = {};
+    DEF.order.forEach(id => {
+      const p = picks[id] || {};
+      out[id] = { goalsA: Core.parseScore(p.goalsA), goalsB: Core.parseScore(p.goalsB), advanceSide: Core.outcomeSide(p) };
+    });
+    return out;
+  }
+  // Server refusal (HTTP 400, message from submit_entry) -> a specific message in the page language.
+  function serverErrorText(msg) {
+    const m = String(msg || "");
+    let x;
+    if (/competicao invalida|competicao fechada|sem escritor normalizado|estado inexistente/.test(m)) return t("srvClosed");
+    if (/prazo encerrado|PICK_CUTOFF_CLOSED/.test(m)) return t("cutoffClosed");
+    if (/exatamente groupScores|precisam ser objetos|picks precisa ser objeto|excede o tamanho/.test(m)) return t("srvPicksShape");
+    if (/entryName/.test(m)) return t("srvEntryName");
+    if (/e-mail/.test(m)) return t("invalidEmail");
+    if (/paymentMethod/.test(m)) return t("srvPayment");
+    if (/payerName/.test(m)) return t("srvPayer");
+    // Server-side standings (FIFA 2027 art. 13.1): a tie deciding 1st/2nd without a choice, or a
+    // choice naming positions that are not in a tie to choose. The teams come as draw positions.
+    const names = (list) => list.split(/[\/,\s]+/).filter(Boolean).map(teamLabel).join(", ");
+    if ((x = /groupTiebreaks\[([A-H])\]: empate que decide 1o\/2o sem escolha \(([^)]*)\)/.exec(m))) return t("srvTieRequired", { group: x[1], teams: names(x[2]) });
+    if ((x = /groupTiebreaks\[([A-H])\]: posicao fora de empate escolhido \(([^)]*)\)/.exec(m))) return t("srvTieExtra", { group: x[1], teams: names(x[2]) });
+    if ((x = /groupTiebreaks\[?([A-H])?/.exec(m))) return t("srvTiebreaks", { group: x[1] || "?" });
+    if ((x = /placar invalido no jogo ([A-H]-[1-6])/.exec(m)) || /groupScores/.test(m)) return t("srvGroupScores", { match: x ? x[1] : "" });
+    if ((x = /no jogo (\d+)/.exec(m)) || /16 jogos do mata-mata/.test(m)) return t("srvKnockout", { match: x ? "M" + x[1] : "" });
+    return t("srvGeneric", { msg: m.replace(/^submit_entry:\s*/, "") });
+  }
+  async function submitRemote(gs, tb, picks) {
+    if (_submitting) return;
+    _submitting = true;
+    const btn = $("#saveEntry");
+    if (btn) { btn.disabled = true; btn.textContent = t("saving"); }
+    const form = {
+      entryName: $("#entryName").value.trim(), payerName: $("#payerName").value.trim(),
+      participantEmail: ($("#participantEmail").value || "").trim(), paymentMethod: $("#paymentMethod").value,
+    };
+    try {
+      const clientRef = _clientRef || (_clientRef = "fem27-" + (crypto.randomUUID ? crypto.randomUUID() : generateId()));
+      let rpc;
+      try {
+        rpc = await callNarrowRpc("submit_entry", {
+          p_pool_id: DB.stateId,
+          p_entry_name: form.entryName,
+          p_participant_email: form.participantEmail,
+          p_picks: { groupScores: gs, groupTiebreaks: tb, picks: knockoutPayload(picks) },
+          p_payer_name: form.payerName || null,
+          p_payment_method: form.paymentMethod || null,
+          p_client_ref: clientRef,
+        });
+      } catch (err) {
+        // A server REFUSAL (400; or the pick-trail deadline guard, 42501 -> 401/403) is the form's
+        // problem and must reach whoever filled it; anything else is infrastructure.
+        console.warn("[COPAFEM2027] submit_entry falhou", err);
+        const refused = err.httpStatus === 400 || /PICK_CUTOFF_CLOSED/.test(err.serverMessage || "");
+        showToast(refused ? serverErrorText(err.serverMessage) : t("syncFailed"), "error");
+        return;
+      }
+      if (rpc.skipped) { showToast(t("syncBlocked"), "warn"); return; }
+      const created = !!(rpc.data && rpc.data.created !== false);
+      const id = rpc.data && rpc.data.entryId;
+      _clientRef = null;
+      // The canonical state lives on the server: reload it instead of assuming what was written.
+      await loadRemoteState();
+      const saved = liveEntries().find(e => e.id === id);
+      const entry = Object.assign({ id, entryName: form.entryName, groupScores: gs, groupTiebreaks: tb, picks, createdAt: new Date().toISOString() },
+        saved || {}, { payerName: form.payerName, participantEmail: form.participantEmail, paymentMethod: form.paymentMethod });
+      entry.code = receiptCode(entry);
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch (_e) { /* nothing to clear */ }
+      ["#entryName", "#payerName", "#participantEmail"].forEach(s => { if ($(s)) $(s).value = ""; });
+      if ($("#paymentMethod")) $("#paymentMethod").value = "";
+      resetFormAfterSave(entry, created ? "savedServerText" : "entryAlreadyRegistered", created ? t("savedServer") : null);
+      if (!created) showToast(t("entryAlreadyRegistered"), "info");
+      if (created) sendReceipt(entry).catch(err => console.warn("[COPAFEM2027] comprovante por e-mail falhou", err));
+    } finally {
+      _submitting = false;
+      updateSaveButton();
+    }
+  }
+
+  // Receipt e-mail — same mechanism as br2027 (EmailJS, participant + admin copy, 30 s throttle),
+  // behind emailSendAllowed() BEFORE any provider call. Inert unless emailjs.enabled AND the
+  // EmailJS library is on the page (index.html does not load it before the publication PR).
+  // The text is the receipt page (receiptHtml) — RASCUNHO até o Eduardo aprovar.
+  function emailSubjectSafe(s) { return String(s == null ? "" : s).replace(/\//g, "-"); }
+  async function sendReceipt(entry) {
+    if (!MAIL.enabled || !window.emailjs) return;
+    const mail = emailSendAllowed();
+    if (!mail.allowed) {
+      console.warn("[COPAFEM2027] EMAIL_SEND_BLOCKED — " + mail.reason + ". Nenhuma mensagem enviada.");
+      return { status: "EMAIL_SEND_BLOCKED", reason: mail.reason };
+    }
+    let last = 0;
+    try { last = Number(sessionStorage.getItem("copafem2027_emailTs") || 0); } catch (_e) { last = 0; } // no storage: no throttle memory
+    if (Date.now() - last < (MAIL.limitRateMs || 30000)) return;
+    const html = receiptHtml(entry);
+    try {
+      await window.emailjs.send(MAIL.serviceId, MAIL.participantTemplateId, {
+        to_email: entry.participantEmail,
+        entry_name: "Copa do Mundo Feminina 2027 — " + emailSubjectSafe(entry.entryName),
+        receipt_code: entry.code,
+        html_message: html,
+      }, { publicKey: MAIL.publicKey });
+      try { sessionStorage.setItem("copafem2027_emailTs", String(Date.now())); } catch (_e) { /* throttle is best-effort */ }
+      if (CONFIG.adminEmail) {
+        await window.emailjs.send(MAIL.serviceId, MAIL.adminTemplateId, {
+          to_email: CONFIG.adminEmail,
+          entry_name: "Nova entrada (Copa do Mundo Feminina - 2027) — " + emailSubjectSafe(entry.entryName),
+          receipt_code: entry.code,
+          html_message: html,
+        }, { publicKey: MAIL.publicKey });
+      }
+    } catch (err) {
+      console.error("[COPAFEM2027] sendReceipt falhou:", err);
+    }
   }
 
   /* ── receipt (download only — never e-mailed) ── */
@@ -551,21 +805,22 @@
       const p = (e.groupScores || {})[m.id];
       return `<tr><td>${escapeHtml(m.id)}</td><td>${escapeHtml(slotLabel(m.a))}</td><td style="text-align:center">${p ? escapeHtml(p.goalsA) + " × " + escapeHtml(p.goalsB) : "—"}</td><td>${escapeHtml(slotLabel(m.b))}</td></tr>`;
     }).join("");
-    const r = Core.resolve(DEF, e.seeds || {}, e.picks || {});
+    const seeds = entrySeeds(e);
+    const r = Core.resolve(DEF, seeds, e.picks || {});
     const nm = (id) => id ? teamLabel(id) : "";
     const kRows = DEF.order.map(id => {
       const m = r.matches[id], p = (e.picks || {})[id] || {};
       const adv = m.side === "A" ? m.teamA : m.side === "B" ? m.teamB : "";
       return `<tr><td>M${escapeHtml(id)}</td><td>${escapeHtml(nm(m.teamA))}</td><td style="text-align:center">${escapeHtml(p.goalsA ?? "")} × ${escapeHtml(p.goalsB ?? "")}</td><td>${escapeHtml(nm(m.teamB))}</td><td>${escapeHtml(nm(adv))}</td></tr>`;
     }).join("");
-    const sRows = GROUPS.map(g => `<tr><td>${escapeHtml(g)}</td><td>${escapeHtml(nm((e.seeds || {})["1" + g]))}</td><td>${escapeHtml(nm((e.seeds || {})["2" + g]))}</td></tr>`).join("");
+    const sRows = GROUPS.map(g => `<tr><td>${escapeHtml(g)}</td><td>${escapeHtml(nm(seeds["1" + g]))}</td><td>${escapeHtml(nm(seeds["2" + g]))}</td></tr>`).join("");
     const pod = r.podium;
     const th = (k) => `<th>${escapeHtml(t(k))}</th>`;
     const table = (head, body) => `<table style="border-collapse:collapse;width:100%;font-size:13px" border="1" cellpadding="6"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
     return `<!doctype html><html lang="${escapeHtml(lang)}"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>${escapeHtml(t("receiptTitle"))}</title></head>
 <body style="font-family:system-ui,Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#111">
 <h1 style="font-size:20px">${escapeHtml(t("receiptTitle"))}</h1>
-<p style="background:#fff4d6;padding:8px 12px;border-radius:8px">${escapeHtml(t("receiptPreviewNote"))}</p>
+<p style="background:#fff4d6;padding:8px 12px;border-radius:8px">${escapeHtml(t(dbOn() ? "receiptServerNote" : "receiptPreviewNote"))}</p>
 <p><b>${escapeHtml(t("receiptCode"))}:</b> ${escapeHtml(e.code)}<br><b>${escapeHtml(t("receiptEntry"))}:</b> ${escapeHtml(e.entryName)}<br>
 <b>${escapeHtml(t("receiptResponsible"))}:</b> ${escapeHtml(e.payerName)}<br><b>${escapeHtml(t("receiptPayment"))}:</b> ${escapeHtml(e.paymentMethod)}<br>
 <b>${escapeHtml(t("receiptSentAt"))}:</b> ${escapeHtml(new Date(e.createdAt).toLocaleString(lang))}</p>
@@ -597,7 +852,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
   function scoreFull(e) {
     const s = state();
     const fx = Fx.scoreFixtures(GROUP_IDS, e.groupScores || {}, s.groupResults || {}, GROUP_RULES);
-    const mine = teamSeeds(e.seeds);
+    const mine = teamSeeds(entrySeeds(e));
     const bk = Core.scoreEntry(DEF, { picks: e.picks || {}, seeds: mine }, s.results || {}, RULES, rankingCtx());
     const sc = Fx.combine(fx, bk);
     const real = new Set(Object.values(officialSeeds()));
@@ -628,7 +883,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
       const row = document.createElement("div");
       row.className = "rank-row ranking-row";
       const parts = `<span class="muted rank-parts">${escapeHtml(t("rankParts", { g: sc.fixtureTotal, k: sc.bracketTotal - sc.bonus.total }))}${sc.bonus.total ? " · " + escapeHtml(t("bonusLabel")) + " +" + sc.bonus.total : ""}</span>`;
-      const pc = e.seeds ? Core.resolve(DEF, e.seeds, e.picks || {}).podium.champion : null;
+      const pc = Core.resolve(DEF, entrySeeds(e), e.picks || {}).podium.champion;
       const champ = pc ? `<span class="muted">🏆 ${escapeHtml(teamFlag(pc) + " " + teamLabel(pc))}</span>` : "";
       const tb = `<span class="muted rank-tb">${escapeHtml(t("rankTbParts", { e: sc.exact, r: sc.r16Hits }))}</span>`;
       const unpaid = s.paid[e.id] ? "" : ` <span class="pill pill--muted">${escapeHtml(t("unpaidTag"))}</span>`;
@@ -648,6 +903,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
   function mountDetail(host, e, sc) {
     host.innerHTML = "";
     const s = state();
+    const seeds = entrySeeds(e);
     const gWrap = document.createElement("div");
     gWrap.className = "detail-groups";
     const gp = e.groupScores || {};
@@ -659,7 +915,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
           <span>${escapeHtml(slotTeam(m.a) || m.a)} <b>${p ? escapeHtml(p.goalsA) + " × " + escapeHtml(p.goalsB) : "—"}</b> ${escapeHtml(slotTeam(m.b) || m.b)}</span>
           ${r ? `<span class="muted">(${escapeHtml(t("realShort"))} ${escapeHtml(r.goalsA)} × ${escapeHtml(r.goalsB)})</span>` : ""} <span class="muted">${escapeHtml(pts)}</span></div>`;
       }).join("")}</div>`) +
-      `<p class="muted">${escapeHtml(t("detailSeeds"))} ${GROUPS.map(g => `${g}: ${teamLabel((e.seeds || {})["1" + g] || "?")} / ${teamLabel((e.seeds || {})["2" + g] || "?")}`).map(escapeHtml).join(" · ")}</p>`;
+      `<p class="muted">${escapeHtml(t("detailSeeds"))} ${GROUPS.map(g => `${g}: ${teamLabel(seeds["1" + g] || "?")} / ${teamLabel(seeds["2" + g] || "?")}`).map(escapeHtml).join(" · ")}</p>`;
     host.appendChild(gWrap);
     const h = document.createElement("h4");
     h.textContent = `${t("stageKnockoutTitle")} — ${t("pointsLine", { pts: sc.bracketTotal })}`;
@@ -667,7 +923,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     const mount = document.createElement("div");
     host.appendChild(mount);
     View.mount(mount, {
-      def: DEF, seeds: e.seeds, picks: e.picks, mode: RULES.pickMode, readOnly: true,
+      def: DEF, seeds, picks: e.picks, mode: RULES.pickMode, readOnly: true,
       t: bracketLabels, flag: teamFlag, teamLabel, seedLabel, stackWith: { "3P": "F" }, idPrefix: "rk-" + e.id, showProgress: false,
       matchMeta: id => { const m = KO_BY_ID[id]; return m ? formatDate(m.date) : ""; },
       annotate: id => {
@@ -948,6 +1204,9 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     mountBracket(draft ? draft.picks : {});
     renderAll();
     setInterval(() => { updateCountdown(); }, 30000);
+    // Server mode only (database.enabled): the public projection replaces the local entries and
+    // brings the server's deadline. In the preview this is a no-op (no request is made).
+    if (dbOn()) loadRemoteState().then(ok => { if (ok) { onPhaseChanged(); } });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
