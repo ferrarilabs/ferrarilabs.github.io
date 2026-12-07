@@ -924,6 +924,13 @@ test("M35 bump normal de siteVersion NAO pode ressuscitar uma declaracao SCORING
   // Muta DOIS arquivos de proposito: o bump precisa estar no diff para reproduzir o defeito, e a
   // declaracao obsoleta precisa existir para haver o que detectar. Se algum dia o D3 voltar a
   // perguntar "o arquivo foi tocado?" em vez de "a chave observada driftou?", esta mutacao reprova.
+  //
+  // Isolado do diff DESTE PR (2026-12-06), pelo mesmo motivo e do mesmo jeito do teste "LIMITE
+  // CONHECIDO" acima: SAFETY_BASE_SHA = HEAD. Sem isso, um PR que muda uma constante de scoring DE
+  // VERDADE (com declaracao legitima, ex.: copafem2027 rules.advanceRule) tem drift real no
+  // fingerprint contra origin/main, a declaracao sintetica deixa de ser obsoleta, D3 fica verde e
+  // esta mutacao "nao pega" -- reprovando justamente o PR que fez tudo certo. Com a base no HEAD, o
+  // unico diff e o bump sintetico de siteVersion que este teste escreve, que e o cenario a provar.
   const ciFile = "CHANGE_INTENT.json";
   const cfgFile = "bolao/cdb2026/js/config.js";
   const ci = lerOpcional(ciFile);
@@ -931,7 +938,10 @@ test("M35 bump normal de siteVersion NAO pode ressuscitar uma declaracao SCORING
   const cfgOriginal = readFileSync(abs(cfgFile), "utf8");
   touched.add(ciFile); touched.add(cfgFile);
   if (!hashesBefore.has(cfgFile)) hashesBefore.set(cfgFile, sha(cfgFile));
+  const headSha = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ARVORE, encoding: "utf8" }).stdout.trim();
+  const prevBaseEnv = process.env.SAFETY_BASE_SHA;
   try {
+    process.env.SAFETY_BASE_SHA = headSha;
     const bumped = cfgOriginal.replace(/siteVersion:\s*"([^"]+)"/, 'siteVersion: "v99.999"');
     assert(bumped !== cfgOriginal, "a mutacao sintetica nao alterou siteVersion");
     writeFileSync(abs(cfgFile), bumped);
@@ -945,6 +955,8 @@ test("M35 bump normal de siteVersion NAO pode ressuscitar uma declaracao SCORING
   } finally {
     ci.restaurar();
     writeFileSync(abs(cfgFile), cfgOriginal);
+    if (prevBaseEnv === undefined) delete process.env.SAFETY_BASE_SHA;
+    else process.env.SAFETY_BASE_SHA = prevBaseEnv;
   }
 });
 
