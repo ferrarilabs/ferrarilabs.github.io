@@ -147,13 +147,29 @@ Eduardo (merge em `supabase/` implanta em produção).
   `advanceSide` A/B obrigatório e coerente com placar decisivo. Uma mensagem por regra
   (`submit_entry: placar invalido no jogo …`, `… advanceSide incoerente com o placar no jogo …`,
   `… groupTiebreaks[X]: posicao fora do grupo`, etc.). O ramo do br2027 é o mesmo texto.
+- **O servidor recalcula a classificação prevista** (autorização do Eduardo, 2026-12-07: "faz o
+  servidor recalcular") — `bolao.copafem2027_group_standings` (+ `_h2h`, `_tally`, funções puras sem
+  GRANT), regulamento FIFA 2027 art. 13.1, a MESMA regra de `fixture_core.js` (`criteria:
+  "fifaWwc2027"`) e de `audit_scoring.py standings()`: empatadas em pontos → pontos/saldo/gols pró
+  entre elas, reaplicado às que restarem enquanto separar alguém; senão saldo e gols pró gerais, em
+  ordem; o resto = escolha do participante. Regra de aceitação:
+  - todo empate que decide 1º/2º tem de estar ESCOLHIDO (a ordem cita todas as seleções do bloco)
+    → senão `groupTiebreaks[X]: empate que decide 1o/2o sem escolha (X1/X2…)`;
+  - toda posição citada tem de estar num bloco resolvido pela escolha → senão
+    `groupTiebreaks[X]: posicao fora de empate escolhido (…)`. É o que o app envia (ele guarda só as
+    escolhas em vigor, inclusive as de empate de 3º/4º que o simulador pré-ordena, e descarta as que
+    ficaram para trás). Escolha de 3º/4º é aceita; posição a mais, recusada.
+  Nenhuma entrada aceita fica com o bracket indefinido. Paridade SQL == JS == Python provada em mais
+  de 12 mil grupos gerados (`test_copafem2027_entry_pglite.mjs`, C14).
 - **O que é gravado (mínimo canônico):** `bolao.predictions` — 48 linhas de grupo (placar) + 16
   do mata-mata (placar + lado que avança); `bolao.classification_predictions` — escolhas de
   empate, zona `tiebreak:<grupo>`, ordinal = ordem escolhida, valor = posição do sorteio. PII só
   em `bolao.participants`/`bolao_entry_private`; idempotência `submit_entry:copafem2027`.
   **Seleções e sementes NÃO são gravadas:** o bracket de cada entrada é derivado na pontuação dos
   próprios placares + escolhas de empate (`audit_scoring.py predicted_seeds`, app `predict()`),
-  por isso o critério de classificação (PR #906) pode mudar sem migração.
+  e não são gravadas; o servidor só usa a classificação para aceitar/recusar (item acima). Se o
+  critério mudar de novo, a função SQL muda junto (migração) — o gate `copafem2027-entry-writer`
+  (W8) reprova se o `standingsCriteria`/pontos do app deixarem de ser os implementados no servidor.
 - **Trilha:** cada linha passa pelo gatilho `predictions_pick_audit` (fase `grupos`/`mata-mata`,
   prazo da fase) ou `classification_predictions_pick_audit` (fase `entry`, prazo do pool), com
   caminho `rpc:submit_entry`; G1 recusa palpite apontando para jogo de outra edição.

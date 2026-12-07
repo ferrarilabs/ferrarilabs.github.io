@@ -700,6 +700,11 @@
     if (/e-mail/.test(m)) return t("invalidEmail");
     if (/paymentMethod/.test(m)) return t("srvPayment");
     if (/payerName/.test(m)) return t("srvPayer");
+    // Server-side standings (FIFA 2027 art. 13.1): a tie deciding 1st/2nd without a choice, or a
+    // choice naming positions that are not in a tie to choose. The teams come as draw positions.
+    const names = (list) => list.split(/[\/,\s]+/).filter(Boolean).map(teamLabel).join(", ");
+    if ((x = /groupTiebreaks\[([A-H])\]: empate que decide 1o\/2o sem escolha \(([^)]*)\)/.exec(m))) return t("srvTieRequired", { group: x[1], teams: names(x[2]) });
+    if ((x = /groupTiebreaks\[([A-H])\]: posicao fora de empate escolhido \(([^)]*)\)/.exec(m))) return t("srvTieExtra", { group: x[1], teams: names(x[2]) });
     if ((x = /groupTiebreaks\[?([A-H])?/.exec(m))) return t("srvTiebreaks", { group: x[1] || "?" });
     if ((x = /placar invalido no jogo ([A-H]-[1-6])/.exec(m)) || /groupScores/.test(m)) return t("srvGroupScores", { match: x ? x[1] : "" });
     if ((x = /no jogo (\d+)/.exec(m)) || /16 jogos do mata-mata/.test(m)) return t("srvKnockout", { match: x ? "M" + x[1] : "" });

@@ -41,11 +41,16 @@
 --          (lidas dos jogos daquele grupo), sem repetição;
 --        · picks: EXATAMENTE os 16 jogos do mata-mata, cada um {goalsA, goalsB, advanceSide}
 --          com placar 0..20, advanceSide 'A'|'B' OBRIGATÓRIO e coerente (placar decisivo ⇒ o lado
---          de quem venceu; empate ⇒ o lado escolhido).
+--          de quem venceu; empate ⇒ o lado escolhido);
+--        · a CLASSIFICAÇÃO PREVISTA de cada grupo é RECALCULADA no servidor (regulamento FIFA
+--          2027, art. 13.1 — `bolao.copafem2027_group_standings`, autorizado pelo Eduardo em
+--          2026-12-07: "faz o servidor recalcular"): todo empate que decide 1º/2º tem de estar
+--          escolhido e toda posição citada em groupTiebreaks tem de estar num empate escolhido —
+--          nenhuma entrada aceita fica com o bracket indefinido.
 --      NÃO grava seleção, semente nem confronto vindos do cliente. O bracket de cada entrada é
 --      DERIVADO na pontuação dos próprios placares de grupo + escolhas de empate (é o que
---      audit_scoring.py `predicted_seeds` e o app `predict()` já fazem). Por isso a mudança de
---      critério de classificação (PR #906, `standingsCriteria`) não exige mudar nada aqui.
+--      audit_scoring.py `predicted_seeds` e o app `predict()` já fazem). O servidor só usa a
+--      classificação para ACEITAR ou recusar (empate decisivo escolhido); não a grava.
 --      Grava o mínimo canônico:
 --        · bolao.predictions: 48 linhas de grupo (placar) + 16 do mata-mata (placar + lado que
 --          avança), uma por jogo — as guardas G1 (jogo da MESMA edição do pool da entrada) e a
@@ -167,6 +172,151 @@ begin
 end
 $copafem_jogos$;
 
+-- ── 3a. CLASSIFICAÇÃO PREVISTA DE UM GRUPO — regulamento FIFA 2027, art. 13.1 ───────────────
+--
+-- Autorizado pelo Eduardo em 2026-12-07 ("faz o servidor recalcular"). Implementação SQL da MESMA
+-- regra de `groupStandings(..., {criteria: "fifaWwc2027"})` (bolao/shared/bracket/fixture_core.js)
+-- e de `standings()` (bolao/copafem2027/scripts/audit_scoring.py); a paridade das três é provada
+-- caso a caso em scripts/db/test_copafem2027_entry_pglite.mjs (milhares de grupos gerados + os
+-- standingsCases da fixture). Só o que o placar decide:
+--   empatadas em pontos (todos os jogos do grupo) ->
+--   passo 1: a) pontos, b) saldo, c) gols pró nos jogos ENTRE elas;
+--   passo 2: as que continuam empatadas -> a)–c) só entre elas, reaplicado enquanto separar alguém;
+--            se não separar ninguém -> d) saldo e e) gols pró em TODOS os jogos, em ordem, sem
+--            voltar ao passo 1.
+--   O que ainda empata (fair play, ranking FIFA) = escolha do participante (`p_manual`): o bloco é
+--   ordenado por ela quando ela cita TODAS as seleções do bloco; senão fica "sem escolha" (na ordem
+--   do sorteio, como placeholder). Vitória 3, empate 1 (config.js `bracket.points`).
+-- Funções puras (immutable), sem acesso a tabela, sem GRANT a ninguém.
+
+-- {time: [pontos, saldo, gols pró]} nos jogos de `p_fixtures` ([{id,a,b}]) entre os times de `p_cluster`.
+create or replace function bolao.copafem2027_tally(p_cluster text[], p_fixtures jsonb, p_scores jsonb)
+returns jsonb
+language sql
+immutable
+set search_path = pg_catalog
+as $$
+  with f as (
+    select x->>'a' as a, x->>'b' as b,
+           (p_scores->(x->>'id')->>'goalsA')::int as ga, (p_scores->(x->>'id')->>'goalsB')::int as gb
+      from jsonb_array_elements(p_fixtures) x
+     where (x->>'a') = any (p_cluster) and (x->>'b') = any (p_cluster)
+  ), lados as (
+    select a as t, ga as pro, gb as contra from f where ga is not null and gb is not null
+    union all
+    select b, gb, ga from f where ga is not null and gb is not null
+  ), soma as (
+    select c.t,
+           coalesce(sum(case when l.pro > l.contra then 3 when l.pro = l.contra then 1 else 0 end), 0)::int as pts,
+           coalesce(sum(l.pro - l.contra), 0)::int as gd,
+           coalesce(sum(l.pro), 0)::int as gf
+      from unnest(p_cluster) as c(t) left join lados l on l.t = c.t
+     group by c.t
+  )
+  select coalesce(jsonb_object_agg(t, jsonb_build_array(pts, gd, gf)), '{}'::jsonb) from soma
+$$;
+revoke all on function bolao.copafem2027_tally(text[], jsonb, jsonb) from public;
+
+-- Passo 1/2 sobre um bloco empatado em pontos; devolve {order, ties} com `from` a partir de p_offset+1.
+create or replace function bolao.copafem2027_h2h(p_cluster text[], p_teams text[], p_fixtures jsonb, p_scores jsonb,
+                                                 p_all jsonb, p_manual text[], p_offset integer)
+returns jsonb
+language plpgsql
+immutable
+set search_path = pg_catalog
+as $$
+declare
+  v_mini  jsonb := bolao.copafem2027_tally(p_cluster, p_fixtures, p_scores);
+  v_order text[] := '{}';
+  v_ties  jsonb := '[]'::jsonb;
+  v_part  record;
+  v_sub   jsonb;
+  v_sc    text[];
+  v_n     integer;
+begin
+  select count(*) into v_n from (
+    select distinct array[(v_mini->t->>0)::int, (v_mini->t->>1)::int, (v_mini->t->>2)::int]
+      from unnest(p_cluster) as c(t)) k;
+  if v_n > 1 then
+    -- o confronto separou alguém: cada parte, da melhor para a pior; parte com mais de um time
+    -- volta ao passo 2 só entre ela.
+    for v_part in
+      select array_agg(t order by array_position(p_teams, t)) as cl
+        from unnest(p_cluster) as c(t)
+       group by array[(v_mini->t->>0)::int, (v_mini->t->>1)::int, (v_mini->t->>2)::int]
+       order by array[(v_mini->t->>0)::int, (v_mini->t->>1)::int, (v_mini->t->>2)::int] desc
+    loop
+      if cardinality(v_part.cl) = 1 then
+        v_order := v_order || v_part.cl;
+      else
+        v_sub := bolao.copafem2027_h2h(v_part.cl, p_teams, p_fixtures, p_scores, p_all, p_manual, p_offset + cardinality(v_order));
+        v_order := v_order || array(select jsonb_array_elements_text(v_sub->'order'));
+        v_ties := v_ties || (v_sub->'ties');
+      end if;
+    end loop;
+    return jsonb_build_object('order', to_jsonb(v_order), 'ties', v_ties);
+  end if;
+  -- o confronto não separa ninguém: d) saldo e e) gols pró GERAIS, em ordem; o resto = escolha.
+  for v_part in
+    select array_agg(t order by array_position(p_teams, t)) as cl
+      from unnest(p_cluster) as c(t)
+     group by array[(p_all->t->>1)::int, (p_all->t->>2)::int]
+     order by array[(p_all->t->>1)::int, (p_all->t->>2)::int] desc
+  loop
+    v_sc := v_part.cl;
+    if cardinality(v_sc) = 1 then
+      v_order := v_order || v_sc;
+    else
+      if v_sc <@ coalesce(p_manual, '{}'::text[]) then
+        v_sc := array(select t from unnest(v_sc) as c(t) order by array_position(p_manual, t));
+        v_ties := v_ties || jsonb_build_array(jsonb_build_object('teams', to_jsonb(v_sc),
+                    'from', p_offset + cardinality(v_order) + 1, 'resolvedBy', 'choice'));
+      else
+        v_ties := v_ties || jsonb_build_array(jsonb_build_object('teams', to_jsonb(v_sc),
+                    'from', p_offset + cardinality(v_order) + 1, 'resolvedBy', null));
+      end if;
+      v_order := v_order || v_sc;
+    end if;
+  end loop;
+  return jsonb_build_object('order', to_jsonb(v_order), 'ties', v_ties);
+end
+$$;
+revoke all on function bolao.copafem2027_h2h(text[], text[], jsonb, jsonb, jsonb, text[], integer) from public;
+
+-- Classificação prevista de um grupo: {order: [...], ties: [{teams, from, resolvedBy}]}.
+-- `p_teams` na ordem do sorteio (A1..A4) — é também a ordem-placeholder dentro de um bloco.
+create or replace function bolao.copafem2027_group_standings(p_teams text[], p_fixtures jsonb, p_scores jsonb, p_manual text[])
+returns jsonb
+language plpgsql
+immutable
+set search_path = pg_catalog
+as $$
+declare
+  v_all   jsonb := bolao.copafem2027_tally(p_teams, p_fixtures, p_scores);
+  v_order text[] := '{}';
+  v_ties  jsonb := '[]'::jsonb;
+  v_lvl   record;
+  v_sub   jsonb;
+begin
+  for v_lvl in
+    select array_agg(t order by array_position(p_teams, t)) as cl
+      from unnest(p_teams) as c(t)
+     group by (v_all->t->>0)::int
+     order by (v_all->t->>0)::int desc
+  loop
+    if cardinality(v_lvl.cl) = 1 then
+      v_order := v_order || v_lvl.cl;
+    else
+      v_sub := bolao.copafem2027_h2h(v_lvl.cl, p_teams, p_fixtures, p_scores, v_all, p_manual, cardinality(v_order));
+      v_order := v_order || array(select jsonb_array_elements_text(v_sub->'order'));
+      v_ties := v_ties || (v_sub->'ties');
+    end if;
+  end loop;
+  return jsonb_build_object('order', to_jsonb(v_order), 'ties', v_ties);
+end
+$$;
+revoke all on function bolao.copafem2027_group_standings(text[], jsonb, jsonb, text[]) from public;
+
 -- ── 3. SUBMIT_ENTRY ─────────────────────────────────────────────────────────────────────────
 --
 -- Corpo do br2027 idêntico ao de 20261203120300 (mesmas mensagens, mesma ordem). O que muda:
@@ -205,6 +355,11 @@ declare
   v_b          numeric;
   v_side       text;
   v_slots      text[];
+  v_fx         jsonb;
+  v_st         jsonb;
+  v_listed     text[];
+  v_chosen     text[];
+  v_pend       text;
 begin
   -- Competição permitida. Lista fechada: nada de criar pool novo por parâmetro.
   if p_pool_id is null or not (p_pool_id = any (v_allowed_pools)) then
@@ -362,6 +517,55 @@ begin
       end if;
       if (select count(distinct x #>> '{}') from jsonb_array_elements(v_r.value) x) <> jsonb_array_length(v_r.value) then
         raise exception 'submit_entry: groupTiebreaks[%]: posicao repetida', v_r.key;
+      end if;
+    end loop;
+
+    -- O SERVIDOR RECALCULA a classificação prevista de cada grupo (regulamento FIFA 2027, art.
+    -- 13.1 — bolao.copafem2027_group_standings) a partir dos 48 placares e das escolhas:
+    --   · todo empate que o placar não desempata e que decide 1º ou 2º TEM de estar escolhido
+    --     (a escolha cita todas as seleções do bloco) — senão o bracket da entrada fica indefinido;
+    --   · cada posição citada em groupTiebreaks[g] TEM de pertencer a um bloco empatado que a
+    --     escolha resolve. É exatamente o que o app envia: ele guarda só as escolhas "em vigor"
+    --     (blocos resolvidos por escolha, inclusive os de 3º/4º que o simulador pré-ordena) e
+    --     descarta escolhas antigas que ficaram para trás. Posição a mais = recusa.
+    for v_r in
+      select distinct substr(m.provider_match_ref, 13, 1) as g
+        from bolao.matches m
+        join bolao.competition_edition_phases ph on ph.competition_edition_phase_id = m.competition_edition_phase_id
+       where ph.competition_edition_id = v_edition and ph.slug = 'grupos'
+       order by 1
+    loop
+      select jsonb_agg(jsonb_build_object('id', substr(m.provider_match_ref, 13), 'a', m.home_team, 'b', m.away_team)
+                       order by m.provider_match_ref),
+             array(select distinct s from bolao.matches m2
+                     join bolao.competition_edition_phases ph2 on ph2.competition_edition_phase_id = m2.competition_edition_phase_id
+                     cross join lateral (values (m2.home_team), (m2.away_team)) as lados(s)
+                    where ph2.competition_edition_id = v_edition and ph2.slug = 'grupos'
+                      and m2.provider_match_ref like 'copafem2027:' || v_r.g || '-%'
+                    order by s)
+        into v_fx, v_slots
+        from bolao.matches m
+        join bolao.competition_edition_phases ph on ph.competition_edition_phase_id = m.competition_edition_phase_id
+       where ph.competition_edition_id = v_edition and ph.slug = 'grupos'
+         and m.provider_match_ref like 'copafem2027:' || v_r.g || '-%';
+      v_listed := array(select jsonb_array_elements_text(coalesce(v_tb->v_r.g, '[]'::jsonb)));
+      v_st := bolao.copafem2027_group_standings(v_slots, v_fx, v_gs, v_listed);
+      select string_agg(x.teams, ', ' order by x.ord) into v_pend
+        from (select t->>'from' as ord,
+                     (select string_agg(e, '/') from jsonb_array_elements_text(t->'teams') e) as teams
+                from jsonb_array_elements(v_st->'ties') t
+               where t->>'resolvedBy' is null and (t->>'from')::int <= 2) x;
+      if v_pend is not null then
+        raise exception 'submit_entry: groupTiebreaks[%]: empate que decide 1o/2o sem escolha (%)', v_r.g, v_pend;
+      end if;
+      select array_agg(e) into v_chosen
+        from jsonb_array_elements(v_st->'ties') t
+        cross join lateral jsonb_array_elements_text(t->'teams') e
+       where t->>'resolvedBy' = 'choice';
+      select string_agg(x, ', ' order by x) into v_pend
+        from unnest(v_listed) x where not (x = any (coalesce(v_chosen, '{}'::text[])));
+      if v_pend is not null then
+        raise exception 'submit_entry: groupTiebreaks[%]: posicao fora de empate escolhido (%)', v_r.g, v_pend;
       end if;
     end loop;
 

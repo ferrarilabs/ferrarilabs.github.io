@@ -23,7 +23,15 @@
  *   C11 reaplicar a migração com entradas não muda nada; o rollback RECUSA com entrada;
  *   C12 prazo: no instante exato recusado, um segundo antes aceito; fase do mata-mata fechada →
  *       PICK_CUTOFF_CLOSED; prazo do pool vencido → recusado;
- *   C13 num banco novo sem entrada: rollback devolve o estado anterior e a migração reaplica.
+ *   C13 num banco novo sem entrada: rollback devolve o estado anterior e a migração reaplica;
+ *   C14 paridade FORTE da classificação prevista (FIFA 2027 art. 13.1): para cada um de mais de
+ *       12 mil grupos gerados (exaustivo 0–1, aleatório 0–2, todos empatados, ciclos, com e sem
+ *       escolha) + os 11 standingsCases da fixture, ordem/blocos/não-resolvidos do SQL
+ *       (bolao.copafem2027_group_standings) == JS fixture_core ("fifaWwc2027") == Python audit_scoring;
+ *   C15 aceitação: empate decisivo sem escolha (ou escolha parcial) recusado; posição fora de empate
+ *       escolhido recusada; empate só de 3º/4º escolhido aceito; entradas geradas como o app gera
+ *       todas aceitas; variantes adulteradas recusadas exatamente quando o bracket ficaria
+ *       indefinido; nenhuma entrada aceita com bracket indefinido.
  *
  * Nenhuma rede, nenhuma credencial, nenhum contato com produção. Dados sintéticos (example.com).
  *
@@ -115,13 +123,13 @@ function entradaValida(seed) {
   // Grupo A todo empatado (1x1): empate de quatro que o placar não desempata — exige escolha.
   for (const id of GROUP_IDS.filter((x) => x.startsWith("A-"))) gs[id] = { goalsA: 1, goalsB: 1 };
   // Empates que o placar não resolve: a ordem do sorteio (o "escolher" do participante).
-  let pr = Fx.groupSeeds(SLOTS, DATA.groupMatches, gs, { qualify: 2, points: CONFIG.bracket.points, manualOrder: {} });
+  let pr = Fx.groupSeeds(SLOTS, DATA.groupMatches, gs, { qualify: 2, points: CONFIG.bracket.points, criteria: CONFIG.bracket.standingsCriteria, manualOrder: {} });
   const tb = {};
   for (const g of GROUPS) {
     const ties = pr.standings[g].ties.filter((x) => x.from <= 2);
     if (ties.length) tb[g] = ties.flatMap((x) => x.teams.slice().sort());
   }
-  pr = Fx.groupSeeds(SLOTS, DATA.groupMatches, gs, { qualify: 2, points: CONFIG.bracket.points, manualOrder: tb });
+  pr = Fx.groupSeeds(SLOTS, DATA.groupMatches, gs, { qualify: 2, points: CONFIG.bracket.points, criteria: CONFIG.bracket.standingsCriteria, manualOrder: tb });
   let picks = {};
   for (const id of DEF.order) {
     const a = Math.floor(rnd() * 3), b = Math.floor(rnd() * 3);
@@ -143,7 +151,7 @@ const TB_FIELDS = { exactScores: "exact", r16Qualifiers: "r16Hits", champion: "c
 const nomes = (seeds) => Object.fromEntries(Object.entries(seeds).map(([k, v]) => [k, FXJ.draw[v[0]][+v[1] - 1]]));
 function pontuaJs(entradas) {
   const score = (e) => {
-    const seeds = Fx.groupSeeds(SLOTS, DATA.groupMatches, e.groupScores, { qualify: 2, points: CONFIG.bracket.points, manualOrder: e.groupTiebreaks || {} }).seeds;
+    const seeds = Fx.groupSeeds(SLOTS, DATA.groupMatches, e.groupScores, { qualify: 2, points: CONFIG.bracket.points, criteria: CONFIG.bracket.standingsCriteria, manualOrder: e.groupTiebreaks || {} }).seeds;
     const fx = Fx.scoreFixtures(GROUP_IDS, e.groupScores, FXJ.groupResults, GROUP_RULES);
     const mine = nomes(seeds);
     const bk = Core.scoreEntry(DEF, { picks: e.picks, seeds: mine }, FXJ.results, RULES, { officialSeeds: FXJ.officialSeeds });
@@ -365,6 +373,154 @@ const esperado = FXJ.entries.map((e) => ({ id: e.id, rank: e.expected.rank, tota
 ok(porId(py) === porId(esperado), "C10 banco == valores esperados da fixture (total, grupos, mata-mata, exatos, oitavas, campeã, vice, posição)", `PY  ${porId(py)}\n      EXP ${porId(esperado)}`);
 ok(JSON.stringify(js.map((x) => x.id)) === JSON.stringify(FXJ.expectedDisplayOrder), `C10 ordem do ranking = expectedDisplayOrder (${js.map((x) => x.id).join(", ")})`);
 
+// C14 — paridade FORTE da classificação prevista (FIFA 2027 art. 13.1): SQL == JS == Python, caso a caso
+{
+  const A = SLOTS.A, AFX = DATA.groupMatches.filter((m) => m.group === "A");
+  const casos = [];
+  const rnd = lcg(20271207);
+  const perm = (r) => { const p = A.slice(); for (let k = p.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [p[k], p[j]] = [p[j], p[k]]; } return p; };
+  const scoresDe = (pares) => Object.fromEntries(AFX.map((m, i) => [m.id, { goalsA: pares[i][0], goalsB: pares[i][1] }]));
+  // 1) exaustivo com placares 0–1 (4^6 = 4096), sem escolha e com uma ordem escolhida
+  for (let n = 0; n < 4096; n++) {
+    const pares = AFX.map((_, i) => [(n >> (2 * i)) & 1, (n >> (2 * i + 1)) & 1]);
+    casos.push({ tipo: "exaustivo01", pares, manual: [] });
+    casos.push({ tipo: "exaustivo01+escolha", pares, manual: perm(rnd) });
+  }
+  // 2) aleatório 0–2 (muitos empates), com escolha ausente, parcial ou completa
+  for (let n = 0; n < 4000; n++) {
+    const pares = AFX.map(() => [Math.floor(rnd() * 3), Math.floor(rnd() * 3)]);
+    const p = perm(rnd), k = Math.floor(rnd() * 5);
+    casos.push({ tipo: "aleatorio02", pares, manual: p.slice(0, k) });
+  }
+  // 3) estruturados: todos empatados, ciclos, triplos com reaplicação, saldo/gols gerais
+  const est = {
+    "todos 0x0": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
+    "todos 1x1": [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1]],
+    "todos 2x2": [[2, 2], [2, 2], [2, 2], [2, 2], [2, 2], [2, 2]],
+  };
+  for (const [nome, pares] of Object.entries(est)) for (const manual of [[], ["A3", "A1"], perm(rnd)]) casos.push({ tipo: "estruturado:" + nome, pares, manual });
+  // ciclos de 3 com placares variados + 4º time perdendo tudo (exige reaplicação/saldo geral)
+  for (let n = 0; n < 500; n++) {
+    const s = AFX.map(() => [Math.floor(rnd() * 3) + 1, 0]);
+    // A-1 A1xA2, A-2 A3xA4, A-3 A1xA3, A-4 A4xA2, A-5 A4xA1, A-6 A2xA3: ciclo A1>A2>A3>A1, A4 perde tudo
+    const pares = [s[0], s[1], [0, s[2][0]], [0, s[3][0]], [0, s[4][0]], s[5]];
+    casos.push({ tipo: "ciclo3", pares, manual: rnd() < 0.5 ? [] : perm(rnd) });
+  }
+  // 4) os standingsCases da fixture oficial
+  for (const c of FXJ.standingsCases) casos.push({ tipo: "fixture:" + c.name, pares: c.scores, manual: c.manualOrder || [], esperado: c });
+
+  const entrada = casos.map((c, i) => ({ i, fx: AFX.map((m) => ({ id: m.id, a: m.a, b: m.b })), scores: scoresDe(c.pares), manual: c.manual }));
+  const sqlRes = new Map((await db.query(`select (c->>'i')::int i,
+      bolao.copafem2027_group_standings(array['A1','A2','A3','A4'], c->'fx', c->'scores',
+        array(select jsonb_array_elements_text(c->'manual'))) st
+    from jsonb_array_elements($1::jsonb) c`, [JSON.stringify(entrada)])).rows.map((r) => [r.i, r.st]));
+  const PYS = `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(join(RAIZ, "bolao/copafem2027/scripts"))})
+import audit_scoring as a
+gm = [m for m in a.load_group_matches() if m["group"] == "A"]
+out = []
+for c in json.load(sys.stdin):
+    order, _p, ties, unres = a.standings(["A1","A2","A3","A4"], gm, c["scores"], c["manual"], 2)
+    out.append({"order": order, "ties": [{"teams": t["teams"], "from": t["from"], "resolvedBy": t["resolvedBy"]} for t in ties], "unresolved": unres})
+print(json.dumps(out))`;
+  const pyRes = JSON.parse(execFileSync("python3", ["-I", "-c", PYS], { input: JSON.stringify(entrada), encoding: "utf8", maxBuffer: 1 << 28 }));
+  const norm3 = (o) => JSON.stringify({ order: o.order, ties: o.ties.map((t) => ({ teams: t.teams, from: t.from, resolvedBy: t.resolvedBy ?? null })),
+    unresolved: o.unresolved });
+  let difs = [], comEmpate = 0, decisivoSemEscolha = 0, escolhidos = 0, triplos = 0, fixtureOk = 0;
+  casos.forEach((c, i) => {
+    const js = Fx.groupStandings(A, AFX, entrada[i].scores, { points: CONFIG.bracket.points, manualOrder: c.manual, decisive: 2, criteria: "fifaWwc2027" });
+    const sq = sqlRes.get(i);
+    sq.unresolved = sq.ties.filter((t) => t.resolvedBy == null && t.from <= 2).map((t) => t.teams);
+    const a1 = norm3(js), a2 = norm3(sq), a3 = norm3(pyRes[i]);
+    if (a1 !== a2 || a1 !== a3) difs.push(`${c.tipo} ${JSON.stringify(c.pares)} manual=${c.manual}\n        JS  ${a1}\n        SQL ${a2}\n        PY  ${a3}`);
+    if (js.ties.length) comEmpate++;
+    if (js.unresolved.length) decisivoSemEscolha++;
+    if (js.ties.some((t) => t.resolvedBy === "choice")) escolhidos++;
+    if (js.ties.some((t) => t.teams.length >= 3)) triplos++;
+    if (c.esperado && JSON.stringify(sq.order) === JSON.stringify(c.esperado.expectedOrder)
+        && JSON.stringify(sq.unresolved) === JSON.stringify(c.esperado.expectedUnresolved)) fixtureOk++;
+  });
+  ok(difs.length === 0, `C14 classificação prevista SQL == JS fixture_core (fifaWwc2027) == Python audit_scoring em ${casos.length} casos ` +
+    `(${comEmpate} com empate que o placar não desfaz, ${triplos} com bloco de 3+, ${decisivoSemEscolha} com empate decisivo sem escolha, ${escolhidos} resolvidos por escolha)`,
+    difs.slice(0, 3).join("\n      "));
+  ok(fixtureOk === FXJ.standingsCases.length, `C14 os ${FXJ.standingsCases.length} standingsCases da fixture: ordem e não-resolvidos do SQL = esperado (${fixtureOk})`);
+}
+
+// C15 — regra de aceitação: empate decisivo tem de estar escolhido; posição citada tem de estar num empate escolhido
+{
+  // Tudo empatado no grupo A (1x1): bloco de 4 que decide 1º/2º.
+  const base = clone(valida);
+  for (const id of GROUP_IDS.filter((x) => x.startsWith("A-"))) base.groupScores[id] = { goalsA: 1, goalsB: 1 };
+  const t1 = await submit(db, "copafem2027", "QA tie", "qa.tie@example.com", { ...base, groupTiebreaks: { ...base.groupTiebreaks, A: undefined } }, null);
+  ok(/groupTiebreaks\[A\]: empate que decide 1o\/2o sem escolha \(A1\/A2\/A3\/A4\)$/.test(t1.erro || ""), `C15 empate decisivo sem escolha → ${t1.erro}`);
+  const t2 = await submit(db, "copafem2027", "QA tie", "qa.tie@example.com", { ...base, groupTiebreaks: { ...base.groupTiebreaks, A: ["A3", "A1", "A4"] } }, null);
+  ok(/groupTiebreaks\[A\]: empate que decide 1o\/2o sem escolha \(A1\/A2\/A3\/A4\)$/.test(t2.erro || ""), `C15 escolha que não cobre o bloco inteiro → ${t2.erro}`);
+  const t3 = await submit(db, "copafem2027", "QA tie", "qa.tie@example.com", { ...base, groupTiebreaks: { ...base.groupTiebreaks, A: ["A3", "A1", "A4", "A2"] } }, null);
+  ok(t3.r?.created === true, "C15 escolha cobrindo o bloco → aceita");
+  // Grupo sem empate nenhum + escolha "antiga" que ficou para trás → recusa (o app não envia isso).
+  const semEmpate = clone(valida);
+  const g = GROUPS.find((x) => x !== "A" && !semEmpate.groupTiebreaks[x]
+    && Fx.groupStandings(SLOTS[x], DATA.groupMatches.filter((m) => m.group === x), semEmpate.groupScores, { criteria: "fifaWwc2027", decisive: 2 }).ties.length === 0);
+  const t4 = await submit(db, "copafem2027", "QA tie", "qa.tie@example.com", { ...semEmpate, groupTiebreaks: { ...semEmpate.groupTiebreaks, [g]: [g + "1", g + "2"] } }, null);
+  ok(new RegExp(`groupTiebreaks\\[${g}\\]: posicao fora de empate escolhido \\(${g}1, ${g}2\\)$`).test(t4.erro || ""), `C15 escolha para grupo sem empate (antiga) → ${t4.erro}`);
+  // Empate só de 3º/4º, escolhido (o simulador do app pré-ordena) → aceito; posição a mais → recusa.
+  const dois = clone(valida);
+  // A1 vence todos, A2 vence A3 e A4; A3 x A4 empata: A3 e A4 empatados em 3º (pontos, confronto e geral iguais por simetria)
+  Object.assign(dois.groupScores, { "A-1": { goalsA: 1, goalsB: 0 }, "A-2": { goalsA: 0, goalsB: 0 }, "A-3": { goalsA: 1, goalsB: 0 },
+    "A-4": { goalsA: 0, goalsB: 1 }, "A-5": { goalsA: 0, goalsB: 1 }, "A-6": { goalsA: 1, goalsB: 0 } });
+  const stD = Fx.groupStandings(SLOTS.A, DATA.groupMatches.filter((m) => m.group === "A"), dois.groupScores, { criteria: "fifaWwc2027", decisive: 2 });
+  const t5 = await submit(db, "copafem2027", "QA tie 3o", "qa.tie3@example.com", { ...dois, groupTiebreaks: { ...dois.groupTiebreaks, A: ["A4", "A3"] } }, null);
+  const t6 = await submit(db, "copafem2027", "QA tie 3o", "qa.tie3@example.com", { ...dois, groupTiebreaks: { ...dois.groupTiebreaks, A: ["A4", "A3", "A2"] } }, null);
+  ok(JSON.stringify(stD.ties.map((x) => [x.teams, x.from])) === '[[["A3","A4"],3]]' && t5.r?.created === true
+    && /groupTiebreaks\[A\]: posicao fora de empate escolhido \(A2\)$/.test(t6.erro || ""),
+    `C15 empate só de 3º/4º escolhido → aceito; com posição a mais (A2) → ${t6.erro}`);
+
+  // Equivalência em massa: entradas geradas como o APP gera (simulador pré-ordena todos os empates,
+  // o salvar guarda só as escolhas em vigor) são TODAS aceitas, com bracket completo; e variantes
+  // adulteradas são recusadas exatamente quando o motor JS diz que o bracket ficaria indefinido
+  // ou a escolha cita posição fora de empate escolhido.
+  const r = lcg(912);
+  let aceitasApp = 0, recusadasApp = [], semBracket = 0, concordam = 0, discordam = [];
+  const N = 150;
+  for (let n = 0; n < N; n++) {
+    const gs = {};
+    for (const id of GROUP_IDS) gs[id] = { goalsA: Math.floor(r() * 3), goalsB: Math.floor(r() * 3) };
+    const pre = Fx.groupSeeds(SLOTS, DATA.groupMatches, gs, { qualify: 2, points: CONFIG.bracket.points, criteria: "fifaWwc2027", manualOrder: {} });
+    const sim = {};
+    for (const g2 of GROUPS) { const ties = pre.standings[g2].ties; if (ties.length) sim[g2] = ties.flatMap((x) => x.teams.slice().sort(() => r() - 0.5)); }
+    const pr = Fx.groupSeeds(SLOTS, DATA.groupMatches, gs, { qualify: 2, points: CONFIG.bracket.points, criteria: "fifaWwc2027", manualOrder: sim });
+    const tb = {};
+    for (const g2 of GROUPS) { const used = pr.standings[g2].ties.filter((x) => x.resolvedBy === "choice").flatMap((x) => x.teams); if (used.length) tb[g2] = (sim[g2] || []).filter((t) => used.includes(t)); }
+    if (Object.keys(pr.seeds).length !== 16) semBracket++;
+    const app = { groupScores: gs, groupTiebreaks: tb, picks: valida.picks };
+    const ra = await submit(db, "copafem2027", `QA app ${n}`, `qa.app${n}@example.com`, app, null);
+    if (ra.r?.created) aceitasApp++; else recusadasApp.push(ra.erro);
+    // adulterada: tira uma escolha OU acrescenta uma posição de outro bloco
+    const adult = clone(app);
+    const gk = Object.keys(adult.groupTiebreaks);
+    if (gk.length && r() < 0.5) delete adult.groupTiebreaks[gk[Math.floor(r() * gk.length)]];
+    else { const g3 = GROUPS[Math.floor(r() * 8)]; const extra = SLOTS[g3].find((t) => !(adult.groupTiebreaks[g3] || []).includes(t));
+      adult.groupTiebreaks[g3] = [...(adult.groupTiebreaks[g3] || []), extra].slice(0, 4); if (adult.groupTiebreaks[g3].length < 2) adult.groupTiebreaks[g3].unshift(SLOTS[g3].find((t) => t !== extra)); }
+    const prA = Fx.groupSeeds(SLOTS, DATA.groupMatches, gs, { qualify: 2, points: CONFIG.bracket.points, criteria: "fifaWwc2027", manualOrder: adult.groupTiebreaks });
+    const extraFora = GROUPS.some((g2) => (adult.groupTiebreaks[g2] || []).some((t) => !prA.standings[g2].ties.some((x) => x.resolvedBy === "choice" && x.teams.includes(t))));
+    const jsAceita = Object.keys(prA.unresolved).length === 0 && !extraFora;
+    const rb = await submit(db, "copafem2027", `QA adult ${n}`, `qa.adult${n}@example.com`, adult, null);
+    const sqAceita = !!rb.r?.created;
+    if (jsAceita === sqAceita && (sqAceita || /groupTiebreaks/.test(rb.erro))) concordam++;
+    else discordam.push(`${n}: JS ${jsAceita} SQL ${sqAceita} ${rb.erro || ""} ${JSON.stringify(adult.groupTiebreaks)}`);
+  }
+  ok(aceitasApp === N && semBracket === 0, `C15 ${N} entradas geradas como o app gera (simulador + escolhas em vigor): ${aceitasApp} aceitas, todas com as 16 sementes`,
+    recusadasApp.slice(0, 3).join(" | "));
+  ok(discordam.length === 0, `C15 ${N} variantes adulteradas (escolha removida / posição a mais): servidor aceita ⇔ motor JS diz bracket definido e escolha válida (${concordam}/${N})`,
+    discordam.slice(0, 3).join("\n      "));
+  // Nenhuma entrada aceita no banco tem bracket indefinido (lida da projeção, recalculada pelo motor JS).
+  const todas = (await projecao(db, "copafem2027")).entries;
+  const indef = todas.filter((e) => Object.keys(Fx.groupSeeds(SLOTS, DATA.groupMatches, e.groupScores, { qualify: 2, points: CONFIG.bracket.points,
+    criteria: "fifaWwc2027", manualOrder: e.groupTiebreaks }).seeds).length !== 16);
+  ok(indef.length === 0, `C15 nenhuma das ${todas.length} entradas aceitas tem bracket indefinido (sementes recalculadas da projeção)`);
+}
+
 // C11 — reaplicar não muda nada; rollback recusa com entrada
 const antesRe = [await conta(db), await md5("copafem2027")];
 let re = "ok";
@@ -384,9 +540,12 @@ const borda = async (expr) => db.transaction(async (tx) => {
   finally { await tx.rollback(); }
 }).catch((e) => ({ erro: e.message }));
 const noInstante = await borda("date_trunc('second', now())");
+// Começa logo depois de uma virada de segundo: a trilha (#892) confere o prazo com clock_timestamp()
+// no INSERT de cada palpite, e uma transação que atravessa o prazo é recusada (falha fechado).
+await new Promise((r) => setTimeout(r, 1000 - (Date.now() % 1000) + 20));
 const umSegAntes = await borda("date_trunc('second', now()) + interval '1 second'");
 ok(/prazo encerrado/.test(noInstante.erro || "") && umSegAntes.created === true,
-  `C12 no instante exato do prazo → recusado (${noInstante.erro}); com o prazo 1 s adiante → aceito (transações desfeitas)`);
+  `C12 no instante exato do prazo → recusado (${noInstante.erro}); com o prazo 1 s adiante → ${JSON.stringify(umSegAntes)} (transações desfeitas)`);
 await db.exec(`update bolao.competition_edition_phases ph set cutoff_at = clock_timestamp() - interval '1 millisecond'
   from bolao.pools pl where pl.slug = 'copafem2027' and ph.competition_edition_id = pl.competition_edition_id and ph.slug = 'mata-mata'`);
 const n12 = await conta(db);

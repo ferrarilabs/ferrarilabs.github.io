@@ -25,14 +25,20 @@ Detalhe e texto da ativação: `docs/bolao/2027_DB_MIGRATIONS.md` ("Escritor do 
   estrutural (`winner`/`loser` de um jogo) das quartas à final. Sem horário até a FIFA publicar.
 - **Entrada** (`submit_entry`, anon): `p_picks = {groupScores, groupTiebreaks, picks}` — exatamente a
   forma da entrada do app. O servidor revalida tudo (48 placares 0–20; desempates só com posições do
-  próprio grupo, 2 a 4, sem repetição; 16 jogos com placar 0–20 e `advanceSide` coerente) e grava:
+  próprio grupo, 2 a 4, sem repetição; 16 jogos com placar 0–20 e `advanceSide` coerente),
+  **recalcula a classificação prevista de cada grupo** (regulamento FIFA 2027 art. 13.1, a mesma
+  regra de `fixture_core.js` `fifaWwc2027` e de `audit_scoring.py`; decisão do Eduardo, 2026-12-07)
+  e só aceita se todo empate que decide 1º/2º estiver escolhido e toda posição citada estiver num
+  empate escolhido (é o que o app envia; escolha de empate de 3º/4º é aceita) — e grava:
   - `bolao.predictions`: 48 placares de grupo + 16 do mata-mata (placar + lado que avança);
   - `bolao.classification_predictions`: escolhas de empate, zona `tiebreak:<grupo>`;
   - PII (e-mail, pagador, meio) só em `bolao.participants` / `bolao_entry_private`;
   - idempotência em `bolao.request_idempotency` (`submit_entry:copafem2027`).
 - **Seleções e sementes NÃO são gravadas.** O bracket de cada entrada é derivado na pontuação dos
   próprios placares + escolhas de empate (`audit_scoring.py predicted_seeds`, `app.js entrySeeds()`),
-  então o critério de classificação (`standingsCriteria`, PR #906) pode mudar sem migração.
+  sem gravar classificação. O critério (`standingsCriteria: "fifaWwc2027"`, PR #906) existe nos três
+  motores (JS, Python, SQL); mudar o critério exige migração nova — o gate `copafem2027-entry-writer`
+  reprova se o app mudar de critério/pontos sem o servidor.
 - **Leitura**: `bolao_state_normalized_public` (`id=eq.copafem2027`) devolve `entries[]` com
   `id, entryName, createdAt, groupScores, groupTiebreaks, picks`, mais `paid`, `deletedIds`, `cutoffAt`.
 - **Operador**: `op_pool2027_confirm_payment` / `op_pool2027_remove_entry` (service_role), já em

@@ -198,6 +198,8 @@ window.BOLAO_I18N = {
     srvTiebreaks: "Escolha de desempate inválida no grupo {group}: refaça a escolha na tabela do grupo.",
     srvKnockout: "Palpite do mata-mata inválido {match}: placar de 0 a 20 e quem avança coerente com o placar.",
     srvGeneric: "O servidor recusou a inscrição: {msg}",
+    srvTieRequired: "Grupo {group}: o empate entre {teams} decide 1º/2º — escolha a ordem na tabela do grupo.",
+    srvTieExtra: "Grupo {group}: a escolha de desempate cita {teams}, que não estão num empate a escolher — refaça a escolha.",
   },
 
   "es": {
@@ -396,6 +398,8 @@ window.BOLAO_I18N = {
     srvTiebreaks: "Elección de desempate inválida en el grupo {group}: rehaz la elección en la tabla del grupo.",
     srvKnockout: "Pronóstico de eliminatorias inválido {match}: marcador de 0 a 20 y quien avanza coherente con el marcador.",
     srvGeneric: "El servidor rechazó la inscripción: {msg}",
+    srvTieRequired: "Grupo {group}: el empate entre {teams} decide 1.º/2.º — elige el orden en la tabla del grupo.",
+    srvTieExtra: "Grupo {group}: la elección de desempate cita {teams}, que no están en un empate por elegir — rehaz la elección.",
   },
 
   "en-US": {
@@ -594,5 +598,7 @@ window.BOLAO_I18N = {
     srvTiebreaks: "Invalid tie choice in group {group}: redo the choice in the group table.",
     srvKnockout: "Invalid knockout pick {match}: score from 0 to 20 and the advancing side consistent with the score.",
     srvGeneric: "The server rejected the entry: {msg}",
+    srvTieRequired: "Group {group}: the tie between {teams} decides 1st/2nd — choose the order in the group table.",
+    srvTieExtra: "Group {group}: the tie choice lists {teams}, which are not in a tie to choose — redo the choice.",
   },
 };

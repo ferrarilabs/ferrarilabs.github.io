@@ -4,7 +4,8 @@
 -- 20261203120300 e 20261203120200 (copiados de la, sem edicao): o copafem2027 volta a ser
 -- recusado com 'submit_entry: competicao sem escritor normalizado' (atras da allowlist vazia) e
 -- a projecao volta a emitir picks {} para ele. br2027/cdb2027/lib2027 nao mudam.
--- Os 64 jogos e as 2 fases do copafem2027 sao apagados — so enquanto o pool NAO tem entrada.
+-- Os 64 jogos e as 2 fases do copafem2027 e as 3 funcoes de classificacao prevista
+-- (bolao.copafem2027_*) sao apagados — so enquanto o pool NAO tem entrada.
 --
 -- RECUSA (aborta sem mudar nada) se existir qualquer entrada do copafem2027, removida ou nao:
 -- os palpites dela apontam para esses jogos, e a trilha de palpites e so-acrescenta.
@@ -262,6 +263,11 @@ alter function bolao.pool2027_public_document(text) owner to bolao_public_reader
 revoke create on schema bolao from bolao_public_reader;
 grant execute on function bolao.pool2027_public_document(text) to anon, authenticated, service_role;
 grant execute on function bolao.pool2027_public_document(text) to postgres;
+
+-- Classificação prevista no servidor (só o submit_entry desta migração a usava).
+drop function if exists bolao.copafem2027_group_standings(text[], jsonb, jsonb, text[]);
+drop function if exists bolao.copafem2027_h2h(text[], text[], jsonb, jsonb, jsonb, text[], integer);
+drop function if exists bolao.copafem2027_tally(text[], jsonb, jsonb);
 
 -- Jogos: primeiro os que referenciam outros (quartas em diante), depois o resto.
 delete from bolao.matches m

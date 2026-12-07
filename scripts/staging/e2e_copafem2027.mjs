@@ -15,6 +15,8 @@
  *  5. inscrição completa pelo navegador (48 placares + bracket pelos simuladores do próprio app) →
  *     linha no normalizado, PII só no privado, comprovante na tela, e-mail CAPTURADO (participante +
  *     cópia do admin), entrada no Ranking, projeção pública (anon) sem PII;
+ *  5b. empate de 4 no grupo A que decide 1º/2º: o app barra sem escolha; um cliente que pula a tela é
+ *     recusado pelo SERVIDOR (que recalcula a classificação); escolhida a ordem na tabela, entra;
  *  6. prazo vencido: o prazo do SERVIDOR passa com a página aberta → o salvar é RECUSADO e o toast diz
  *     o motivo; recarregando, o app mostra o prazo encerrado; `?staging_now=` depois do prazo trava.
  *
@@ -152,6 +154,54 @@ try {
   const ent = pub[0]?.state?.entries || [];
   ok(ent.length === 1 && ent[0].id === id && Object.keys(ent[0].groupScores).length === 48 && !("seeds" in ent[0]), "projeção pública (anon, via shim) tem a entrada, sem sementes");
   ok(!/example\.com|@|Pagadora|venmo|participantEmail|payerName|paymentMethod/i.test(JSON.stringify(pub)), "projeção pública sem e-mail/pagador/meio");
+
+  // ── 5b. empate que decide 1º/2º: o participante escolhe pelo navegador ──────────────────
+  await page.click('.nav button[data-section="entry"]');
+  await preenche("QA Fem E2E empate");
+  for (const id of ["A-1", "A-2", "A-3", "A-4", "A-5", "A-6"]) {
+    await page.fill(`[data-gm="${id}"] input[data-gm-side="A"]`, "1");
+    await page.fill(`[data-gm="${id}"] input[data-gm-side="B"]`, "1");
+  }
+  await page.waitForTimeout(300);
+  const nAntesTie = (await sql("select count(*)::int n from bolao.pool_entries"))[0].n;
+  const chamadasAntes = (await (await fetch(`${s.base}/__staging/calls`)).json()).length;
+  await page.click("#saveEntry");
+  await page.waitForTimeout(400);
+  const tTie = await toast();
+  const chamadasDepois = (await (await fetch(`${s.base}/__staging/calls`)).json()).length;
+  ok(tTie === "Grupo A: escolha a ordem das seleções empatadas." && chamadasDepois === chamadasAntes
+    && (await sql("select count(*)::int n from bolao.pool_entries"))[0].n === nAntesTie,
+    `grupo A todo 1x1 (empate de 4 que decide 1º/2º) sem escolha: o app barra antes do servidor (toast ${JSON.stringify(tTie)}, nenhuma chamada)`);
+  // O servidor recusa a mesma entrada se um cliente pular a tela (mensagem do servidor, nada gravado).
+  const direto = await page.evaluate(async (base) => {
+    const c = window.BOLAO_CONFIG.database;
+    const gs = {}; document.querySelectorAll("#groupStageList [data-gm]").forEach((r) => {
+      const v = r.querySelectorAll("input"); gs[r.dataset.gm] = { goalsA: Number(v[0].value), goalsB: Number(v[1].value) }; });
+    const ko = {}; for (let i = 49; i <= 64; i++) ko[String(i)] = { goalsA: 1, goalsB: 0, advanceSide: "A" };
+    const r = await fetch(base + "/rest/v1/rpc/submit_entry", { method: "POST", headers: { apikey: c.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_pool_id: "copafem2027", p_entry_name: "QA direto", p_participant_email: "qa.direto2@example.com",
+        p_picks: { groupScores: gs, groupTiebreaks: {}, picks: ko } }) });
+    return { status: r.status, body: await r.json() };
+  }, s.base);
+  ok(direto.status === 400 && /groupTiebreaks\[A\]: empate que decide 1o\/2o sem escolha \(A1\/A2\/A3\/A4\)/.test(direto.body.message),
+    `cliente que pula a escolha: o SERVIDOR recalcula a classificação e recusa → HTTP ${direto.status} ${direto.body.message}`);
+  const selA = page.locator('#groupStageList select[data-tie-group="A"]');
+  ok(await selA.count() === 4, `a tabela do grupo A mostra a escolha de ordem (${await selA.count()} posições)`);
+  await selA.nth(0).selectOption("A3");
+  await selA.nth(1).selectOption("A1");
+  await selA.nth(2).selectOption("A4");
+  await page.waitForTimeout(300);
+  await page.click("#smartPick");             // a mudança de sementes limpa jogos do bracket: refaz pelo simulador
+  await page.waitForTimeout(300);
+  const [rt] = await Promise.all([rpc(), page.click("#saveEntry")]);
+  const ct = await rt.json();
+  const ordemA = (await sql(`select array_agg(club_name order by ordinal) o from bolao.classification_predictions
+    where pool_entry_id = $1::uuid and zone = 'tiebreak:A'`, [ct.entryId]))[0]?.o;
+  ok(rt.status() === 200 && ct.created === true && JSON.stringify(ordemA) === '["A3","A1","A4","A2"]',
+    `escolhida a ordem A3, A1, A4 (A2 completada pelo app) → aceita; o banco guarda ${JSON.stringify(ordemA)}`);
+  const pubT = await (await fetch(`${s.base}/rest/v1/bolao_state_normalized_public?id=eq.copafem2027&select=state`, { headers: anon })).json();
+  const eT = pubT[0].state.entries.find((e) => e.id === ct.entryId);
+  ok(JSON.stringify(eT?.groupTiebreaks?.A) === '["A3","A1","A4","A2"]', "projeção pública devolve a escolha de desempate do grupo A");
 
   // ── 6. prazo vencido ────────────────────────────────────────────────────────────────────
   await page.click('.nav button[data-section="entry"]');

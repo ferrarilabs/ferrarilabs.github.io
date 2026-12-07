@@ -20,6 +20,8 @@
  *       único no pool e nas duas fases, status open) — é o texto que os testes locais executam;
  *   W6  app: payload = a forma que o servidor exige; mata-mata sem times; TODA recusa do servidor
  *       vira mensagem específica (nunca a genérica) nos 3 idiomas;
+ *   W8  o servidor recalcula a classificação (FIFA 2027, mesmo critério/pontos do app) e recusa
+ *       empate decisivo sem escolha e posição fora de empate escolhido;
  *   W7  app: prazo comparado como o servidor (segundo inteiro antes do prazo; no instante exato,
  *       e sem prazo, FECHADO) — o achado do br2027 (`Date.now() > cutoff`) não se repete aqui.
  *
@@ -120,6 +122,8 @@ test("W3 submit_entry: escritores, allowlist vazia, ramo br2027 intacto, uma rec
     "picks precisa ter exatamente os 16 jogos do mata-mata",
     "advanceSide ausente ou invalido no jogo %",
     "advanceSide incoerente com o placar no jogo %",
+    "groupTiebreaks[%]: empate que decide 1o/2o sem escolha (%)",
+    "groupTiebreaks[%]: posicao fora de empate escolhido (%)",
   ]) assert(b.includes(`'submit_entry: ${regra}`), `recusa ausente: ${regra}`);
   // Prazo: o MESMO relógio e a MESMA comparação do br2027 (NULL = fechado).
   assert(/v_now\s+timestamptz := date_trunc\('second', now\(\)\)/.test(b) && /if v_cutoff is null or v_now >= v_cutoff then/.test(b), "prazo mudou");
@@ -174,13 +178,15 @@ test("W6 app: payload na forma do servidor, mata-mata sem times, toda recusa com
   const kp = fnSrc("knockoutPayload");
   assert(/out\[id\] = \{ goalsA: Core\.parseScore\(p\.goalsA\), goalsB: Core\.parseScore\(p\.goalsB\), advanceSide: Core\.outcomeSide\(p\) \};/.test(kp), "payload do mata-mata não é só placar + lado");
   // Avalia serverErrorText de verdade com cada recusa que o ramo copafem2027 pode levantar.
-  const fn = vm.runInNewContext(`(${fnSrc("serverErrorText").trim()})`, { t: (k) => k });
+  const fn = vm.runInNewContext(`(${fnSrc("serverErrorText").trim()})`, { t: (k) => k, teamLabel: (x) => x });
   const def = semComentario(latestFunctionBody("public.submit_entry").body);
   const msgs = [...def.matchAll(/raise exception '(submit_entry: [^']+)'/g)].map((m) => m[1].replace(/%/g, "49").replace("jogo 49 (goalsA e goalsB", "jogo A-1 (goalsA e goalsB").replace("groupTiebreaks[49]", "groupTiebreaks[B]").replace("grupo 49", "grupo Z"));
   assert(msgs.length >= 25, `parser cego: ${msgs.length} recusas`);
   const genericas = msgs.filter((m) => !/clientRef|clube|g4|taxa vigente/.test(m) && fn(m) === "srvGeneric");
   assert(genericas.length === 0, `recusa sem mensagem específica: ${genericas.join(" | ")}`);
   assert(fn("PICK_CUTOFF_CLOSED: copafem2027/grupos fechou em …") === "cutoffClosed", "prazo da trilha sem mensagem de prazo");
+  assert(fn("submit_entry: groupTiebreaks[C]: empate que decide 1o/2o sem escolha (C1/C3)") === "srvTieRequired", "empate decisivo sem escolha sem mensagem própria");
+  assert(fn("submit_entry: groupTiebreaks[C]: posicao fora de empate escolhido (C2)") === "srvTieExtra", "posição fora de empate sem mensagem própria");
   const i18n = { window: {} };
   vm.runInNewContext(ler("bolao/copafem2027/js/i18n.js"), i18n);
   const I = i18n.window.BOLAO_I18N;
@@ -188,6 +194,27 @@ test("W6 app: payload na forma do servidor, mata-mata sem times, toda recusa com
   for (const lang of ["pt-BR", "es", "en-US"]) {
     for (const k of usados) assert(typeof I[lang][k] === "string" && I[lang][k].length > 0, `${lang} sem a chave ${k}`);
   }
+});
+
+test("W8 servidor recalcula a classificação (FIFA 2027 art. 13.1) e exige escolha para empate decisivo", () => {
+  const b = semComentario(latestFunctionBody("public.submit_entry").body);
+  assert(/v_st := bolao\.copafem2027_group_standings\(v_slots, v_fx, v_gs, v_listed\);/.test(b), "submit_entry não recalcula a classificação");
+  assert(/t->>'resolvedBy' is null and \(t->>'from'\)::int <= 2/.test(b), "empate decisivo (1º/2º) sem escolha não é recusado");
+  assert(/where t->>'resolvedBy' = 'choice'/.test(b) && /not \(x = any \(coalesce\(v_chosen/.test(b), "posição fora de empate escolhido não é recusada");
+  const sqlTxt = semComentario(mig);
+  for (const f of ["copafem2027_tally", "copafem2027_h2h", "copafem2027_group_standings"]) {
+    assert(new RegExp(`create or replace function bolao\\.${f}\\(`).test(sqlTxt), `função ${f} ausente`);
+    assert(new RegExp(`revoke all on function bolao\\.${f}\\([^)]*\\) from public;`).test(sqlTxt), `função ${f} sem revoke`);
+    assert(!new RegExp(`grant [a-z ,]+ on function bolao\\.${f}`, "i").test(sqlTxt), `função ${f} concedida a alguém`);
+    assert(new RegExp(`drop function if exists bolao\\.${f}\\(`).test(ler(RB)), `rollback não remove ${f}`);
+  }
+  // Pontos 3/1 = config.js bracket.points; critério = o do app (o mesmo que o audit_scoring exige).
+  const cfg = { window: {} };
+  vm.runInNewContext(ler("bolao/copafem2027/js/config.js"), cfg);
+  const B = cfg.window.BOLAO_CONFIG.bracket;
+  assert(B.standingsCriteria === "fifaWwc2027" && B.points.win === 3 && B.points.draw === 1 && B.qualifyPerGroup === 2,
+    `o servidor implementa fifaWwc2027 com 3/1 e 2 classificados; o app está em ${B.standingsCriteria} ${JSON.stringify(B.points)} ${B.qualifyPerGroup}`);
+  assert(/when l\.pro > l\.contra then 3 when l\.pro = l\.contra then 1/.test(sqlTxt), "pontos do servidor ≠ 3/1");
 });
 
 test("W7 app: prazo comparado como o servidor (segundo inteiro; no instante exato e sem prazo = fechado)", () => {

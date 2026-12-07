@@ -9,6 +9,15 @@ autorização do Eduardo** — merge em `supabase/` implanta em produção). **N
 prévia publicada:** `preview: true`, `database.enabled: false`, `emailjs.enabled: false`, CSP
 `connect-src 'self'`, nenhum script externo.
 
+- **O servidor recalcula a classificação** (Eduardo, 2026-12-07: "pode aplicar a migração da 912,
+  faz o servidor recalcular"): `bolao.copafem2027_group_standings` implementa em SQL o regulamento
+  FIFA 2027 art. 13.1 (o mesmo `fifaWwc2027` da v0.6.0) e o `submit_entry` só aceita se todo empate
+  que decide 1º/2º estiver escolhido e se toda posição citada nas escolhas estiver num empate
+  escolhido. Conferido contra o que o app envia: ele guarda só as escolhas em vigor (as que ficaram
+  para trás são descartadas no salvar) e pode enviar escolhas de empate de 3º/4º (o simulador as
+  pré-ordena) — essas são ACEITAS; posição citada fora de empate escolhido é RECUSADA (o app nunca
+  a envia). Novas mensagens nos 3 idiomas (`srvTieRequired`, `srvTieExtra`). Paridade SQL == JS ==
+  Python provada em mais de 12 mil grupos gerados.
 - **Banco (PR, não aplicado):** fases `grupos`/`mata-mata` e os 64 jogos da edição 2027 da Copa
   Feminina (`provider_match_ref` prefixado `copafem2027:`), escritor do copafem2027 no
   `submit_entry` (allowlist continua VAZIA) que revalida TUDO no servidor — 48 placares 0–20,
