@@ -1,0 +1,22 @@
+{
+  "declarations": [
+    {
+      "surface_id": "SUPABASE_MIGRATIONS",
+      "reason": "Trilha de auditoria de palpites dos boloes 2027 (pedido do organizador em 2026-12-06 depois da auditoria da final do CDB2026: 'arrume isso para os proximos boloes para termos mais confianca'). Uma migracao nova e reaplicavel, 20261206120000_pools_2027_pick_audit_trail: historico so-acrescenta e encadeado por SHA-256 de todo palpite dos pools 2027 (gatilho em bolao.predictions e bolao.classification_predictions), prazo aplicado no servidor (palpite depois do prazo da fase recusado, salvo override de operador registrado na mesma transacao), prazo congelado depois de passar, e leitura publica public.pool_pick_audit so das fases ja fechadas, sem PII. Empilhada sobre a PR #847; NAO entra sem o 'pode' do organizador no merge.",
+      "expected_behavior_change": "Producao ganha bolao.pick_history e bolao.pick_cutoff_overrides (sem grant para cliente), gatilhos nas tabelas de palpite/prazo que so atuam em pools de temporada >= 2027, e a RPC publica pool_pick_audit (anon) que hoje devolve historico vazio (nenhum pool 2027 tem entrada). br2026, cdb2026 e copa2026: nenhuma mudanca observavel — os gatilhos retornam na primeira decisao para 2026 (A/B provado no PGlite). Um palpite 2027 gravado depois do prazo da sua fase passa a FALHAR com PICK_CUTOFF_CLOSED.",
+      "tests_required": [
+        "migration-idempotency",
+        "pick-audit-trail",
+        "pick-history-auditor",
+        "pools-2027-separation",
+        "function-creation-discipline",
+        "secdef-exposure",
+        "public-projection-privs",
+        "operator-rpc-exposure",
+        "ddl-execution-order",
+        "ddl-provenance",
+        "table-client-decisions"
+      ]
+    }
+  ]
+}

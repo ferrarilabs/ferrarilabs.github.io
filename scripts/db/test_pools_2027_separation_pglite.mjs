@@ -193,7 +193,10 @@ await test("palpite inválido, clube repetido, pool sem escritor, prazo e status
   await falha(`select public.submit_entry('br2027','A','a@example.com',$$${PICKS}$$)`, /prazo encerrado/);
   await db.exec("update bolao.pools set entry_cutoff_at = now() - interval '1 minute' where slug = 'br2027'");
   await falha(`select public.submit_entry('br2027','A','a@example.com',$$${PICKS}$$)`, /prazo encerrado/);
-  await db.exec("update bolao.pools set entry_cutoff_at = now() + interval '30 days' where slug = 'br2027'");
+  // Prazo que já passou fica CONGELADO (20261206120000): reabrir exige override registrado.
+  await falha("update bolao.pools set entry_cutoff_at = now() + interval '30 days' where slug = 'br2027'", /PICK_CUTOFF_CLOSED/);
+  await db.exec(`begin; select bolao.pick_cutoff_override_begin('br2027','entry','teste: reabrir o prazo no banco efemero');
+    update bolao.pools set entry_cutoff_at = now() + interval '30 days' where slug = 'br2027'; commit;`);
   assert((await one("select count(*)::int n from bolao.pool_entries")).n === 1, "uma recusa gravou");
 });
 

@@ -62,6 +62,49 @@ houver dado real de 2027.
   pode nomear o pool; `submit_entry` não pode aceitá-lo) e `br2027` (allowlist sem `br2027` ⇔
   `database.enabled:false`).
 
+## Trilha de auditoria de palpites (`20261206120000_pools_2027_pick_audit_trail`, PR empilhada)
+
+Pedido do organizador em 2026-12-06, depois que a auditoria da final do CDB2026 não conseguiu
+provar que nenhum palpite de oitavas mudou depois do prazo (o estado só tem `updatedAt` por
+entrada): "arrume isso para os próximos bolões para termos mais confiança".
+
+- **Registro:** gatilho `pick_audit_trail` em `bolao.classification_predictions` (br2027, fase
+  `entry` = `pools.entry_cutoff_at`) e `bolao.predictions` (fase = `competition_edition_phases`)
+  grava em `bolao.pick_history` cada INSERT/UPDATE/DELETE de palpite de pool 2027: pool, entrada
+  (id público), fase, chave (`g4:1`, `tie:<slug>`, `match:<slug>:<perna>`), valor antigo e novo,
+  horário do servidor (`clock_timestamp()`), ator (papel do JWT ou usuário da sessão) e caminho.
+  Mudança de prazo de pool/fase 2027 entra na mesma cadeia (`op = CUTOFF`).
+- **Só-acrescenta:** sem GRANT para cliente; UPDATE/DELETE/TRUNCATE recusados por gatilho; cada
+  linha encadeada por SHA-256 à anterior da mesma (pool, fase). Horário, ator, sequência e hashes
+  são calculados no BEFORE INSERT — nem o dono consegue inserir linha com horário forjado.
+- **Prazo no servidor:** palpite 2027 de fase fechada (ou sem prazo: NULL é fechado) falha com
+  `PICK_CUTOFF_CLOSED`; prazo que já passou não muda. Única exceção, no editor SQL e na mesma
+  transação: `select bolao.pick_cutoff_override_begin('<pool>', '<fase>', '<motivo>');` — fica em
+  `bolao.pick_cutoff_overrides` (só-acrescenta) e público depois do prazo.
+- **Leitura pública:** `POST /rest/v1/rpc/pool_pick_audit {"p_pool_id":"cdb2027"}` (anon) devolve,
+  para cada fase cujo prazo JÁ passou, o histórico completo e os overrides; antes do prazo, nada.
+  Sem e-mail/pagador/meio/participante.
+- **Auditor:** `python3 bolao/shared/scripts/pick_history_audit.py --pool <pool>` recalcula a cadeia
+  e reprova palpite mudado depois do prazo, override não reconhecido (`--acknowledge-override ID`)
+  e (com `--anchor`) cadeia reescrita desde a última verificação.
+- **Pré-envio dos e-mails de vencedores 2027:** `bolao/<app>/scripts/winners_precheck.py`
+  roda o autoaudit de pontuação e depois o auditor com todas as fases fechadas; o gate
+  `pick-audit-trail` reprova remetente/workflow de vencedores 2027 que não passe por ele.
+- **Para os escritores de palpite que ainda vão existir (cdb2027/lib2027/copafem2027):** gravar em
+  `bolao.predictions` (ou numa tabela `bolao.*predictions` nova COM o gatilho — o gate reprova sem),
+  declarar `set_config('bolao.pick_write_path', '<nome da rpc>', true)`, e cadastrar o
+  `cutoff_at` da fase ANTES de abrir palpites (sem prazo, a escrita é recusada).
+- **Limite honesto:** o dono do banco pode desligar gatilhos; uma reescrita assim quebra a cadeia
+  para quem guardou uma âncora antes (o pré-envio aceita `--anchor`).
+
+Testes: `scripts/db/test_pick_audit_trail.mjs` (CI, forma), `bolao/shared/scripts/test_pick_history_audit.py`
+(CI, auditor e pré-envio sobre fixtures gravados do banco real), `scripts/db/test_pick_audit_trail_pglite.mjs`
+(local, comportamento no PostgreSQL + A/B do cdb2026).
+
+Verificação pós-merge (somente leitura): `select count(*) from pg_trigger where tgname like '%pick%';`
+→ 11; `has_table_privilege('anon','bolao.pick_history','select')` → f; anon
+`rpc/pool_pick_audit {"p_pool_id":"cdb2027"}` → `history: []`; `{"p_pool_id":"cdb2026"}` → `null`.
+
 ## Ativação do BR2027 (PR própria, junto com `database.enabled:true`)
 
 Não aplicar antes de o app ser publicado. Texto exato da migração (nome com timestamp do dia):
