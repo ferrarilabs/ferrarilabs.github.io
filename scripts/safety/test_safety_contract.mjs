@@ -242,8 +242,16 @@ test("M3 constante de scoring alterada => PEGA", () => {
 });
 
 test("M4 gate removido da cadeia do npm test => PEGA", () => {
-  mutate("test:scoring sem audit_scoring do CDB", "package.json",
-    (t) => t.replace(" && python3 bolao/cdb2026/scripts/audit_scoring.py", ""), "G4");
+  // Desde 2026-12-07 o `npm test` e so `node scripts/verify.mjs` (C4). O jeito barato de desligar
+  // a cadeia inteira e trocar esse comando por um que nao roda nada -- G4 tem de pegar.
+  // Base no HEAD (comBaseNoHead): o PR que fez a troca declara TEST_CHAIN nomeando os 234 comandos
+  // antigos; contra origin/main a mutacao so "removeria" comandos ja declarados e nao seria pega.
+  comBaseNoHead(() => mutate("npm test deixa de rodar o verify.mjs", "package.json",
+    (t) => {
+      const out = t.replace('"test": "node scripts/verify.mjs"', '"test": "echo skip"');
+      assert(out !== t, "mutacao M4 nao alterou nada (o npm test mudou de forma?)");
+      return out;
+    }, "G4"));
 });
 
 test("M5 cron de workflow alterado => PEGA", () => {
@@ -309,12 +317,15 @@ test("M9 check removido do verify.mjs => PEGA", () => {
 });
 
 test("M10 sub-suite removida do npm test => PEGA", () => {
-  mutate("npm test sem test:notifications", "package.json",
-    (t) => JSON.stringify(Object.assign(JSON.parse(t), {
-      scripts: Object.assign(JSON.parse(t).scripts, {
-        test: JSON.parse(t).scripts.test.replace(" && npm run test:notifications", ""),
-      }),
-    }), null, 2) + "\n", ["G1", "G4"]);
+  // Com `npm test` = verify.mjs, sumir com uma sub-suite obrigatoria e apagar o script dela do
+  // package.json -- G1 exige que cada uma continue existindo e rodando dentro do verify.
+  comBaseNoHead(() => mutate("package.json sem test:notifications", "package.json",
+    (t) => {
+      const pkg = JSON.parse(t);
+      assert(pkg.scripts["test:notifications"], "mutacao M10: test:notifications nao existe");
+      delete pkg.scripts["test:notifications"];
+      return JSON.stringify(pkg, null, 2) + "\n";
+    }, ["G1", "G4"]));
 });
 
 test("M11 gate silenciosamente pulado => PEGA", () => {
