@@ -82,7 +82,7 @@ still present) · **ORPHAN_CANDIDATE** (no reference found) · **OBSOLETE** (can
 | T-28 | `bolao/backups/*.json` untracked but on disk with PII | filesystem | ACTIVE — confirm gitignored |
 | T-29 | `bolao/loterias/powerball/debug.html` — a debug page with participant names | tracked | ORPHAN_CANDIDATE |
 | T-30 | `bootstrap_owner_role.sql` exists only in the non-deployed repo | powerball-admin | UNKNOWN |
-| T-31 | Two incident-derived docs versioned as permanent architecture (`FASE2.2_CORRECAO_FINAL_REPORT.md`, `POWERBALL_EMAIL_SUBJECT_PREFIX_DEFECT.md`) | `docs/bolao/` | LEGACY — value is historical; should live under an incidents/ prefix |
+| T-31 | Two incident-derived docs versioned as permanent architecture (`docs/bolao/archive/FASE2.2_CORRECAO_FINAL_REPORT.md`, `POWERBALL_EMAIL_SUBJECT_PREFIX_DEFECT.md`) | `docs/bolao/` | LEGACY — value is historical; should live under an incidents/ prefix |
 
 ## 3. Duplication summary
 

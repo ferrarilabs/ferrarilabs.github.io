@@ -126,17 +126,6 @@ const EXPECTED = [
     hourWindows: { evening: [14, 23], overnight: [0, 2] },
   },
   {
-    // Issue #180: vigia do e-mail de resultado do CDB2026. Ele nao envia nada -- le o ledger
-    // duravel e responde "terminou uma perna e o e-mail nao saiu?". Se deixar de rodar, volta-se
-    // ao estado que a #180 descreve: uma lacuna e um dia tranquilo produzem o mesmo verde.
-    // Duas execucoes diarias, longe das janelas de envio (16-23 e 0-5 UTC), porque a folga de 3h
-    // do proprio detector ja evita acusar perna recente.
-    file: "cdb2026_result_email_watch.yml",
-    why: "sem este vigia, e-mail de resultado perdido volta a ser indistinguivel de dia tranquilo",
-    events: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ label: `UTC dow ${d}`, utcDows: [d] })),
-    hourWindows: { evening: [20, 20], overnight: [8, 8] },
-  },
-  {
     file: "powerball-results-email.yml",
     why: "Powerball draws Mon/Wed/Sat 22:59 ET, Mega Millions Tue/Fri 23:00 ET; results land after the draw",
     // ET draw day -> (UTC weekday of the late-evening window, UTC weekday of the after-midnight window)
@@ -156,26 +145,6 @@ const EXPECTED = [
     hourWindows: { evening: [22, 23], overnight: [0, 6] },
   },
   {
-    file: "cdb2026_result_emails.yml",
-    why: "CDB2026 is the live competition; result emails must run every day in the match window",
-    events: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ label: `UTC dow ${d}`, utcDows: [d] })),
-    hourWindows: { evening: [16, 23], overnight: [0, 5] },
-  },
-  {
-    file: "br2026_round_emails.yml",
-    why: "BR2026 round emails run daily in the evening kickoff window",
-    events: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ label: `UTC dow ${d}`, utcDows: [d] })),
-    hourWindows: { evening: [21, 23], overnight: [0, 4] },
-  },
-  {
-    // Vigia da tabela oficial das quartas do CDB. Se deixar de rodar, os palpites nunca abrem
-    // sozinhos e a transicao volta a depender de alguem perceber que a CBF publicou.
-    file: "cdb2026_schedule_watch.yml",
-    why: "sem este vigia a abertura dos palpites das quartas volta a depender de intervencao manual",
-    events: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ label: `UTC dow ${d}`, utcDows: [d] })),
-    hourWindows: { evening: [16, 23], overnight: [0, 6] },
-  },
-  {
     // Atualizacao de jackpot do sorteio ABERTO. Nao envia e-mail e nao toca em resultado; se
     // deixar de rodar, a pagina publica de um bolao aberto volta a mostrar estado de espera com
     // o valor oficial ja disponivel -- que foi o defeito de 2026-08-11.
@@ -183,36 +152,6 @@ const EXPECTED = [
     why: "sem esta atualizacao o sorteio ABERTO exibe estado de espera com o jackpot oficial ja publicado",
     events: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ label: `UTC dow ${d}`, utcDows: [d] })),
     hourWindows: { evening: [18, 23], overnight: [0, 6] },
-  },
-  {
-    // 2026-08-08: era UNSCHEDULED, e a nota lá já dizia que a defasagem do snapshot era ilimitada
-    // (DG-04). O efeito real foi medido no mesmo dia: `bolao/br2026/data/espn-normalized.json`
-    // tinha UM único commit em toda a história (o da migração), então o hero de jogo ao vivo nunca
-    // podia aparecer em app nenhum. O schedule existe agora, na MESMA janela dos emails de
-    // resultado — as duas coisas dependem exatamente do mesmo dado.
-    file: "bolao_provider_snapshot.yml",
-    why: "the ESPN snapshot is the ONLY match-data source the browsers read; it must refresh " +
-         "every day in the match window or live matches can never appear",
-    events: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ label: `UTC dow ${d}`, utcDows: [d] })),
-    hourWindows: { evening: [16, 23], overnight: [0, 5] },
-  },
-  {
-    // Consumidor do comprovante de "entrada salva". Drena os eventos de
-    // `cdb2026.entry_saved_confirmation` de 5 em 5 minutos, o dia inteiro.
-    //
-    // O QUE ESTA COBERTURA PROTEGE: o participante salva a entrada e espera o comprovante. Se o
-    // consumidor deixar de rodar, o evento fica na fila e o e-mail simplesmente nunca sai -- sem
-    // erro, sem run vermelho, sem sinal nenhum. Nao ha janela de negocio aqui: alguem pode salvar
-    // a qualquer hora, entao a exigencia e cobertura em TODOS os dias, e nao so numa janela.
-    //
-    // O teto de envio nao vem do cron e sim do banco (permissao nominal que se apaga na primeira
-    // entrega + UNIQUE em notification_deliveries), entao rodar com folga e barato e nao arrisca
-    // envio duplo -- ver o cabecalho do proprio workflow.
-    file: "cdb2026_entry_saved_confirmation.yml",
-    why: "sem este consumidor o comprovante de entrada salva fica parado na fila e nunca chega ao " +
-         "participante -- a ausencia de envio nao produz nenhum sinal de erro",
-    events: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ label: `UTC dow ${d}`, utcDows: [d] })),
-    hourWindows: { evening: [0, 23], overnight: [0, 23] },
   },
   {
     // Engineering Sentinel V1.0-A (scripts/sentinel/). Nao envia e-mail, nao toca em nenhum
@@ -224,33 +163,6 @@ const EXPECTED = [
     file: "sentinel.yml",
     why: "Sentinel V1.0-A e monitoramento, nao notificacao -- cobertura diaria evita que o cron " +
          "fique parado sem ninguem perceber, mas a ausencia nunca afeta um participante real",
-    events: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ label: `UTC dow ${d}`, utcDows: [d] })),
-    hourWindows: { evening: [0, 23], overnight: [0, 23] },
-  },
-  {
-    // Issue #425: detector operacional de cobertura de "Onde assistir" do BR2026. Mesma forma do
-    // Sentinel acima: nao envia e-mail, nao grava estado, SEMPRE sai com exit 0 (nao e gate de
-    // bloqueio) -- ver check_broadcast_coverage.mjs. Sem janela de negocio (a curadoria pode
-    // acontecer a qualquer hora), o requisito e so rodar pelo menos uma vez por dia para que o log
-    // do Actions seja a evidencia, em vez de depender de alguem lembrar de olhar a tabela a mao.
-    // Se este cron parar de disparar, o unico efeito e "nenhum relatorio novo hoje" -- nunca afeta
-    // scoring, ranking, entries, pagamentos ou qualquer notificacao real a participante.
-    file: "br2026_broadcast_coverage.yml",
-    why: "sem este vigia, lacunas de cobertura de \"Onde assistir\" voltam a depender de alguem " +
-         "lembrar de olhar a tabela curada a mao",
-    events: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ label: `UTC dow ${d}`, utcDows: [d] })),
-    hourWindows: { evening: [0, 23], overnight: [0, 23] },
-  },
-  {
-    // Issue #431: "Onde assistir" do BR2026 a partir da grade de TV (EPG). Grava SO
-    // bolao/shared/data/broadcasts.json, sem e-mail e sem estado de participante. Jogo do
-    // Brasileirao acontece em qualquer dia e em horarios de 11h a 22h BRT, entao a exigencia e
-    // cobrir TODO dia e o dia inteiro -- um cron que parasse de disparar deixaria a linha de TV dos
-    // proximos jogos sem atualizar, sem erro nenhum (a ausencia e a falha). Nunca afeta scoring,
-    // ranking, entries ou pagamentos.
-    file: "br2026_broadcast_epg.yml",
-    why: "sem esta coleta a linha \"Onde assistir\" dos proximos jogos volta a depender de curadoria " +
-         "manual partida a partida",
     events: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ label: `UTC dow ${d}`, utcDows: [d] })),
     hourWindows: { evening: [0, 23], overnight: [0, 23] },
   },
@@ -282,15 +194,30 @@ const EXPECTED = [
  * DORMANT — declares a schedule that cannot fire in the general case, deliberately.
  * Listing a workflow here is an assertion that the dormancy is intended and understood.
  */
+// Vazio desde 2026-12-06: auto_results.yml (unico item) foi aposentado -- ver UNSCHEDULED.
 const DORMANT = new Map([
-  ["auto_results.yml",
-   "Copa do Mundo 2026 concluded 2026-07-19 and is archived. The month filter `* 6-7 *` restricts " +
-   "firing to June/July, so it is permanently dormant by design. Retire deliberately; do not " +
-   "'fix' the schedule."],
 ]);
 
 /** Declares no schedule at all, deliberately. */
 const UNSCHEDULED = new Map([
+  ["auto_results.yml",
+   "Bolões de 2026 encerrados e arquivados em 2026-12-06 (e-mails finais enviados, prêmios pagos; pedido do Eduardo: arquivar os de 2026). O agendamento foi APOSENTADO de proposito: e-mail de resultado da Copa do Mundo 2026 (encerrada em 19/07). Antes era DORMANT pelo filtro de meses 6-7, que o faria acordar de novo em junho de 2027 sobre um bolao encerrado."],
+  ["bolao_provider_snapshot.yml",
+   "Bolões de 2026 encerrados e arquivados em 2026-12-06 (e-mails finais enviados, prêmios pagos; pedido do Eduardo: arquivar os de 2026). O agendamento foi APOSENTADO de proposito: snapshot da ESPN de br2026/cdb2026; as duas competicoes terminaram e o snapshot final esta commitado. O disparo manual continua para reprocessar algo historico."],
+  ["br2026_round_emails.yml",
+   "Bolões de 2026 encerrados e arquivados em 2026-12-06 (e-mails finais enviados, prêmios pagos; pedido do Eduardo: arquivar os de 2026). O agendamento foi APOSENTADO de proposito: e-mail de rodada do BR2026 (rodada 38 concluida; ja estava desabilitado na interface do GitHub)."],
+  ["cdb2026_result_emails.yml",
+   "Bolões de 2026 encerrados e arquivados em 2026-12-06 (e-mails finais enviados, prêmios pagos; pedido do Eduardo: arquivar os de 2026). O agendamento foi APOSENTADO de proposito: e-mail de resultado do CDB2026 (final 06/12 apurada e e-mail de vencedores enviado). Correcao continua possivel pelo disparo manual com alvo explicito."],
+  ["cdb2026_result_email_watch.yml",
+   "Bolões de 2026 encerrados e arquivados em 2026-12-06 (e-mails finais enviados, prêmios pagos; pedido do Eduardo: arquivar os de 2026). O agendamento foi APOSENTADO de proposito: vigia do e-mail de resultado do CDB2026; sem perna nova a apurar nao ha lacuna a detectar."],
+  ["cdb2026_schedule_watch.yml",
+   "Bolões de 2026 encerrados e arquivados em 2026-12-06 (e-mails finais enviados, prêmios pagos; pedido do Eduardo: arquivar os de 2026). O agendamento foi APOSENTADO de proposito: vigia da tabela oficial das quartas do CDB2026; a competicao acabou."],
+  ["cdb2026_entry_saved_confirmation.yml",
+   "Bolões de 2026 encerrados e arquivados em 2026-12-06 (e-mails finais enviados, prêmios pagos; pedido do Eduardo: arquivar os de 2026). O agendamento foi APOSENTADO de proposito: consumidor do comprovante de entrada salva do CDB2026; roster congelado desde 07/08 e competicao encerrada, nao existe entrada nova a confirmar."],
+  ["br2026_broadcast_coverage.yml",
+   `Bolões de 2026 encerrados e arquivados em 2026-12-06 (e-mails finais enviados, prêmios pagos; pedido do Eduardo: arquivar os de 2026). O agendamento foi APOSENTADO de proposito: detector de cobertura de "Onde assistir" do BR2026; nao ha proximo jogo.`],
+  ["br2026_broadcast_epg.yml",
+   `Bolões de 2026 encerrados e arquivados em 2026-12-06 (e-mails finais enviados, prêmios pagos; pedido do Eduardo: arquivar os de 2026). O agendamento foi APOSENTADO de proposito: "Onde assistir" do BR2026 pela grade de TV; nao ha proximo jogo.`],
   ["cdb2026_ledger_reconciliation.yml",
    "Reconciliacao do ledger historico com alvo EXPLICITO (#352). NAO e agendada de proposito: nao " +
    "existe ciclo aqui. O conjunto e finito e ja aconteceu -- notificacoes que foram REALMENTE " +

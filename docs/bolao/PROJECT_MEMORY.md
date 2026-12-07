@@ -533,7 +533,7 @@ apps (`PLATFORM_GOVERNANCE.md`: diferenças de torneio devem ser preservadas).
 
 | API | Uso | Status |
 |---|---|---|
-| Supabase REST | Persistência remota (espelho do estado) | Ativa nos 3 apps desde 2026-07-13 (`enabled:true` em Copa, BR2026 e CDB2026 — mesmo projeto/tabela `bolao_state`, uma linha por app via `stateId`). Depende de uma alteração de RLS ainda pendente do lado do Supabase — ver `docs/bolao/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" |
+| Supabase REST | Persistência remota (espelho do estado) | Ativa nos 3 apps desde 2026-07-13 (`enabled:true` em Copa, BR2026 e CDB2026 — mesmo projeto/tabela `bolao_state`, uma linha por app via `stateId`). Depende de uma alteração de RLS ainda pendente do lado do Supabase — ver `bolao/copa2026/docs/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" |
 | EmailJS | Envio de comprovante/notificação | Ativa na Copa; config presente mas sem UI dedicada de notificação admin em BR2026/CDB2026 |
 | ESPN (não oficial) | Placar ao vivo, relógio, período, artilheiros, probabilidade (fallback) | Ativa na Copa (poll dinâmico) e BR2026 (poll 60s); ausente em CDB2026 (sem API externa, dados estáticos) |
 | API-Football (api-sports.io) | Polling opcional de resultados finais, aplica ao bracket sem sobrescrever entrada manual | Desabilitada por padrão nos 3 apps (`enabled:false`, `apiKey:""`); free tier 100 req/dia |
@@ -729,7 +729,7 @@ interpretação confirmada explicitamente com Eduardo antes de implementar.
 estendida. Testado (Playwright, resposta 403 mockada): com a RLS ainda restrita, os dois apps
 continuam funcionando normalmente em modo local, sem crash e sem perda de dado — falha de forma
 segura, mas silenciosa. SQL para estender a RLS aos três ids entregue a Eduardo em
-`docs/bolao/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" — **rodado por Eduardo
+`bolao/copa2026/docs/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" — **rodado por Eduardo
 em 2026-07-13**, confirmado por ele diretamente. Os três apps devem estar sincronizando de
 verdade a partir de agora.
 
@@ -785,7 +785,7 @@ worker "network-first"; (3) bfcache do WebKit restaurando uma aba sem disparar
 `visibilitychange` + `focus` + `pageshow` — resolve o gap real (gatilho de resync não confiável
 em bfcache), sem remover `localStorage` nem a arquitetura local-first. `localStorage` continua
 existindo nos três apps como estava — é o design consciente e documentado da plataforma
-(`docs/bolao/DATABASE_SETUP_SUPABASE.md`: "Local-first with optional remote mirror"), não uma
+(`bolao/copa2026/docs/DATABASE_SETUP_SUPABASE.md`: "Local-first with optional remote mirror"), não uma
 falha a eliminar.
 
 Bug de ordenação encontrado durante os testes desta mudança (não relacionado ao ESPN em si): o
@@ -1384,7 +1384,7 @@ Ver `docs/bolao/ROADMAP.md` para a lista completa e priorizada. Resumo:
 Depois da auditoria/correção cirúrgica (v3.55), uma segunda rodada modernizou a estrutura ao
 redor da regra sem alterar o resultado que ela produz — golden master fixado ANTES de qualquer
 limpeza, hash de comportamento confirmado idêntico do início ao fim. Relatório completo:
-`docs/bolao/CDB2026_MODERNIZATION_REPORT_2026-08.md`; documentação de plataforma nova:
+`docs/bolao/archive/CDB2026_MODERNIZATION_REPORT_2026-08.md`; documentação de plataforma nova:
 `CDB2026_CODE_INVENTORY.md`, `CDB2026_DATA_DICTIONARY.md`,
 `CDB2026_REQUIREMENTS_TRACEABILITY_MATRIX.md`, `CDB2026_DATA_LINEAGE.md`,
 `CDB2026_RISK_CONTROL_MATRIX.md`, `CDB2026_DEPENDENCY_INVENTORY.md`,

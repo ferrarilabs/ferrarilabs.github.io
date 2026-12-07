@@ -1,6 +1,6 @@
 # Changelog — Bolão do Ferrari
 
-This file consolidates the full version history. The source of truth for the latest entry is `bolao-teste/CHANGELOG.md`.
+This file consolidates the full version history. The source of truth for each app's latest entry is that app's own changelog: `bolao/<app>/CHANGELOG.md` (e.g. `bolao/copa2026/CHANGELOG.md`, `bolao/br2027/CHANGELOG.md`).
 
 ---
 

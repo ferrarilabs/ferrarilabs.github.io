@@ -301,7 +301,7 @@ if (!ESCRITOR_REMOVIDO) {
 // optimistic-locking column, or transactional RPC in this schema (plain upsert-by-id on the
 // whole `state` JSON column) to make a true CAS possible. This test PROVES the residual risk
 // so it is characterized honestly instead of assumed away. See
-// docs/bolao/CDB2026_MODERNIZATION_REPORT_2026-08.md for the classification and the
+// docs/bolao/archive/CDB2026_MODERNIZATION_REPORT_2026-08.md for the classification and the
 // architectural recommendation (RPC with row version / optimistic concurrency) — NOT
 // implemented automatically, per explicit instruction.
 if (!ESCRITOR_REMOVIDO) {

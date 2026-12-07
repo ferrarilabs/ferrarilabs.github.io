@@ -8,8 +8,9 @@ const C    = window.BR2027_CONFIG;
 const DATA = window.BR2027_DATA;
 const $    = id => document.getElementById(id);
 const $$   = sel => [...document.querySelectorAll(sel)];
-const esc  = s => String(s ?? "").replace(/[&<>"']/g, c =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Escape HTML: bolao/shared/js/ui_util.js (comum aos apps 2027). showToast/downloadBlob deste app
+// continuam locais de propósito — têm fade-out/duração e charset/revogação diferentes das cópias.
+const esc  = s => window.BOLAO_UI.escapeHtml(s);
 // CSV/formula injection: a cell starting with =, +, -, @ (or tab/CR) can be read as a formula by
 // Excel/Sheets when the exported file is opened — prefix with an apostrophe so it's always
 // literal text. Real risk: entryName/payerName are free text fully controlled by whoever submits
@@ -824,6 +825,13 @@ let _terminalPorId = {};
 let _snapshotOk = true;
 let _schedule   = [];   // full season events from ESPN
 let _scheduleTs = 0;    // last schedule fetch timestamp
+// Primeiro load (flash de "Próxima partida ainda não disponível"): o ticker de 1 s chama
+// renderLiveCard() antes de fetchSchedule() ou da 1ª observação ao vivo responderem, com
+// `_schedule` ainda vazio. Sem este sinal o hero não distingue "carregando" de "desconhecido" e
+// afirma o segundo por ~1 s. Vira true quando o calendário resolve (sucesso, cache ou falha),
+// quando a 1ª observação ao vivo é aplicada, ou pelo teto de segurança de 8 s em init().
+let _heroBootResolved = false;
+const HERO_BOOT_TIMEOUT_MS = 8000;
 let _mcResult   = null; // Monte Carlo result cache
 let _mcTs       = 0;    // timestamp of last MC run
 let _matchProbs   = {};   // { "HomeTeam|AwayTeam": { pH, pD, pA } } for upcoming matches
@@ -1382,6 +1390,7 @@ async function onLiveObservation(snapshot) {
     const matches = await mapObservationToLiveMatches(snapshot.matches, snapshot.observedAt);
     await applyLiveMatches(matches);
     publishLiveHealth();
+    _heroBootResolved = true;
     renderLiveCard();
     renderLiveRankingHero();
     renderStandingsCard();
@@ -2051,7 +2060,17 @@ function countdownTimerHtml(diffMs) {
 }
 
 // ─── Full-season schedule ────────────────────────────────────────────────────
+// Envelope do primeiro load: qualquer saída de fetchScheduleFromSource() — dado novo, cache de
+// sessão, cache em memória, resposta inválida ou exceção — encerra o estado "carregando" do hero.
 async function fetchSchedule() {
+  try {
+    return await fetchScheduleFromSource();
+  } finally {
+    _heroBootResolved = true;
+  }
+}
+
+async function fetchScheduleFromSource() {
   const CACHE_TTL = 5 * 60 * 1000;
   const cacheKey  = `br2027_schedule_${C.siteVersion}`;
   const now = Date.now();
@@ -2682,9 +2701,17 @@ function renderHeroSemAoVivo(heroEstado, proximo) {
       </div>
       ${aviso}</div>`;
   }
+  if (!_heroBootResolved) return heroLoadingHtml();
   return `<div class="live-hero-idle">
     <div class="live-hero-label">${esc(t("nextMatchUnknown"))}</div>
     ${aviso}</div>`;
+}
+
+// Hero montado e honesto durante o primeiro load: diz que está carregando, não que a próxima
+// partida é desconhecida. `aria-busy` avisa leitor de tela que o conteúdo ainda vai mudar.
+function heroLoadingHtml() {
+  return `<div class="live-hero-idle" aria-busy="true">
+    <div class="live-hero-label">${esc(t("heroLoading"))}</div></div>`;
 }
 
 function renderLiveCard() {
@@ -2753,9 +2780,12 @@ function renderLiveCard() {
     // "PRÓXIMO JOGO" flutuava solto e o painel SECUNDARIO ("Próximos jogos") ficava com mais peso
     // visual que a partida principal: hierarquia invertida.
     card.classList.add("primary-football-card");
+    card.dataset.heroBoot = _heroBootResolved ? "resolved" : "loading";
     card.innerHTML = html && html.trim()
       ? html
-      : `<div class="live-hero-idle"><div class="live-hero-label">${esc(t("nextMatchUnknown"))}</div></div>`;
+      : (_heroBootResolved
+          ? `<div class="live-hero-idle"><div class="live-hero-label">${esc(t("nextMatchUnknown"))}</div></div>`
+          : heroLoadingHtml());
     return;
   }
   // Com jogo ao vivo cada partida tem `.live-match`; segunda superficie criaria card dentro de card.
@@ -4583,6 +4613,9 @@ async function init() {
 
   // 1s ticker for running clock + next game countdown (skip when tab is hidden)
   setInterval(() => { if (!document.hidden) { renderLiveCard(); renderNextGameCard(); } }, 1000);
+  // Teto do estado "carregando" do hero: se nem o calendário nem a 1ª observação responderem
+  // (rede pendurada), o hero volta a dizer a verdade ("ainda não disponível") em vez de girar.
+  setTimeout(() => { if (!_heroBootResolved) { _heroBootResolved = true; renderLiveCard(); } }, HERO_BOOT_TIMEOUT_MS);
 
   // Remote sync every 30s (when database enabled) — skip when form is being filled or tab is hidden
   if (C.database.enabled) {

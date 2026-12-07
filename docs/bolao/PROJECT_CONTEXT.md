@@ -1,5 +1,10 @@
 # Project Context — Bolão do Ferrari
 
+> **HISTÓRICO.** Este documento descreve o app da Copa do Mundo 2026 como era em v4.0-clean (2026-06) e não foi
+> mantido depois disso. A Copa está arquivada desde 2026-07-19 e a plataforma hoje tem sete apps.
+> Estado atual: `bolao/CLAUDE.md` e o índice `docs/bolao/README.md`; QA atual:
+> `docs/bolao/QA_MASTER_CHECKLIST.md`.
+
 ## Product vision
 
 A Copa do Mundo 2026 bracket pool ("bolão") for Eduardo Ferrari's friends and family.
@@ -8,7 +13,7 @@ Everything runs in the browser — no server, no login, no database required to 
 
 ## Access
 
-- **URL:** `https://ferrarilabs.github.io/bolao-teste/`
+- **URL:** `https://www.ferrarilabs.com/bolao/copa2026/` (archived; the old `/bolao-teste/` path only redirects)
 - **Admin contact:** emferrari@gmail.com (Eduardo Ferrari)
 - **WhatsApp group:** linked from the payment section and header support button
 

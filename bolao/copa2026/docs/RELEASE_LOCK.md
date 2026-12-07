@@ -1,5 +1,10 @@
 # Release Lock
 
+> **HISTÓRICO.** Este documento descreve o app da Copa do Mundo 2026 como era em v3.2.1-rc1 e não foi
+> mantido depois disso. A Copa está arquivada desde 2026-07-19 e a plataforma hoje tem sete apps.
+> Estado atual: `bolao/CLAUDE.md` e o índice `docs/bolao/README.md`; QA atual:
+> `docs/bolao/QA_MASTER_CHECKLIST.md`.
+
 Current release candidate: `v3.2.1-rc1`
 
 ## Rule for the final test day
