@@ -176,6 +176,184 @@ def merge_matches_by_id(previous_matches: Optional[list], new_matches: Optional[
     return sorted(by_id.values(), key=lambda m: m.get("date") or "")
 
 
+# ─── GUARDA DE TEMPORADA (2026-12-03, branch fix/espn-season-guard) ──────────────────────────
+#
+# Cada bolão é COMPLETAMENTE separado (princípio do Eduardo). Até aqui o provider pedia `bra.1` e
+# `bra.copa_do_brazil` SEM temporada e mesclava por id tudo o que a ESPN devolvesse. Consequência
+# medida numa auditoria de separação: a partir de ~2027-01-17 a janela rolante (+10 dias) traria a
+# 1ª rodada de 2027 para dentro de `bolao/br2026/data/espn-normalized.json`, e a classificação
+# "pelada" (sem `season`) viraria a tabela de 2027 quando a ESPN trocasse de temporada —
+# quebrando a tabela FINAL, o pódio, o confronto direto e o `seasonCompleteNow` do BR2026. O mesmo
+# valeria para o CDB2026 a partir de fev/2027, e ao contrário para um futuro br2027.
+#
+# Comportamento da API pública, verificado em 2026-12-03 (somente leitura):
+#   - standings: `?season=YYYY` é respeitado (2025 devolve a tabela de 2025; 2027 ainda não tem
+#     `children`). O payload traz `season.year` no topo e `children[0].standings.season`.
+#   - scoreboard: `dates=YYYYMMDD` PREVALECE sobre `season=` (dates=20250601&season=2026 devolve
+#     jogos de 2025). Por isso o parâmetro sozinho NÃO protege o scoreboard: o filtro por evento
+#     abaixo é a guarda de verdade. Cada evento traz `season: {year, type, slug}`.
+#
+# Regra (falha fechada): um evento só entra se `season.year` == temporada do app E a data cair na
+# janela da temporada. Temporada desconhecida, data ausente ou ilegível => DESCARTADO e logado.
+# A temporada vem do config de cada app (`espn.season` em `bolao/<app>/js/config.js`), nunca de
+# uma constante aqui.
+
+def read_app_season(config_js_path, block: str = "espn") -> Optional[int]:
+    """Lê `<block>.season` (ano com 4 dígitos) de um `bolao/<app>/js/config.js`. Devolve None se
+    o arquivo, o bloco ou a chave não existirem — NUNCA levanta, porque `sync_espn.CONFIG` é
+    importado por scripts de e-mail (cdb2026/send_result_email.py) e um import que explode
+    derrubaria o envio em vez de só marcar o snapshot como stale. `run_sync()` trata None como
+    falha fechada."""
+    import re
+    try:
+        with open(config_js_path, "r", encoding="utf-8") as f:
+            src = f.read()
+    except OSError:
+        return None
+    m = re.search(r"(?m)^\s*" + re.escape(block) + r"\s*:\s*\{", src)
+    if not m:
+        return None
+    # Recorta o bloco por contagem de chaves, ignorando comentários de linha e strings.
+    i, depth, start = m.end() - 1, 0, m.end()
+    in_str = None
+    while i < len(src):
+        ch = src[i]
+        if in_str:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+        elif ch in "\"'`":
+            in_str = ch
+        elif ch == "/" and src[i + 1:i + 2] == "/":
+            nl = src.find("\n", i)
+            i = len(src) if nl < 0 else nl
+            continue
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                break
+        i += 1
+    body = src[start:i]
+    # Só chaves de primeiro nível do bloco: remove sub-objetos antes de procurar `season:`.
+    flat, d = [], 0
+    for line in body.splitlines():
+        code = line.split("//", 1)[0]
+        if d == 0:
+            flat.append(code)
+        d += code.count("{") - code.count("}")
+    sm = re.search(r"(?m)^\s*season\s*:\s*(\d{4})\s*,?\s*$", "\n".join(flat))
+    return int(sm.group(1)) if sm else None
+
+
+def is_valid_season(season) -> bool:
+    return isinstance(season, int) and not isinstance(season, bool) and 2000 <= season <= 2100
+
+
+def with_season_param(url: str, season: int) -> str:
+    """Acrescenta `season=YYYY` a uma URL da ESPN (standings e scoreboard)."""
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}season={season}"
+
+
+# Janela de datas da temporada Y: [Y-01-01T00:00Z, (Y+1)-01-01T06:00Z). As 6h de tolerância no fim
+# cobrem um jogo noturno de 31/12 no horário de Brasília (21h BRT = 00h UTC do dia seguinte); a
+# ESPN encerra as temporadas brasileiras em `YYYY-12-31T04:59Z`/`05:00Z`, dentro dessa folga.
+_SEASON_END_TOLERANCE = timedelta(hours=6)
+
+
+def season_window(season: int) -> tuple[datetime, datetime]:
+    start = datetime(season, 1, 1, tzinfo=timezone.utc)
+    end = datetime(season + 1, 1, 1, tzinfo=timezone.utc) + _SEASON_END_TOLERANCE
+    return start, end
+
+
+def _parse_espn_date(value) -> Optional[datetime]:
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def event_season_year(ev) -> Optional[int]:
+    season = ev.get("season") if isinstance(ev, dict) else None
+    year = season.get("year") if isinstance(season, dict) else None
+    return year if is_valid_season(year) else None
+
+
+def event_season_problem(ev, season: int) -> Optional[str]:
+    """None se o evento pertence à temporada `season`; senão, o motivo do descarte."""
+    ev_id = ev.get("id") if isinstance(ev, dict) else None
+    year = event_season_year(ev)
+    if year is None:
+        return f"evento {ev_id!r}: temporada desconhecida (sem season.year) — descartado"
+    if year != season:
+        return f"evento {ev_id!r}: temporada {year} != {season} — descartado"
+    when = _parse_espn_date(ev.get("date"))
+    if when is None:
+        return f"evento {ev_id!r}: data ausente/ilegível — descartado"
+    start, end = season_window(season)
+    if not (start <= when < end):
+        return f"evento {ev_id!r}: data {ev.get('date')} fora da janela da temporada {season} — descartado"
+    return None
+
+
+def filter_events_to_season(data: dict, season: int) -> tuple[dict, list[str]]:
+    """Pura: devolve (payload só com os eventos da temporada, motivos dos descartes). Roda ANTES da
+    normalização e do merge por id, então um evento de outra temporada nunca chega ao snapshot.
+    Payload sem `events` em lista volta intacto — a validação de forma decide o que fazer dele."""
+    if not isinstance(data, dict) or not isinstance(data.get("events"), list):
+        return data, []
+    kept, dropped = [], []
+    for ev in data["events"]:
+        problem = event_season_problem(ev, season) if isinstance(ev, dict) else None
+        if problem:
+            dropped.append(problem)
+        else:
+            kept.append(ev)
+    if not dropped:
+        return data, []
+    out = dict(data)
+    out["events"] = kept
+    return out, dropped
+
+
+def standings_season_years(data) -> list:
+    """Temporadas declaradas por um payload de standings: `season.year` no topo e
+    `children[0].standings.season`. Só entram valores que são anos válidos."""
+    years = []
+    if not isinstance(data, dict):
+        return years
+    top = data.get("season")
+    if isinstance(top, dict) and is_valid_season(top.get("year")):
+        years.append(top["year"])
+    children = data.get("children")
+    if isinstance(children, list) and children and isinstance(children[0], dict):
+        st = children[0].get("standings")
+        if isinstance(st, dict) and is_valid_season(st.get("season")):
+            years.append(st["season"])
+    return years
+
+
+def standings_season_problem(data, season: int) -> Optional[str]:
+    """None se a tabela é da temporada `season`. Falha fechada: nenhuma temporada declarada, ou
+    QUALQUER temporada declarada diferente, recusa a tabela inteira (o snapshot anterior fica,
+    marcado stale) — uma tabela de outro ano nunca substitui a tabela do app."""
+    years = standings_season_years(data)
+    if not years:
+        return f"standings sem temporada declarada (esperado {season}) — recusado"
+    wrong = sorted({y for y in years if y != season})
+    if wrong:
+        return f"standings da temporada {wrong} != {season} — recusado"
+    return None
+
+
 def _default_opener(url: str, timeout_s: float) -> bytes:
     # ESPN's public endpoints 403 a custom/unfamiliar User-Agent string but accept curl's default
     # (found empirically while wiring up checkpoint C2 — plain `curl` with no -A flag and
@@ -559,6 +737,9 @@ def run_sync(config: dict, *, opener: Optional[Callable[[str, float], bytes]] = 
                                each URL here is one day's single-date query, merged below.
       output_path: str      — where to write bolao/{app}/data/espn-normalized.json
       aliases: dict         — app-specific team-name aliases beyond any shared defaults
+      season: int           — OBRIGATÓRIO. Temporada do app, lida de `espn.season` no config.js
+                               do app (read_app_season). Eventos/tabela de outra temporada são
+                               descartados; sem season válida nada é buscado (falha fechada).
       timeout_s, retries, retry_backoff_s: optional, fall back to module defaults
     """
     output_path = config["output_path"]
@@ -576,10 +757,34 @@ def run_sync(config: dict, *, opener: Optional[Callable[[str, float], bytes]] = 
         backoff_s=config.get("retry_backoff_s", DEFAULT_RETRY_BACKOFF_S),
         opener=opener,
     )
-    if source_urls:
+    # Guarda de temporada — falha fechada. Sem temporada válida no config do app nada é buscado:
+    # o snapshot anterior fica, marcado stale com o motivo, em vez de mesclar dados de um ano
+    # qualquer. Ver o bloco "GUARDA DE TEMPORADA" acima.
+    season = config.get("season")
+    season_log: list[str] = []
+    if not is_valid_season(season):
+        fetch_result = FetchResult(
+            ok=False, attempts=0, fetchedAt=now_iso(),
+            error=f"guarda de temporada: config sem `season` válida ({season!r}); nada foi buscado",
+        )
+    elif source_urls:
         fetch_result = fetch_json_many(source_urls, **fetch_kwargs)
     else:
         fetch_result = fetch_json(config["source_url"], **fetch_kwargs)
+    if fetch_result.ok and is_valid_season(season):
+        if config["kind"] == "scoreboard":
+            filtered, season_log = filter_events_to_season(fetch_result.data, season)
+            fetch_result = FetchResult(ok=True, data=filtered, attempts=fetch_result.attempts,
+                                       fetchedAt=fetch_result.fetchedAt)
+        else:
+            problem = standings_season_problem(fetch_result.data, season)
+            if problem:
+                season_log = [problem]
+                fetch_result = FetchResult(ok=False, error=f"guarda de temporada: {problem}",
+                                           attempts=fetch_result.attempts,
+                                           fetchedAt=fetch_result.fetchedAt)
+    for line in season_log:
+        print(f"[espn_provider:{config.get('competition_id')}:season={season}] {line}")
     snapshot, outcome = build_snapshot(
         kind=config["kind"],
         competition_id=config["competition_id"],
@@ -588,6 +793,9 @@ def run_sync(config: dict, *, opener: Optional[Callable[[str, float], bytes]] = 
         aliases=config.get("aliases", {}),
         previous=previous,
     )
+    if season_log and config["kind"] == "scoreboard":
+        # Descartes ficam visíveis no log do wrapper (`problems:`), não só no stdout acima.
+        outcome.problems = list(outcome.problems) + season_log
     # Fetch de janela (`source_urls`): build_snapshot() SUBSTITUI `matches` inteiro pelo que veio
     # NESTE fetch (contrato dele, testado em SnapshotTests) — mas aqui o fetch cobre só um RECORTE
     # do calendário (ex.: ontem..+N dias), nunca a temporada inteira. Sem este passo o calendário
