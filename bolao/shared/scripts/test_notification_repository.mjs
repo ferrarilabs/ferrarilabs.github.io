@@ -2,7 +2,7 @@
 // test_notification_repository.mjs — real tests for MemoryNotificationRepository and
 // FileNotificationRepository against the shared NotificationRepository contract (football-
 // hardening readiness follow-up, items 2/5). SupabaseNotificationRepository is code-complete
-// but NOT tested here — see docs/bolao/FOOTBALL_HARDENING_SUPABASE_TEST_EXECUTION.md for why
+// but NOT tested here — see commit fe300930 (the execution doc it used to cite never landed) for why
 // (no test Supabase project available) and its own honest NÃO EXECUTADO status.
 //
 // Run: node bolao/shared/scripts/test_notification_repository.mjs

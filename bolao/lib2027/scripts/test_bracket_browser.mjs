@@ -32,6 +32,8 @@ const URL_APP = `http://127.0.0.1:${PORT}/bolao/lib2027/`;
 const SHOTS = process.env.LIB2027_SHOTS_DIR || "";
 const KEY = "bolao_lib_2027_preview_state";
 
+// Instante fixo de todos os contextos: antes da abertura da temporada 2027 (nenhuma janela real do calendário de 2027 começou).
+const AGORA = new Date("2026-12-01T12:00:00-03:00");
 let pass = 0, fail = 0;
 async function test(n, f) {
   try { await f(); console.log(`  ✓ ${n}`); pass++; }
@@ -44,6 +46,9 @@ const browser = await chromium.launch();
 
 async function openPage(viewport) {
   const ctx = await browser.newContext({ viewport });
+  // Relógio FIXO (mesmo padrão de bolao/scripts/audit_countdown_layout.mjs, #876): sem ele a suíte
+  // dependia da data real e quebraria sozinha quando nenhuma janela real do calendário de 2027 começou.
+  await ctx.clock.install({ time: AGORA });
   const page = await ctx.newPage();
   const errors = [], foreign = [];
   page.on("pageerror", e => errors.push(e.message));

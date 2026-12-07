@@ -33,13 +33,17 @@
         "files": [
           "bolao/copa2026/js/config.js",
           "bolao/br2026/js/config.js",
-          "bolao/cdb2026/js/config.js"
+          "bolao/cdb2026/js/config.js",
+          "bolao/br2027/js/config.js",
+          "bolao/cdb2027/js/config.js",
+          "bolao/lib2027/js/config.js",
+          "bolao/copafem2027/js/config.js"
         ],
-        "keys": ["entryFee", "cutoffIso", "prizes", "scoring"],
+        "keys": ["entryFee", "cutoffIso", "prizes", "scoring", "bonus", "groupScoring", "rules"],
         "ignored_keys": ["siteVersion"],
         "ignored_reason": "siteVersion sobe em TODO release por politica do repo (ver CLAUDE.md, 'Release process'). Incluir siteVersion no fingerprint exigiria uma declaracao de mudanca critica em cada release e a declaracao viraria carimbo — que e como uma protecao morre."
       },
-      "required_gates": ["scoring-copa", "scoring-br", "scoring-cdb", "integrity-cdb"]
+      "required_gates": ["scoring-copa", "scoring-br", "scoring-cdb", "integrity-cdb", "scoring-br2027", "scoring-cdb2027", "scoring-lib", "scoring-copafem"]
     },
     {
       "id": "SCORING_ENGINES",
@@ -50,10 +54,17 @@
         "bolao/br2026/scripts/audit_scoring.py",
         "bolao/cdb2026/scripts/audit_scoring.py",
         "bolao/loterias/powerball/scripts/audit_scoring.py",
-        "bolao/loterias/scripts/test_prize_authority.py"
+        "bolao/loterias/scripts/test_prize_authority.py",
+        "bolao/br2027/scripts/audit_scoring.py",
+        "bolao/cdb2027/scripts/audit_scoring.py",
+        "bolao/lib2027/scripts/audit_scoring.py",
+        "bolao/copafem2027/scripts/audit_scoring.py",
+        "bolao/cdb2027/js/engine.js",
+        "bolao/lib2027/js/engine.js",
+        "bolao/shared/bracket/bracket_core.js"
       ],
       "why": "As suites de auto-teste do scoring sao autoridade, nao documentacao. CLAUDE.md exige roda-las apos QUALQUER mudanca, relacionada ou nao.",
-      "required_gates": ["scoring-copa", "scoring-br", "scoring-cdb", "integrity-cdb", "powerball-scoring", "lottery-prize-authority"]
+      "required_gates": ["scoring-copa", "scoring-br", "scoring-cdb", "integrity-cdb", "powerball-scoring", "lottery-prize-authority", "scoring-br2027", "scoring-cdb2027", "cdb2027-scoring-parity", "cdb2027-full-flow", "scoring-lib", "lib-scoring-parity", "scoring-copafem", "copafem-scoring-parity"]
     },
     {
       "id": "RANKING_AND_TIEBREAK",
@@ -136,7 +147,11 @@
       "paths": [
         "bolao/copa2026/css/styles.css",
         "bolao/br2026/css/styles.css",
-        "bolao/cdb2026/css/styles.css"
+        "bolao/cdb2026/css/styles.css",
+        "bolao/br2027/css/styles.css",
+        "bolao/cdb2027/css/styles.css",
+        "bolao/lib2027/css/styles.css",
+        "bolao/copafem2027/css/styles.css"
       ],
       "why": "CSS local de app muda legitimamente. O risco nao e a mudanca: e o app redefinir a identidade de um componente compartilhado no arquivo que ja estava aberto, e o framework compartilhado derivar de novo.",
       "required_gates": ["shared-visual-contract", "visual-consistency", "responsive-14-width", "accessibility"]
@@ -149,7 +164,9 @@
         "bolao/br2026/js/app.js",
         "bolao/cdb2026/js/app.js",
         "bolao/copa2026/js/app.js",
-        "bolao/shared/js/football_live_store.js"
+        "bolao/shared/js/football_live_store.js",
+        "bolao/br2027/js/app.js",
+        "bolao/shared/js/football_hero_state.js"
       ],
       "structural_invariants": {
         "kind": "hero_anchors",
@@ -157,7 +174,8 @@
         "anchors": {
           "bolao/copa2026/js/app.js": ["hero-live", "live-badge"],
           "bolao/cdb2026/js/app.js": ["hero-live", "live-badge", "live-match-grid"],
-          "bolao/br2026/js/app.js": ["hero-live", "live-badge", "live-match-grid", "liveMatchesLabel", "heroMatches"]
+          "bolao/br2026/js/app.js": ["hero-live", "live-badge", "live-match-grid", "liveMatchesLabel", "heroMatches"],
+          "bolao/br2027/js/app.js": ["hero-live", "live-badge", "live-match-grid", "liveMatchesLabel", "heroMatches"]
         },
         "anchors_why": {
           "heroMatches": "O renderizador do BR2026 SEMPRE foi de varias partidas. Em 2026-08-16 uma correcao de robustez estreitou a entrada para `_liveMatches[0]` e o hero passou a mostrar UM jogo numa rodada com tres simultaneos. Perder este ancora e perder exatamente essa regressao.",

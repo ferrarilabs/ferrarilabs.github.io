@@ -1,5 +1,17 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.4.1-preview — helpers de UI vêm do módulo compartilhado `ui_util.js` (2026-12-06)
+
+Classificação: `PLATFORM_SHARED` (refatoração sem mudança de comportamento). Nenhum app de 2026
+tocado; nada visual, nenhum texto, nenhuma regra de pontuação.
+
+- `escapeHtml`, `showToast` (3,8 s), `downloadBlob` e `formatDate` viraram aliases finos de
+  `window.BOLAO_UI` (`bolao/shared/js/ui_util.js`, carregado antes de `js/app.js`). Os corpos eram
+  cópias idênticas das de outros apps 2027; o teste `bolao/shared/scripts/test_ui_util.mjs` prova
+  que a saída é a mesma do corpo antigo.
+- `flag()` fica local de propósito (aqui é por nome de seleção; em outro app é por id de clube).
+- `siteVersion` v0.4.1-preview; cache-bust regravado (`cachebust.mjs write --app=copafem2027`).
+
 ## v0.4.0-preview — palpites TOTAIS numa janela só; desempate no padrão BR2026 (2026-12-03)
 
 Decisão do Eduardo (2026-12-03, literal): "Copa Feminina: igual copa do mundo 2026, entra só na fase
