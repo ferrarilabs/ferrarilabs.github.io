@@ -12,8 +12,10 @@ produção executa neles. Qualquer código que compare `location.origin` com `fe
 está errado para 100% do tráfego real (já causou um incidente: ver `docs/bolao/TEST_ISOLATION.md`).
 As URLs abaixo usam o caminho canônico `www.ferrarilabs.com`.
 
-O bump de cache-bust (`?v=`) é feito pelo bot `sync_version.yml`, que **dispara o deploy do Pages
-explicitamente** — um push com `GITHUB_TOKEN` não acorda workflow nenhum. Verificar deploy sempre
+O cache-bust (`?v=`) é escrito **no próprio PR**: quem muda um arquivo crítico de um app roda
+`node bolao/scripts/cachebust.mjs write --app=<app>`, e o `npm run check` reprova `?v=` desatualizado.
+O antigo bot `sync_version.yml` não consegue mais empurrar em `main` (ruleset, desde 2026-10-14) e
+virou só uma verificação manual. O deploy do Pages roda no push do merge. Verificar deploy sempre
 comparando o `?v=` ao vivo com o do repositório.
 
 - Main site: `www.ferrarilabs.com` — plus `/financial-crimes/`, `/small-business/` and `/small-business/pt/`

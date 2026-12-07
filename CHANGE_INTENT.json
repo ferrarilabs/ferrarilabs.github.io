@@ -1,0 +1,17 @@
+{
+  "declarations": [
+    {
+      "surface_id": "NOTIFICATION_WORKFLOWS",
+      "affected_workflows": [],
+      "reason": "sync_version.yml falhou nas ultimas 30 execucoes: o push direto do bump de ?v= em main e recusado pelo ruleset main-protection (GH013) desde 2026-10-14, e cada push em js/css gerava um e-mail de falha. O ?v= ja e exigido pelo npm run check em todo PR (cachebust-integration, app-shared-files, check_cachebust do cdb2026) e escrito no proprio PR. Separadamente, o merge do Provider Snapshot falhava 16 vezes com 'head branch is not up to date' porque o ruleset exige o check no topo atual de main.",
+      "expected_behavior_change": "sync_version.yml: sem gatilho push; so workflow_dispatch, permissoes de leitura, roda o mesmo `cachebust.mjs write --app=copa2026,br2026,cdb2026` no runner e reprova se algum index.html mudou -- nada e commitado nem empurrado, nenhum deploy disparado. O passo do Powerball fica identico. bolao_provider_snapshot.yml: liga MERGE_DATA_PR_UPDATE_IF_BEHIND=1 so no passo de merge; scripts/ci/merge_data_pr.sh, com esse opt-in, atualiza o branch desatualizado, refaz o npm run check no topo novo e faz o merge preso a ele (--match-head-commit), ate 3 tentativas; sem o opt-in (workflows das loterias) o comportamento e identico ao anterior. Nenhum e-mail, guard ou cron alterado. Manifesto (SYNC_VERSION: triggers workflow_dispatch) e cron_coverage.test.mjs atualizados no mesmo patch, por isso affected_workflows fica vazio.",
+      "tests_required": [
+        "cron-coverage",
+        "cachebust-integration",
+        "safety-contract",
+        "email-send-safety",
+        "powerball-workflow-arming"
+      ]
+    }
+  ]
+}
