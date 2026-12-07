@@ -231,8 +231,14 @@ test("M2 token compartilhado de aparencia removido => PEGA", () => {
 
 test("M3 constante de scoring alterada => PEGA", () => {
   // Rateio do premio: 70/20/10 -> 60/30/10. Dinheiro real por entrada.
-  mutate("prizes do BR2026 alterado", "bolao/br2026/js/config.js",
-    (t) => t.replace("first: 0.70, second: 0.20", "first: 0.60, second: 0.30"), "S1");
+  // CHANGE_INTENT.json sai JUNTO com a mutacao (mesmo motivo do M34): num PR que declara
+  // SCORING_CONSTANTS de forma legitima (ex.: copafem2027, 2026-12-06), a declaracao REAL cobriria
+  // a mutacao sintetica e S1 ficaria verde sem o gate ter falhado em nada.
+  const file = "bolao/br2026/js/config.js";
+  const t = readFileSync(abs(file), "utf8");
+  const mutated = t.replace("first: 0.70, second: 0.20", "first: 0.60, second: 0.30");
+  assert(mutated !== t, "mutacao M3 nao alterou nada (prizes do BR2026 mudou de formato?)");
+  mutateFixtures("prizes do BR2026 alterado", [[file, mutated], ["CHANGE_INTENT.json", null]], "S1");
 });
 
 test("M4 gate removido da cadeia do npm test => PEGA", () => {
@@ -703,16 +709,30 @@ function mutateFixtures(label, pairs, expectId) {
   }
 }
 
+/**
+ * Roda `fn` com a base do contrato no proprio HEAD (SAFETY_BASE_SHA), como o teste "LIMITE
+ * CONHECIDO". Para mutacoes que supoem "a superficie X nao esta no diff desta suite": num PR que
+ * muda X de verdade (com declaracao legitima) essa suposicao cai, e a mutacao reprovaria o PR certo.
+ * Com base = HEAD o unico diff e o que a propria mutacao escreve.
+ */
+function comBaseNoHead(fn) {
+  const headSha = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ARVORE, encoding: "utf8" }).stdout.trim();
+  const prev = process.env.SAFETY_BASE_SHA;
+  process.env.SAFETY_BASE_SHA = headSha;
+  try { return fn(); }
+  finally { if (prev === undefined) delete process.env.SAFETY_BASE_SHA; else process.env.SAFETY_BASE_SHA = prev; }
+}
+
 test("M27 declaracao lifecycle=one_shot (explicito) cujo caminho nao esta no diff => PEGA por staleness", () => {
   // A propriedade central: uma declaracao que NAO e conditional (explicitamente one_shot, ou por
   // downgrade de uma que antes era conditional) volta a staleness por diff normal — exatamente o
   // que reativar D3's autolimpeza deveria fazer. SCORING_CONSTANTS (nao tem check registrado, e
   // por isso nunca pode ser conditional valida) e usada aqui so como superficie real,
   // DECLARE_TO_CHANGE, cujos caminhos nunca estao no diff desta suite.
-  mutateFixture("one_shot com caminho fora do diff", "CHANGE_INTENT.json",
+  comBaseNoHead(() => mutateFixture("one_shot com caminho fora do diff", "CHANGE_INTENT.json",
     syntheticConditionalIntent({ surface_id: "SCORING_CONSTANTS", lifecycle: "one_shot", exit_conditions: undefined,
       condition_id: undefined, related_issue: undefined }),
-    "D3");
+    "D3"));
 });
 
 test("M28 campo lifecycle ausente (default one_shot) cujo caminho nao esta no diff => PEGA por staleness", () => {
@@ -720,8 +740,8 @@ test("M28 campo lifecycle ausente (default one_shot) cujo caminho nao esta no di
   const decl = JSON.parse(syntheticConditionalIntent()).declarations[0];
   delete decl.lifecycle; delete decl.condition_id; delete decl.related_issue; delete decl.exit_conditions;
   decl.surface_id = "SCORING_CONSTANTS";
-  mutateFixture("lifecycle ausente com caminho fora do diff", "CHANGE_INTENT.json",
-    JSON.stringify({ declarations: [decl] }, null, 2), "D3");
+  comBaseNoHead(() => mutateFixture("lifecycle ausente com caminho fora do diff", "CHANGE_INTENT.json",
+    JSON.stringify({ declarations: [decl] }, null, 2), "D3"));
 });
 
 test("M29 condition_id removido de declaracao conditional => PEGA", () => {
