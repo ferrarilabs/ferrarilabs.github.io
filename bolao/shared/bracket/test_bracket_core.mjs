@@ -240,6 +240,52 @@ test("team rule (optional): points only for the right team / right pairing", () 
   eq(B.scoreMatch({ goalsA: 1, goalsB: 0, advanceSide: "A" }, { goalsA: 1, goalsB: 0, advanceSide: "A" }, rules, ctx2).pts, 15, "exact pairing");
 });
 
+// teamAdvance (copafem2027, owner decision 2026-12-06): score by SLOT, +5 only for the right TEAM.
+test("teamAdvance: right side but wrong team keeps the slot score and loses the +5", () => {
+  const rules = { ...RULES, advanceRule: "teamAdvance" };
+  const pick = { goalsA: 1, goalsB: 0, advanceSide: "A" }, real = { goalsA: 1, goalsB: 0, advanceSide: "A" };
+  const wrong = { pickTeams: { teamA: "X", teamB: "Y" }, realTeams: { teamA: "Z", teamB: "W" } };
+  const right = { pickTeams: { teamA: "X", teamB: "Y" }, realTeams: { teamA: "X", teamB: "W" } };
+  const r1 = B.scoreMatch(pick, real, rules, wrong);
+  eq([r1.pts, r1.exact, r1.advanceCorrect], [10, true, false], "wrong team: exact by slot, no advance");
+  const r2 = B.scoreMatch(pick, real, rules, right);
+  eq([r2.pts, r2.exact, r2.advanceCorrect], [15, true, true], "right team, other opponent: exact by slot + advance");
+  eq(B.scoreMatch(pick, real, rules).pts, 10, "no ctx: never awards the advance point (fail closed)");
+  eq(B.scoreMatch(pick, real, { ...RULES, advanceRule: "team" }, right).pts, 5, "contrast: 'team' zeroes the goals");
+});
+
+test("teamAdvance: wrong finalists — slot score still counts, no +5, no champion/runner-up bonus", () => {
+  const picks = fill(DEF, SEEDS, allA());                       // predicted final Team1A x Team1B, Team1A champion
+  const results = allA();
+  results["61"] = { goalsA: 0, goalsB: 2, advanceSide: "B" };    // real finalists Team1E and Team1F
+  results["62"] = { goalsA: 0, goalsB: 2, advanceSide: "B" };
+  const ta = B.scoreEntry(DEF, { picks }, results, { ...RULES, advanceRule: "teamAdvance" }, { officialSeeds: SEEDS });
+  const sl = B.scoreEntry(DEF, { picks }, results, RULES, { officialSeeds: SEEDS });
+  eq([ta.perMatch["64"].pts, ta.perMatch["64"].exact, ta.perMatch["64"].advanceCorrect], [10, true, false], "final: 2-0 by slot, no +5");
+  eq(sl.perMatch["64"].pts, 15, "slot rule paid the +5 for the side");
+  eq(ta.bonus.champion + ta.bonus.runnerUp, 0, "no champion/runner-up bonus");
+});
+
+test("teamAdvance: the final pays +5 to whoever picked the champion, on top of Campeão", () => {
+  const picks = fill(DEF, SEEDS, allA());                       // Team1A champion over Team1B
+  const results = allA();
+  results["62"] = { goalsA: 0, goalsB: 2, advanceSide: "B" };    // real final Team1A x Team1F, Team1A wins
+  const ta = B.scoreEntry(DEF, { picks }, results, { ...RULES, advanceRule: "teamAdvance" }, { officialSeeds: SEEDS });
+  eq([ta.perMatch["64"].pts, ta.perMatch["64"].advanceCorrect], [15, true], "final: exact by slot + 5 for the champion");
+  eq([ta.bonus.champion, ta.bonus.runnerUp], [25, 0], "Campeão bonus; runner-up (Team1B) wrong");
+});
+
+test("teamAdvance: whole bracket — the +5 is lost exactly where the team was wrong", () => {
+  const picks = fill(DEF, SEEDS, allA());
+  const results = allA();
+  results["49"] = { goalsA: 0, goalsB: 2, advanceSide: "B" };    // Team2B, not Team1A, goes through 49 and on to the title
+  const ta = B.scoreEntry(DEF, { picks }, results, { ...RULES, advanceRule: "teamAdvance" }, { officialSeeds: SEEDS });
+  const sl = B.scoreEntry(DEF, { picks }, results, RULES, { officialSeeds: SEEDS });
+  const lost = DEF.order.filter(id => sl.perMatch[id].pts !== ta.perMatch[id].pts);
+  eq(lost, ["57", "61", "64"], "right side, wrong team in QF/SF/final");
+  eq(sl.matchTotal - ta.matchTotal, 15, "3 x 5");
+});
+
 test("perfect bracket = 16 x 15 + 55 bonus = 295; podiumHits 3 (4th excluded)", () => {
   const picks = fill(DEF, SEEDS, allA());
   const sc = B.scoreEntry(DEF, { picks }, allA(), RULES, { officialSeeds: SEEDS });
