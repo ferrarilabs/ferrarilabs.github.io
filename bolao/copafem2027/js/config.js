@@ -1,5 +1,5 @@
 window.BOLAO_CONFIG = {
-  siteVersion: "v0.6.0-preview",
+  siteVersion: "v0.6.1-preview",
   // NÃO PUBLICADO. `preview: true` mostra a faixa "Prévia — nada é registrado" e mantém o app
   // 100% local: sem banco, sem e-mail, sem link no seletor de bolões nem no site.
   preview: true,
@@ -79,14 +79,15 @@ window.BOLAO_CONFIG = {
     // bracket aberto só depois dos grupos), que deixa de existir. `audit_scoring.py` exige
     // "groupPicks".
     seedMode: "groupPicks",
-    // Classificação prevista: critérios FIFA calculáveis pelo placar — pontos, saldo, gols pró
-    // (todos os jogos do grupo); persistindo, pontos, saldo e gols pró nos jogos ENTRE os empatados
-    // (uma passada). PENDENTE: o regulamento da Copa Feminina 2027 ainda não saiu (03/12/2026) —
-    // usamos o da Copa Feminina 2023 (mesmos critérios a–f). Fair play e sorteio não saem do
-    // placar: um empate que ainda decide 1º/2º é resolvido pela ESCOLHA do participante na tela
-    // (nada de sorteio inventado). Formato 2027: 8 grupos × 4, 1º e 2º às oitavas, nenhum 3º
-    // colocado avança — então não há tabela de melhores terceiros.
-    standingsCriteria: "fifaWwc2023",
+    // Classificação prevista: critérios FIFA calculáveis pelo placar, pelo REGULAMENTO DA COPA
+    // FEMININA 2027 (FIFA, versão de março/2026, art. 13.1): empatadas em pontos -> pontos, saldo e
+    // gols pró nos jogos ENTRE elas (reaplicado só às que seguem empatadas); se isso não decide,
+    // saldo e gols pró em todos os jogos do grupo. Até a v0.5 eram os critérios de 2023 (saldo geral
+    // antes do confronto direto), provisórios enquanto o regulamento 2027 não saía. Fair play e
+    // ranking FIFA não saem do placar: um empate que ainda decide 1º/2º é resolvido pela ESCOLHA do
+    // participante na tela (nada de sorteio inventado). Formato 2027: 8 grupos × 4, 1º e 2º às
+    // oitavas, nenhum 3º colocado avança — então não há tabela de melhores terceiros.
+    standingsCriteria: "fifaWwc2027",
     qualifyPerGroup: 2,
     points: { win: 3, draw: 1 }
   },

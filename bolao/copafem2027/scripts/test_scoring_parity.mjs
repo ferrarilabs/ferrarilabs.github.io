@@ -75,7 +75,8 @@ function expandTiebreaks(spec) {
 // Same composition as js/app.js predict()/teamSeeds()/scoreFull()/rankAll(); the fixture's
 // synthetic `draw` plays the role of DATA.groups (positions -> team names).
 const predict = (scores, tb) => Fx.groupSeeds(SLOTS, DATA.groupMatches, scores, {
-  qualify: CONFIG.bracket.qualifyPerGroup, points: CONFIG.bracket.points, manualOrder: tb });
+  qualify: CONFIG.bracket.qualifyPerGroup, points: CONFIG.bracket.points, manualOrder: tb,
+  criteria: CONFIG.bracket.standingsCriteria });
 const teamSeeds = (seeds) => Object.fromEntries(Object.entries(seeds).map(([k, v]) => [k, FX.draw[v[0]][+v[1] - 1]]));
 const ctx = { officialSeeds: FX.officialSeeds };
 function scoreFull(e) {
@@ -126,7 +127,7 @@ const A_FIX = DATA.groupMatches.filter(m => m.group === "A");
 for (const c of FX.standingsCases) {
   test(`standings: ${c.name}`, () => {
     const picks = Object.fromEntries(A_FIX.map((m, i) => [m.id, { goalsA: c.scores[i][0], goalsB: c.scores[i][1] }]));
-    const st = Fx.groupStandings(SLOTS.A, A_FIX, picks, { manualOrder: c.manualOrder, decisive: CONFIG.bracket.qualifyPerGroup, points: CONFIG.bracket.points });
+    const st = Fx.groupStandings(SLOTS.A, A_FIX, picks, { manualOrder: c.manualOrder, decisive: CONFIG.bracket.qualifyPerGroup, points: CONFIG.bracket.points, criteria: CONFIG.bracket.standingsCriteria });
     eq(st.order, c.expectedOrder, "order");
     eq(st.table.map(r => r.pts), c.expectedPoints, "points");
     eq(st.ties.map(t => ({ teams: t.teams, from: t.from, resolvedBy: t.resolvedBy })), c.expectedTies, "ties");
