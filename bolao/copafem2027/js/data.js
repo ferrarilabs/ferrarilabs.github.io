@@ -27,7 +27,13 @@
  * Group-match ids ("A-1".."H-6") and draw positions ("A1".."H4") are the pick keys — never renumber
  * them once entries exist.
  *
- * Sources (accessed 2026-12-02):
+ * Sources (accessed 2026-12-02; official ones re-checked 2026-12-07):
+ *   - FIFA, official match schedule PDF (version of 19 Nov 2026) — every date/venue below
+ *     https://digitalhub.fifa.com/asset/6b91dd74-c399-46fe-a471-1334da9fc802/fwwc2027_MatchScheduleEN.pdf
+ *   - FIFA, "Women's World Cup 2027: who has qualified" (5 Dec 2026)
+ *     https://www.fifa.com/en/tournaments/womens/womensworldcup/brazil-2027/articles/womens-world-cup-2027-who-has-qualified
+ *   - FIFA, Final Draw procedures (pots, A1 = Brazil, confederation rules)
+ *     https://digitalhub.fifa.com/asset/4fb32762-7cb6-408e-8a62-a434220a8548/DRAW-PROCEDURES-for-the-fifa-women-s-world-cup-2027.pdf
  *   - FIFA, "Women's World Cup 2027 Brazil: Maracanã match schedule unveiled" (2026-08-20)
  *     https://inside.fifa.com/media-releases/womens-world-cup-2027-brazil-maracana-match-schedule-unveiled
  *   - FIFA, "Final Draw at the Museum of Modern Art in Rio de Janeiro"
@@ -38,7 +44,7 @@
  *     https://global.espn.com/football/story/_/id/48983407/everything-need-know-2027-womens-world-cup-format-qualified-more
  */
 window.BOLAO_DATA = {
-  updatedLabel: "Dados de 02/12/2026 — sorteio dos grupos em 11/12/2026. Grupos e horários a confirmar.",
+  updatedLabel: "Dados de 07/12/2026 — 29 de 32 classificadas; sorteio dos grupos em 11/12/2026. Grupos e horários a confirmar.",
 
   format: {
     teams: 32, groups: 8, perGroup: 4,
@@ -73,22 +79,41 @@ window.BOLAO_DATA = {
     H: [null, null, null, null],
   },
 
-  // Qualified so far (22 of 32) — see sources above. 7 UEFA spots (play-off final 1 & 5 Dec 2026)
-  // and 3 inter-confederation play-off spots (Feb–Mar 2027) still open.
+  // Qualified: 29 of 32 (FIFA, 5 Dec 2026, after the UEFA play-offs). The 3 inter-confederation
+  // play-off spots stay open until Feb–Mar 2027 (Austria, El Salvador, Haiti, Ghana, South Africa,
+  // Venezuela; path draw 10 Dec 2026) — they enter the draw as "Play-off 1..3".
   qualified: [
     { team: "Brazil", conf: "CONMEBOL", note: "host" },
-    { team: "Argentina", conf: "CONMEBOL" }, { team: "Colombia", conf: "CONMEBOL" },
-    { team: "Denmark", conf: "UEFA" }, { team: "France", conf: "UEFA" },
-    { team: "Germany", conf: "UEFA" }, { team: "Spain", conf: "UEFA" },
-    { team: "Canada", conf: "CONCACAF" }, { team: "Jamaica", conf: "CONCACAF" },
-    { team: "Mexico", conf: "CONCACAF" }, { team: "United States", conf: "CONCACAF" },
-    { team: "Australia", conf: "AFC" }, { team: "China", conf: "AFC" }, { team: "Japan", conf: "AFC" },
-    { team: "North Korea", conf: "AFC" }, { team: "South Korea", conf: "AFC" }, { team: "Philippines", conf: "AFC" },
-    { team: "Algeria", conf: "CAF" }, { team: "Cameroon", conf: "CAF" },
-    { team: "Malawi", conf: "CAF" }, { team: "Morocco", conf: "CAF" },
+    { team: "Argentina", conf: "CONMEBOL" },
+    { team: "Colombia", conf: "CONMEBOL" },
+    { team: "Denmark", conf: "UEFA" },
+    { team: "France", conf: "UEFA" },
+    { team: "Germany", conf: "UEFA" },
+    { team: "Spain", conf: "UEFA" },
+    { team: "England", conf: "UEFA" },
+    { team: "Iceland", conf: "UEFA" },
+    { team: "Italy", conf: "UEFA" },
+    { team: "Netherlands", conf: "UEFA" },
+    { team: "Norway", conf: "UEFA" },
+    { team: "Republic of Ireland", conf: "UEFA" },
+    { team: "Sweden", conf: "UEFA" },
+    { team: "Canada", conf: "CONCACAF" },
+    { team: "Jamaica", conf: "CONCACAF" },
+    { team: "Mexico", conf: "CONCACAF" },
+    { team: "United States", conf: "CONCACAF" },
+    { team: "Australia", conf: "AFC" },
+    { team: "China", conf: "AFC" },
+    { team: "Japan", conf: "AFC" },
+    { team: "North Korea", conf: "AFC" },
+    { team: "South Korea", conf: "AFC" },
+    { team: "Philippines", conf: "AFC" },
+    { team: "Algeria", conf: "CAF" },
+    { team: "Cameroon", conf: "CAF" },
+    { team: "Malawi", conf: "CAF" },
+    { team: "Morocco", conf: "CAF" },
     { team: "New Zealand", conf: "OFC" },
   ],
-  pendingSlots: { UEFA: 7, interconfederationPlayoff: 3 },
+  pendingSlots: { UEFA: 0, interconfederationPlayoff: 3 },
 
   flags: {
     "Brazil": "🇧🇷", "Argentina": "🇦🇷", "Colombia": "🇨🇴", "Ecuador": "🇪🇨", "Venezuela": "🇻🇪",
@@ -118,7 +143,7 @@ window.BOLAO_DATA = {
     "Malawi": 55, "Papua New Guinea": 50,
   },
 
-  // Group stage: dates and venues per FIFA's schedule (Wikipedia transcription). Positions
+  // Group stage: dates and venues per FIFA's official match schedule PDF (version of 19 Nov 2026). Positions
   // (a/b) follow FIFA's standard 4-team order (MD1 1v2 3v4, MD2 1v3 4v2, MD3 4v1 2v3) and are
   // CONFIRMED only for Group A (Brazil = A1 at Maracanã 24/6, São Paulo 29/6, Brasília 4/7).
   // Elsewhere `pairingTbc: true` = which pairing plays at which venue is not published yet.
@@ -154,7 +179,7 @@ window.BOLAO_DATA = {
     { id: "E-1", group: "E", md: 1, date: "2027-06-27", venue: "REC", a: "E1", b: "E2", timeBRT: "", pairingTbc: true },
     { id: "E-2", group: "E", md: 1, date: "2027-06-27", venue: "BSB", a: "E3", b: "E4", timeBRT: "", pairingTbc: true },
     { id: "E-3", group: "E", md: 2, date: "2027-07-02", venue: "FOR", a: "E1", b: "E3", timeBRT: "", pairingTbc: true },
-    { id: "E-4", group: "E", md: 2, date: "2027-07-02", venue: "REC", a: "E4", b: "E2", timeBRT: "", pairingTbc: true },
+    { id: "E-4", group: "E", md: 2, date: "2027-07-02", venue: "SSA", a: "E4", b: "E2", timeBRT: "", pairingTbc: true },
     { id: "E-5", group: "E", md: 3, date: "2027-07-07", venue: "REC", a: "E4", b: "E1", timeBRT: "", pairingTbc: true },
     { id: "E-6", group: "E", md: 3, date: "2027-07-07", venue: "BHZ", a: "E2", b: "E3", timeBRT: "", pairingTbc: true },
 
@@ -181,7 +206,8 @@ window.BOLAO_DATA = {
   ],
 
   // Knockout: FIFA match numbers 49–64. Pairings, dates and venues per the published schedule;
-  // kickoff times (timeBRT) are published after the draw. Only the Final time is known (16:00).
+  // kickoff times (timeBRT) are published after the draw — none is official yet, the Final's
+  // included (FIFA 11/11/2026: "kick-off times will be confirmed in due course after the draw").
   knockoutRounds: [
     { id: "R16", label: "Oitavas" }, { id: "QF", label: "Quartas" }, { id: "SF", label: "Semifinais" },
     { id: "3P", label: "3º lugar" }, { id: "F", label: "Final" },
@@ -202,7 +228,7 @@ window.BOLAO_DATA = {
     { id: "61", round: "SF", a: "Winner Match 57", b: "Winner Match 58", date: "2027-07-20", venue: "SAO", timeBRT: "" },
     { id: "62", round: "SF", a: "Winner Match 59", b: "Winner Match 60", date: "2027-07-21", venue: "RIO", timeBRT: "" },
     { id: "63", round: "3P", a: "Loser Match 61", b: "Loser Match 62", date: "2027-07-24", venue: "SAO", timeBRT: "" },
-    { id: "64", round: "F", a: "Winner Match 61", b: "Winner Match 62", date: "2027-07-25", venue: "RIO", timeBRT: "16:00" },
+    { id: "64", round: "F", a: "Winner Match 61", b: "Winner Match 62", date: "2027-07-25", venue: "RIO", timeBRT: "" },
   ],
   openingMatch: "A-1",
   finalMatch: "64",
