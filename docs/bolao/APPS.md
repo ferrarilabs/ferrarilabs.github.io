@@ -33,8 +33,8 @@ URL listada de propósito: os guardas de "não publicado" reprovam qualquer link
 
 Cache-bust: os três apps de 2026 estão em `APPS` de `bolao/scripts/cachebust.mjs` e o gate reprova
 `?v=` desatualizado. Os apps 2027 ficam fora de `APPS` enquanto não publicados; quem muda um
-arquivo crítico deles roda `node bolao/scripts/cachebust.mjs write --app=<app>` (o bot
-`sync_version.yml` nunca cobriu 2027 e, de qualquer forma, não consegue mais empurrar em `main`).
+arquivo crítico deles roda `node bolao/scripts/cachebust.mjs write --app=<app>` no próprio PR.
+Ninguém sobe `?v=` por bot: `sync_version.yml` virou só uma verificação manual em 2026-12-06 (#900).
 
 Pontuação: `npm run test:scoring` roda o `audit_scoring.py` dos sete apps; `scripts/gates.mjs`
 também. Os sete `config.js` estão no fingerprint de `SCORING_CONSTANTS`
