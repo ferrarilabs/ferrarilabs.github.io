@@ -467,6 +467,8 @@ const CHECKS = [
     why: "CONTRIBUTION_TOTAL != GROSS_LEDGER_SUM: somar todos os tipos e comparar com o total historico de contribuicoes inventa divergencia que nao existe" },
   { id: "live-gateway", group: "app", cmd: ["node", "bolao/scripts/audit_live_gateway.mjs"],
     why: "gateway: cache, degradacao, injecao de falha da ESPN, seguranca contra proxy aberto" },
+  { id: "pools-2027-separation", group: "app", cmd: ["node", "scripts/db/test_pools_2027_separation.mjs"],
+    why: "os pools 2027 (br2027, cdb2027, lib2027, copafem2027) sao separados: listas de pools exatas, allowlist do submit_entry vazia, contrato de idempotencia com o pool, projecao sem fonte de PII, nenhum toque em objeto do cdb2026, guardas no dado presentes" },
   { id: "migration-idempotency", group: "app", cmd: ["node", "scripts/db/audit_migration_idempotency.mjs"],
     why: "migracao NOVA nao reaplicavel trava o pipeline inteiro e o deploy das Edge Functions junto (Issue #306)" },
   { id: "sentinel-migrations-api", group: "app", cmd: ["node", "scripts/sentinel/test_supabase_migrations_api.mjs"],
