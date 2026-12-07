@@ -7,7 +7,7 @@ reuse it without code changes: the tournament shape is data.
 | File | Role |
 |---|---|
 | `bracket_core.js` | Pure state/logic (no DOM, no storage, no network). Browser global `window.BolaoBracket`; Node `require()`. |
-| `bracket_view.js` | DOM renderer (desktop tree / mobile tabs). Browser global `window.BolaoBracketView`. Needs `bracket_core.js` loaded first. |
+| `bracket_view.js` | DOM renderer (tree on desktop and mobile; optional per-round list on mobile). Browser global `window.BolaoBracketView`. Needs `bracket_core.js` loaded first. |
 | `bracket.css` | Styles. Only shared tokens (`tokens.css`) and the shared `.match-card` vocabulary; every selector is namespaced `.bkt*`. |
 | `fixture_core.js` | Pure scoring for per-match score picks on a **fixed** fixture list (group stage, league round, legs). Browser global `window.BolaoFixtures`; Node `require()`. Added v1.1 of this folder (2026-12-03), see §5. |
 | `test_bracket_core.mjs` | Unit tests: structure, propagation, invalidation, scoring, ranking, payouts — and `fixture_core.js`. |
@@ -134,8 +134,21 @@ ctl.setReadOnly(true); ctl.relabel(); ctl.showRound("QF"); ctl.resolve(); ctl.de
 ```
 
 * **Desktop** (> breakpoint): one column per round, connector lines between sibling matches.
-* **Mobile**: ARIA `tablist` of rounds (←/→/Home/End), one `tabpanel` at a time, prev/next buttons,
-  horizontal swipe.
+* **Mobile** (<= breakpoint), **tree view — default since v1.1 (2026-12-07)**: the same tree, with
+  its connectors, inside the component's own horizontal scroller (the page never scrolls
+  sideways), `scroll-snap` one stop per round, the next round peeking in. Above it, the round
+  pills as a `role="toolbar"` (roving tabindex, ←/→/Home/End): `aria-current="true"` marks the
+  round in view and follows the scroll; activating a pill scrolls the tree to that round and, if
+  its first match is off screen, brings it up to where the bar was. Fully editable in place:
+  team buttons and score inputs >= 44px, inputs 16px (no iOS zoom), names wrap instead of being
+  cut, the round name is repeated on each card (`.bkt-match__round`, `aria-hidden`; the column
+  already names it). Both scrollers use `contain: inline-size` so they can never widen a grid/flex
+  ancestor.
+* **Mobile, list view** (opt-in, "Ver em lista" / "Ver chave"): the v1.0 layout — ARIA `tablist`
+  of rounds (←/→/Home/End), one `tabpanel` at a time, prev/next buttons, horizontal swipe. The
+  choice lives in memory for the page session (new mounts start from it); nothing is stored. A
+  one-column bracket has no bar and is always shown whole.
+* Label keys added in v1.1: `viewList`, `viewTree`.
 * **Accessibility**: team buttons are real `<button aria-pressed>` with names like
   "Brazil avança (jogo 49)"; score inputs are labelled per team and match; cleared/review changes
   are announced in an `aria-live="polite"` region and highlighted on the card; focus visible on
@@ -188,5 +201,5 @@ BolaoFixtures.groupSeeds({A: ["A1","A2","A3","A4"], …}, fixtures, picks, { man
 node bolao/shared/bracket/test_bracket_core.mjs          # pure logic
 node bolao/copafem2027/scripts/test_scoring_parity.mjs   # core + real app data vs shared fixture
 python3 bolao/copafem2027/scripts/audit_scoring.py       # independent Python engine, same fixture
-node bolao/copafem2027/scripts/test_bracket_browser.mjs  # Playwright, desktop + mobile
+node bolao/copafem2027/scripts/test_bracket_browser.mjs  # Playwright, desktop + mobile (tree at 320/375/430 + list view)
 ```

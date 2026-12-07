@@ -20,8 +20,15 @@
  *     code) -> ranking row + read-only detail -> admin group result scores immediately ->
  *     tiebreak criteria in the rules (3 languages) -> closed window: everything read-only, save
  *     refused, no new entry possible -> language switch.
- *   mobile 390: group-stage cards without horizontal scroll; round tabs (ARIA tablist, arrow
- *     keys), one round visible, next/prev buttons, no horizontal page scroll.
+ *   mobile 390: group-stage cards without horizontal scroll; the bracket is a TREE by default
+ *     (bracket_view v1.1, Eduardo 2026-12-07: "sim, bracket no celular"): toolbar of round pills
+ *     (aria-current, arrow keys); "Ver em lista" switches to the v1.0 round tabs (ARIA tablist,
+ *     arrow keys, one round visible, next/prev buttons) and "Ver chave" back; no horizontal page
+ *     scroll.
+ *   mobile tree at 320 / 375 / 430: every round present and reachable by scrolling INSIDE the
+ *     component (scroll-snap), pills follow the scroll, inputs/buttons >= 44px and inputs
+ *     >= 16px (no iOS zoom), score + click propagation R16 -> QF -> SF -> Final in the tree;
+ *     read-only tree in the ranking detail (375).
  *   both: zero requests to any origin other than the local static server (the app is local-only).
  *
  * Set COPAFEM_SHOTS_DIR=<dir> to also write screenshots (never into the repo by default).
@@ -83,6 +90,63 @@ async function fillGroup(page, g, scores) {
   }
 }
 async function shot(page, name) { if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: true }); }
+
+// ── mobile tree (bracket_view v1.1) helpers ──
+// Everything the mobile assertions need, measured in the page in one go. `sel` = the bracket's
+// host (or the .bkt itself).
+const treeInfo = (page, sel) => page.locator(sel).first().evaluate(host => {
+  const bkt = host.matches(".bkt") ? host : host.querySelector(".bkt");
+  const tree = bkt.querySelector(".bkt-tree"), tr = tree.getBoundingClientRect();
+  const nav = bkt.querySelector(".bkt-mnav"), nr = nav.getBoundingClientRect();
+  return {
+    mtree: bkt.classList.contains("is-mtree"), list: bkt.classList.contains("is-list"),
+    snap: getComputedStyle(tree).scrollSnapType, overflowX: getComputedStyle(tree).overflowX,
+    sw: tree.scrollWidth, cw: tree.clientWidth, sl: tree.scrollLeft,
+    cols: [...tree.querySelectorAll(":scope > .bkt-col")].map(c => {
+      const r = c.getBoundingClientRect();
+      return { round: c.dataset.round, shown: !c.hidden && getComputedStyle(c).display !== "none",
+        left: Math.round(r.left - tr.left), width: Math.round(r.width), cards: c.querySelectorAll(".bkt-match").length };
+    }),
+    pills: [...nav.querySelectorAll(".bkt-tab")].map(b => ({ text: b.textContent, current: b.getAttribute("aria-current"), role: b.getAttribute("role"), selected: b.getAttribute("aria-selected") })),
+    barRole: bkt.querySelector(".bkt-tabs").getAttribute("role"), navShown: !nav.hidden && nr.height > 0,
+    right: Math.max(bkt.getBoundingClientRect().right, nav.hidden ? 0 : nr.right, tr.right),
+    pageOver: document.documentElement.scrollWidth - window.innerWidth, scrollX: window.scrollX, iw: window.innerWidth,
+  };
+});
+// The component's scroller has settled with column i fully inside it and its pill aria-current.
+async function settled(page, sel, i) {
+  await page.waitForFunction(([s, k]) => {
+    const host = document.querySelector(s), bkt = host.matches(".bkt") ? host : host.querySelector(".bkt");
+    const tree = bkt.querySelector(".bkt-tree"), col = tree.querySelectorAll(":scope > .bkt-col")[k];
+    const tr = tree.getBoundingClientRect(), r = col.getBoundingClientRect();
+    const pill = bkt.querySelectorAll(".bkt-mnav .bkt-tab")[k];
+    const sl = String(tree.scrollLeft), again = tree.dataset.testLastSl === sl;
+    tree.dataset.testLastSl = sl;
+    return again && r.left >= tr.left - 2 && r.right <= tr.right + 2 && pill.getAttribute("aria-current") === "true";
+  }, [sel, i], { timeout: 5000, polling: 100 });
+}
+// Pills are the round navigation of the tree: tap one, wait for the (smooth) scroll to settle.
+async function tapPill(page, sel, i) {
+  await page.locator(sel).first().locator(".bkt-mnav .bkt-tab").nth(i).click();
+  await settled(page, sel, i);
+}
+// No horizontal PAGE scroll: neither the document nor any part of the bracket past the viewport.
+function assertNoPageHScroll(ti, where) {
+  assert(ti.pageOver <= 0, `${where}: page scrollWidth exceeds the viewport by ${ti.pageOver}px`);
+  assert(ti.right <= ti.iw + 1, `${where}: bracket reaches x=${ti.right} > ${ti.iw}`);
+  assert(ti.scrollX === 0, `${where}: page scrolled sideways (scrollX ${ti.scrollX})`);
+}
+// Every enabled control of the bracket is a >= 44px touch target; inputs >= 16px (no iOS zoom).
+const controlSizes = (page, sel) => page.locator(sel).first().evaluate(host => {
+  const bkt = host.matches(".bkt") ? host : host.querySelector(".bkt");
+  const bad = [];
+  bkt.querySelectorAll(".bkt-goals:not(:disabled), .bkt-pick:not(:disabled), .bkt-mnav:not([hidden]) .bkt-tab, .bkt-mnav:not([hidden]) .bkt-viewtoggle").forEach(e => {
+    const r = e.getBoundingClientRect(), fs = parseFloat(getComputedStyle(e).fontSize);
+    if (r.height < 44 || r.width < 44) bad.push(`${e.className} ${Math.round(r.width)}x${Math.round(r.height)}`);
+    if (e.matches("input") && fs < 16) bad.push(`${e.className} font ${fs}px`);
+  });
+  return { bad, inputs: bkt.querySelectorAll(".bkt-goals:not(:disabled)").length, picks: bkt.querySelectorAll(".bkt-pick:not(:disabled)").length };
+});
 
 console.log("\ncopafem2027 — palpites totais no navegador (desktop)\n");
 {
@@ -317,15 +381,62 @@ console.log("\ncopafem2027 — palpites totais no navegador (mobile)\n");
   });
   await shot(page, "mobile-groups");
 
-  await test("mobile: tablist visible, only the R16 panel shown", async () => {
+  // v1.1 (Eduardo 2026-12-07: "sim, bracket no celular"): the TREE is the mobile default — was
+  // one round at a time behind tabs. Those tab assertions now run in the "Ver em lista" view below.
+  await test("mobile: the bracket is a tree by default — 4 rounds side by side in the component's own scroller", async () => {
+    const ti = await treeInfo(page, "#bracketMount");
+    assert(ti.mtree && !ti.list, "tree view is not the mobile default");
+    assert(JSON.stringify(ti.cols.map(c => c.round)) === '["R16","QF","SF","F"]' && ti.cols.every(c => c.shown), `columns ${JSON.stringify(ti.cols)}`);
+    assert(ti.cols[0].left < ti.cols[1].left && ti.cols[1].left < ti.cols[2].left && ti.cols[2].left < ti.cols[3].left, "rounds not side by side");
+    assert(JSON.stringify(ti.cols.map(c => c.cards)) === "[8,4,2,2]", `cards per column ${ti.cols.map(c => c.cards)} (Final column = Final + 3rd place)`);
+    assert(ti.sw > ti.cw && /auto|scroll/.test(ti.overflowX) && /x/.test(ti.snap) && /mandatory/.test(ti.snap), `scroller ${ti.sw}/${ti.cw} ${ti.overflowX} ${ti.snap}`);
+    assert(ti.navShown && ti.barRole === "toolbar", `pills bar ${ti.barRole}`);
+    assert(JSON.stringify(ti.pills.map(p => p.current)) === '["true",null,null,null]', `aria-current ${JSON.stringify(ti.pills)}`);
+    assert(ti.pills.every(p => p.role === null && p.selected === null), "tree pills must not claim to be tabs");
+    assert(await page.locator('#bracketMount .bkt-col[data-round="R16"] .bkt-col__title').isVisible(), "round title hidden");
+    for (const id of R16) assert(await card(page, id).isVisible(), `M${id} hidden`);
+    const fin = await card(page, "64").boundingBox(), third = await card(page, "63").boundingBox();
+    assert(Math.abs(fin.x - third.x) < 2 && third.y > fin.y, "3rd place under the Final");
+    assertNoPageHScroll(ti, "390");
+  });
+  await shot(page, "mobile-tree");
+
+  await test("mobile tree: arrow keys / Home / End on the pills move focus + aria-current and scroll the tree", async () => {
+    await page.locator("#bracketMount .bkt-mnav .bkt-tab").first().focus();
+    await page.keyboard.press("ArrowRight");
+    await settled(page, "#bracketMount", 1);
+    assert((await page.evaluate(() => document.activeElement.textContent)) === "Quartas", "focus did not follow");
+    await page.keyboard.press("End");
+    await settled(page, "#bracketMount", 3);
+    assert((await page.evaluate(() => document.activeElement.textContent)) === "Final", "End");
+    await page.keyboard.press("Home");
+    await settled(page, "#bracketMount", 0);
+    assertNoPageHScroll(await treeInfo(page, "#bracketMount"), "390 keys");
+  });
+
+  await test("mobile tree: the pill follows a swipe (tree scrolled to the end marks 'Final', back marks 'Oitavas')", async () => {
+    await page.locator("#bracketMount .bkt-tree").evaluate(t => t.scrollTo({ left: t.scrollWidth, behavior: "auto" }));
+    await settled(page, "#bracketMount", 3);
+    await page.locator("#bracketMount .bkt-tree").evaluate(t => t.scrollTo({ left: 0, behavior: "auto" }));
+    await settled(page, "#bracketMount", 0);
+  });
+
+  // The v1.0 layout survives as the accessible alternative, behind "Ver em lista".
+  await test("mobile: 'Ver em lista' switches to the round tabs: tablist visible, only the R16 panel shown", async () => {
+    const sw = page.locator("#bracketMount .bkt-viewtoggle");
+    assert((await sw.textContent()) === "Ver em lista", `switch label ${await sw.textContent()}`);
+    await sw.click();
+    assert((await sw.textContent()) === "Ver chave", "switch label after");
     assert(await page.locator("#bracketMount .bkt-tabs").isVisible(), "tabs hidden");
+    assert((await page.locator("#bracketMount .bkt-tabs").getAttribute("role")) === "tablist", "tablist role");
     const visible = await page.locator("#bracketMount .bkt-col").evaluateAll(cs => cs.filter(c => !c.hidden).map(c => c.dataset.round));
     assert(JSON.stringify(visible) === '["R16"]', `visible panels ${visible}`);
+    assert((await page.locator('#bracketMount .bkt-col[data-round="R16"]').getAttribute("role")) === "tabpanel", "tabpanel role");
     for (const id of R16) assert(await card(page, id).isVisible(), `M${id} hidden`);
   });
   await shot(page, "mobile-r16");
 
-  await test("mobile: arrow keys move between rounds (aria-selected follows)", async () => {
+  await test("mobile list view: arrow keys move between rounds (aria-selected follows)", async () => {
     await page.locator('#bracketMount [role="tab"]').first().focus();
     await page.keyboard.press("ArrowRight");
     const sel = await page.locator('#bracketMount [role="tab"][aria-selected="true"]').textContent();
@@ -334,7 +445,7 @@ console.log("\ncopafem2027 — palpites totais no navegador (mobile)\n");
     await page.keyboard.press("Home");
   });
 
-  await test("mobile: picks propagate across panels via 'Próxima fase'", async () => {
+  await test("mobile list view: picks propagate across panels via 'Próxima fase'", async () => {
     await card(page, "49").locator('.bkt-team[data-side="A"] .bkt-pick').click();
     await page.locator('#bracketMount .bkt-col[data-round="R16"] .bkt-nav').click();
     assert(await card(page, "57").isVisible(), "QF panel");
@@ -342,12 +453,105 @@ console.log("\ncopafem2027 — palpites totais no navegador (mobile)\n");
   });
   await shot(page, "mobile-qf");
 
+  await test("mobile: 'Ver chave' brings the tree back on the round the list was on", async () => {
+    await page.locator("#bracketMount .bkt-viewtoggle").click();
+    const ti = await treeInfo(page, "#bracketMount");
+    assert(ti.mtree && ti.cols.every(c => c.shown) && ti.barRole === "toolbar", "tree not restored");
+    await settled(page, "#bracketMount", 1);   // the list was on Quartas
+  });
+
   await test("mobile: no horizontal page scroll", async () => {
     const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     assert(sw <= iw, `scrollWidth ${sw} > ${iw}`);
   });
 
   await test("mobile: no runtime errors and no foreign requests", async () => {
+    assert(errors.length === 0, `errors: ${errors.join(" | ")}`);
+    assert(foreign.length === 0, `foreign requests: ${foreign.join(", ")}`);
+  });
+  await ctx.close();
+}
+
+console.log("\ncopafem2027 — chave em árvore no celular (320 / 375 / 430)\n");
+for (const w of [320, 375, 430]) {
+  const { ctx, page, errors, foreign } = await openPage({ width: w, height: 844 });
+  await page.click("#groupSmartPick");
+
+  await test(`${w}px: tree with all 4 rounds and 16 matches, pills bar, no horizontal page scroll`, async () => {
+    const ti = await treeInfo(page, "#bracketMount");
+    assert(ti.mtree, "not the tree view");
+    assert(JSON.stringify(ti.cols.map(c => c.cards)) === "[8,4,2,2]" && ti.cols.every(c => c.shown), `cards ${ti.cols.map(c => c.cards)}`);
+    assert(ti.cols.every(c => c.width <= ti.cw), "a round is wider than the scroller");
+    assert(ti.pills.length === 4 && ti.navShown, "pills");
+    assertNoPageHScroll(ti, `${w}`);
+  });
+
+  await test(`${w}px: every round reachable by its pill — the tree scrolls (never the page) and its first match is on screen`, async () => {
+    const vh = page.viewportSize().height;
+    for (let i = 0; i < 4; i++) {
+      await page.locator("#bracketMount").evaluate(n => window.scrollTo(0, n.getBoundingClientRect().top + window.scrollY - 260));
+      await tapPill(page, "#bracketMount", i);
+      await page.waitForTimeout(400);   // the vertical smooth scroll
+      const ti = await treeInfo(page, "#bracketMount");
+      assertNoPageHScroll(ti, `${w} pill ${i}`);
+      const first = await page.locator(`#bracketMount .bkt-col[data-round="${ti.cols[i].round}"] .bkt-match`).first().boundingBox();
+      assert(first && first.y >= 0 && first.y + first.height <= vh, `${ti.cols[i].round}: first match off screen ${JSON.stringify(first)}`);
+    }
+    await page.locator("#bracketMount").evaluate(n => window.scrollTo(0, n.getBoundingClientRect().top + window.scrollY - 260));
+    await tapPill(page, "#bracketMount", 0);
+  });
+
+  await test(`${w}px: editable in the tree — every control >= 44px, inputs >= 16px (no iOS zoom)`, async () => {
+    const cs = await controlSizes(page, "#bracketMount");
+    assert(cs.inputs === 16 && cs.picks === 16, `enabled controls: ${cs.inputs} inputs, ${cs.picks} picks (R16 only before any pick)`);
+    assert(cs.bad.length === 0, cs.bad.join(", "));
+  });
+
+  await test(`${w}px: score + clicks in the tree propagate R16 -> QF -> SF -> Final; a draw asks for penalties`, async () => {
+    const a = await teamText(page, "49", "A");
+    await card(page, "49").locator('input[data-side="A"]').fill("3");
+    await card(page, "49").locator('input[data-side="B"]').fill("1");
+    assert((await teamText(page, "57", "A")) === a, `QF side A = ${await teamText(page, "57", "A")}`);
+    const clickA = id => card(page, id).locator('.bkt-team[data-side="A"] .bkt-pick').click();
+    for (const id of ["50", "53", "54"]) await clickA(id);
+    for (const id of ["57", "58"]) await clickA(id);   // inside the scroller, off to the right
+    assert((await teamText(page, "61", "A")) === a, "SF side A");
+    for (const id of ["51", "52", "55", "56", "59", "60", "62", "61"]) await clickA(id);
+    assert((await teamText(page, "64", "A")) === a, "Final side A");
+    await card(page, "64").locator('input[data-side="A"]').fill("2");
+    await card(page, "64").locator('input[data-side="B"]').fill("2");
+    assert(/pênaltis/.test(await card(page, "64").locator(".bkt-note").textContent()), "draw: penalties note");
+    await card(page, "64").locator('.bkt-team[data-side="B"] .bkt-pick').click();   // penalties winner
+    assert((await card(page, "64").locator('.bkt-team[data-side="B"] .bkt-pick').getAttribute("aria-pressed")) === "true", "penalties winner");
+    assert((await card(page, "64").locator('input[data-side="A"]').inputValue()) === "2", "draw score kept");
+    assert(/is-complete/.test(await card(page, "64").getAttribute("class")), "final not complete");
+    const cs = await controlSizes(page, "#bracketMount");
+    assert(cs.bad.length === 0, `after propagation: ${cs.bad.join(", ")}`);
+    assertNoPageHScroll(await treeInfo(page, "#bracketMount"), `${w} after edits`);
+  });
+  await shot(page, `mobile-${w}-tree-edit`);
+
+  if (w === 375) {
+    await test("375px: read-only tree in the ranking detail (all rounds, nothing editable, no page scroll)", async () => {
+      await page.click("#smartPick");
+      await page.fill("#entryName", "Teste Celular");
+      await page.fill("#payerName", "Fixture");
+      await page.selectOption("#paymentMethod", "Zelle");
+      await page.click("#saveEntry");
+      await page.waitForSelector("#latestReceiptBox:not(.hidden)");
+      await page.click('[data-section="ranking"]');
+      await page.click("[data-rank-toggle]");
+      const sel = "[data-rank-detail] .bkt";
+      const ti = await treeInfo(page, sel);
+      assert(ti.mtree && JSON.stringify(ti.cols.map(c => c.cards)) === "[8,4,2,2]", `read-only tree ${ti.cols.map(c => c.cards)}`);
+      assert(await page.locator(`${sel} .bkt-pick:not(:disabled), ${sel} .bkt-goals:not(:disabled)`).count() === 0, "read-only control enabled");
+      await tapPill(page, sel, 3);
+      assertNoPageHScroll(await treeInfo(page, sel), "375 read-only");
+    });
+    await shot(page, "mobile-375-readonly");
+  }
+
+  await test(`${w}px: no runtime errors and no foreign requests`, async () => {
     assert(errors.length === 0, `errors: ${errors.join(" | ")}`);
     assert(foreign.length === 0, `foreign requests: ${foreign.join(", ")}`);
   });

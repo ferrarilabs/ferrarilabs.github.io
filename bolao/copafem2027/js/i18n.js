@@ -178,6 +178,7 @@ window.BOLAO_I18N = {
     "bkt.announceReview": "{n} palpite(s) com adversária nova: {list}.",
     "bkt.prevRound": "← Fase anterior", "bkt.nextRound": "Próxima fase →",
     "bkt.roundsNav": "Fases do mata-mata",
+    "bkt.viewList": "Ver em lista", "bkt.viewTree": "Ver chave",
     "bkt.progress": "{done}/{total} jogos completos",
     // Inscrição pelo servidor (v0.6 — só com database.enabled; textos RASCUNHO até o Eduardo aprovar)
     saving: "Enviando…",
@@ -377,6 +378,7 @@ window.BOLAO_I18N = {
     "bkt.announceReview": "{n} pronóstico(s) con rival nueva: {list}.",
     "bkt.prevRound": "← Fase anterior", "bkt.nextRound": "Fase siguiente →",
     "bkt.roundsNav": "Fases de eliminatoria",
+    "bkt.viewList": "Ver en lista", "bkt.viewTree": "Ver cuadro",
     "bkt.progress": "{done}/{total} partidos completos",
     // Inscripción por el servidor (v0.6 — solo con database.enabled; textos BORRADOR)
     saving: "Enviando…",
@@ -576,6 +578,7 @@ window.BOLAO_I18N = {
     "bkt.announceReview": "{n} pick(s) with a new opponent: {list}.",
     "bkt.prevRound": "← Previous round", "bkt.nextRound": "Next round →",
     "bkt.roundsNav": "Knockout rounds",
+    "bkt.viewList": "List view", "bkt.viewTree": "Bracket view",
     "bkt.progress": "{done}/{total} matches complete",
     // Server entry (v0.6 — only with database.enabled; DRAFT texts)
     saving: "Sending…",

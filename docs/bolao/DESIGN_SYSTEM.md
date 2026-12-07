@@ -784,3 +784,22 @@ de contador ainda mais limitado (só para partidas em menos de 1h) e nem isso at
 implementação nos dois apps) gera a mesma caixa `.count-grid` + dias/horas/min/seg da Copa;
 CDB2026 ganhou um `setInterval` de 1s dedicado (junto ao `renderCountdown()` do topo, que já
 tinha). Ver `PROJECT_MEMORY.md` para a lição de metodologia.
+
+## Chave de mata-mata (`bolao/shared/bracket/`) — desktop e celular (v1.1, 2026-12-07)
+
+Componente dos apps 2027 (copafem2027, cdb2027, lib2027); a Copa 2026 não tem equivalente (lista de
+cards), então ele reaproveita o vocabulário canônico: `.match-card` / `.match-badge` / `.phase`,
+tokens de `tokens.css`, pílulas com `--tabs-min-height` (44px) e o botão `secondary`. Nenhuma
+fonte nova.
+
+- **Desktop (> 900px):** árvore, uma coluna por fase, conectores `--border2`.
+- **Celular (<= 900px), padrão:** a mesma árvore num rolador horizontal do componente
+  (`overflow-x: auto`, `scroll-snap-type: x mandatory`, uma parada por fase; colunas de
+  `min(17rem, 100% - 2.75rem)` para a próxima fase aparecer na borda). Cartão compacto: badge +
+  nome da fase + data/local (reticências), botões de time >= 44px com nome quebrando linha (sem
+  cortar), placar 44×44px com fonte 16px (sem zoom do iOS). Pílulas das fases acima: `toolbar`,
+  `aria-current` na fase em vista, setas/Home/End; tocar rola a chave até a fase e traz o 1º jogo
+  dela para a tela.
+- **Celular, "Ver em lista":** a visão v1.0 (uma fase por vez, `tablist`, anterior/próxima).
+- Os roladores usam `contain: inline-size` para nunca alargar um ancestral grid/flex (sem isso a
+  janela do lib2027 crescia e empurrava a página).

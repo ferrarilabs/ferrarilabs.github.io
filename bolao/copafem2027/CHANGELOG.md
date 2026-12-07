@@ -1,6 +1,6 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
-## v0.6.2-preview — caminho de inscrição pelo servidor, construído e DESLIGADO (2026-12-07)
+## v0.8.0-preview — caminho de inscrição pelo servidor, construído e DESLIGADO (2026-12-07)
 
 Pedido do Eduardo: construir o caminho de inscrição da Copa Feminina seguindo o br2027, testado de
 ponta a ponta na homologação local, sem publicar nada. Classificação: `TOURNAMENT_SPECIFIC` (app) +
@@ -50,6 +50,23 @@ prévia publicada:** `preview: true`, `database.enabled: false`, `emailjs.enable
 - Testes: `scripts/db/test_copafem2027_entry_writer.mjs` (CI), `scripts/db/test_copafem2027_entry_pglite.mjs`
   (PGlite, local), `scripts/staging/e2e_copafem2027.mjs` (Playwright no staging, local).
 - Não propagado: nenhum outro app muda (cdb2027/lib2027 ganham escritor em PRs próprios).
+
+## v0.7.0-preview — chave em árvore também no celular (2026-12-07)
+
+Pedido do Eduardo: "sim, bracket no celular". Classificação: `PLATFORM_SHARED` (componente
+`bolao/shared/bracket/` v1.1, carregado por copafem2027, cdb2027 e lib2027; nenhum app no ar o
+carrega). Nada de pontuação, regra, dado ou texto de regra mudou.
+
+- No celular (<= 900px) a chave agora é a ÁRVORE, como no desktop: 16 jogos (oitavas → quartas → semis → final, 3º lugar empilhado sob a final), com conectores, num
+  rolador horizontal da própria chave (a página nunca rola para o lado), parando fase a fase
+  (`scroll-snap`). Pílulas das fases em cima mostram onde você está (`aria-current`) e levam à fase
+  (toque ou setas/Home/End); o nome da fase aparece também em cada cartão.
+- Edita na própria árvore: botões de time e campos de placar com 44px, fonte 16px nos campos (sem
+  zoom do iOS), nome do time quebra linha em vez de ser cortado.
+- A lista por fase (a tela antiga, com abas e "Próxima fase →") continua como alternativa: botão
+  "Ver em lista" / "Ver chave" (3 idiomas: `bkt.viewList`, `bkt.viewTree` em `js/i18n.js`).
+- Desktop: sem mudança (capturas de 1280px antes/depois idênticas byte a byte).
+- Testes: `scripts/test_bracket_browser.mjs`: as asserções de abas (tablist visível, só um painel, setas, 'Próxima fase') continuam, agora depois de tocar em "Ver em lista"; a asserção "tablist visível por padrão" virou a equivalente mais forte "árvore por padrão com as 4 fases e os 16 jogos". Novos: árvore em 320/375/430 (todas as fases alcançáveis pela pílula, rolagem só dentro do componente, 1º jogo de cada fase na tela, controles >= 44px, inputs >= 16px, placar + cliques propagando oitavas → final, empate pede pênaltis), pílulas por teclado e seguindo a rolagem, "Ver chave" volta na fase da lista, chave somente leitura do ranking em árvore (375), zero erro de console e zero requisição externa.
 
 ## v0.6.1-preview — pontuação da fase de grupos confirmada (2026-12-07)
 
