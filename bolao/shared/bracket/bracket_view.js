@@ -8,8 +8,13 @@
  * Layout
  *   desktop (> breakpoint): a left-to-right tree, one column per round, sibling matches joined by
  *     connector lines; optional rounds stacked under another round (e.g. 3rd place under Final).
- *   mobile (<= breakpoint): one round at a time behind an ARIA tablist (arrow keys / Home / End),
- *     plus previous/next buttons and horizontal swipe.
+ *   mobile (<= breakpoint), default "tree" view (v1.1): the SAME tree with its connectors, in a
+ *     horizontal scroller owned by the component (never the page), scroll-snapped one round per
+ *     stop; a toolbar of round "pills" (aria-current = the round in view; arrow keys / Home / End;
+ *     tapping one scrolls to that round) and a "Ver em lista" switch. Fully editable.
+ *   mobile, "list" view (opt-in, accessible alternative): one round at a time behind an ARIA
+ *     tablist (arrow keys / Home / End), plus previous/next buttons and horizontal swipe — the
+ *     v1.0 mobile layout, unchanged.
  *
  * Consistency: every edit goes through BolaoBracket.applyPick(), which reconciles downstream
  * picks. Cleared picks are highlighted and announced in an aria-live region; picks whose
@@ -44,12 +49,21 @@
     announceReview: "{n} palpite(s) com adversário novo: {list}.",
     prevRound: "← Fase anterior", nextRound: "Próxima fase →",
     roundsNav: "Fases do mata-mata",
+    viewList: "Ver em lista", viewTree: "Ver chave",
     champion: "Campeã", progress: "{done}/{total} jogos completos",
   };
 
   function fmt(s, vars) {
     return String(s).replace(/\{(\w+)\}/g, function (_, k) { return vars && vars[k] != null ? vars[k] : ""; });
   }
+  // Mobile view chosen with the "Ver em lista" / "Ver chave" switch. Module-level on purpose: the
+  // apps remount brackets (language switch, new seeds, ranking details) and the choice must not
+  // silently flip back within the same page session. Never persisted (no storage here).
+  var mobileView = "tree";
+  function reducedMotion() {
+    return !!(typeof self !== "undefined" && self.matchMedia && self.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
   function el(tag, cls, attrs) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -84,6 +98,7 @@
     var def = o.def, seeds = o.seeds || {}, picks = Object.assign({}, o.picks || {});
     var flash = {}; // matchId -> {type, text}
     var activeRound = 0;
+    var view = mobileView;   // "tree" | "list" (mobile only); new mounts start from the last choice
     var L = function (k, v) {
       var s = o.t ? o.t(k, v) : undefined;
       return fmt(s != null && s !== k ? s : (DEFAULT_LABELS[k] != null ? DEFAULT_LABELS[k] : k), v);
@@ -100,8 +115,17 @@
     var progress = el("div", "bkt-progress muted");
     if (!o.showProgress) progress.hidden = true;
     var tabs = el("div", "bkt-tabs", { role: "tablist", "aria-label": L("roundsNav") });
-    var tree = el("div", "bkt-tree");
-    rootEl.appendChild(status); rootEl.appendChild(progress); rootEl.appendChild(tabs); rootEl.appendChild(tree);
+    var tree = el("div", "bkt-tree", { id: o.idPrefix + "-tree" });
+    // mobile bar: round pills (tablist in the list view, toolbar in the tree view) + view switch
+    var mnav = el("div", "bkt-mnav");
+    var viewBtn = el("button", "secondary bkt-viewtoggle", { type: "button", "aria-controls": o.idPrefix + "-tree" });
+    viewBtn.addEventListener("click", function () {
+      view = mobileView = view === "list" ? "tree" : "list";
+      setActive(activeRound, false);
+      if (view === "tree") scrollToColumn(activeRound, false);
+    });
+    mnav.appendChild(tabs); mnav.appendChild(viewBtn);
+    rootEl.appendChild(status); rootEl.appendChild(progress); rootEl.appendChild(mnav); rootEl.appendChild(tree);
 
     // columns: rounds that are not stacked into another
     var columns = def.rounds.filter(function (r) { return !o.stackWith[r.id]; });
@@ -112,7 +136,9 @@
       var pid = o.idPrefix + "-panel-" + r.id, tid = o.idPrefix + "-tab-" + r.id;
       var tab = el("button", "bkt-tab", { type: "button", role: "tab", id: tid, "aria-controls": pid, tabindex: ci === 0 ? "0" : "-1" });
       tab.textContent = L("round." + r.id) || r.label;
-      tab.addEventListener("click", function () { setActive(ci, true); });
+      tab.addEventListener("click", function () {
+        if (isTreeMobile()) { setActive(ci, false); scrollToColumn(ci, true); } else setActive(ci, true);
+      });
       tab.addEventListener("keydown", onTabKey);
       tabs.appendChild(tab); tabBtns.push(tab);
 
@@ -144,6 +170,10 @@
       tree.appendChild(col); panels.push(col);
     });
 
+    function roundName(rid) {
+      var r = def.rounds.filter(function (x) { return x.id === rid; })[0];
+      return L("round." + rid) || (r && r.label) || rid;
+    }
     function navBtn(text, target) {
       var b = el("button", "secondary small-btn bkt-nav", { type: "button" });
       b.textContent = text;
@@ -168,8 +198,11 @@
       var art = el("article", "bkt-match match-card", { "data-match": id, "aria-labelledby": titleId });
       var head = el("div", "bkt-match__head match-head");
       var badge = el("span", "match-badge", { id: titleId }); badge.textContent = L("matchTitle", { match: id });
+      // Round name repeated on the card: shown only in the mobile tree, where a tall tree scrolls the
+      // column title out of view. aria-hidden: the column (section) already names the round.
+      var rnd = el("span", "bkt-match__round", { "aria-hidden": "true" }); rnd.textContent = roundName(def.matches[id].round);
       var meta = el("span", "bkt-match__meta phase"); meta.textContent = o.matchMeta ? (o.matchMeta(id) || "") : "";
-      head.appendChild(badge); head.appendChild(meta); art.appendChild(head);
+      head.appendChild(badge); head.appendChild(rnd); head.appendChild(meta); art.appendChild(head);
       var sides = {};
       ["A", "B"].forEach(function (side) {
         var row = el("div", "bkt-team", { "data-side": side });
@@ -307,40 +340,93 @@
       c.extra.textContent = o.annotate ? (o.annotate(id, rm) || "") : "";
     }
 
-    /* ── responsive: tabs on mobile ── */
+    /* ── responsive: mobile tree (default) or one round at a time (list view) ── */
     var mq = root.matchMedia ? root.matchMedia("(max-width: " + o.breakpoint + "px)") : null;
     function isMobile() { return !!(mq && mq.matches); }
+    // A one-column bracket has nothing to navigate: it is always shown whole, without the bar.
+    function isListMobile() { return isMobile() && view === "list" && columns.length > 1; }
+    function isTreeMobile() { return isMobile() && !isListMobile(); }
     function setActive(i, user) {
       activeRound = Math.max(0, Math.min(columns.length - 1, i));
+      var mobile = isMobile(), list = isListMobile(), mtree = mobile && !list;
       tabBtns.forEach(function (b, k) {
-        b.setAttribute("aria-selected", k === activeRound ? "true" : "false");
-        b.tabIndex = k === activeRound ? 0 : -1;
+        var on = k === activeRound;
+        b.tabIndex = on ? 0 : -1;
+        if (mtree) {
+          // tree view: every round is on screen, so these are not tabs but a toolbar of jump
+          // buttons; aria-current marks the round in view.
+          b.removeAttribute("role"); b.removeAttribute("aria-selected");
+          if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+        } else {
+          b.setAttribute("role", "tab"); b.removeAttribute("aria-current");
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        }
       });
-      var mobile = isMobile();
       rootEl.classList.toggle("is-mobile", mobile);
+      rootEl.classList.toggle("is-list", list);
+      rootEl.classList.toggle("is-mtree", mtree);
+      tabs.setAttribute("role", mtree ? "toolbar" : "tablist");
       tabs.hidden = !mobile;
+      mnav.hidden = !mobile || columns.length < 2;
+      viewBtn.textContent = list ? L("viewTree") : L("viewList");
       panels.forEach(function (pnl, k) {
-        pnl.hidden = mobile && k !== activeRound;
-        if (mobile) pnl.setAttribute("role", "tabpanel"); else pnl.removeAttribute("role");
+        pnl.hidden = list && k !== activeRound;
+        if (list) pnl.setAttribute("role", "tabpanel"); else pnl.removeAttribute("role");
       });
-      if (user && mobile && rootEl.scrollIntoView) tabs.scrollIntoView({ block: "nearest" });
+      if (user && list && rootEl.scrollIntoView) tabs.scrollIntoView({ block: "nearest" });
     }
+    // Tree view: bring column i into the component's own scroller (never the page sideways), then
+    // make its first match visible vertically (later rounds sit centred between their feeders).
+    function scrollToColumn(i, user) {
+      var col = panels[i];
+      if (!col || !isTreeMobile()) return;
+      var behavior = user && !reducedMotion() ? "smooth" : "auto";
+      var left = col.getBoundingClientRect().left - tree.getBoundingClientRect().left + tree.scrollLeft;
+      if (tree.scrollTo) tree.scrollTo({ left: left, behavior: behavior }); else tree.scrollLeft = left;
+      if (!user) return;
+      // Later rounds sit centred between their feeders, far below the column title. If the round's
+      // first match is not fully on screen, bring it up to where the bar was: the bar was just
+      // tapped, so that spot is on screen and below any sticky app header.
+      var first = col.querySelector(".bkt-match");
+      if (first && root.innerHeight && root.scrollBy) {
+        var r = first.getBoundingClientRect(), anchor = mnav.getBoundingClientRect().top;
+        if (r.bottom > root.innerHeight || r.top < anchor) root.scrollBy({ top: r.top - anchor, behavior: behavior });
+      }
+    }
+    // Tree view: the pill follows the round the participant scrolled to.
+    var scrollRaf = 0;
+    function syncFromScroll() {
+      scrollRaf = 0;
+      if (!isTreeMobile()) return;
+      var max = tree.scrollWidth - tree.clientWidth;
+      if (max <= 2) return;
+      var base = tree.getBoundingClientRect().left, x = tree.scrollLeft, best = 0, bestD = Infinity;
+      if (x >= max - 2) best = columns.length - 1;
+      else panels.forEach(function (pnl, k) {
+        var d = Math.abs(pnl.getBoundingClientRect().left - base);
+        if (d < bestD) { bestD = d; best = k; }
+      });
+      if (best !== activeRound) setActive(best, false);
+    }
+    tree.addEventListener("scroll", function () {
+      if (!scrollRaf) scrollRaf = (root.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(syncFromScroll);
+    }, { passive: true });
     function onTabKey(e) {
       var k = e.key, i = activeRound;
       if (k === "ArrowRight") i++; else if (k === "ArrowLeft") i--;
       else if (k === "Home") i = 0; else if (k === "End") i = columns.length - 1;
       else return;
       e.preventDefault();
-      setActive(i, true);
+      if (isTreeMobile()) { setActive(i, false); scrollToColumn(activeRound, true); } else setActive(i, true);
       tabBtns[activeRound].focus();
     }
     if (mq) {
-      var onMq = function () { setActive(activeRound, false); };
+      var onMq = function () { setActive(activeRound, false); if (isTreeMobile()) scrollToColumn(activeRound, false); };
       if (mq.addEventListener) mq.addEventListener("change", onMq); else if (mq.addListener) mq.addListener(onMq);
     }
     var touchX = null, touchY = null;
     tree.addEventListener("touchstart", function (e) {
-      if (!isMobile() || e.touches.length !== 1) return;
+      if (!isListMobile() || e.touches.length !== 1) return;
       touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
     }, { passive: true });
     tree.addEventListener("touchend", function (e) {
@@ -378,8 +464,10 @@
         tabBtns.forEach(function (b, i) { b.textContent = L("round." + columns[i].id) || columns[i].label; });
         panels.forEach(function (pnl, i) { pnl.querySelector(".bkt-col__title").textContent = L("round." + columns[i].id) || columns[i].label; });
         tabs.setAttribute("aria-label", L("roundsNav"));
+        viewBtn.textContent = isListMobile() ? L("viewTree") : L("viewList");
         Object.keys(cards).forEach(function (id) {
           cards[id].root.querySelector(".match-badge").textContent = L("matchTitle", { match: id });
+          cards[id].root.querySelector(".bkt-match__round").textContent = roundName(def.matches[id].round);
           cards[id].ok.textContent = L("reviewOk");
           cards[id].root.querySelector(".bkt-match__meta").textContent = o.matchMeta ? (o.matchMeta(id) || "") : "";
         });
@@ -387,7 +475,8 @@
       },
       showRound: function (roundId) {
         var i = columns.findIndex(function (c) { return c.id === roundId; });
-        if (i >= 0) setActive(i, true);
+        if (i < 0) return;
+        if (isTreeMobile()) { setActive(i, false); scrollToColumn(i, true); } else setActive(i, true);
       },
       resolve: function () { return Core.resolve(def, seeds, picks, { mode: o.mode }); },
       element: rootEl,
@@ -395,5 +484,5 @@
     };
   }
 
-  root.BolaoBracketView = { mount: mount, DEFAULT_LABELS: DEFAULT_LABELS, VERSION: "1.0.0" };
+  root.BolaoBracketView = { mount: mount, DEFAULT_LABELS: DEFAULT_LABELS, VERSION: "1.1.0" };
 })(typeof self !== "undefined" ? self : this);
