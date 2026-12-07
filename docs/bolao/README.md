@@ -26,6 +26,7 @@ Comece por `bolao/CLAUDE.md` (regras permanentes e o comando canônico `npm run 
 | [CONSISTENCY_MATRIX.md](CONSISTENCY_MATRIX.md) | Divergências entre apps, área por área |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico consolidado (o atual de cada app é `bolao/<app>/CHANGELOG.md`) |
 | [2027_PLAN.md](2027_PLAN.md) | Temporada 2027: decisões, cronograma, banco |
+| [RULES_2027.md](RULES_2027.md) | Regras dos quatro apps 2027 num lugar só (o código vale sobre o doc) |
 | [ROADMAP.md](ROADMAP.md), [BUGS_AND_FEEDBACK.md](BUGS_AND_FEEDBACK.md), [REQUIREMENTS.md](REQUIREMENTS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | Docs da Copa v4.0 (históricos) |
 
 ## Arquitetura e design
@@ -52,11 +53,12 @@ gates (`audit_security_docs_match_reality.mjs`): não mover sem atualizar o gate
 | [BR2026_LIVE_STANDINGS.md](BR2026_LIVE_STANDINGS.md), [BR2026_PROJECTION_MODEL.md](BR2026_PROJECTION_MODEL.md) | Brasileirão 2026 |
 | `CDB2026_*.md` | Copa do Brasil 2026: regras e modelo (herdados por 2027), runbook, dados, riscos, backup |
 
-## Relatórios pontuais (história)
+## Relatórios pontuais (história) — [archive/](archive/)
 
-`CDB2026_MODERNIZATION_REPORT_2026-08.md`, `CDB2026_CODE_AUDIT_2026-08.md`,
-`CDB2026_RECEIPT_IDENTITY_INCIDENT_2026-08-16.md`, `FASE2.2_CORRECAO_FINAL_REPORT.md`,
-`VISUAL_STANDARDIZATION_REPORT.md`.
+`archive/CDB2026_MODERNIZATION_REPORT_2026-08.md`, `archive/CDB2026_CODE_AUDIT_2026-08.md`,
+`archive/CDB2026_RECEIPT_IDENTITY_INCIDENT_2026-08-16.md`, `archive/FASE2.2_CORRECAO_FINAL_REPORT.md`,
+`archive/VISUAL_STANDARDIZATION_REPORT.md`. Os docs da Copa v4.0 marcados "HISTÓRICO" no topo
+(`QA_CHECKLIST`, `BUGS_AND_FEEDBACK`, `REQUIREMENTS`, `PROJECT_CONTEXT`, `ROADMAP`) ficam onde estão.
 
 ## Subpastas
 

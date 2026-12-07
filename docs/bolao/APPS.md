@@ -26,10 +26,10 @@ URL listada de propósito: os guardas de "não publicado" reprovam qualquer link
 | copa2026 | ESPN (snapshot) + correções manuais | `APPS` de `bolao/scripts/cachebust.mjs` (gate) | só disparo manual | `PROJECT_CONTEXT.md`, `bolao/copa2026/js/config.js` | `LIVE_DATA_INCIDENT_RUNBOOK.md` |
 | br2026 | ESPN (snapshot) + grade de TV | `APPS` (gate) | só disparo manual (agendamentos aposentados em 2026-12-06) | `BR2026_PROJECTION_MODEL.md`, `BR2026_LIVE_STANDINGS.md` | `LIVE_DATA_INCIDENT_RUNBOOK.md`, `BROADCAST_OPERATIONS.md` |
 | cdb2026 | ESPN (snapshot) + sorteio da CBF (`CDB2026_CBF_INGESTION.md`) | `APPS` (gate) | só disparo manual | `CDB2026_RULES_AND_MODEL.md` | `CDB2026_OPERATIONS_RUNBOOK.md` |
-| br2027 | importador oficial (CBF/ESPN), `bolao/br2027/docs/DATA_INTAKE.md` | manual: `cachebust.mjs write --app=br2027` | nenhum | `CHANGELOG.md` do app + `2027_PLAN.md` §0 | no PR de publicação |
-| cdb2027 | importador oficial (CBF), `bolao/cdb2027/docs/DATA_INTAKE.md` | manual: `--app=cdb2027` | nenhum | `CHANGELOG.md` do app + `2027_PLAN.md` §0 | no PR de publicação |
-| lib2027 | importador oficial (CONMEBOL/ESPN), `bolao/lib2027/docs/DATA_INTAKE.md` | manual: `--app=lib2027` | nenhum | `CHANGELOG.md` do app + `2027_PLAN.md` §0 | no PR de publicação |
-| copafem2027 | importador oficial (FIFA/ESPN), `bolao/copafem2027/docs/DATA_INTAKE.md` | manual: `--app=copafem2027` | nenhum | `CHANGELOG.md` do app + `2027_PLAN.md` §0 | no PR de publicação |
+| br2027 | importador oficial (CBF/ESPN), `bolao/br2027/docs/DATA_INTAKE.md` | manual: `cachebust.mjs write --app=br2027` | nenhum | `RULES_2027.md` + `CHANGELOG.md` do app | no PR de publicação |
+| cdb2027 | importador oficial (CBF), `bolao/cdb2027/docs/DATA_INTAKE.md` | manual: `--app=cdb2027` | nenhum | `RULES_2027.md` + `CHANGELOG.md` do app | no PR de publicação |
+| lib2027 | importador oficial (CONMEBOL/ESPN), `bolao/lib2027/docs/DATA_INTAKE.md` | manual: `--app=lib2027` | nenhum | `RULES_2027.md` + `CHANGELOG.md` do app | no PR de publicação |
+| copafem2027 | importador oficial (FIFA/ESPN), `bolao/copafem2027/docs/DATA_INTAKE.md` | manual: `--app=copafem2027` | nenhum | `RULES_2027.md` + `CHANGELOG.md` do app | no PR de publicação |
 
 Cache-bust: os três apps de 2026 estão em `APPS` de `bolao/scripts/cachebust.mjs` e o gate reprova
 `?v=` desatualizado. Os apps 2027 ficam fora de `APPS` enquanto não publicados; quem muda um
