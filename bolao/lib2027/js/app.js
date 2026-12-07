@@ -27,9 +27,8 @@
   let lang = "pt-BR";
 
   /* ── utils ── */
-  function escapeHtml(v) {
-    return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
+  // Helpers de UI comuns aos apps 2027: bolao/shared/js/ui_util.js (window.BOLAO_UI).
+  function escapeHtml(v) { return window.BOLAO_UI.escapeHtml(v); }
   function t(key, vars) {
     const dict = I18N[lang] || {}, base = I18N["pt-BR"] || {};
     const s = dict[key] != null ? dict[key] : base[key] != null ? base[key] : key;
@@ -51,31 +50,15 @@
       return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(iso)) + " BRT";
     } catch (_e) { return iso; } // Intl unavailable: the raw ISO string is still correct
   }
-  function fmtDay(ymd) {
-    try { return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(ymd + "T12:00:00Z")); }
-    catch (_e) { return ymd; } // Intl unavailable: ISO date still readable
-  }
+  function fmtDay(ymd) { return window.BOLAO_UI.fmtDay(ymd, lang); }
   function generateId() { return "lib27-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8); }
   function receiptCode(e) {
     let h = 0; const s = e.id + "|" + e.createdAt;
     for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
     return "LIB27-" + h.toString(16).toUpperCase().padStart(8, "0");
   }
-  function showToast(msg, type = "info") {
-    let box = $(".bolao-toasts");
-    if (!box) { box = document.createElement("div"); box.className = "bolao-toasts"; box.setAttribute("aria-live", "polite"); document.body.appendChild(box); }
-    const el = document.createElement("div");
-    el.className = `bolao-toast ${type}`;
-    el.textContent = msg;
-    box.appendChild(el);
-    setTimeout(() => el.remove(), 4200);
-  }
-  function downloadBlob(filename, content, type) {
-    const url = URL.createObjectURL(new Blob([content], { type }));
-    const a = document.createElement("a");
-    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+  function showToast(msg, type = "info") { window.BOLAO_UI.showToast(msg, type, 4200); }
+  function downloadBlob(filename, content, type) { window.BOLAO_UI.downloadBlob(filename, content, type); }
   const clone = o => JSON.parse(JSON.stringify(o));
 
   /* ── local state (no remote) ── */
