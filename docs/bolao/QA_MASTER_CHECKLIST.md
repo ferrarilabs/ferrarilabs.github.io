@@ -16,8 +16,8 @@ ou `EMERGENCY_HOTFIX` (ver `PLATFORM_GOVERNANCE.md`). Para mudanças `TOURNAMENT
       sobrescrita sem querer.
 - [ ] Backup do estado relevante antes de mudanças destrutivas (ex.: `bolao/<app>/backups/`, fora do git, export
       manual do Supabase se a mudança tocar dados de produção).
-- [ ] Listar explicitamente quais dos três aplicativos (`bolao/`, `bolao/br2026/`,
-      `bolao/cdb2026/`) são afetados pela mudança.
+- [ ] Listar explicitamente quais aplicativos (`bolao/<app>/` — os sete estão em
+      `docs/bolao/APPS.md`) são afetados pela mudança.
 - [ ] Classificar a mudança em uma categoria de `PLATFORM_GOVERNANCE.md`
       (`PLATFORM_SHARED` / `TOURNAMENT_SPECIFIC` / `DATA_ONLY` / `SECURITY` /
       `EMERGENCY_HOTFIX`).

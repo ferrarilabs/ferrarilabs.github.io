@@ -7,7 +7,7 @@ bloco em si é substituído inteiramente a cada auditoria de arquitetura. Ver ta
 
 ## Intake externo de reportes — Issue #321
 
-Os três apps ativos apontam, ainda com a UI desligada, para o Cloudflare Worker dedicado
+Os três apps de 2026 apontavam, com a UI desligada, para o Cloudflare Worker dedicado
 `ferrarilabs-support-intake`:
 
 `https://ferrarilabs-support-intake.automotive-dashboard-private-status.workers.dev`
@@ -25,8 +25,8 @@ rollback: `SECURE_USER_REPORTING.md`, ADR-021 e a RTM específica.
 <!-- AUTO:PLATFORM_ARCHITECTURE:START -->
 ## Shared platform concerns
 
-Devem ser avaliados (não necessariamente idênticos, mas comparados) nos três apps sempre que
-alterados em qualquer um deles:
+Devem ser avaliados (não necessariamente idênticos, mas comparados) em todos os apps que a
+mudança alcança (lista em `docs/bolao/APPS.md`) sempre que alterados em qualquer um deles:
 
 - **Visual components** — ver `docs/bolao/PLATFORM_DESIGN_SYSTEM.md` para tokens/componentes.
 - **Buttons** — classes `.secondary`/`.danger`/`.small-btn`, estados hover/disabled/focus-visible.

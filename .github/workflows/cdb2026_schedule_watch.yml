@@ -27,11 +27,9 @@ name: Bolão CDB2026 — Vigia a tabela oficial da fase
 # `workflow_dispatch` explicito (operador aciona quando sabe que a CBF publicou).
 
 on:
-  schedule:
-    # De 2 em 2 horas, SO QUARTAS (ver nota acima). A publicacao pode sair a qualquer hora do dia;
-    # de 2 em 2 horas a janela maxima de atraso e pequena perto do intervalo ate o primeiro jogo
-    # (semanas), e o custo por execucao e uma consulta. Cadencia menor seria polling por ansiedade.
-    - cron: '40 */2 * * *'
+  # 2026-12-06: AGENDAMENTO APOSENTADO. Os bolões de 2026 terminaram (e-mails finais enviados,
+  # prêmios pagos) e o Eduardo pediu para arquivá-los. Sem `schedule:`; o disparo manual continua
+  # disponível. Para um bolão novo, crie o workflow do app novo em vez de religar este.
   workflow_dispatch:
     inputs:
       phase:
