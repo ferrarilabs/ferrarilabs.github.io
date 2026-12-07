@@ -1,5 +1,13 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.6.1-preview — pontuação da fase de grupos confirmada (2026-12-07)
+
+Decisão do Eduardo (2026-12-07, literal): "a pontuacao segue a mesma forumla da copa do mundo mas
+essa sugestao pode ser". A fórmula proposta desde a v0.2 fica confirmada: placar exato 10 OU 1 por
+time com gols exatos, MAIS 5 pelo resultado (máximo 15 por jogo). Nenhum valor muda; sai o item
+"Pontuação da fase de grupos" do quadro "Itens a confirmar" nos 3 idiomas (fica só o horário da
+abertura, que depende da FIFA). Classificação: `DATA_ONLY` (texto e comentários).
+
 ## v0.6.0-preview — classificação dos grupos pelo regulamento FIFA 2027 (2026-12-07)
 
 O regulamento oficial da Copa do Mundo Feminina 2027 (FIFA, versão de março/2026, art. 13.1) já
