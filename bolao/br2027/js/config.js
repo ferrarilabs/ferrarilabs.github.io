@@ -4,7 +4,7 @@
 // Regras (pontuação, prêmio, taxa, prazo) = as do BR2026, PENDENTES DE APROVAÇÃO DO EDUARDO.
 // Plano completo: docs/bolao/2027_PLAN.md. Ligar qualquer chave abaixo exige PR próprio aprovado.
 window.BR2027_CONFIG = {
-  siteVersion: "v0.2",
+  siteVersion: "v0.7",
 
   /**
    * Reportar problema (Issue #321). DESLIGADO ate a provisao de producao estar completa.
@@ -47,6 +47,7 @@ window.BR2027_CONFIG = {
   // não publicada), por isso o fallback é conservador: meio-dia de Brasília do dia da 1ª rodada.
   // Trocar pelo kickoff oficial − 1h quando a CBF publicar. Proposta: palpites fecham antes da 1ª
   // rodada, temporada inteira (ver docs/bolao/2027_PLAN.md) — PENDENTE DE APROVAÇÃO DO EDUARDO.
+  // Quando a CBF publicar: `scripts/import_official.py` reescreve SÓ esta linha, e só para antecipar.
   cutoffIso: "2027-01-27T12:00:00-03:00",
   adminEmail: "emferrari@gmail.com",
   paymentMethods: {

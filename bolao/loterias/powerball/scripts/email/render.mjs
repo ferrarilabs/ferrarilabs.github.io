@@ -361,8 +361,12 @@ ${payload.diff.changed.map((c) => {
   }
 
   const friendlyDrawDate = payload.drawDateIso ? friendlyDate(payload.drawDateIso) : payload.drawDateLabel;
+  // Observacao opcional do sorteio (sharedTickets.observacao), no topo. Sem ela, nada muda.
+  const observacaoHtml = payload.observacao
+    ? `\n<p style="font-size:14px;background:#fff3cd;border-radius:8px;padding:10px 14px;margin:0 0 12px;">${esc(payload.observacao)}</p>`
+    : "";
   const body = `
-<h2 style="color:${RED};margin:0 0 12px;">${isCorrection ? `Correção dos bilhetes — Versão ${esc(payload.publicationVersion)}` : "Bilhetes publicados"}</h2>
+<h2 style="color:${RED};margin:0 0 12px;">${isCorrection ? `Correção dos bilhetes — Versão ${esc(payload.publicationVersion)}` : "Bilhetes publicados"}</h2>${observacaoHtml}
 <p style="font-size:14px;">${isCorrection
     ? `Uma correção foi identificada nos bilhetes do ${game.label} de ${esc(friendlyDrawDate)}.`
     : `Os bilhetes do ${game.label} de ${esc(friendlyDrawDate)} foram registrados e publicados. Confira abaixo todas as informações usadas nesta publicação.`}</p>
@@ -422,6 +426,7 @@ export function renderTicketPublicationText(payload, testMode) {
   const lines = [
     testMode ? "TESTE ADMINISTRATIVO — Esta mensagem não representa uma publicação ou envio de produção." : null,
     isCorrection ? `Correção dos bilhetes — Versão ${payload.publicationVersion}` : `Bilhetes publicados — ${game.label} ${payload.drawDateLabel} — ${payload.tickets.length} jogos`,
+    ...(payload.observacao ? ["", payload.observacao] : []),
     payload.jackpot ? `Jackpot deste sorteio: ${usd(payload.jackpot)}` : null,
     "",
   ];

@@ -11,7 +11,7 @@ Comparação feita entre os três aplicativos reais no estado de código corresp
 
 > **ATENÇÃO (atualizado em 2026-08):** a tabela abaixo e os itens numerados desta matriz foram
 > escritos em versões MUITO anteriores às atuais e várias afirmações já não descrevem o código.
-> A auditoria de 2026-08 (`docs/bolao/CDB2026_CODE_AUDIT_2026-08.md`) confirmou, lendo o código,
+> A auditoria de 2026-08 (`docs/bolao/archive/CDB2026_CODE_AUDIT_2026-08.md`) confirmou, lendo o código,
 > que pelo menos estas afirmações da matriz estão **erradas hoje**: que o CDB2026 não teria
 > detecção de jogo adiado (item 25 — existe desde a v3.54: `postponed`, `isLegPostponed`, i18n
 > `gamePostponed`) e que não teria auditor de pontuação (`bolao/cdb2026/scripts/audit_scoring.py`
@@ -306,7 +306,7 @@ próxima auditoria formal, ver convenção no topo deste arquivo):
   remoto preservada, não removida (ver decisão registrada em `PROJECT_MEMORY.md`).
 - **Pendência que impedia isso de funcionar de fato**: as policies de RLS do Supabase só
   liberavam `id='main'`. SQL para estender aos três ids entregue em
-  `docs/bolao/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" — **rodado por
+  `bolao/copa2026/docs/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" — **rodado por
   Eduardo em 2026-07-13**. `CONSISTENT` no código e, a partir de agora, também
   operacionalmente — os três apps devem estar sincronizando de verdade. Confirmação prática
   ainda recomendada: criar uma entrada em cada app e checar em duas abas/dispositivos.
@@ -1869,7 +1869,7 @@ alimenta a *projeção ao vivo*, não a fórmula de scoring do bolão em si, que
 
 ## Nota manual — auditoria CDB2026 de 2026-08: dois achados são PLATFORM_SHARED (BR2026 também afetado)
 
-Auditoria completa: `docs/bolao/CDB2026_CODE_AUDIT_2026-08.md`. Dois dos problemas confirmados no
+Auditoria completa: `docs/bolao/archive/CDB2026_CODE_AUDIT_2026-08.md`. Dois dos problemas confirmados no
 CDB2026 existem, **com o mesmo código**, no BR2026 — foram corrigidos **apenas no CDB2026** (escopo
 explícito da tarefa). Registrado aqui para não se perder, conforme a regra de propagação.
 
@@ -1892,7 +1892,7 @@ confrontos): descarte dos flags de migração `espnSync` no merge.
 
 ## Nota manual — Fase 2 (modernização) do CDB2026, 2026-08: i18n de idioma único é intencional, `localFallback` é padrão compartilhado
 
-Relatório completo: `docs/bolao/CDB2026_MODERNIZATION_REPORT_2026-08.md`. Dois achados desta fase
+Relatório completo: `docs/bolao/archive/CDB2026_MODERNIZATION_REPORT_2026-08.md`. Dois achados desta fase
 tocam consistência entre apps e ficam registrados aqui:
 
 - **`bolao/cdb2026/js/i18n.js` só define `pt-BR`** — confirmado por leitura direta do arquivo
@@ -1995,7 +1995,7 @@ vivo e auto-scroll confirmados funcionando.
 ## Nota manual — branch `fase2.2-correcao-final`: harness visual real, padronização de tabs, aria-current, e item 8 (padding/form-grid) autorizado (2026-08, Copa v4.166 / BR2026 v1.85 / CDB2026 v3.83)
 
 Rodada de várias sessões consolidando a correção final da FASE 2.2 (ver
-`docs/bolao/FASE2.2_CORRECAO_FINAL_REPORT.md` para o relato completo, sessão a sessão, incluindo
+`docs/bolao/archive/FASE2.2_CORRECAO_FINAL_REPORT.md` para o relato completo, sessão a sessão, incluindo
 o que ficou pendente entre rodadas). Resumo do que mudou na plataforma nesta branch, na ordem em
 que foi implementado:
 
@@ -2008,7 +2008,7 @@ que foi implementado:
    nos três apps, que exatamente um botão tem `aria-current="page"` a qualquer momento, que
    nenhum `aria-selected` é usado em lugar nenhum (navegação simples, não um tab-widget ARIA), e
    que o atributo sempre acompanha a classe `.active`. Resolve o item H-3/P2 que
-   `VISUAL_STANDARDIZATION_REPORT.md` (2026-08-02) tinha listado como pendência aberta —
+   `archive/VISUAL_STANDARDIZATION_REPORT.md` (2026-08-02) tinha listado como pendência aberta —
    **agora fechado**. PLATFORM_SHARED (acessibilidade).
 3. **Overflow real em `cdb2026 Jogos@320x568`** corrigido de verdade (`.leg-info` ganhou
    `white-space:normal`/`min-width:0` no breakpoint `max-width:600px` já existente) — não
@@ -2249,7 +2249,7 @@ maior severidade.
 
 ## Identidade de entrega do comprovante — cross-path (CDB2026) — 2026-08-16
 
-Incidente e endurecimento completos: `docs/bolao/CDB2026_RECEIPT_IDENTITY_INCIDENT_2026-08-16.md`.
+Incidente e endurecimento completos: `docs/bolao/archive/CDB2026_RECEIPT_IDENTITY_INCIDENT_2026-08-16.md`.
 Suíte: `bolao/cdb2026/scripts/test_receipt_catchup_dedupe.py` (offline).
 
 | Área | Categoria | Situação |
@@ -2269,7 +2269,7 @@ Auditoria de persistência ponta a ponta. Relatório e evidência:
 | Área | Categoria | Situação |
 |---|---|---|
 | `bolao_state_normalized_public` perde `picks` contra slug sem linha em `bolao.ties` (`sf-1`, `sf-2`, `final-1`) | **CRITICAL_DIVERGENCE — CDB2026, correção pendente de autorização** | O `readTable` do navegador monta `picks.qualified` com `JOIN bolao.ties`. Confronto virtual não tem linha ali, então some. Medido: 5 das 12 entradas aparecem com 15 palpites em `bolao_state` e **12** na projeção, sem campeão nem vice. Efeito hoje: ranking, card de pódio, "Ver palpites" e CSV mostram campeão "—". Efeito quando a final for jogada: `predictedPodium()` devolve `null` e os 30 + 20 de bônus não são somados. O dado NÃO está em risco — o navegador não grava mais o documento inteiro e o participante edita a partir de `cdb_my_entry`, que lê o documento autoritativo. O caminho de ESCRITA já trata o caso (`bolao.cdb_authoritative_document()` remescla o resíduo); falta o mesmo na LEITURA. |
-| Asserção `MIRROR_DIVERGENCE` de `cdb_mirror_entry_picks` não pode pegar a divergência acima | **FALSO-VERDE ESTRUTURAL — registrado** | `_mirror_want` é montada com **o mesmo** `join bolao.ties` que depois é comparado com `bolao.predictions`. Valor esperado e valor medido passam pelo mesmo filtro. Classe: "expected value imported from the same implementation table" (`docs/bolao/FALSE_GREEN_AUDIT.md`). Qualquer asserção de espelho nova deve derivar o esperado do payload ACEITO, não da projeção do payload. |
+| Asserção `MIRROR_DIVERGENCE` de `cdb_mirror_entry_picks` não pode pegar a divergência acima | **FALSO-VERDE ESTRUTURAL — registrado** | `_mirror_want` é montada com **o mesmo** `join bolao.ties` que depois é comparado com `bolao.predictions`. Valor esperado e valor medido passam pelo mesmo filtro. Classe: "expected value imported from the same implementation table". Qualquer asserção de espelho nova deve derivar o esperado do payload ACEITO, não da projeção do payload. |
 | `receipt_render.ties_virtuais()` exigia `topology` já achatada | **CORRIGIDO 2026-08-16** | Contrato implícito cumprido só por `receipt_catchup_tool.snapshot_de()`. `slots_da_topologia()` passou a aceitar as duas formas; o fixture de `test_receipt.py` passou a ser o documento real e o §12 prova que as duas produzem HTML idêntico. Não aplicável a Copa2026/BR2026 — nenhum dos dois tem fase derivada. |
 | `.rollback.sql` moravam em `supabase/migrations/` | **CORRIGIDO 2026-08-16 — movidos para `supabase/rollbacks/`** | O Supabase CLI trata todo `*.sql` do diretório como migração: `db push --include-all` lista os arquivos de rollback junto com os de avanço, e dois arquivos compartilhando o mesmo prefixo de versão fazem o ledger reportar a versão como parcialmente aplicada. Consequência prática: **`db push` não é utilizável neste repositório** — migração nova tem de ser aplicada arquivo a arquivo. Os 14 arquivos foram movidos byte a byte com `git mv` (0 linhas alteradas, nenhum executado) para `supabase/rollbacks/`, com README próprio; a regra 5 de `supabase/migrations/README.md` passou a proibir rollback naquele diretório. Efeito medido: `db push --include-all --dry-run` caiu de **17** para **5** arquivos. As 2 migrações antigas que ainda apareciam foram reconciliadas em seguida — ver a linha seguinte. |
 
@@ -2686,7 +2686,7 @@ Quinto app, **não publicado** (sem link no seletor, em `/bolao/`, no site ou si
 | placar de confronto | CDB2026 grava mandante/visitante por perna | orientação A/B do confronto; mandante só exibição | `INTENTIONALLY_DIFFERENT` (mandante da volta das quartas/semi desconhecido de antemão; fecha a classe AUDIT-05) |
 | palpites do mata-mata | CDB2026: lista por fase | chave visual `bolao/shared/bracket/` + placar por perna | `INTENTIONALLY_DIFFERENT` (pedido: "estilo bracket") |
 | fase de grupos | não existe no CDB2026 | placar por jogo, 6 janelas com prazo próprio | `TOURNAMENT_SPECIFIC` |
-| inscrição tardia | CDB2026 `entryRosterFrozen` | fecha no prazo da Fase 1, nunca reabre | igual |
+| início do bolão / inscrição | Copa 2026 e CDB2026: inscrição antes da 1ª fase do bolão, roster congelado (`entryRosterFrozen`) | começa na **fase de grupos** (preliminares fora); inscrição abre com o sorteio dos grupos e fecha 1h antes da rodada 1; sem entrada tardia; mata-mata nunca reabre (v0.3.0) | igual (decisão do Eduardo 2026-12-03: "mesma regra da copa do mundo/copa do brasil") |
 | persistência / e-mail / ao vivo / operador | Supabase + operador + ESPN + EmailJS | nenhum (prévia local; plano em `docs/DATABASE_PLAN.md`) | `INTENTIONALLY_DIFFERENT` até a publicação |
 | admin | hash + lockout | painel local sem senha | `INTENTIONALLY_DIFFERENT` até a publicação |
 | seletor "Alternar bolão" | presente | ausente | `INTENTIONALLY_DIFFERENT` (não publicado) |
@@ -2706,3 +2706,35 @@ Quinto app, **não publicado** (sem link no seletor, em `/bolao/`, no site ou si
 | escopo | oitavas → final | 1ª fase → final, fase a fase após cada sorteio (Opção A) | `INTENTIONALLY_DIFFERENT` (decisão de 2026-12-03) |
 | shell, cards, ranking, pódio, CSS | golden master copa2026 | `css/styles.css` do copafem2027 + bloco próprio no fim | igual |
 | persistência / e-mail / ao vivo / operador | Supabase + operador + ESPN + EmailJS | nenhum (prévia local; plano em `bolao/cdb2027/docs/DATABASE_PLAN.md`) | `INTENTIONALLY_DIFFERENT` até a publicação |
+
+## Nota manual — Copa do Mundo Feminina - 2027: palpites totais numa janela só (v0.4.0-preview, 2026-12-03)
+
+Decisão do Eduardo (2026-12-03): "Copa Feminina: igual copa do mundo 2026, entra só na fase de
+grupos, depois não entra mais. Palpites totais, sem abrir dessa vez. Para desempate usa criterio
+similar ao BR2026." Continua **não publicado**. Substitui as linhas "2ª janela" e "inscrição" da nota
+v0.2.0 acima:
+
+| Área | referência | copafem2027 v0.4 | Status |
+|---|---|---|---|
+| janelas | copa2026: R32 + janela das oitavas ("editar por código") | UMA janela: 48 placares + bracket inteiro, tudo antes da abertura | `TOURNAMENT_SPECIFIC` (decisão 2026-12-03) — "editar por código" e entrada tardia removidos |
+| semeadura do bracket | copa2026: times reais | 1º/2º da classificação que os placares do PRÓPRIO participante produzem (`fixture_core.js` `groupSeeds`; empate não resolvido pelo placar = escolha do participante) | `TOURNAMENT_SPECIFIC` |
+| pontuação do mata-mata | copa2026 regra `slot` | mesma regra `slot` (times do participante podem diferir; vale lado/placar do slot; bônus de pódio comparam seleções) | igual |
+| desempate entre participantes | br2026 `rankEntries`: total → acertos secundários em ordem fixa → posição compartilhada | total → placares exatos → classificadas às oitavas acertadas → campeã → vice → compartilhada (chave composta) | igual ao padrão BR2026 (critérios próprios do torneio) |
+| texto "Critério de desempate" | br2026 (`tbTitle`, lista ordenada) | mesmo bloco, nos 3 idiomas | igual (br2026 tem "Maior pontuação total" só em pt — não propagado; fora do escopo) |
+| componente compartilhado | — | `fixture_core.js` v1.2: `groupStandings`, `groupSeeds`, `rankTotals(items, {tiebreak})` — só acréscimos, padrão sem `opts` idêntico | nenhum app no ar carrega; cdb2027/lib2027 não usam `fixture_core.js` |
+
+## Nota manual — Brasileirão - 2027 (`bolao/br2027/`, ESBOÇO NÃO PUBLICADO) (2026-12-06)
+
+Faltava a nota do BR2027 (os outros três apps 2027 têm a sua acima). Cópia do app do BR2026
+(v1.140), **não publicada** (`noindex`, sem link, banco/e-mail/gateway desligados), guardada por
+`br2027-unpublished-scaffold`.
+
+| Área | br2026 | br2027 | Status |
+|---|---|---|---|
+| pontuação/desempate/prêmio | regras do BR2026 | idênticas (`audit_scoring.py` confere config.js = transcrição) | igual até o Eduardo aprovar as regras de 2027 |
+| app (`js/app.js`), CSS, hero ao vivo | — | cópia (fork); ~110 linhas diferem | `TECH_DEBT`: decidir no revamp entre módulo compartilhado + config por temporada e manter o fork |
+| dados | ESPN + correções | importador oficial (`scripts/import_official.py`), tabela 2027 ainda não publicada | `INTENTIONALLY_DIFFERENT` |
+| persistência / e-mail / ao vivo | Supabase + EmailJS + gateway | desligados; plano em `bolao/br2027/docs/DATABASE_PLAN.md` | `INTENTIONALLY_DIFFERENT` até a publicação |
+
+Contrato de segurança: desde o PR de extensão das superfícies críticas aos apps 2027, o `config.js`
+do BR2027 está no fingerprint de `SCORING_CONSTANTS` e o `js/app.js` em `LIVE_MATCH_HEROES`.

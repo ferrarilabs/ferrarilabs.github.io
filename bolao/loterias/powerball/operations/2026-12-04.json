@@ -9,6 +9,72 @@
       "amount": 10,
       "method": "Fundo próprio (organizador)",
       "paid_at": "2026-12-02T06:37:42-05:00"
+    },
+    {
+      "name": "Marcelo Moreira",
+      "amount": 10,
+      "method": "Zelle",
+      "paid_at": "2026-12-02T07:42:19-05:00"
+    },
+    {
+      "name": "Ewerton Gruba Silva",
+      "amount": 10,
+      "method": "Zelle",
+      "paid_at": "2026-12-02T07:49:47-05:00"
+    },
+    {
+      "name": "Marcus Steffenon",
+      "amount": 10,
+      "method": "Zelle",
+      "paid_at": "2026-12-02T08:33:23-05:00"
+    },
+    {
+      "name": "Thiago Locatelli",
+      "amount": 10,
+      "method": "Zelle",
+      "paid_at": "2026-12-02T08:45:29-05:00"
+    },
+    {
+      "name": "Marcelo Barsotti",
+      "amount": 10,
+      "method": "Pix",
+      "paid_at": "2026-12-02T09:56:19-05:00"
+    },
+    {
+      "name": "Gustavo Bossle",
+      "amount": 10,
+      "method": "Zelle",
+      "paid_at": "2026-12-02T10:34:04-05:00"
+    },
+    {
+      "name": "Camila Ribeiro",
+      "amount": 10,
+      "method": "Zelle",
+      "paid_at": "2026-12-02T10:47:20-05:00"
+    },
+    {
+      "name": "Marcelo G de Jesus",
+      "amount": 10,
+      "method": "Zelle",
+      "paid_at": "2026-12-03T20:39:51-05:00"
+    },
+    {
+      "name": "Marcelo Minghetti Pereira",
+      "amount": 10,
+      "method": "Zelle",
+      "paid_at": "2026-12-04T07:34:58-05:00"
+    },
+    {
+      "name": "Leandro Augustineli",
+      "amount": 10,
+      "method": "Zelle",
+      "paid_at": "2026-12-04T07:50:25-05:00"
+    },
+    {
+      "name": "Rodrigo Hajj",
+      "amount": 10,
+      "method": "Zelle",
+      "paid_at": "2026-12-04T08:13:34-05:00"
     }
   ]
 }

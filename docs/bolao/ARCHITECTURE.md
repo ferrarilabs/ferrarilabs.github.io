@@ -12,7 +12,7 @@
 ## File structure
 
 ```
-bolao-teste/
+bolao/copa2026/
 ├── index.html           # Single page; all sections are hidden/shown by JS
 ├── css/styles.css       # All styles
 ├── js/
@@ -292,7 +292,7 @@ Use this if a participant submitted with the wrong name.
      .then(b => console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")))
    ```
 2. Copy the 64-character hex string from the console.
-3. In `bolao-teste/js/config.js`, replace `adminPasswordHash` with the new hash.
+3. In `bolao/<app>/js/config.js` (e.g. `bolao/copa2026/js/config.js`), replace `adminPasswordHash` with the new hash.
 4. Bump `siteVersion` and push to `main`.
 
 The old password is immediately invalidated on deploy. Any active admin sessions (in `sessionStorage`) expire within 30 minutes regardless.
@@ -370,7 +370,7 @@ The `entries` array contains every submission with name, email, payment method, 
 git revert HEAD && git push
 
 # Option B — restore specific files from a previous commit
-git checkout <commit-hash> -- bolao-teste/
+git checkout <commit-hash> -- bolao/<app>/
 git commit -m "Revert bolao to <version>"
 git push
 ```
@@ -393,23 +393,25 @@ Root cause note: ESPN sync matches events by team name + date. If two different 
 <!-- AUTO:MULTI_APP_ARCHITECTURE:START -->
 ## Multi-app architecture
 
-This document describes `bolao/` (Copa do Mundo 2026) in detail. `bolao/br2026/` and
-`bolao/cdb2026/` follow the same file-layout convention but are separate, independent
-codebases — there is no shared module, import, or build step linking them. Each app's
+This document describes `bolao/copa2026/` (Copa do Mundo 2026) in detail. `bolao/br2026/` and
+`bolao/cdb2026/` follow the same file-layout convention as separate codebases. Since 2026-08 they
+load a few shared modules from `bolao/shared/` (hero, live store, "Onde assistir"), and the 2027
+apps (`br2027`, `cdb2027`, `lib2027`, `copafem2027`; list in `docs/bolao/APPS.md`) also use the
+shared bracket in `bolao/shared/bracket/`. There is still no build step. Each app's
 `js/config.js`, `js/data.js`, `js/i18n.js`, `js/app.js` and `css/styles.css` are self-contained.
 
 ### File-path equivalence table
 
-| Purpose | Copa (`bolao/`) | BR2026 (`bolao/br2026/`) | CDB2026 (`bolao/cdb2026/`) |
+| Purpose | Copa (`bolao/copa2026/`) | BR2026 (`bolao/br2026/`) | CDB2026 (`bolao/cdb2026/`) |
 |---|---|---|---|
 | Entry point | `index.html` | `index.html` | `index.html` |
 | Styles | `css/styles.css` | `css/styles.css` | `css/styles.css` |
 | Runtime config | `js/config.js` → `window.BOLAO_CONFIG` | `js/config.js` → `window.BR2026_CONFIG` | `js/config.js` → `window.CDB2026_CONFIG` |
 | Fixture data | `js/data.js` | `js/data.js` | `js/data.js` |
 | i18n strings | `js/i18n.js` (pt-BR, es, en-US) | `js/i18n.js` (pt-BR only) | `js/i18n.js` (pt-BR only) |
-| App logic | `js/app.js` (single IIFE, ~4400 lines) | `js/app.js` (single IIFE, ~1700 lines) | `js/app.js` (single IIFE, ~830 lines) |
+| App logic | `js/app.js` (single IIFE) | `js/app.js` (single IIFE) | `js/app.js` (single IIFE) |
 | Assets (logos, QR) | `assets/` | none | none |
-| Changelog | `bolao/CHANGELOG.md` | `bolao/br2026/CHANGELOG.md` | `bolao/cdb2026/CHANGELOG.md` |
+| Changelog | `bolao/copa2026/CHANGELOG.md` | `bolao/br2026/CHANGELOG.md` | `bolao/cdb2026/CHANGELOG.md` |
 | Supabase row | `bolao_state.id = "main"` | `bolao_state.id = "br2026"` | `bolao_state.id = "cdb2026"` |
 | localStorage key | `bolao_copa_2026_state` | `bolao_br2026_state` | `bolao_cdb2026_state` |
 
@@ -428,7 +430,6 @@ codebases — there is no shared module, import, or build step linking them. Eac
 ### Where the apps diverge (by design or by gap)
 
 See `docs/bolao/CONSISTENCY_MATRIX.md` for the full area-by-area audit. The largest
-architectural gaps as of the last audit: BR2026/CDB2026 have no receipt-generation system, no
-scoring self-audit script equivalent to `bolao/copa2026/scripts/audit_scoring.py`, and no `assets/`
+architectural gaps as of the last audit: BR2026/CDB2026 have no receipt-generation system and no `assets/`
 folder for payment QR codes or a WhatsApp support button.
 <!-- AUTO:MULTI_APP_ARCHITECTURE:END -->

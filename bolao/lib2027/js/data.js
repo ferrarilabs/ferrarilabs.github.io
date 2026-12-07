@@ -7,18 +7,22 @@
  * sorteio"), como no CDB2026. Este arquivo traz só o que é estrutural e o que já é público.
  *
  * COMO PREENCHER (fill-in path, na ordem do calendário)
- *   1. Sorteio das fases preliminares (DESCONHECIDO; em 2026 foi 18/12/2025, um sorteio só para as
- *      fases 1, 2 e 3): registrar `fase-1` (3 confrontos E1–E3) e `fase-2` (8 confrontos C1–C8,
- *      com os vencedores da fase 1 como "W:E1"…) pelo admin, com kickoff de cada perna. A fase 3
- *      não tem sorteio em 2026 (C1×C8, C2×C7, C3×C6, C4×C5) — `prelimThirdStage` abaixo
- *      (INFERÊNCIA para 2027 até o regulamento sair).
- *   2. Preencher `qualified[].club` dos `null` quando as ligas nacionais terminarem (ver `status`).
- *   3. Sorteio dos grupos (FATO: 17/03/2027): registrar os 8 grupos e os 96 jogos (6 rodadas) com
- *      kickoff oficial. As rodadas são as fases `grupos-1`…`grupos-6`.
- *   4. Sorteio das oitavas (FATO: 02/06/2027): registrar O1–O8 e a chave (`knockoutTopology`, se o
- *      sorteio fixar outro desenho) — a chave inteira até a final abre de uma vez (INFERÊNCIA:
- *      em 2026 "the bracket was decided based on the round of 16 draw"; confirmar no regulamento).
- *   5. Final (FATO: sáb 27/11/2027, jogo ÚNICO; sede DESCONHECIDA): kickoff quando publicado.
+ *   AUTOMATIZADO: `node bolao/lib2027/scripts/import_official.mjs --source official <conmebol.json>`
+ *   valida (com este motor) e grava as vagas aqui e o JSON de cada sorteio em data/official/ —
+ *   contrato e runbook em bolao/lib2027/docs/DATA_INTAKE.md. Os passos abaixo continuam valendo.
+ *   O BOLÃO COMEÇA NA FASE DE GRUPOS (decisão do Eduardo, 2026-12-03: "a gente começa na fase de
+ *   grupos e não pré libertadores"). As fases preliminares (fases 1, 2 e 3 da pré-Libertadores)
+ *   NÃO são fases do bolão: não há palpite, pontuação nem tela para elas, e nenhum sorteio delas é
+ *   registrado aqui. Elas só importam para saber QUAIS 4 clubes completam os 32 dos grupos.
+ *   1. Preencher `qualified[].club` dos `null` quando as ligas nacionais terminarem (ver `status`).
+ *   2. Sorteio dos grupos (FATO: 17/03/2027): registrar os 8 grupos (28 diretos + os 4 vencedores
+ *      da fase 3 da pré-Libertadores) e os 96 jogos (6 rodadas) com kickoff oficial. As rodadas
+ *      são as fases `grupos-1`…`grupos-6`. A INSCRIÇÃO abre aqui e fecha no prazo da rodada 1.
+ *   3. Sorteio das oitavas (FATO: 02/06/2027): registrar O1–O8 e a chave (`knockoutTopology`, se o
+ *      sorteio fixar outro desenho) — a chave inteira até a final abre de uma vez, só para quem já
+ *      está inscrito (INFERÊNCIA: em 2026 "the bracket was decided based on the round of 16 draw";
+ *      confirmar no regulamento).
+ *   4. Final (FATO: sáb 27/11/2027, jogo ÚNICO; sede DESCONHECIDA): kickoff quando publicado.
  *
  * CLUBES: casados SEMPRE pelo id do provedor (ESPN), nunca pelo nome (há dois "Nacional" e duas
  * "Universidad Católica" na América do Sul). `clubs[id].name` é o nome de exibição em pt-BR.
@@ -38,7 +42,7 @@
  *   [617] https://617.news/copa-libertadores-2027-calendario-fechas-conmebol/
  */
 window.BOLAO_DATA = {
-  updatedLabel: "Dados de 03/12/2026 — sorteio das fases preliminares ainda não anunciado.",
+  updatedLabel: "Dados de 03/12/2026 — o bolão começa na fase de grupos (sorteio em 17/03/2027).",
 
   provider: {
     // FATO: a API pública da ESPN responde neste slug (temporada 2026, 44 clubes, final
@@ -49,10 +53,10 @@ window.BOLAO_DATA = {
 
   format: {
     // FATO [WIKI-27]/[CONMEBOL-27]: 47 clubes; 28 direto nos grupos, 13 na fase 2, 6 na fase 1;
-    // 4 vencedores da fase 3 completam os 32 dos grupos.
+    // 4 vencedores da fase 3 completam os 32 dos grupos. As preliminares ficam FORA do bolão.
     clubs: 47, groups: 8, perGroup: 4, groupRounds: 6,
-    // FATO [WIKI-26] (regulamento 2026; 2027 = INFERÊNCIA até o regulamento sair): preliminares,
-    // oitavas, quartas e semi em ida e volta; empate no agregado vai DIRETO aos pênaltis.
+    // FATO [WIKI-26] (regulamento 2026; 2027 = INFERÊNCIA até o regulamento sair): oitavas,
+    // quartas e semi em ida e volta; empate no agregado vai DIRETO aos pênaltis.
     twoLegTiebreak: "penalties",
     // FATO [WIKI-26] para 2026: final empatada tinha prorrogação e depois pênaltis.
     // PENDENTE para 2027 (regulamento não publicado) — ver CONFIG.rules.singleMatchScoreBasis.
@@ -60,16 +64,12 @@ window.BOLAO_DATA = {
   },
 
   // Fases do bolão, na ordem do calendário. `format`: TWO_LEG | SINGLE_MATCH | GROUP_ROUND.
+  // SÓ grupos e mata-mata: as preliminares (fases 1–3 da pré-Libertadores) não são fases do bolão
+  // (decisão do Eduardo, 2026-12-03) — audit_scoring.py e test_engine.mjs reprovam se voltarem.
   // `expected`: número de confrontos (ou jogos, na rodada de grupos) que o sorteio tem de registrar.
   // `weeks`: semanas oficiais [CONMEBOL-CAL] (a tabela traz a quarta-feira de cada semana; o dia
   // exato de cada jogo sai com a tabela detalhada — kickoff é registrado pelo operador).
   phases: [
-    { id: "fase-1", stage: "prelim", format: "TWO_LEG", expected: 3, tieIds: ["E1", "E2", "E3"],
-      weeks: ["2027-02-03", "2027-02-10"], status: "FATO" },
-    { id: "fase-2", stage: "prelim", format: "TWO_LEG", expected: 8, tieIds: ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"],
-      weeks: ["2027-02-17", "2027-02-24"], status: "FATO" },
-    { id: "fase-3", stage: "prelim", format: "TWO_LEG", expected: 4, tieIds: ["T1", "T2", "T3", "T4"],
-      weeks: ["2027-03-03", "2027-03-10"], status: "FATO" },
     { id: "grupos-1", stage: "groups", format: "GROUP_ROUND", round: 1, expected: 16, weeks: ["2027-04-07"], status: "FATO" },
     { id: "grupos-2", stage: "groups", format: "GROUP_ROUND", round: 2, expected: 16, weeks: ["2027-04-14"], status: "FATO" },
     { id: "grupos-3", stage: "groups", format: "GROUP_ROUND", round: 3, expected: 16, weeks: ["2027-04-28"], status: "FATO" },
@@ -89,18 +89,10 @@ window.BOLAO_DATA = {
   ],
 
   draws: {
-    prelim:  { date: null, status: "DESCONHECIDO", note: "Em 2026: 18/12/2025, sede da CONMEBOL (Luque), um sorteio para as fases 1–3 [WIKI-26]." },
     groups:  { date: "2027-03-17", status: "FATO", source: "CONMEBOL-CAL" },
     knockout:{ date: "2027-06-02", status: "FATO", source: "CONMEBOL-CAL" },
   },
   finalVenue: { status: "DESCONHECIDO", note: "Candidatas na imprensa: Barranquilla, Brasília, La Plata, Assunção." },
-
-  // Fase 3 sem sorteio (FATO para 2026 [WIKI-26]: C1×C8, C2×C7, C3×C6, C4×C5; o melhor ranqueado
-  // manda a volta). INFERÊNCIA para 2027.
-  prelimThirdStage: {
-    status: "INFERÊNCIA",
-    ties: { T1: ["W:C1", "W:C8"], T2: ["W:C2", "W:C7"], T3: ["W:C3", "W:C6"], T4: ["W:C4", "W:C5"] },
-  },
 
   // Chave do mata-mata depois do sorteio das oitavas. O DESENHO real sai do sorteio de 02/06/2027
   // (INFERÊNCIA: como em 2026, o sorteio das oitavas fixa o caminho até a final). Este é o desenho
@@ -179,6 +171,8 @@ window.BOLAO_DATA = {
   // Vagas por associação. `club: null` = vaga aberta (fill-in quando a liga terminar).
   // `status` vale para o CLUBE na vaga; a FASE de entrada vem de [WIKI-27] e é INFERÊNCIA até a
   // CONMEBOL publicar a lista oficial por fase (a lista oficial de 22/11 só nomeia os clubes).
+  // `entry` é FATO DO TORNEIO, não fase do bolão: "fase-1"/"fase-2" = o clube entra na
+  // pré-Libertadores (fora do bolão) e só chega ao bolão se estiver entre os 4 que vão aos grupos.
   qualified: [
     { slot: "BRA-TH", club: "2029", entry: "grupos", status: "FATO", how: "Campeão da Libertadores 2026" },
     { slot: "BRA-1",  club: "819",  entry: "grupos", status: "FATO", how: "Campeão brasileiro 2026" },

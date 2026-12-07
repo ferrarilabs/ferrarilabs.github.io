@@ -1,0 +1,148 @@
+{
+ "leagues": [
+  {
+   "slug": "conmebol.libertadores",
+   "season": {
+    "year": 2027
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "771001",
+   "date": "2027-04-06T23:00Z",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "771001",
+     "date": "2027-04-06T23:00Z",
+     "venue": {
+      "fullName": "Estadio",
+      "address": {
+       "city": "Cidade"
+      }
+     },
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "2029",
+        "displayName": "x"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "7764",
+        "displayName": "y"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "771002",
+   "date": "2027-04-07T00:30Z",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "771002",
+     "date": "2027-04-07T00:30Z",
+     "venue": {
+      "fullName": "Estadio",
+      "address": {
+       "city": "Cidade"
+      }
+     },
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "4815",
+        "displayName": "x"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2683",
+        "displayName": "y"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "770001",
+   "date": "2027-02-03T23:00Z",
+   "season": {
+    "year": 2027
+   },
+   "competitions": [
+    {
+     "id": "770001",
+     "date": "2027-02-03T23:00Z",
+     "venue": {
+      "fullName": "Estadio",
+      "address": {
+       "city": "Cidade"
+      }
+     },
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false
+      }
+     },
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "9283",
+        "displayName": "x"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "22517",
+        "displayName": "y"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "_note": "AMOSTRA SINTÉTICA no formato real do scoreboard ESPN (conmebol.libertadores): dois jogos da rodada 1 do grupo A e um jogo da fase 1 da pré-Libertadores, que não casa com nada (fora do bolão)."
+}

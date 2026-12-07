@@ -6,6 +6,37 @@ outros três bolões.
 
 ---
 
+## 2026-12-05 — Powerball de 05/12: reembolsos ao organizador (só no site)
+
+A pedido do organizador, o cabeçalho dos tickets do sorteio de 05/12 passa a dizer quem já o
+reembolsou. A frase foi aprovada por ele. Ela entra em `sharedTickets.dataComprovante`, campo que só
+o site lê: o e-mail de bilhetes, o PDF e o código de conferência não mudam. No banco, essas cotas
+continuam registradas como fundo próprio do organizador, que pagou os jogos antes. Valores, cotas e
+caixa não mudam.
+
+## 2026-12-05 — Powerball de 05/12: sorteio especial pago pelo organizador (48 jogos)
+
+Em 04/12 o organizador comprou por engano 45 jogos de Powerball (Power Play, US$135) com o
+próprio dinheiro e os deu aos 12 participantes do Mega Millions de 04/12, que não pagaram nada.
+Cada uma dessas cotas aparece paga por ele (`Fundo próprio (organizador)`), e o complemento de
+US$15 entra na cota dele (US$25), que continua sendo uma cota só. Samuel Huller entrou com a
+própria cota de US$10 (Zelle), que pagou os jogos 46–48 (US$9). Ao todo são 13 cotas, US$145
+arrecadados e 48 jogos (US$144), e qualquer prêmio é dividido igualmente entre as 13 cotas. O
+prêmio de 04/12 (US$29) entra como crédito, não paga bilhete e segue inteiro para o próximo
+sorteio com o US$1 que sobrou (guardado US$30). O e-mail de bilhetes usa
+`sharedTickets.observacao` com o texto aprovado pelo organizador. Publicação
+`tickets/2026-12-05-v1` (48 jogos, seriais públicos).
+
+## 2026-12-04 — Observação opcional no e-mail de bilhetes
+
+Novo campo opcional `sharedTickets.observacao` no sorteio do `data.js`. Quando existe, o e-mail
+"Bilhetes publicados" mostra o texto logo abaixo do título, no HTML (escapado) e no texto puro.
+Motivo: o sorteio Powerball de 05/12/2026 foi pago pelo organizador e dado aos 12 participantes
+de 04/12, e o modelo do e-mail não tinha como dizer isso. O texto foi aprovado por ele.
+Sem o campo, nada muda: o payload não ganha a chave e o e-mail sai byte a byte igual ao de antes
+(testado em `audit_email_tests_round3.mjs` e conferido contra os 17 sorteios reais com bilhetes).
+Manifesto, hash, CSV e PDF não mudam.
+
 ## 2026-11-21 — Abertura do sorteio de Mega Millions de 24/11
 
 Jackpot anunciado US$645 milhões (cash US$270,8 milhões), acima do limite de US$500 milhões.

@@ -298,6 +298,72 @@ test("CENARIO REAL 2026-08-27: gateway fora + snapshot velho ⇒ hero DEGRADADO"
   assert(r.state === HERO.UPCOMING, r.state);
 });
 
+// ─── #467: UPCOMING nao sobrevive ao proprio kickoff sem confirmacao ao vivo ──────────────────
+//
+// Os consumidores entregam UPCOMING a countdownTimerHtml(kickoff - agora), cujo contrato (#436) e
+// "diffMs <= 0 => Em andamento". Kickoff passado sem jogo ao vivo confirmado nao pode cair ali.
+const proximaJaComecou = { id: "4", homeTeam: "Bahia", awayTeam: "Flamengo",
+                           kickoff: "2026-08-27T00:30:00Z" }; // 30 min antes de AGORA
+
+test("#467: kickoff passado + fonte fora => SOURCE_UNAVAILABLE, nunca UPCOMING", () => {
+  const r = H.deriveFootballHeroState({
+    liveState: "SOURCE_UNAVAILABLE", liveMatches: [], nextMatch: proximaJaComecou,
+    sourceOk: false, now: AGORA,
+  });
+  invariante(r, "#467 fonte fora");
+  assert(r.state === HERO.SOURCE_UNAVAILABLE, r.state);
+});
+
+test("#467: kickoff passado + fonte OK + nada mais conhecido => SCHEDULE_UNKNOWN, nunca UPCOMING", () => {
+  const r = H.deriveFootballHeroState({
+    liveState: "NO_LIVE_MATCH", liveMatches: [], nextMatch: proximaJaComecou,
+    sourceOk: true, now: AGORA,
+  });
+  invariante(r, "#467 fonte ok");
+  assert(r.state === HERO.SCHEDULE_UNKNOWN, r.state);
+});
+
+test("#467: no instante exato do kickoff ja nao e mais UPCOMING", () => {
+  const r = H.deriveFootballHeroState({
+    liveState: "NO_LIVE_MATCH", liveMatches: [], nextMatch: proximaJaComecou,
+    sourceOk: true, now: Date.parse(proximaJaComecou.kickoff),
+  });
+  assert(r.state !== HERO.UPCOMING, r.state);
+});
+
+test("#467: kickoff passado mas jogo AO VIVO confirmado => continua LIVE (sem regressao)", () => {
+  const r = H.deriveFootballHeroState({
+    liveState: "LIVE_FRESH", liveMatches: [{ id: "4", homeTeam: "Bahia", awayTeam: "Flamengo" }],
+    nextMatch: proximaJaComecou, sourceOk: true, now: AGORA,
+  });
+  assert(r.state === HERO.LIVE_FRESH, r.state);
+});
+
+test("#467: kickoff no futuro continua UPCOMING (sem regressao)", () => {
+  const r = H.deriveFootballHeroState({
+    liveState: "NO_LIVE_MATCH", liveMatches: [], nextMatch: proxima, sourceOk: true, now: AGORA,
+  });
+  assert(r.state === HERO.UPCOMING, r.state);
+});
+
+test("#467: confronto conhecido SEM data (#395) continua UPCOMING", () => {
+  const r = H.deriveFootballHeroState({
+    liveState: "NO_LIVE_MATCH", liveMatches: [],
+    nextMatch: { id: "5", homeTeam: "Vencedor QF1", awayTeam: "Vencedor QF2" },
+    sourceOk: true, now: AGORA,
+  });
+  assert(r.state === HERO.UPCOMING, r.state);
+});
+
+test("#467: mutacao (remover o guard de kickoff) e pega", () => {
+  const mutado = SRC.replace("if (proxima && proximaAindaNaoComecou) {", "if (proxima) {");
+  assert(mutado !== SRC, "a mutacao nao alterou nada — o guard sumiu ou mudou de forma");
+  const r = carregar(mutado).deriveFootballHeroState({
+    liveState: "NO_LIVE_MATCH", liveMatches: [], nextMatch: proximaJaComecou, sourceOk: true, now: AGORA,
+  });
+  assert(r.state === HERO.UPCOMING, "CONTROLE NEGATIVO: sem o guard, o kickoff passado deveria voltar a UPCOMING");
+});
+
 test("mutacao (voltar a testar so um estado) e pega", () => {
   const fonte = _rf2(join(ROOT, "bolao/cdb2026/js/app.js"), "utf8");
   const mutado = fonte.replace(/if \(_liveHealth && \(_liveHealth\.gatewayStatus === "DEGRADED" \|\|[\s\S]*?return false;/, "");

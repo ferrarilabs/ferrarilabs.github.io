@@ -1,11 +1,9 @@
 name: Bolão — Emails Copa 2026 (auto + manual)
 
 on:
-  schedule:
-    # Every 10 min, 16:00-23:50 UTC = 12:00 PM–7:50 PM EDT
-    - cron: '*/10 16-23 * 6-7 *'
-    # Every 10 min, 00:00-05:50 UTC = 8:00 PM–1:50 AM EDT
-    - cron: '*/10 0-5 * 6-7 *'
+  # 2026-12-06: AGENDAMENTO APOSENTADO. Os bolões de 2026 terminaram (e-mails finais enviados,
+  # prêmios pagos) e o Eduardo pediu para arquivá-los. Sem `schedule:`; o disparo manual continua
+  # disponível. Para um bolão novo, crie o workflow do app novo em vez de religar este.
   workflow_dispatch:
     inputs:
       match_id:

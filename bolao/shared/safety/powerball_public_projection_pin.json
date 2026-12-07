@@ -129,6 +129,20 @@
     },
     {
       "id": "2026-12-04",
+      "participants": 14,
+      "cotas": 14,
+      "valor": 140,
+      "totalArrecadado": 140
+    },
+    {
+      "id": "2026-12-05",
+      "participants": 13,
+      "cotas": 13,
+      "valor": 145,
+      "totalArrecadado": 145
+    },
+    {
+      "id": "2026-12-08",
       "participants": 1,
       "cotas": 1,
       "valor": 10,

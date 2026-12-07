@@ -23,20 +23,20 @@ em **2026-06-27**, o projeto passou por um **rebuild completo do zero**, batizad
 A partir de v4.0-clean, o desenvolvimento passou a ser guiado por um ciclo de feedback direto
 com Eduardo (majoritariamente via WhatsApp, com screenshots de bugs reais e de referências
 visuais como o placar ao vivo do Google) e por sessões de Claude Code operando diretamente no
-repositório. O app da Copa chegou à versão **v4.125** (ver `bolao/copa2026/js/config.js`), com
-mais de 120 iterações registradas em `bolao/copa2026/CHANGELOG.md`.
+repositório. O app da Copa passou de 120 iterações (versão atual: `docs/bolao/APPS.md` / `bolao/copa2026/js/config.js`),
+com elas registradas em `bolao/copa2026/CHANGELOG.md`.
 
 Em julho de 2026, a plataforma cresceu de um app único para **três aplicativos bolão
 independentes**:
 
 1. **Copa do Mundo 2026** (`bolao/copa2026/`, movido de `bolao/` em 2026-07-19, v4.159) — o
-   original. Torneio encerrado (Espanha campeã) e arquivado — `/bolao/` agora redireciona para o
-   Brasileirão; a Copa continua acessível em `bolao/copa2026/`, dinheiro real já pago.
+   original. Torneio encerrado (Espanha campeã) e arquivado — `/bolao/` redirecionou para o
+   Brasileirão de 2026-07-19 a 2026-12-06 e hoje é o hub dos bolões; a Copa continua acessível em `bolao/copa2026/`, dinheiro real já pago.
 2. **Brasileirão 2026** (`bolao/br2026/`) — picks de classificação G4/Z4 com standings ao vivo
-   via ESPN, criado como segundo produto reaproveitando o design system da Copa. Não publicado
-   (sem link do site principal). Versão atual: `v1.13`.
+   via ESPN, criado como segundo produto reaproveitando o design system da Copa. Encerrado em 2026-12 e
+   arquivado. Versão atual: ver `docs/bolao/APPS.md`.
 3. **Copa do Brasil 2026** (`bolao/cdb2026/`) — mata-mata com times reais, terceiro produto.
-   Não publicado. Versão atual: `v1.6`.
+   Publicado em 2026-07-19; final em 2026-12-06; arquivado. Versão atual: ver `docs/bolao/APPS.md`.
 
 Um marco importante da história do projeto foi a **auditoria de julho de 2026**: Eduardo,
 after uma participante (Aline) ficou confusa com uma mudança de posição no ranking, pediu uma
@@ -533,7 +533,7 @@ apps (`PLATFORM_GOVERNANCE.md`: diferenças de torneio devem ser preservadas).
 
 | API | Uso | Status |
 |---|---|---|
-| Supabase REST | Persistência remota (espelho do estado) | Ativa nos 3 apps desde 2026-07-13 (`enabled:true` em Copa, BR2026 e CDB2026 — mesmo projeto/tabela `bolao_state`, uma linha por app via `stateId`). Depende de uma alteração de RLS ainda pendente do lado do Supabase — ver `docs/bolao/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" |
+| Supabase REST | Persistência remota (espelho do estado) | Ativa nos 3 apps desde 2026-07-13 (`enabled:true` em Copa, BR2026 e CDB2026 — mesmo projeto/tabela `bolao_state`, uma linha por app via `stateId`). Depende de uma alteração de RLS ainda pendente do lado do Supabase — ver `bolao/copa2026/docs/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" |
 | EmailJS | Envio de comprovante/notificação | Ativa na Copa; config presente mas sem UI dedicada de notificação admin em BR2026/CDB2026 |
 | ESPN (não oficial) | Placar ao vivo, relógio, período, artilheiros, probabilidade (fallback) | Ativa na Copa (poll dinâmico) e BR2026 (poll 60s); ausente em CDB2026 (sem API externa, dados estáticos) |
 | API-Football (api-sports.io) | Polling opcional de resultados finais, aplica ao bracket sem sobrescrever entrada manual | Desabilitada por padrão nos 3 apps (`enabled:false`, `apiKey:""`); free tier 100 req/dia |
@@ -729,7 +729,7 @@ interpretação confirmada explicitamente com Eduardo antes de implementar.
 estendida. Testado (Playwright, resposta 403 mockada): com a RLS ainda restrita, os dois apps
 continuam funcionando normalmente em modo local, sem crash e sem perda de dado — falha de forma
 segura, mas silenciosa. SQL para estender a RLS aos três ids entregue a Eduardo em
-`docs/bolao/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" — **rodado por Eduardo
+`bolao/copa2026/docs/DATABASE_SETUP_SUPABASE.md` "Múltiplos apps na mesma tabela" — **rodado por Eduardo
 em 2026-07-13**, confirmado por ele diretamente. Os três apps devem estar sincronizando de
 verdade a partir de agora.
 
@@ -785,7 +785,7 @@ worker "network-first"; (3) bfcache do WebKit restaurando uma aba sem disparar
 `visibilitychange` + `focus` + `pageshow` — resolve o gap real (gatilho de resync não confiável
 em bfcache), sem remover `localStorage` nem a arquitetura local-first. `localStorage` continua
 existindo nos três apps como estava — é o design consciente e documentado da plataforma
-(`docs/bolao/DATABASE_SETUP_SUPABASE.md`: "Local-first with optional remote mirror"), não uma
+(`bolao/copa2026/docs/DATABASE_SETUP_SUPABASE.md`: "Local-first with optional remote mirror"), não uma
 falha a eliminar.
 
 Bug de ordenação encontrado durante os testes desta mudança (não relacionado ao ESPN em si): o
@@ -1384,7 +1384,7 @@ Ver `docs/bolao/ROADMAP.md` para a lista completa e priorizada. Resumo:
 Depois da auditoria/correção cirúrgica (v3.55), uma segunda rodada modernizou a estrutura ao
 redor da regra sem alterar o resultado que ela produz — golden master fixado ANTES de qualquer
 limpeza, hash de comportamento confirmado idêntico do início ao fim. Relatório completo:
-`docs/bolao/CDB2026_MODERNIZATION_REPORT_2026-08.md`; documentação de plataforma nova:
+`docs/bolao/archive/CDB2026_MODERNIZATION_REPORT_2026-08.md`; documentação de plataforma nova:
 `CDB2026_CODE_INVENTORY.md`, `CDB2026_DATA_DICTIONARY.md`,
 `CDB2026_REQUIREMENTS_TRACEABILITY_MATRIX.md`, `CDB2026_DATA_LINEAGE.md`,
 `CDB2026_RISK_CONTROL_MATRIX.md`, `CDB2026_DEPENDENCY_INVENTORY.md`,

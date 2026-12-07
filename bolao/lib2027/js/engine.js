@@ -22,6 +22,11 @@
  * bem colocado na campanha" (2026), que nem o participante nem a chave conhecem com antecedência.
  * Com A/B o agregado é soma direta e nenhum leitor precisa saber quem mandou.
  *
+ * INÍCIO NA FASE DE GRUPOS (decisão do Eduardo, 2026-12-03: "Inscrições na fase de grupos, a gente
+ * começa na fase de grupos e não pré libertadores"). O motor só conhece as fases de `data.phases`
+ * (grupos-1…6 e mata-mata); as preliminares não existem para ele — registerDraw("fase-1") é
+ * recusado como fase desconhecida, e não há pontuação nem janela para elas.
+ *
  * JOGO ÚNICO (lição R1, final do CDB2026 v3.155/v3.156): `SINGLE_MATCH` é forma de primeira
  * classe. createTie() cria SÓ `legs.single`; saveLegResult() recusa "first"/"second" numa fase de
  * jogo único (e "single" numa de ida e volta). Leitura defensiva: tieLeg(tie, "single") usa
@@ -35,9 +40,10 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var ENGINE_VERSION = "lib2027-engine-1";
+  var ENGINE_VERSION = "lib2027-engine-2";
   // Muda só quando a REGRA muda (valores, desempate, o que conta como acerto). Ver CHANGELOG.
-  var SCORING_RULE_VERSION = "rules-2026-07-13+lib2027";
+  // "-groupstart" (v0.3.0, 2026-12-03): o bolão começa na fase de grupos — preliminares fora.
+  var SCORING_RULE_VERSION = "rules-2026-07-13+lib2027-groupstart";
 
   var LIFECYCLE = Object.freeze({
     WAITING_FOR_OFFICIAL_DRAW: "WAITING_FOR_OFFICIAL_DRAW",
@@ -373,14 +379,18 @@
     return windowIds(data, config).filter(function (w) { return windowLifecycle(s, data, config, w, now).open; });
   }
 
-  /* ── inscrição (uma entrada para o bolão inteiro; entrada tardia = CDB2026) ── */
+  /* ── inscrição (uma entrada para o bolão inteiro; roster congelado = CDB2026) ── */
 
   /**
-   * registrationState -> {open, closesAtMs, late}
-   * Fecha no prazo da 1ª fase do bolão (ou no manual, o mais cedo). Reabrir palpites de fases
-   * seguintes NUNCA reabre inscrição (invariante do CDB2026 `entryRosterFrozen`:
-   * PICKS_OPEN pode alternar por fase; ENTRY_CREATION_ALLOWED não volta a true).
-   * `lateEntry.allowed` (proposta desligada) estende até o prazo de `untilPhase`.
+   * registrationState -> {open, notYetOpen, closesAtMs, late}
+   * Inscrição NA FASE DE GRUPOS (decisão do Eduardo, 2026-12-03). ABRE quando a janela de
+   * `opensWithPhase` (grupos-1) está PICKS_OPEN — sorteio oficial dos grupos registrado e horário
+   * oficial conhecido — e FECHA no prazo de `closesWithPhase` (grupos-1: 1º kickoff − 1h; um
+   * `closesAt` manual ou `s.registrationClosedAt` mais cedo prevalece). Reabrir palpites de fases
+   * seguintes (a chave do mata-mata) NUNCA reabre inscrição (invariante do CDB2026
+   * `entryRosterFrozen`: PICKS_OPEN pode alternar por fase; ENTRY_CREATION_ALLOWED não volta a
+   * true). Sem `opensWithPhase`, abre desde já (comportamento anterior). `lateEntry.allowed`
+   * (desligado) estenderia até o prazo de `untilPhase`.
    */
   function registrationState(s, data, config, now) {
     var t = now == null ? Date.now() : now;
@@ -393,7 +403,12 @@
     if (!late && reg.closesAt) { var m = new Date(reg.closesAt).getTime(); if (isFinite(m)) cands.push(m); }
     if (s && s.registrationClosedAt) { var c = new Date(s.registrationClosedAt).getTime(); if (isFinite(c)) cands.push(c); }
     var closes = cands.length ? Math.min.apply(null, cands) : null;
-    return { open: closes === null || t < closes, closesAtMs: closes, late: !!late };
+    var beforeClose = closes === null || t < closes;
+    // Abertura: a janela da fase de abertura tem de estar aberta (sorteio + horário oficiais). Depois
+    // do prazo, `beforeClose` é falso para sempre — nada reabre.
+    var opened = !reg.opensWithPhase || (phaseDef(data, reg.opensWithPhase) !== null &&
+      windowLifecycle(s, data, config, windowOf(data, config, reg.opensWithPhase), t).open);
+    return { open: beforeClose && opened, notYetOpen: beforeClose && !opened, closesAtMs: closes, late: !!late };
   }
 
   /* ── palpites: completude, mescla respeitando prazo ───────────────────── */
@@ -523,7 +538,7 @@
 
   /**
    * scoreEntry(entry, s, data, config) -> {total, detail:{matches, ties, champion?, runnerUp?, groupQualifier}}
-   * - partida (preliminar/mata-mata, cada perna; grupo, cada jogo): matchPoints — pela VAGA
+   * - partida (mata-mata, cada perna; grupo, cada jogo): matchPoints — pela VAGA
    *   (tie id + perna), como o CDB2026: o clube real "herda" a posição do palpite;
    * - quem avança: tieBonus quando o TIME previsto é o TIME classificado (#440);
    * - campeão/vice: só com a final decidida (finalDecided).
@@ -861,23 +876,18 @@
 
   /* ── exemplo determinístico (prévia e testes) ─────────────────────────── */
 
-  // Ids sintéticos "EX1".."EX8" completam os 47 (o catálogo real ainda tem vagas abertas). Ficam em
-  // s.extraClubs, nunca em data.js.
-  var EXTRA = { EX1: "Clube Exemplo 1", EX2: "Clube Exemplo 2", EX3: "Clube Exemplo 3",
-                EX4: "Clube Exemplo 4", EX5: "Clube Exemplo 5", EX6: "Clube Exemplo 6",
-                EX7: "Clube Exemplo 7", EX8: "Clube Exemplo 8" };
-
+  // Os 32 clubes do EXEMPLO = os 32 mais fortes do catálogo (data.js tem 40 clubes com id ESPN).
   function exampleRoster(data) {
     var ids = Object.keys(data.clubs).sort(function (a, b) { return (data.clubs[b].strength || 0) - (data.clubs[a].strength || 0) || (a < b ? -1 : 1); });
-    ids = ids.concat(Object.keys(EXTRA));
-    return { direct: ids.slice(0, 28), phase2: ids.slice(28, 41), phase1: ids.slice(41, 47) };
+    return { groups: ids.slice(0, 32) };
   }
   function exampleScore(seed) { return [(seed * 7) % 4, (seed * 5 + 1) % 3]; }
 
   /**
    * buildExampleState(data, config, baseMs, upTo) — competição EXEMPLO, determinística.
-   * upTo: "prelim" (fase 1 aberta), "groups" (preliminares jogadas, grupos abertos),
-   * "knockout" (grupos jogados, chave aberta), "done" (tudo jogado, final decidida).
+   * O bolão começa na fase de grupos (decisão 2026-12-03): não há preliminares no exemplo.
+   * upTo: "groups" (grupos sorteados e abertos — inscrição aberta), "knockout" (grupos jogados,
+   * chave aberta — inscrição encerrada), "done" (tudo jogado, final decidida).
    * Datas relativas a baseMs. Fonte marcada "EXEMPLO". Usa as funções de operador acima — o mesmo
    * caminho de produção (R1: a final nasce e é gravada como jogo único).
    */
@@ -885,27 +895,11 @@
     var day = 864e5, base = baseMs;
     var R = exampleRoster(data), seq = 0;
     var s = emptyState();
-    s.extraClubs = clone(EXTRA);
     s.example = true;
     var src = { source: "EXEMPLO — não é sorteio oficial", at: new Date(base).toISOString() };
-    var stagesDone = { prelim: 0, groups: 1, knockout: 2, done: 3 }[upTo || "prelim"];
-    // preliminares: kickoffs no passado se já jogadas
-    var pOff = stagesDone >= 1 ? -240 : 2;
+    var stagesDone = { groups: 0, knockout: 1, done: 2 }[upTo || "groups"];
+    if (stagesDone === undefined) throw new Error("buildExampleState: etapa desconhecida " + upTo + " (groups | knockout | done)");
     function iso(d, h) { return new Date(base + d * day + (h || 0) * 36e5).toISOString(); }
-    s = registerDraw(s, data, "fase-1", Object.assign({}, src, { ties: [0, 1, 2].map(function (i) {
-      return { id: "E" + (i + 1), teamA: R.phase1[i], teamB: R.phase1[5 - i],
-               legs: { first: { kickoff: iso(pOff, i) }, second: { kickoff: iso(pOff + 7, i) } } };
-    }) }));
-    s = registerDraw(s, data, "fase-2", Object.assign({}, src, { ties: [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {
-      var t = { id: "C" + (i + 1), legs: { first: { kickoff: iso(pOff + 14, i) }, second: { kickoff: iso(pOff + 21, i) } } };
-      if (i < 3) { t.teamA = R.phase2[i]; t.sideB = "W:E" + (i + 1); }
-      else { t.teamA = R.phase2[i]; t.teamB = R.phase2[12 - (i - 3)]; }
-      return t;
-    }) }));
-    s = registerDraw(s, data, "fase-3", Object.assign({}, src, { ties: ["T1", "T2", "T3", "T4"].map(function (id, i) {
-      var tp = data.prelimThirdStage.ties[id];
-      return { id: id, sideA: tp[0], sideB: tp[1], legs: { first: { kickoff: iso(pOff + 28, i) }, second: { kickoff: iso(pOff + 35, i) } } };
-    }) }));
     function playTies(phaseId) {
       var p = phaseDef(data, phaseId);
       p.tieIds.forEach(function (id) {
@@ -918,13 +912,11 @@
         });
       });
     }
-    if (stagesDone === 0) return s;
-    playTies("fase-1"); playTies("fase-2"); playTies("fase-3");
-    // grupos: 28 diretos + 4 vencedores da fase 3
-    var g32 = R.direct.concat(["T1", "T2", "T3", "T4"].map(function (id) { return officialQualified(s, data, id); }));
+    // grupos: 32 clubes (no real: 28 diretos + os 4 que vêm da pré-Libertadores, fora do bolão)
+    var g32 = R.groups;
     var groups = {}, letters = "ABCDEFGH".split("");
     letters.forEach(function (g, gi) { groups[g] = [g32[gi], g32[8 + gi], g32[16 + gi], g32[24 + gi]]; });
-    var gOff = stagesDone >= 2 ? -170 : 3;
+    var gOff = stagesDone >= 1 ? -170 : 3;
     var rr = [[[0, 1], [2, 3]], [[0, 2], [3, 1]], [[3, 0], [1, 2]], [[1, 0], [3, 2]], [[2, 0], [1, 3]], [[0, 3], [2, 1]]];
     var rdays = [0, 7, 21, 28, 42, 49];
     var matches = [];
@@ -937,11 +929,11 @@
       });
     });
     s = registerGroupDraw(s, data, Object.assign({}, src, { groups: groups, matches: matches }));
-    if (stagesDone === 1) return s;
+    if (stagesDone === 0) return s;
     matches.forEach(function (m) { var sc = exampleScore(++seq); s = saveGroupResult(s, data, m.id, { goalsHome: sc[0], goalsAway: sc[1], status: "FINAL" }); });
     // classificação simplificada para o EXEMPLO: 1º e 2º = os dois primeiros do pote do grupo.
     letters.forEach(function (g) { s.groupsFinal[g] = { first: groups[g][0], second: groups[g][1] }; });
-    var kOff = stagesDone >= 3 ? -101 : 4;
+    var kOff = stagesDone >= 2 ? -101 : 4;
     var o = letters.map(function (g, i) {
       var other = letters[(i + 1) % 8];
       return { id: "O" + (i + 1), teamA: groups[other][1], teamB: groups[g][0],
@@ -951,7 +943,7 @@
     ["Q1", "Q2", "Q3", "Q4"].forEach(function (id, i) { kick[id] = { first: { kickoff: iso(kOff + 28, i) }, second: { kickoff: iso(kOff + 35, i) } }; });
     ["S1", "S2"].forEach(function (id, i) { kick[id] = { first: { kickoff: iso(kOff + 63, i) }, second: { kickoff: iso(kOff + 70, i) } }; });
     s = registerKnockoutDraw(s, data, Object.assign({}, src, { ties: o, kickoffs: kick }));
-    if (stagesDone === 2) return s;
+    if (stagesDone === 1) return s;
     playTies("oitavas"); playTies("quartas"); playTies("semifinal"); playTies("final");
     return s;
   }

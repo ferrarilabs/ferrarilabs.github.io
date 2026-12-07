@@ -152,7 +152,15 @@
       }
     }
 
-    if (proxima) {
+    // UPCOMING só vale enquanto o kickoff ainda não chegou (#467). Os consumidores entregam o
+    // estado UPCOMING a `countdownTimerHtml(kickoff - agora)`, cujo contrato (#436, de propósito
+    // sem lógica de provedor) é `diffMs <= 0 => "Em andamento"`. Sem este guard, uma partida cujo
+    // horário passa sem confirmação ao vivo (fonte fora, cron atrasado, jogo adiado) virava
+    // "Em andamento" por omissão. Passado o kickoff sem evidência, a decisão cai nos ramos
+    // honestos abaixo, que nunca afirmam partida em andamento. Confronto conhecido SEM data
+    // (`tProxima == null`, #395) não tem kickoff para comparar e continua UPCOMING.
+    var proximaAindaNaoComecou = tProxima == null || agora < tProxima;
+    if (proxima && proximaAindaNaoComecou) {
       return saida(HERO.UPCOMING, "proxima partida autoritativa conhecida", !fonteOk || evidenciaVencida);
     }
 

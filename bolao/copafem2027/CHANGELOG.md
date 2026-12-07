@@ -1,5 +1,147 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.5.0-preview — os 5 pontos de quem avança passam a ir pela SELEÇÃO (2026-12-06)
+
+Decisão do Eduardo (2026-12-06, depois da final do CDB2026, para todos os bolões): "o placar vale
+[pela vaga], só ganha extra se acertou exatamente quem se classificou". Classificação:
+`TOURNAMENT_SPECIFIC` (regra de pontuação autorizada pelo dono) + extensão aditiva do componente
+compartilhado `bolao/shared/bracket/bracket_core.js`. Os VALORES não mudaram (10/5/1, bônus
+25/15/10/5, grupos 10/5/1, 70/20/10, US$ 5); muda a quem vão os 5 pontos de quem avança.
+
+1. **Placar pela VAGA** (já era assim): cada jogo do seu bracket é comparado com o jogo real do
+   mesmo número, lado A com lado A, mesmo que as seleções que você pôs ali estejam erradas
+   (semifinal e final inclusive).
+2. **Os 5 pontos de quem avança pela SELEÇÃO** (novo): só ganha quem mandou adiante exatamente a
+   seleção que avançou, resolvida do SEU próprio bracket. Antes ia pelo LADO A/B do slot.
+3. **Final** (novo): os 5 vão para quem acertou a campeã, somados ao bônus de campeã (e ao de vice,
+   se acertou também a vice). Quem errou as finalistas fica só com o placar da vaga.
+4. **Vice** = a seleção prevista perdendo a final (já era assim).
+
+Código:
+- `bolao/shared/bracket/bracket_core.js`: modo novo `advanceRule: "teamAdvance"` em `scoreMatch()`
+  (placar como `"slot"`, ponto de avanço como `"team"`; o `"team"` antigo zera os gols quando o par
+  previsto difere, por isso não servia). `"slot"`, o padrão, não mudou: nenhum outro app muda.
+- `js/config.js`: `rules.advanceRule: "teamAdvance"`.
+- `scripts/audit_scoring.py`: a mesma regra (`match_points` recebe as seleções previstas e reais);
+  casos novos: lado certo com seleção errada, finalistas erradas, +5 da final para a campeã.
+- `scripts/scoring_fixtures.json`: totais do mata-mata de fx-alpha/fx-pens/fx-allA/fx-allB/fx-tieA
+  recalculados (ex.: fx-alpha 235 → 160, pois nenhuma vaga dele tem a seleção certa); ranking,
+  ordem e prêmios do fixture não mudaram. Os dois motores (Python e JS) reproduzem o mesmo fixture.
+- `js/i18n.js`: `rulesBracket` (pt-BR, es, en-US) com os quatro pontos e um exemplo (texto da
+  antiga PR #879, agora igual ao código).
+- `?v=` reescrito em copafem2027, cdb2027 e lib2027 (os três carregam `bracket_core.js`; cdb2027 e
+  lib2027 pontuam com o próprio `js/engine.js` e não mudam de comportamento).
+## v0.4.1-preview — helpers de UI vêm do módulo compartilhado `ui_util.js` (2026-12-06)
+
+Classificação: `PLATFORM_SHARED` (refatoração sem mudança de comportamento). Nenhum app de 2026
+tocado; nada visual, nenhum texto, nenhuma regra de pontuação.
+
+- `escapeHtml`, `showToast` (3,8 s), `downloadBlob` e `formatDate` viraram aliases finos de
+  `window.BOLAO_UI` (`bolao/shared/js/ui_util.js`, carregado antes de `js/app.js`). Os corpos eram
+  cópias idênticas das de outros apps 2027; o teste `bolao/shared/scripts/test_ui_util.mjs` prova
+  que a saída é a mesma do corpo antigo.
+- `flag()` fica local de propósito (aqui é por nome de seleção; em outro app é por id de clube).
+- `siteVersion` v0.4.1-preview; cache-bust regravado (`cachebust.mjs write --app=copafem2027`).
+
+## v0.4.0-preview — palpites TOTAIS numa janela só; desempate no padrão BR2026 (2026-12-03)
+
+Decisão do Eduardo (2026-12-03, literal): "Copa Feminina: igual copa do mundo 2026, entra só na fase
+de grupos, depois não entra mais. Palpites totais, sem abrir dessa vez. Para desempate usa criterio
+similar ao BR2026." Classificação: `TOURNAMENT_SPECIFIC` (regra de negócio autorizada pelo dono) +
+extensão aditiva do componente compartilhado `bolao/shared/bracket/fixture_core.js`. Nenhum app no
+ar tocado; continua prévia local e inerte (`preview: true`, sem banco, sem e-mail). Os VALORES de
+pontuação não mudaram (10/5/1, bônus 25/15/10/5, grupos 10/5/1 `copa2026`, 70/20/10, US$ 5).
+
+### O que mudou
+
+- **Uma janela só.** Na inscrição o participante preenche os 48 placares de grupos E o bracket
+  inteiro (M49–M64, com 3º lugar); tudo trava no prazo único (`stages.groupCutoffIso`, antes da
+  abertura). Saíram a 2ª fase, o `stages.knockoutCutoffIso`, o cartão "Completar minha entrada
+  (código do comprovante)" e a entrada tardia (`stages.lateKnockoutEntries: false`). Depois do prazo
+  nada é editável e nenhuma entrada nova é aceita. Admin da prévia: fase "Automático / Aberto /
+  Encerrado".
+- **Bracket semeado pelos palpites de grupos do próprio participante** (`bracket.seedMode:
+  "groupPicks"`, antes `"official"`). Cada grupo completo mostra a **classificação prevista**
+  (Pts/SG/GP) e semeia o 1º/2º. Critérios = os calculáveis pelo placar no regulamento da Copa
+  Feminina **2023** — pontos, saldo, gols pró em todos os jogos; persistindo, pontos, saldo e gols
+  pró nos jogos entre as empatadas (uma passada). **PENDENTE:** regulamento FIFA 2027 (listado em
+  "Itens a confirmar"). Fair play e sorteio não saem do placar: um empate que ainda decide 1º/2º é
+  resolvido pela **escolha do participante** na tela (seletores por posição; nada de sorteio); a
+  posição que não depende do empate já semeia. Formato 2027 confirmado nos dados: 8 grupos × 4,
+  1º e 2º às oitavas, nenhum 3º avança — sem tabela de melhores terceiros.
+- Mudar um placar de grupo ou a ordem de um empate re-semeia o bracket; os palpites que dependiam
+  da seleção que saiu são apagados, destacados e anunciados (reconcile do componente compartilhado).
+- **Identidade = posição do sorteio** (`A1`..`H4`) nos palpites (`seeds`, snapshots do bracket,
+  `groupTiebreaks`): a vencedora da repescagem herda a posição do marcador "Play-off N", então um
+  palpite feito antes da repescagem não muda de sentido. Nomes só na exibição e na pontuação.
+- **Mata-mata:** mesma regra `slot` da Copa 2026 — cada jogo do bracket do participante é comparado
+  com o jogo REAL do mesmo número; se as seleções forem outras, valem o lado que avança e os gols de
+  cada lado. Bônus de campeã/vice/3º/4º comparam seleções.
+- **Desempate entre participantes** (`rules.tiebreak`, padrão BR2026 `rankEntries`): total →
+  placares exatos (grupos + mata-mata) → classificadas às oitavas acertadas (das 16 do seu bracket,
+  quantas chegaram de fato às oitavas) → acertou a campeã → acertou a vice → posição compartilhada
+  (prêmio `sumPositions`, inalterado). A posição avança sempre que qualquer nível muda (chave
+  composta). Bloco "Critério de desempate" nas Regras, nos 3 idiomas; o ranking mostra
+  "exatos · oitavas x/16". O desempate anterior (exatos → acertos de pódio) saiu.
+- `data.js`: saiu `exampleSeeds` (só servia ao botão "times de exemplo", removido).
+- Comprovante: 48 placares + 1º/2º previstos por grupo + bracket.
+
+### Componente compartilhado (`fixture_core.js` v1.2 — só acréscimos)
+
+`groupStandings(teams, fixtures, picks, opts)`, `groupSeeds(groups, fixtures, picks, opts)` e
+`rankTotals(items, {tiebreak})`. Sem `opts`, `rankTotals` é idêntico ao v1.0 (teste novo prova).
+`bracket_core.js`, `bracket_view.js` e `bracket.css` não mudaram. Só o copafem2027 carrega
+`fixture_core.js`; cdb2027/lib2027/copa2026 não são afetados (suítes verdes).
+
+### Gates
+
+- `audit_scoring.py` (Python independente): 14 checks (eram 12) — exige `seedMode "groupPicks"`, top 2 com
+  3/1 pontos, a ordem do desempate, `lateKnockoutEntries: false` e AUSÊNCIA de `knockoutCutoffIso`;
+  motor próprio de classificação (casos de pontos, saldo, gols, confronto direto, empate de 2/3/4
+  sem solução, escolha do participante, empate só de 3º/4º); cascata de desempate (`rankCases`);
+  paridade do fixture com seeds derivadas dos palpites de cada entrada.
+- `scoring_fixtures.json` refeito: sorteio sintético; entradas com bracket de seleções diferentes
+  das reais (regra `slot` sem bônus), mesmo total decidido pelas oitavas, empate total, empate no
+  prêmio; os resultados reais de grupo reconstroem as 16 classificadas oficiais.
+- `test_scoring_parity.mjs` (27), `test_bracket_core.mjs` (36), `test_bracket_browser.mjs` (27:
+  janela única, tabela prevista, escolha de empate, re-semeadura por placar de grupo, um save com
+  tudo, janela encerrada recusa até clique forçado, regras nos 3 idiomas, mobile sem rolagem
+  lateral), `test_import_official.mjs` (o importador não cria mais prazo do mata-mata).
+- `import_official.mjs`, `docs/DATA_INTAKE.md`, `docs/DATABASE_PLAN.md`: prazo único.
+- `siteVersion` v0.4.0-preview; cache-bust regravado (`cachebust.mjs write --app=copafem2027`).
+
+## v0.3.0-preview — pronto para RECEBER sorteio, horários e classificadas oficiais (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "Como temos tempo ainda é possível sim que as tabelas não existam
+mas já deixe o framework pronto para receber quando sair." Faltam o sorteio final (11/12/2026), os
+horários, as vagas da repescagem e, na Copa, as 16 classificadas. Classificação:
+`TOURNAMENT_SPECIFIC` + `DATA_ONLY` (nenhum outro app tocado; runtime do app inalterado — só
+comentários de "onde preencher" em `js/data.js`/`js/config.js`).
+
+- **Contrato de dados** `docs/DATA_INTAKE.md` (`copafem2027.official.v1`): sorteio, classificadas e
+  vagas pendentes, calendário de grupos (confronto por sede + horário), horários do mata-mata (chave
+  FIFA fixa), sedes, 16 classificadas e prazos.
+- **Importador** `scripts/import_official.mjs --source official|espn-file|espn-live`: valida
+  seleção (DATA.flags ou marcador "Play-off N"), sem repetição, Brasil em A1, posições do próprio
+  grupo, cada rodada com as 4 posições, mata-mata só jogo único (R1), datas dentro da Copa, horário
+  HH:MM de Brasília, classificadas coerentes com o sorteio; prazos = kickoff − 1h e **só antecipam**
+  (R3); mudança de confronto é aviso na prévia e recusada depois de publicado. `--dry-run` padrão
+  sem escrita (R11), `--apply` idempotente, grava só as linhas que mudaram e se autoverifica
+  (relê o data.js; se não bater, desfaz). ESPN `fifa.wwc` casada por data + cidade-sede.
+- **Gate** `scripts/test_import_official.mjs` (28 casos; amostras sintéticas no contrato e no
+  formato real da ESPN, mais fontes malformadas), em `verify.mjs` (`copafem-import-official`),
+  `npm test` e `gate_registry.json` (só acréscimos).
+- `siteVersion` v0.3.0-preview; cache-bust regravado (`cachebust.mjs write --app=copafem2027`).
+  Continua prévia local e inerte.
+
+## v0.2.1-preview — sorteio segue a classificação oficial da FIFA (2026-12-03)
+
+Decisão do Eduardo (2026-12-03): "sorteio da cbf segue a classificação oficial da cbf", estendida a
+todos os bolões 2027 (plano 2027 §0). O item "PENDENTE: sorteio" saiu de "Itens a confirmar" e
+virou regra (`rules.drawDecidesPosition: "officialClassification"`, mesmo valor da Libertadores -
+2027; texto em pt-BR/es/en). Achado da auditoria de separação: era o único app 2027 com a regra
+ainda pendente. Continua não publicado.
+
 ## v0.2.0-preview — bolão COMPLETO: fase de grupos + mata-mata em bracket (2026-12-03)
 
 Decisões do Eduardo (2026-12-03): "mesmas regras de 2026 ... para todas competições" e

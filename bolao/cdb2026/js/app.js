@@ -4753,26 +4753,34 @@ async function fetchLiveTies(s) {
   if (!phaseId) return { live: [], postponedKeys: new Set() };
   const candidates = await fetchEspnCandidates();
   if (!candidates) return null;
-  const format = getPhaseDef(phaseId)?.format;
-  const legs = legsForFormat(format);
-  const ties = s.phases?.[phaseId]?.ties || {};
   const found = [];
   const postponedKeys = new Set();
-  Object.entries(ties).forEach(([tieId, tie]) => {
-    if (!tie.teamA || !tie.teamB || tie.qualifiedTeamId) return;
-    legs.forEach(leg => {
-      const m = tie.matches?.[leg];
-      if (!m || m.goalsHome != null) return; // já tem placar (manual ou auto) — não é "ao vivo"
-      const home = leg === "second" ? tie.teamB : tie.teamA;
-      const away = leg === "second" ? tie.teamA : tie.teamB;
-      // Mesmo casamento da gravação de resultado (espnEventForLeg): par de times + perna de data
-      // mais próxima, placar ao vivo traduzido para o mando NOMINAL desta perna.
-      const hit = espnEventForLeg(candidates, tie, leg, legs);
-      if (!hit) return;
-      const ev = hit.ev;
-      if (window.BOLAO_FOOTBALL_LIVE.isPostponedMatch(ev)) { postponedKeys.add(`${tieId}:${leg}`); return; }
-      if (ev.state !== "in") return;
-      found.push({ tieId, tie, phaseId, leg, homeTeam: home, awayTeam: away, ev, liveHome: hit.liveHome, liveAway: hit.liveAway });
+  // A final é materializada enquanto a fase ativa ainda é a semifinal (activePhaseId só muda com
+  // open-picks, que não roda na final). Sem varrer a final também, o jogo ao vivo da final nunca
+  // aparecia: hero "próxima partida não disponível", sem placar e sem ranking ao vivo. Mesma regra
+  // de _find_new_legs() nos scripts (v3.155).
+  const scan = [phaseId];
+  if (phaseId === "semifinal" && Object.keys(s.phases?.final?.ties || {}).length) scan.push("final");
+  scan.forEach(phaseId => {
+    const format = getPhaseDef(phaseId)?.format;
+    const legs = legsForFormat(format);
+    const ties = s.phases?.[phaseId]?.ties || {};
+    Object.entries(ties).forEach(([tieId, tie]) => {
+      if (!tie.teamA || !tie.teamB || tie.qualifiedTeamId) return;
+      legs.forEach(leg => {
+        const m = tie.matches?.[leg];
+        if (!m || m.goalsHome != null) return; // já tem placar (manual ou auto) — não é "ao vivo"
+        const home = leg === "second" ? tie.teamB : tie.teamA;
+        const away = leg === "second" ? tie.teamA : tie.teamB;
+        // Mesmo casamento da gravação de resultado (espnEventForLeg): par de times + perna de data
+        // mais próxima, placar ao vivo traduzido para o mando NOMINAL desta perna.
+        const hit = espnEventForLeg(candidates, tie, leg, legs);
+        if (!hit) return;
+        const ev = hit.ev;
+        if (window.BOLAO_FOOTBALL_LIVE.isPostponedMatch(ev)) { postponedKeys.add(`${tieId}:${leg}`); return; }
+        if (ev.state !== "in") return;
+        found.push({ tieId, tie, phaseId, leg, homeTeam: home, awayTeam: away, ev, liveHome: hit.liveHome, liveAway: hit.liveAway });
+      });
     });
   });
   return { live: found, postponedKeys };
@@ -4902,7 +4910,10 @@ function liveScoreEntry(entry, s) {
   let extra = 0;
   const matches = { ...official.detail.matches };
   _liveTies.forEach(l => {
-    const pick = entry.picks?.matches?.[l.tieId]?.[l.leg];
+    // Palpites de fase derivada ficam no id de SLOT (final-1, sf-1); o placar oficial já lê via
+    // pickByTieId() em scoreEntry(), o ao vivo lia só o id real e somava zero para todo mundo.
+    const pick = pickByTieId(entry.picks?.matches, l.tieId,
+      DERIVED_PHASES[l.phaseId] ? legacyDerivedTieIds(s, l.phaseId) : {})?.[l.leg];
     const r = matchPoints(pick, { goalsHome: l.goalsHome, goalsAway: l.goalsAway });
     if (!r) return;
     matches[`${l.tieId}:${l.leg}`] = r;

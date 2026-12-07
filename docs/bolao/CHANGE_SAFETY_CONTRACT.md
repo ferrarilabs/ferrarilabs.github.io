@@ -38,8 +38,8 @@ bolao/shared/safety/
 scripts/safety/
   surfaces.mjs                  biblioteca comum (registros, globs, base do git)
   classify.mjs                  CHANGE_SAFETY_REPORT
-  audit_safety_contract.mjs     o meta-gate  (36 checks)
-  test_safety_contract.mjs      as 33 mutações que provam que ele morde
+  audit_safety_contract.mjs     o meta-gate  (contagem: rode o próprio script)
+  test_safety_contract.mjs      as mutações (M1…M35 em 2026-12) que provam que ele morde
   check.mjs                     npm run check
 CHANGE_INTENT.json              declaração — só existe quando algo crítico muda de propósito
 .github/workflows/safety_check.yml
@@ -49,7 +49,7 @@ CHANGE_INTENT.json              declaração — só existe quando algo crítico
 
 1. **classificação da mudança** — quais superfícies o diff tocou;
 2. **contrato de segurança** — invariantes + autoproteção dos gates *(roda antes da suíte longa: custa ~1 s e responde "esta mudança tem direito de existir?")*;
-3. **suíte canônica** — `scripts/verify.mjs`, 150 checks, agregados;
+3. **suíte canônica** — `scripts/verify.mjs`, todos os checks agregados (a lista atual: `node scripts/verify.mjs --list`; 310 em 2026-12);
 4. **árvore/evidência** — nada gerado pela própria execução fica para trás.
 
 ### Por que a suíte canônica é o `verify.mjs` e não o `npm test`
@@ -66,6 +66,12 @@ curto-circuita no primeiro vermelho — numa execução medida deste repositóri
 escondeu **oito** suítes que passavam.
 
 Quem quiser a cadeia literal: `npm run check -- --with-npm-test`.
+
+**Desde 2026-12-07 (C4, aprovado pelo Eduardo) o `npm test` é só `node scripts/verify.mjs`.** Os dois
+runners sincronizados à mão viraram um. As sub-suítes (`test:scoring`, `test:node`,
+`test:notifications`, `test:provider`, `test:browser`) continuam no `package.json` para rodar uma
+parte isolada; o **G1** exige que cada uma exista e que todo comando dela seja um check do verify, e
+o **G4** pega o `npm test` deixando de rodar o verify. `--with-npm-test` hoje só repete o verify.
 
 ---
 
@@ -202,13 +208,13 @@ que reprova tudo por um motivo só também satisfaria.
 | M1 | elemento estrutural do hero removido | `H:br2026` |
 | M2 | token compartilhado removido | `L1` |
 | M3 | constante de scoring alterada | `S1` |
-| M4 | gate removido da cadeia do npm test | `G4` |
+| M4 | `npm test` deixa de rodar o `verify.mjs` | `G4` |
 | M5 | cron de workflow alterado | `N:POWERBALL_RESULTS_EMAIL` |
 | M6 | guard de envio real removido | `N:BR2026_ROUND_EMAILS` |
 | M7 | rollback SQL sob `migrations/` | `M1` |
 | M8 | allowlist visual alargada | `G8` |
 | M9 | check removido do verify.mjs | `G3` |
-| M10 | sub-suíte removida do npm test | `G1`/`G4` |
+| M10 | sub-suíte obrigatória apagada do `package.json` | `G1`/`G4` |
 | M11 | gate silenciosamente pulado | `G6` |
 | M12 | gate esvaziado (assertions removidas) | `G7` |
 | M13 | gatilho do CI estreitado | `C1` |

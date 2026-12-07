@@ -1,5 +1,88 @@
 # Bolão Brasileirão - 2027 — CHANGELOG
 
+## v0.7 — RPC com corpo ilegível falha fechada; falha do service worker não some em silêncio (2026-12-06)
+
+Classificação: `TOURNAMENT_SPECIFIC` (higiene de erro, só neste app; nada visual, nenhum texto novo,
+nenhuma regra de pontuação). O BR2026 tem o mesmo código, mas está arquivado e não foi tocado.
+
+- `callNarrowRpc()`: um 2xx cujo corpo não é JSON agora **lança** (com `httpStatus` e
+  `parseError: true`), igual ao ramo `!r.ok`. Antes devolvia `{ ok: true, data: null }`, e o único
+  chamador (`submit_entry`) só testa `skipped`: o participante veria "salvo" sem `entryId`. Agora
+  cai no `catch` existente (toast `syncFailed`, botão liberado); o reenvio é idempotente pelo
+  `clientRef`, que só é zerado depois de sucesso.
+- `serviceWorker.register(...).catch(() => {})` virou `console.warn` — o app segue funcionando sem
+  service worker, mas a falha fica visível para depuração.
+- `siteVersion` v0.7; cache-bust regravado (`cachebust.mjs write --app=br2027`).
+
+## v0.6 — hero sem flash de "Próxima partida ainda não disponível" no primeiro load (2026-12-06)
+
+Classificação: `TOURNAMENT_SPECIFIC` (só o BR2027; apresentação, nenhuma regra/scoring/dado).
+
+**Causa raiz:** o ticker de 1 s chama `renderLiveCard()` antes de `fetchSchedule()` ou da primeira
+observação ao vivo responderem. Com `_schedule` ainda `[]`, `nextUpcomingGame()` é `null`, a
+política compartilhada do hero (`shared/js/football_hero_state.js`) devolve `SCHEDULE_UNKNOWN` — ela
+não tem como distinguir "carregando" de "desconhecido" — e o hero afirmava "Próxima partida ainda
+não disponível" por ~1 s, mesmo com a próxima partida a caminho.
+
+**Correção:** sinal `_heroBootResolved`, ligado quando `fetchSchedule()` termina por qualquer
+caminho (dado novo, cache de sessão/memória, resposta inválida ou erro: `try/finally` num envelope
+em volta da busca, renomeada `fetchScheduleFromSource()`), quando a primeira observação ao vivo é
+aplicada, ou pelo teto de segurança de 8 s em `init()`. Até lá o hero continua MONTADO (invariante
+do #246) e diz "Carregando…" (`heroLoading`) com `aria-busy="true"`; `data-hero-boot` no card
+expõe o estado para diagnóstico. Depois, comportamento idêntico ao anterior.
+
+- Gate novo `tests/test_hero_boot_loading.mjs` (`br2027-hero-boot-loading` no `verify.mjs`, fim
+  do `test:browser`, `gate_registry.json`): relógio fixo, calendário pendurado/vazio/com jogo;
+  demonstrado falhando (3 casos) contra o `app.js` anterior.
+- **Não propagado** ao BR2026/CDB2026: arquivados (#880/#881), sem jogos futuros; o mesmo código
+  existe no BR2026 (`app.js`, mesmas linhas) e uma versão mais curta do flash no CDB2026.
+
+## v0.5 — escape de HTML vem do módulo compartilhado `ui_util.js` (2026-12-06)
+
+Classificação: `PLATFORM_SHARED` (refatoração sem mudança de comportamento). Nenhum app de 2026
+tocado; nada visual, nenhum texto, nenhuma regra de pontuação.
+
+- `esc()` virou um alias de `window.BOLAO_UI.escapeHtml` (`bolao/shared/js/ui_util.js`, carregado
+  antes de `js/app.js`). Mesmo resultado para toda entrada (provado em
+  `bolao/shared/scripts/test_ui_util.mjs` contra o corpo antigo).
+- `showToast` e `downloadBlob` deste app **ficam locais de propósito**: o toast tem fade-out e
+  duração por chamada, e o download grava `charset=utf-8` e revoga a URL em 5 s — comportamentos
+  diferentes das cópias dos outros apps 2027.
+- `siteVersion` v0.5; cache-bust regravado (`cachebust.mjs write --app=br2027`, que agora inclui
+  `ui_util.js` em `APP_SHARED_FILES.br2027`).
+
+## v0.4 — pronto para RECEBER a tabela oficial 2027 quando a CBF/ESPN publicar (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "Como temos tempo ainda é possível sim que as tabelas não existam
+mas já deixe o framework pronto para receber quando sair." A tabela detalhada da Série A 2027
+(rodadas com datas e horários) ainda não saiu; a página da CBF 2027 existe sem competição.
+Classificação: `TOURNAMENT_SPECIFIC` + `DATA_ONLY` (nenhum outro app tocado; nada em runtime muda —
+o app continua lendo o mesmo `data/espn-normalized.json`, hoje vazio).
+
+- **Contrato de dados** `docs/DATA_INTAKE.md`: tabela (`br2027.fixtures.v1`), estádios, prazo e os
+  20 clubes; sorteio e ida e volta não existem no BR (documentado).
+- **Importador** `scripts/import_official.py fixtures --source official|cbf-html|cbf-json|espn-file|espn-live`
+  (`cbf-html` lê a página da CBF salva, no formato real `id_jogo` dos blocos `__next_f`):
+  valida (clube existe em `data.js`, sem duplicata, rodada completa, jogo único — R1, data dentro
+  da temporada 27/01–01/12/2027, horário com fuso, só jogos não iniciados), `--dry-run` padrão sem
+  escrita (R11), `--apply` idempotente, diff impresso, e o `cutoffIso` só ANTECIPA (R3). Leitura da
+  ESPN educada (uma consulta por dia, pausa, recuo). Sem e-mail, sem banco, sem workflow.
+- **Gate** `tests/test_import_official.py` (24 casos; amostras sintéticas no formato real da ESPN e
+  no contrato, mais fontes malformadas), registrado em `verify.mjs` (`br2027-import-official`),
+  `npm test` e `gate_registry.json` (só acréscimos).
+- Comentários de "onde preencher" em `js/data.js` e `js/config.js` apontam para o runbook.
+- `siteVersion` v0.4 (a v0.3 é a da #846, separação do e-mail ao admin); cache-bust regravado (`cachebust.mjs write --app=br2027`).
+
+## v0.3 — separação dos bolões (2026-12-03)
+
+Pedido do Eduardo (2026-12-03): "tudo deve ser separado". Dois achados da auditoria de separação:
+- a cópia do e-mail de nova entrada para o admin passa a ter o nome do bolão no assunto
+  ("Nova entrada (Brasileirão - 2027) — …"), para não confundir com BR2026/CDB2026 quando houver
+  vários bolões abertos;
+- `cachebust.mjs` `APP_SHARED_FILES` ganha `br2027` (carrega `../shared/js/where_to_watch.js`); sem
+  isso a tag `?v=` do br2027 não mudaria com o arquivo compartilhado. br2027 continua fora de `APPS`.
+Continua não publicado e inerte (EmailJS desligado).
+
 ## v0.2 — sorteio da CBF segue a classificação oficial (2026-12-03)
 
 Decisão do Eduardo (2026-12-03): "sorteio da cbf segue a classificação oficial da cbf". Quando o

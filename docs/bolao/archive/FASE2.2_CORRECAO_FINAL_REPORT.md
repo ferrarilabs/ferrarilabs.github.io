@@ -16,7 +16,7 @@ vez de silenciosamente reescrita sem nota. Corrigido nesta rodada: o harness foi
 (ver seção abaixo), o que também tornou possível concluir os itens 1/2/5 originalmente marcados
 como pendentes.
 
-`docs/bolao/VISUAL_STANDARDIZATION_REPORT.md` e `VISUAL_PARITY_MATRIX.md` continuam **não
+`docs/bolao/archive/VISUAL_STANDARDIZATION_REPORT.md` e `VISUAL_PARITY_MATRIX.md` continuam **não
 existindo** nesta branch (existem só em `main` local, fora de `origin/main`, commits
 `b834bc9`/`5dd80aa`/`7c2bcec` — essa parte da nota original estava correta).
 

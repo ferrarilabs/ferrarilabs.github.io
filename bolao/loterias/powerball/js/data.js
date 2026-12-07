@@ -1841,7 +1841,209 @@ window.POWERBALL_DRAWS = [
 
     // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
     participants: [
-      { name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "02/12/2026", hora: "6:37:42 AM", status: "organizador", state: "NC" }
+      { name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "02/12/2026", hora: "6:37:42 AM", status: "organizador", state: "NC" },
+      { name: "Marcelo Moreira", cotas: 1, valor: 10, metodo: "Zelle", data: "02/12/2026", hora: "7:42:19 AM", status: "verificado", state: "NC" },
+      { name: "Ewerton Gruba Silva", cotas: 1, valor: 10, metodo: "Zelle", data: "02/12/2026", hora: "7:49:47 AM", status: "verificado", state: "NC" },
+      { name: "Marcus Steffenon", cotas: 1, valor: 10, metodo: "Zelle", data: "02/12/2026", hora: "8:33:23 AM", status: "verificado", state: "NC" },
+      { name: "Thiago Locatelli", cotas: 1, valor: 10, metodo: "Zelle", data: "02/12/2026", hora: "8:45:29 AM", status: "verificado", state: "TX" },
+      { name: "Marcelo Barsotti", cotas: 1, valor: 10, metodo: "Pix", data: "02/12/2026", hora: "9:56:19 AM", status: "verificado", state: "ON" },
+      { name: "Gustavo Bossle", cotas: 1, valor: 10, metodo: "Zelle", data: "02/12/2026", hora: "10:34:04 AM", status: "verificado", state: "NC" },
+      { name: "Camila Ribeiro", cotas: 1, valor: 10, metodo: "Zelle", data: "02/12/2026", hora: "10:47:20 AM", status: "verificado", state: "NC" },
+      { name: "Marcelo G de Jesus", cotas: 1, valor: 10, metodo: "Zelle", data: "03/12/2026", hora: "8:39:51 PM", status: "verificado", state: "FL" },
+      { name: "Marcelo Minghetti Pereira", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "7:34:58 AM", status: "verificado", state: "NC" },
+      { name: "Leandro Augustineli", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "7:50:25 AM", status: "verificado", state: "NC" },
+      { name: "Rodrigo Hajj", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "8:13:34 AM", status: "verificado", state: "NC" },
+      { name: "Alan Rech", cotas: 1, valor: 10, metodo: "Cash App", data: "04/12/2026", hora: "3:40:00 PM", status: "verificado", state: "FL" },
+      { name: "Samuel Huller", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "4:56:38 PM", status: "verificado", state: "NC" }
+    ],
+
+    // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
+    // de ja existirem jogos.
+    sharedTickets: {
+      compradoPor: "Eduardo Ferrari (organizador)",
+      dataComprovante: "04/12/2026",
+      valorPorTicket: 5, // multiplicador embutido em cada aposta
+      series: [
+        {
+          serial: "284C94FB4B2BE3B2B", qtd: 20, jogos: "1–20",
+          numeros: [
+            "01-09-14-44-67 — MB 23 — 2X", "02-15-38-55-63 — MB 16 — 2X", "02-23-30-36-43 — MB 12 — 2X",
+            "03-05-25-32-70 — MB 20 — 2X", "03-13-20-48-66 — MB 11 — 3X", "04-09-33-64-66 — MB 15 — 2X",
+            "04-31-32-34-69 — MB 14 — 2X", "05-16-37-55-56 — MB 02 — 2X", "06-15-24-41-60 — MB 08 — 3X",
+            "06-23-49-57-58 — MB 24 — 2X", "07-08-11-40-70 — MB 17 — 3X", "07-29-30-38-68 — MB 04 — 3X",
+            "08-17-47-60-68 — MB 21 — 2X", "10-17-35-46-53 — MB 07 — 3X", "10-18-27-51-57 — MB 13 — 2X",
+            "11-20-46-47-52 — MB 22 — 2X", "12-19-21-42-48 — MB 17 — 4X", "12-29-44-64-65 — MB 01 — 2X",
+            "13-22-25-34-58 — MB 19 — 2X", "14-16-33-52-61 — MB 06 — 10X"
+          ]
+        },
+        {
+          serial: "2ADF9AE60DE7A5B62", qtd: 7, jogos: "21–27",
+          numeros: [
+            "18-21-36-39-54 — MB 18 — 2X", "22-28-40-49-61 — MB 03 — 2X", "24-27-31-45-62 — MB 05 — 5X",
+            "26-41-54-59-67 — MB 09 — 2X", "26-45-51-56-65 — MB 10 — 2X", "28-35-50-59-69 — MB 20 — 4X",
+            "42-43-50-53-62 — MB 13 — 3X"
+          ]
+        },
+        {
+          serial: "22F61AF16A2C35195", qtd: 4, jogos: "28–31",
+          numeros: [
+            "01-04-19-60-63 — MB 23 — 2X", "02-37-39-41-48 — MB 19 — 2X", "16-21-35-40-45 — MB 02 — 2X",
+            "25-26-38-49-64 — MB 18 — 3X"
+          ]
+        }
+      ]
+    },
+
+    finance: {
+      totalArrecadado: 140, // 14 participante(s), soma das contribuicoes no banco
+      // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
+      // arbitrado aqui.
+      creditoSorteioAnterior: 15,
+      valorUtilizado: 155, // 31 x US$5 (27 + 4 pelas cotas do Alan Rech e do Samuel Huller)
+      valorGuardadoProximoSorteio: 0, // 140 + 15 - 155
+      ajustesPendentes: 0
+    },
+
+    result: {
+      numbers: [10, 17, 23, 33, 49],
+      special: 13,
+      multiplier: 1,
+      checkedAt: "05/12/2026 04:11 ET",
+      premiosGanhos: 29,
+      jackpotHit: false,
+      breakdown: ["1x 1 + Mega Ball", "1x Mega Ball"]
+    },
+    profit: null
+  },
+
+  {
+    id: "2026-12-05",
+    gameType: "powerball",
+    status: "planejamento",
+    createdAt: "2026-12-04T23:30:50-05:00",
+    previousDrawId: "2026-12-04",
+
+    drawing: {
+      name: "Powerball Jackpot",
+      // jackpot/cashValue sao publicados pela loteria; ficam null ate serem informados.
+      jackpot: 95000000,
+      cashValue: 40000000,
+      jackpotSource: "powerball_official",
+      jackpotFetchedAt: "2026-12-05T04:30:51Z",
+      jackpotDrawId: "2026-12-05",
+      drawDateIso: "2026-12-05T22:59:00-05:00",
+      drawDateLabel: "05/12/2026 22:59 ET"
+    },
+
+    // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
+    participants: [
+      { name: "Camila Ribeiro", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Eduardo Ferrari", cotas: 1, valor: 25, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Ewerton Gruba Silva", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Gustavo Bossle", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Leandro Augustineli", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Marcelo Barsotti", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "ON" },
+      { name: "Marcelo G de Jesus", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "FL" },
+      { name: "Marcelo Minghetti Pereira", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Marcelo Moreira", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Marcus Steffenon", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Rodrigo Hajj", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "NC" },
+      { name: "Thiago Locatelli", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "04/12/2026", hora: "10:07:00 AM", status: "organizador", state: "TX" },
+      { name: "Samuel Huller", cotas: 1, valor: 10, metodo: "Zelle", data: "04/12/2026", hora: "4:56:38 PM", status: "verificado", state: "NC" }
+    ],
+
+    // Sorteio ESPECIAL: os jogos 1-45 foram comprados em 04/12/2026 pelo organizador com o proprio
+    // dinheiro (US$135) e dados aos participantes do Mega Millions de 04/12, que nao pagaram nada por
+    // eles; a cota de US$10 do Samuel Huller pagou os jogos 46-48 (US$9). Qualquer premio e dividido
+    // igualmente entre as 13 cotas. Seriais de bilhete apenas; referencias de transacao ficam so no
+    // registro privado.
+    sharedTickets: {
+      compradoPor: "Eduardo Ferrari (organizador)",
+      // Frase aprovada pelo organizador (05/12/2026), exibida so no site (cabecalho dos tickets; o
+      // e-mail e o PDF nao leem este campo). Os pagamentos no banco continuam como fundo proprio.
+      dataComprovante: "04/12/2026 (jogos 1–20 10:07 AM ET, 21–45 10:09 AM ET; 46–48 depois do Zelle do Samuel Huller). Já reembolsaram o organizador: Marcus Steffenon, Ewerton Gruba Silva, Marcelo Moreira, Marcelo Barsotti, Marcelo Minghetti Pereira, Camila Ribeiro, Thiago Locatelli e Rodrigo Hajj.",
+      valorPorTicket: 3, // Power Play
+      observacao: "Sorteio especial: os jogos 1–45 foram comprados pelo organizador com o próprio dinheiro e dados de presente aos participantes do Mega Millions de 04/12. Samuel Huller também entrou, com US$10, que pagaram os jogos 46–48. Qualquer prêmio será dividido igualmente entre as 13 cotas.",
+      series: [
+        {
+          serial: "2AAB3A00E54839D17", qtd: 20, jogos: "1–20",
+          numeros: [
+            "01-02-42-45-56 — PB 16", "01-03-10-43-54 — PB 04", "01-17-30-60-69 — PB 15",
+            "02-13-21-55-68 — PB 14", "02-27-59-63-64 — PB 10", "02-34-38-57-69 — PB 25",
+            "03-17-22-55-64 — PB 11", "03-21-26-37-50 — PB 20", "04-07-33-49-66 — PB 07",
+            "04-15-32-37-60 — PB 12", "04-16-23-52-61 — PB 21", "05-14-20-49-57 — PB 13",
+            "05-23-39-58-66 — PB 21", "05-27-41-44-46 — PB 22", "06-19-36-66-67 — PB 04",
+            "06-22-31-34-43 — PB 18", "06-37-40-41-49 — PB 03", "07-22-28-57-60 — PB 16",
+            "07-24-42-51-65 — PB 14", "08-12-19-41-68 — PB 08"
+          ]
+        },
+        {
+          serial: "25955BE6057D357AF", qtd: 25, jogos: "21–45",
+          numeros: [
+            "08-17-18-33-44 — PB 22", "08-26-29-36-47 — PB 17", "08-46-52-53-65 — PB 24",
+            "09-10-24-45-58 — PB 07", "09-16-20-47-51 — PB 02", "09-25-31-38-60 — PB 26",
+            "10-12-32-53-59 — PB 26", "11-12-14-36-51 — PB 01", "11-24-40-46-61 — PB 11",
+            "11-25-48-50-58 — PB 19", "11-26-38-52-63 — PB 12", "12-18-29-63-67 — PB 05",
+            "13-14-30-48-61 — PB 19", "13-20-50-53-67 — PB 06", "13-28-35-56-64 — PB 15",
+            "15-18-35-36-59 — PB 20", "15-44-47-66-68 — PB 01", "16-34-45-53-62 — PB 08",
+            "19-21-30-44-56 — PB 06", "23-43-48-55-62 — PB 24", "25-35-39-40-62 — PB 03",
+            "26-31-32-56-69 — PB 05", "27-33-38-40-54 — PB 09", "28-39-42-43-67 — PB 23",
+            "29-30-54-62-65 — PB 10"
+          ]
+        },
+        {
+          serial: "2DCED56B02B0919AF", qtd: 3, jogos: "46–48",
+          numeros: [
+            "05-06-10-61-69 — PB 25", "18-20-37-39-64 — PB 02", "23-28-45-50-54 — PB 18"
+          ]
+        }
+      ]
+    },
+
+    finance: {
+      totalArrecadado: 145, // 13 participante(s), soma das contribuicoes no banco
+      // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
+      // arbitrado aqui.
+      creditoSorteioAnterior: 29,
+      valorUtilizado: 144, // 48 x US$3 (Power Play): 45 do organizador + 3 do Samuel Huller
+      valorGuardadoProximoSorteio: 30, // 145 + 29 - 144: o premio de 04/12 (US$29) passa intacto + US$1 que sobrou no saldo da NC
+      ajustesPendentes: 0
+    },
+
+    result: {
+      numbers: [3, 8, 36, 38, 44],
+      special: 7,
+      multiplier: 2,
+      checkedAt: "06/12/2026 08:56 ET",
+      premiosGanhos: 16,
+      jackpotHit: false,
+      breakdown: ["2x Powerball"]
+    },
+    profit: null
+  },
+
+  {
+    id: "2026-12-08",
+    gameType: "megamillions",
+    status: "planejamento",
+    createdAt: "2026-12-06T18:41:17-05:00",
+    previousDrawId: "2026-12-05",
+
+    drawing: {
+      name: "Mega Millions Jackpot",
+      // jackpot/cashValue sao publicados pela loteria; ficam null ate serem informados.
+      jackpot: 781000000,
+      cashValue: 328000000,
+      jackpotSource: "megamillions_official",
+      jackpotFetchedAt: "2026-12-06T23:56:11Z",
+      jackpotDrawId: "2026-12-08",
+      drawDateIso: "2026-12-08T23:00:00-05:00",
+      drawDateLabel: "08/12/2026 23:00 ET"
+    },
+
+    // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
+    participants: [
+      { name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "06/12/2026", hora: "2:40:36 PM", status: "organizador", state: "NC" }
     ],
 
     // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
@@ -1857,7 +2059,7 @@ window.POWERBALL_DRAWS = [
       totalArrecadado: 10, // 1 participante(s), soma das contribuicoes no banco
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
-      creditoSorteioAnterior: 15,
+      creditoSorteioAnterior: 46,
       valorUtilizado: 0,
       valorGuardadoProximoSorteio: 0,
       ajustesPendentes: 0

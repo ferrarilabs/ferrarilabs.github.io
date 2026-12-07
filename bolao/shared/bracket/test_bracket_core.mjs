@@ -240,6 +240,52 @@ test("team rule (optional): points only for the right team / right pairing", () 
   eq(B.scoreMatch({ goalsA: 1, goalsB: 0, advanceSide: "A" }, { goalsA: 1, goalsB: 0, advanceSide: "A" }, rules, ctx2).pts, 15, "exact pairing");
 });
 
+// teamAdvance (copafem2027, owner decision 2026-12-06): score by SLOT, +5 only for the right TEAM.
+test("teamAdvance: right side but wrong team keeps the slot score and loses the +5", () => {
+  const rules = { ...RULES, advanceRule: "teamAdvance" };
+  const pick = { goalsA: 1, goalsB: 0, advanceSide: "A" }, real = { goalsA: 1, goalsB: 0, advanceSide: "A" };
+  const wrong = { pickTeams: { teamA: "X", teamB: "Y" }, realTeams: { teamA: "Z", teamB: "W" } };
+  const right = { pickTeams: { teamA: "X", teamB: "Y" }, realTeams: { teamA: "X", teamB: "W" } };
+  const r1 = B.scoreMatch(pick, real, rules, wrong);
+  eq([r1.pts, r1.exact, r1.advanceCorrect], [10, true, false], "wrong team: exact by slot, no advance");
+  const r2 = B.scoreMatch(pick, real, rules, right);
+  eq([r2.pts, r2.exact, r2.advanceCorrect], [15, true, true], "right team, other opponent: exact by slot + advance");
+  eq(B.scoreMatch(pick, real, rules).pts, 10, "no ctx: never awards the advance point (fail closed)");
+  eq(B.scoreMatch(pick, real, { ...RULES, advanceRule: "team" }, right).pts, 5, "contrast: 'team' zeroes the goals");
+});
+
+test("teamAdvance: wrong finalists — slot score still counts, no +5, no champion/runner-up bonus", () => {
+  const picks = fill(DEF, SEEDS, allA());                       // predicted final Team1A x Team1B, Team1A champion
+  const results = allA();
+  results["61"] = { goalsA: 0, goalsB: 2, advanceSide: "B" };    // real finalists Team1E and Team1F
+  results["62"] = { goalsA: 0, goalsB: 2, advanceSide: "B" };
+  const ta = B.scoreEntry(DEF, { picks }, results, { ...RULES, advanceRule: "teamAdvance" }, { officialSeeds: SEEDS });
+  const sl = B.scoreEntry(DEF, { picks }, results, RULES, { officialSeeds: SEEDS });
+  eq([ta.perMatch["64"].pts, ta.perMatch["64"].exact, ta.perMatch["64"].advanceCorrect], [10, true, false], "final: 2-0 by slot, no +5");
+  eq(sl.perMatch["64"].pts, 15, "slot rule paid the +5 for the side");
+  eq(ta.bonus.champion + ta.bonus.runnerUp, 0, "no champion/runner-up bonus");
+});
+
+test("teamAdvance: the final pays +5 to whoever picked the champion, on top of Campeão", () => {
+  const picks = fill(DEF, SEEDS, allA());                       // Team1A champion over Team1B
+  const results = allA();
+  results["62"] = { goalsA: 0, goalsB: 2, advanceSide: "B" };    // real final Team1A x Team1F, Team1A wins
+  const ta = B.scoreEntry(DEF, { picks }, results, { ...RULES, advanceRule: "teamAdvance" }, { officialSeeds: SEEDS });
+  eq([ta.perMatch["64"].pts, ta.perMatch["64"].advanceCorrect], [15, true], "final: exact by slot + 5 for the champion");
+  eq([ta.bonus.champion, ta.bonus.runnerUp], [25, 0], "Campeão bonus; runner-up (Team1B) wrong");
+});
+
+test("teamAdvance: whole bracket — the +5 is lost exactly where the team was wrong", () => {
+  const picks = fill(DEF, SEEDS, allA());
+  const results = allA();
+  results["49"] = { goalsA: 0, goalsB: 2, advanceSide: "B" };    // Team2B, not Team1A, goes through 49 and on to the title
+  const ta = B.scoreEntry(DEF, { picks }, results, { ...RULES, advanceRule: "teamAdvance" }, { officialSeeds: SEEDS });
+  const sl = B.scoreEntry(DEF, { picks }, results, RULES, { officialSeeds: SEEDS });
+  const lost = DEF.order.filter(id => sl.perMatch[id].pts !== ta.perMatch[id].pts);
+  eq(lost, ["57", "61", "64"], "right side, wrong team in QF/SF/final");
+  eq(sl.matchTotal - ta.matchTotal, 15, "3 x 5");
+});
+
 test("perfect bracket = 16 x 15 + 55 bonus = 295; podiumHits 3 (4th excluded)", () => {
   const picks = fill(DEF, SEEDS, allA());
   const sc = B.scoreEntry(DEF, { picks }, allA(), RULES, { officialSeeds: SEEDS });
@@ -350,6 +396,66 @@ test("fixtures: rankTotals reproduces rankEntries' cascade and output shape (pay
                             { entry: { id: "y", entryName: "y" }, score: { total: 5, exact: 0, podiumHits: 2 } }]);
   eq(pod.map(r => [r.entry.id, r.rank]), [["y", 1], ["x", 2]], "podiumHits breaks the tie");
   eq(B.payouts(pod, 10, { first: 0.7, second: 0.2, third: 0.1 }, { tieRule: "sumPositions" }).map(p => p.amount), [7, 2], "feeds payouts");
+});
+
+test("fixtures: rankTotals opts.tiebreak — custom cascade, rank advances on ANY level, default unchanged", () => {
+  const mk = (id, total, exact, r16Hits, championHit, runnerUpHit) => ({ entry: { id, entryName: id }, score: { total, exact, r16Hits, championHit, runnerUpHit, podiumHits: 0 } });
+  const items = [mk("a", 10, 1, 5, 1, 0), mk("b", 10, 1, 5, 0, 1), mk("c", 10, 1, 6, 0, 0), mk("d", 10, 2, 0, 0, 0), mk("e", 10, 1, 5, 0, 1)];
+  const rk = F.rankTotals(items, { tiebreak: ["exact", "r16Hits", "championHit", "runnerUpHit"] });
+  eq(rk.map(r => [r.entry.id, r.rank]), [["d", 1], ["c", 2], ["a", 3], ["e", 4], ["b", 4]], "cascade + reverse-alpha in a shared rank");
+  eq(rk[0].tieKey, "10:2:0:0:0", "composite key");
+  const fn = F.rankTotals(items, { tiebreak: [s => s.r16Hits] });
+  eq(fn.map(r => r.entry.id)[0], "c", "function levels");
+  eq(F.rankTotals(items).map(r => r.rank), [1, 2, 2, 2, 2], "no opts = copa2026 cascade (exact -> podiumHits) as before");
+  throws(() => F.rankTotals(items, { tiebreak: [42] }), /tiebreak level/, "bad level");
+});
+
+const GA = ["A1", "A2", "A3", "A4"];
+const GFX = [["1", "A1", "A2"], ["2", "A3", "A4"], ["3", "A1", "A3"], ["4", "A4", "A2"], ["5", "A4", "A1"], ["6", "A2", "A3"]].map(([id, a, b]) => ({ id, group: "A", a, b }));
+const gp = (...sc) => Object.fromEntries(sc.map((x, i) => [String(i + 1), g(x[0], x[1])]));
+
+test("groupStandings: points -> goal difference -> goals scored over all matches (before head-to-head)", () => {
+  eq(F.groupStandings(GA, GFX, gp([2, 0], [1, 0], [1, 0], [0, 1], [0, 2], [0, 1])).order, ["A1", "A3", "A2", "A4"], "points");
+  eq(F.groupStandings(GA, GFX, gp([3, 0], [1, 0], [0, 1], [0, 0], [0, 1], [1, 0])).order, ["A1", "A3", "A2", "A4"], "goal difference");
+  // A3 beat A1, but A1 scored more overall: c) comes before d)
+  eq(F.groupStandings(GA, GFX, gp([2, 1], [1, 0], [0, 1], [0, 0], [0, 1], [1, 0])).order, ["A1", "A3", "A2", "A4"], "goals scored");
+  const st = F.groupStandings(GA, GFX, gp([2, 0], [1, 0], [1, 0], [0, 1], [0, 2], [0, 1]));
+  eq(st.table[0], { team: "A1", played: 3, won: 3, drawn: 0, lost: 0, gf: 5, ga: 0, gd: 5, pts: 9, pos: 1 }, "row");
+  eq([st.complete, st.ties, st.unresolved], [true, [], []], "clean");
+});
+
+test("groupStandings: head-to-head among the teams level on a-c; what stays level is left to the participant", () => {
+  eq(F.groupStandings(GA, GFX, gp([1, 0], [1, 0], [0, 1], [0, 0], [0, 1], [1, 0])).order, ["A3", "A1", "A2", "A4"], "h2h");
+  const cyc = gp([1, 0], [1, 0], [0, 1], [0, 1], [0, 1], [1, 0]);   // A1>A2>A3>A1, all beat A4
+  const open = F.groupStandings(GA, GFX, cyc, { decisive: 2 });
+  eq([open.order, open.unresolved, open.ties[0].resolvedBy], [["A1", "A2", "A3", "A4"], [["A1", "A2", "A3"]], null], "never randomised");
+  const chosen = F.groupStandings(GA, GFX, cyc, { decisive: 2, manualOrder: ["A3", "A1", "A2"] });
+  eq([chosen.order, chosen.unresolved, chosen.ties[0].resolvedBy], [["A3", "A1", "A2", "A4"], [], "choice"], "participant order");
+  const partial = F.groupStandings(GA, GFX, cyc, { decisive: 2, manualOrder: ["A3", "A1"] });
+  eq(partial.unresolved, [["A1", "A2", "A3"]], "an order that misses a tied team does not resolve it");
+  const third = F.groupStandings(GA, GFX, gp([1, 0], [0, 0], [1, 0], [0, 1], [0, 1], [1, 0]), { decisive: 2 });
+  eq([third.ties.length, third.unresolved], [1, []], "a 3rd/4th tie is reported but not required");
+});
+
+test("groupStandings: missing picks are not counted and mark the group incomplete; custom points", () => {
+  const st = F.groupStandings(GA, GFX, { "1": g(1, 0) });
+  eq([st.complete, st.table[0].team, st.table[0].played], [false, "A1", 1], "incomplete");
+  eq(F.groupStandings(GA, GFX, gp([1, 1], [0, 0], [1, 1], [0, 0], [0, 0], [1, 1]), { points: { win: 2, draw: 2 } }).table.map(r => r.pts), [6, 6, 6, 6], "points option");
+});
+
+test("groupSeeds: top 2 per complete, resolved group -> seeds; feeds seedsFromGroupPicks-shaped bracket", () => {
+  const groups = { A: GA, B: ["B1", "B2", "B3", "B4"] };
+  const bfx = GFX.map(m => ({ id: "b" + m.id, group: "B", a: m.a.replace("A", "B"), b: m.b.replace("A", "B") }));
+  const picks = Object.assign(gp([2, 0], [1, 0], [1, 0], [0, 1], [0, 2], [0, 1]), Object.fromEntries(bfx.map(m => [m.id, g(1, 1)])));
+  const r = F.groupSeeds(groups, GFX.concat(bfx), picks);
+  eq([r.seeds, r.incomplete, Object.keys(r.unresolved)], [{ "1A": "A1", "2A": "A3" }, [], ["B"]], "B needs a choice");
+  const r2 = F.groupSeeds(groups, GFX.concat(bfx), picks, { manualOrder: { B: ["B4", "B2", "B1", "B3"] } });
+  eq(r2.seeds, { "1A": "A1", "2A": "A3", "1B": "B4", "2B": "B2" }, "choice seeds B");
+  const seeded = B.resolve(DEF, Object.assign({}, SEEDS, r2.seeds), {}).matches["49"];
+  eq([seeded.teamA, seeded.teamB], ["A1", "B2"], "M49 = 1A × 2B from the predicted tables");
+  // clear winner, open tie for 2nd: 1A is seeded now, 2A waits for the choice
+  const half = F.groupSeeds({ A: GA }, GFX, gp([1, 0], [1, 0], [1, 0], [0, 1], [0, 2], [1, 1]));
+  eq([half.seeds, half.unresolved], [{ "1A": "A1" }, { A: [["A2", "A3"]] }], "decided positions only");
 });
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

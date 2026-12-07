@@ -1,5 +1,5 @@
 window.BOLAO_CONFIG = {
-  siteVersion: "v0.2.0-preview",
+  siteVersion: "v0.5.0-preview",
   // NÃO PUBLICADO. `preview: true` mostra a faixa "Prévia — nada é registrado" e mantém o app
   // 100% local: sem banco, sem e-mail, sem link no seletor de bolões nem no site.
   preview: true,
@@ -13,8 +13,14 @@ window.BOLAO_CONFIG = {
   // Bolão COMPLETO: fase de grupos (placar de cada um dos 48 jogos) + mata-mata em bracket.
   // Valores = bolão da Copa do Mundo 2026 (bolao/copa2026/js/config.js): US$ 5 por entrada,
   // 70/20/10, placar exato 10, quem avança 5, gols de um time 1, bônus campeã 25 / vice 15 /
-  // 3º 10 / 4º 5, desempate placares exatos -> acertos de pódio. UMA entrada e UMA taxa cobrem as
-  // duas fases. Nada aqui movimenta dinheiro enquanto `preview` for true.
+  // 3º 10 / 4º 5. UMA entrada e UMA taxa. Nada aqui movimenta dinheiro enquanto `preview` for true.
+  //
+  // Formato de palpite e desempate — decisão do Eduardo (2026-12-03, literal): "Copa Feminina:
+  // igual copa do mundo 2026, entra só na fase de grupos, depois não entra mais. Palpites totais,
+  // sem abrir dessa vez. Para desempate usa criterio similar ao BR2026."
+  //   - TUDO de uma vez na inscrição: os 48 jogos de grupos E o bracket inteiro (M49–M64),
+  //     semeado pela classificação que os PRÓPRIOS placares do participante produzem;
+  //   - um único prazo (antes da abertura); nenhuma janela depois e nenhuma inscrição nova depois.
   entryFee: 5,
   prizes: { first: 0.70, second: 0.20, third: 0.10 },
   scoring: {
@@ -39,39 +45,61 @@ window.BOLAO_CONFIG = {
     oneTeamGoals: 1
   },
   rules: {
-    // "slot" = regra da Copa 2026: cada jogo do seu bracket é comparado com o jogo REAL daquele
-    // número (lado A/B), e o time real "herda" a posição. Com as classificadas oficiais semeando o
-    // bracket (seedMode "official"), todo mundo parte das mesmas 16 seleções.
-    advanceRule: "slot",
+    // "teamAdvance" (decisão do Eduardo, 2026-12-06, a mesma dos bolões 2027 de mata-mata): cada jogo do
+    // seu bracket é comparado com o jogo REAL daquele número. O PLACAR vale pela VAGA (lado A/B do
+    // slot), mesmo que as seleções que você pôs ali estejam erradas. Os 5 pontos de quem avança
+    // valem pela SELEÇÃO: só ganha quem escolheu exatamente a seleção que avançou (resolvida do SEU
+    // bracket). Na final, isso quer dizer +5 para quem acertou a campeã, somado aos bônus de
+    // campeã e vice. Os bônus de pódio comparam SELEÇÕES, como em 2026. Até 2026-12-06 era "slot"
+    // (os 5 pontos iam pelo lado). Motor: bolao/shared/bracket/bracket_core.js scoreMatch().
+    advanceRule: "teamAdvance",
     pickMode: "score",
     // Como combinar exato/resultado/gols na fase de grupos: "copa2026" (somado, ver acima) —
     // bolao/shared/bracket/fixture_core.js. "exclusive" seria a regra do CDB2026; não se aplica.
     groupCombine: "copa2026",
     // Empate no pódio (decidido pelo Eduardo em dez/2026 para todos os bolões 2027): os empatados
     // dividem a SOMA dos prêmios das posições que ocupam (1,1,3 -> 1º+2º divididos; 3º pago).
-    payoutTieRule: "sumPositions"
+    payoutTieRule: "sumPositions",
+    // Desempate entre participantes (Eduardo, 2026-12-03: "criterio similar ao BR2026" — BR2026
+    // rankEntries: total -> acertos secundários em ordem fixa -> posição compartilhada). Depois do
+    // total, nesta ordem (todos "mais é melhor"): placares exatos (grupos + mata-mata), seleções
+    // classificadas às oitavas acertadas (das 16 do seu bracket, quantas chegaram de fato às
+    // oitavas, em qualquer posição), acerto da campeã, acerto da vice. Persistindo: posição
+    // compartilhada e prêmio pela regra payoutTieRule. A posição avança sempre que QUALQUER nível
+    // muda (chave composta, padrão BR2026). audit_scoring.py trava esta lista.
+    tiebreak: ["exactScores", "r16Qualifiers", "champion", "runnerUp"],
+    // Sorteio (decisão do Eduardo, 2026-12-03): se a FIFA decidir uma posição por sorteio, o bolão
+    // segue a classificação oficial da FIFA — mesma regra do BR2027, CDB2027 e Libertadores - 2027.
+    drawDecidesPosition: "officialClassification"
   },
   bracket: {
-    // "official" (ESCOLHIDO): o bracket abre DEPOIS da fase de grupos, semeado pelas 16
-    // classificadas reais (como a Copa 2026, que abriu o mata-mata com os times reais), e a
-    // pontuação do mata-mata fica idêntica à de 2026. A alternativa "groupPicks" (bracket montado
-    // antes da Copa a partir dos palpites de grupo) foi avaliada e descartada — ver CHANGELOG
-    // v0.2.0 e o PR. `audit_scoring.py` exige "official".
-    seedMode: "official"
+    // "groupPicks" (decisão do Eduardo, 2026-12-03 — "palpites totais, sem abrir dessa vez"): o
+    // bracket de cada participante é semeado pelos 1º/2º da classificação que os PRÓPRIOS placares
+    // de grupos dele produzem, e é preenchido na mesma inscrição. Substitui "official" (v0.2.0,
+    // bracket aberto só depois dos grupos), que deixa de existir. `audit_scoring.py` exige
+    // "groupPicks".
+    seedMode: "groupPicks",
+    // Classificação prevista: critérios FIFA calculáveis pelo placar — pontos, saldo, gols pró
+    // (todos os jogos do grupo); persistindo, pontos, saldo e gols pró nos jogos ENTRE os empatados
+    // (uma passada). PENDENTE: o regulamento da Copa Feminina 2027 ainda não saiu (03/12/2026) —
+    // usamos o da Copa Feminina 2023 (mesmos critérios a–f). Fair play e sorteio não saem do
+    // placar: um empate que ainda decide 1º/2º é resolvido pela ESCOLHA do participante na tela
+    // (nada de sorteio inventado). Formato 2027: 8 grupos × 4, 1º e 2º às oitavas, nenhum 3º
+    // colocado avança — então não há tabela de melhores terceiros.
+    standingsCriteria: "fifaWwc2023",
+    qualifyPerGroup: 2,
+    points: { win: 3, draw: 1 }
   },
   stages: {
-    // 1ª fase — palpites dos 48 jogos de grupos; inscrição e taxa. Fecha antes da abertura
-    // (Brasil × A2, Maracanã, 24/06/2027). Horário DESCONHECIDO (a FIFA publica os horários depois
-    // do sorteio de 11/12/2026): valor PROVISÓRIO; preencher com 1h antes do pontapé inicial.
+    // ÚNICO prazo: tudo (48 jogos de grupos + bracket inteiro) fecha antes da abertura (Brasil × A2,
+    // Maracanã, 24/06/2027). Horário DESCONHECIDO (a FIFA publica os horários depois do sorteio de
+    // 11/12/2026): valor PROVISÓRIO; preencher com 1h antes do pontapé inicial. Reescrito por
+    // scripts/import_official.mjs quando a FIFA publicar o horário — SÓ para antecipar
+    // (docs/DATA_INTAKE.md). Não existe segunda janela (o antigo `knockoutCutoffIso` saiu).
     groupCutoffIso: "2027-06-24T12:00:00-03:00",
-    // 2ª fase — bracket do mata-mata, aberto quando as 16 classificadas oficiais estiverem
-    // lançadas (fim dos grupos, 08/07/2027). Fecha antes do M49 (10/07/2027, Fortaleza).
-    // Horário DESCONHECIDO: valor PROVISÓRIO; preencher com 1h antes do M49 (padrão Copa 2026).
-    knockoutCutoffIso: "2027-07-10T12:00:00-03:00",
-    // Entrada NOVA na janela do mata-mata (sem palpites de grupos): precedente Copa 2026, que
-    // aceitou entradas novas na janela das oitavas com os jogos já fechados valendo 0. Mesma taxa.
-    // Sinalizado no PR como pergunta ao Eduardo; `false` fecha inscrições na abertura da Copa.
-    lateKnockoutEntries: true
+    // Nenhuma inscrição depois do prazo (decisão de 2026-12-03: "entra só na fase de grupos,
+    // depois não entra mais"). `audit_scoring.py` exige false.
+    lateKnockoutEntries: false
   },
 
   // Mesmos meios de pagamento e mesmo grupo de WhatsApp do bolão 2026 (decisão do Eduardo).

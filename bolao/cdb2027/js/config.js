@@ -7,7 +7,7 @@
 // INERTE: sem banco, sem e-mail, sem cliente Supabase/EmailJS na página (CSP connect-src 'self'),
 // sem link no seletor de bolões. Os palpites ficam só no localStorage deste navegador.
 window.CDB2027_CONFIG = {
-  siteVersion: "v0.1.0-preview",
+  siteVersion: "v0.2.1-preview",
   preview: true,
   appName: "Bolão do Ferrari",
   subtitle: "Copa do Brasil - 2027",

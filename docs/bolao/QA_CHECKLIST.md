@@ -1,5 +1,10 @@
 # QA Checklist — Bolão do Ferrari
 
+> **HISTÓRICO.** Este documento descreve o app da Copa do Mundo 2026 como era em v4.0-clean (2026-06) e não foi
+> mantido depois disso. A Copa está arquivada desde 2026-07-19 e a plataforma hoje tem sete apps.
+> Estado atual: `bolao/CLAUDE.md` e o índice `docs/bolao/README.md`; QA atual:
+> `docs/bolao/QA_MASTER_CHECKLIST.md`. A seção cross-app no fim deste arquivo continua valendo.
+
 Run after every deploy. Current version: **v4.0-clean**.
 
 ## Setup
