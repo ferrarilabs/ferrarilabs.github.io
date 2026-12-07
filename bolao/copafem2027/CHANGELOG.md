@@ -27,6 +27,17 @@ prevista, que semeia o bracket de cada participante) + extensão aditiva de
 - `js/i18n.js`: texto da regra nos 3 idiomas; saiu o item "PENDENTE: regulamento 2027".
 
 Fonte: https://digitalhub.fifa.com/asset/1b63b1c0-3612-40ed-8ef2-ab281e6f8f41/Regulations-for-the-FIFA-Women-s-World-Cup-2027_EN.pdf (art. 13.1).
+## Pré-envio dos vencedores: trilha de palpites + autoaudit (2026-12-06) — depende da PR do banco
+
+Pedido do Eduardo depois da auditoria da final do CDB2026, que não conseguiu provar que nenhum
+palpite mudou depois do prazo. Novo `scripts/winners_precheck.py`: antes de qualquer e-mail de
+vencedores deste app, roda o autoaudit de pontuação (`scripts/audit_scoring.py`) e depois o
+auditor público da trilha de palpites (`bolao/shared/scripts/pick_history_audit.py`, que lê
+`public.pool_pick_audit('copafem2027')`); qualquer falha RECUSA o envio (`SELF_AUDIT_FAILED` /
+`PICK_HISTORY_FAILED`). Não envia nada, não lê PII; o app continua sem remetente. A trilha no
+banco é a migração `20261206120000_pools_2027_pick_audit_trail` (merge só com o "pode" do
+Eduardo). Classificação: `PLATFORM_SHARED` (mesmo pré-envio nos quatro apps 2027). Pontuação
+inalterada.
 ## v0.5.1-preview — dados conferidos com as fontes oficiais da FIFA (2026-12-07)
 
 Classificação: `DATA_ONLY` (+ um apelido no importador). Conferência item a item contra o PDF

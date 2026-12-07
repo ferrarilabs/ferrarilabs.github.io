@@ -1,0 +1,76 @@
+{
+ "pool": "cdb2027",
+ "format": "pick-history/1",
+ "phases": [
+  {
+   "phase": "entry",
+   "closed": false,
+   "cutoffAt": null
+  },
+  {
+   "phase": "oitavas",
+   "closed": true,
+   "cutoffAt": "2026-12-06T21:33:30.121000Z"
+  },
+  {
+   "phase": "quartas",
+   "closed": false,
+   "cutoffAt": null
+  }
+ ],
+ "history": [
+  {
+   "op": "CUTOFF",
+   "seq": 1,
+   "path": "sql",
+   "actor": "postgres",
+   "phase": "oitavas",
+   "entryId": null,
+   "pickKey": "__cutoff__",
+   "rowHash": "4473194caefc70702cff13432e1e5758449143836033177187108c4703280475",
+   "newValue": "2026-12-06T22:33:29.733000Z",
+   "oldValue": null,
+   "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "overrideId": null,
+   "recordedAt": "2026-12-06T21:33:29.734000Z",
+   "afterCutoff": false,
+   "cutoffAtWrite": null
+  },
+  {
+   "op": "INSERT",
+   "seq": 2,
+   "path": "sql",
+   "actor": "postgres",
+   "phase": "oitavas",
+   "entryId": "aecf7ee4-2ce3-4086-8ed8-2c6340904b6c",
+   "pickKey": "tie:cdb2027:o-1",
+   "rowHash": "576425fbd4e24fe88cde923193e43cb4f9e801c2c9a63da3a8da3bce57df75a3",
+   "newValue": "{\"qualified\": \"A\"}",
+   "oldValue": null,
+   "prevHash": "4473194caefc70702cff13432e1e5758449143836033177187108c4703280475",
+   "overrideId": null,
+   "recordedAt": "2026-12-06T21:33:30.115000Z",
+   "afterCutoff": false,
+   "cutoffAtWrite": "2026-12-06T22:33:29.733000Z"
+  },
+  {
+   "op": "CUTOFF",
+   "seq": 3,
+   "path": "sql",
+   "actor": "postgres",
+   "phase": "oitavas",
+   "entryId": null,
+   "pickKey": "__cutoff__",
+   "rowHash": "deb28cce1905603f1a6b4c1a2b832637c400cd256c3b9a38493287ec0fae252b",
+   "newValue": "2026-12-06T21:33:30.121000Z",
+   "oldValue": "2026-12-06T22:33:29.733000Z",
+   "prevHash": "576425fbd4e24fe88cde923193e43cb4f9e801c2c9a63da3a8da3bce57df75a3",
+   "overrideId": null,
+   "recordedAt": "2026-12-06T21:33:30.123000Z",
+   "afterCutoff": false,
+   "cutoffAtWrite": "2026-12-06T22:33:29.733000Z"
+  }
+ ],
+ "overrides": [],
+ "generatedAt": "2026-12-06T21:33:30.128000Z"
+}

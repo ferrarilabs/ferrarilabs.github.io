@@ -21,13 +21,21 @@ import espn_provider as ep  # noqa: E402
 # duplicated client-side anymore.
 ALIASES = {"Athletico-PR": "Athletico Paranaense"}
 
+# Temporada do bolão, lida do config do PRÓPRIO app (`espn.season` em js/config.js), nunca de uma
+# constante. É o que separa o BR2026 de qualquer outra temporada do `bra.1`: as URLs pedem
+# `season=` e o provider descarta evento/tabela de outro ano (falha fechada) — ver "GUARDA DE
+# TEMPORADA" em bolao/shared/scripts/espn_provider.py.
+SEASON = ep.read_app_season(HERE.parent / "js" / "config.js")
+
 STANDINGS_CONFIG = {
     "competition_id": "bra.1",
     "provider": "espn",
     "kind": "standings",
-    "source_url": "https://site.api.espn.com/apis/v2/sports/soccer/bra.1/standings",
+    "source_url": ep.with_season_param(
+        "https://site.api.espn.com/apis/v2/sports/soccer/bra.1/standings", SEASON),
     "output_path": str(HERE.parent / "data" / "espn-standings-normalized.json"),
     "aliases": ALIASES,
+    "season": SEASON,
 }
 
 # ESPN stopped accepting `dates=RANGE` on the scoreboard endpoint sometime before 2026-10-18
@@ -41,7 +49,8 @@ STANDINGS_CONFIG = {
 _DAYS_BACK = int(os.environ.get("ESPN_WINDOW_DAYS_BACK", "2"))
 _DAYS_AHEAD = int(os.environ.get("ESPN_WINDOW_DAYS_AHEAD", "10"))
 
-_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard"
+_SCOREBOARD_URL = ep.with_season_param(
+    "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard", SEASON)
 _SCOREBOARD_OUTPUT = str(HERE.parent / "data" / "espn-normalized.json")
 
 SCOREBOARD_CONFIG = {
@@ -54,6 +63,7 @@ SCOREBOARD_CONFIG = {
     )),
     "output_path": _SCOREBOARD_OUTPUT,
     "aliases": ALIASES,
+    "season": SEASON,
 }
 
 if __name__ == "__main__":
