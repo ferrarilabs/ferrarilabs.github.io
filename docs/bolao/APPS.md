@@ -1,7 +1,8 @@
 # Apps da plataforma Bolão — tabela de versões e estado
 
 Fonte da versão: `siteVersion` em `bolao/<app>/js/config.js` (é ela que vale; esta tabela é o
-retrato conferido na data abaixo). Ao subir `siteVersion`, atualize a linha do app aqui no mesmo PR.
+retrato conferido na data abaixo). Ao subir `siteVersion`, atualize a linha do app aqui no mesmo PR. O gate
+`apps-md-versions` (`scripts/test_apps_md_versions.mjs`) reprova a divergência.
 
 Conferido em: **2026-12-07** (main depois de #894, #888, #881 e #891).
 
@@ -9,7 +10,7 @@ Conferido em: **2026-12-07** (main depois de #894, #888, #881 e #891).
 |---|---|---|---|---|
 | Copa do Mundo 2026 | `bolao/copa2026/` | v4.191 | **arquivado** (`archived: true`; Espanha campeã, 2026-07-19) | `www.ferrarilabs.com/bolao/copa2026/` |
 | Brasileirão 2026 | `bolao/br2026/` | v1.142 | **arquivado** (encerrado 2026-12; banner "Bolão encerrado") | `www.ferrarilabs.com/bolao/br2026/` |
-| Copa do Brasil 2026 | `bolao/cdb2026/` | v3.159 | **arquivado** (final 2026-12-06; banner "Bolão encerrado") | `www.ferrarilabs.com/bolao/cdb2026/` |
+| Copa do Brasil 2026 | `bolao/cdb2026/` | v3.160 | **arquivado** (final 2026-12-06; banner "Bolão encerrado") | `www.ferrarilabs.com/bolao/cdb2026/` |
 | Brasileirão 2027 | `bolao/br2027/` | v0.7 | esboço **não publicado** (`noindex`, sem link) | — |
 | Copa do Brasil 2027 | `bolao/cdb2027/` | v0.2.1-preview | prévia **não publicada** (`preview: true`) | — |
 | Libertadores 2027 | `bolao/lib2027/` | v0.3.1-preview | prévia **não publicada** (`preview: true`) | — |

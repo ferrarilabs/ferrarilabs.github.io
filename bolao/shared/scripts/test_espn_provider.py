@@ -46,6 +46,7 @@ SCOREBOARD_FIXTURE = """
     {
       "id": "1",
       "date": "2026-08-12T23:30Z",
+      "season": {"year": 2026, "type": 1, "slug": "temporada-ficticia"},
       "competitions": [{
         "status": {"type": {"state": "post"}},
         "venue": {"fullName": "Estadio Exemplo"},
@@ -427,7 +428,7 @@ class RunSyncWindowedMergeTests(unittest.TestCase):
             cfg = {
                 "competition_id": "bra.1", "provider": "espn", "kind": "scoreboard",
                 "source_urls": ["https://fake/scoreboard?dates=20261018"],
-                "output_path": path, "aliases": {},
+                "output_path": path, "aliases": {}, "season": 2026,
             }
             outcome = ep.run_sync(cfg, opener=opener)
             self.assertTrue(outcome.wrote)
@@ -438,6 +439,265 @@ class RunSyncWindowedMergeTests(unittest.TestCase):
             self.assertEqual(refreshed["state"], "post")  # refreshed from the fixture, not "pre"
             preserved = next(m for m in written["matches"] if m["id"] == "99")
             self.assertEqual(preserved["date"], "2026-01-01T00:00Z")  # untouched, outside window
+
+
+# ─── GUARDA DE TEMPORADA (fix/espn-season-guard) ────────────────────────────────────────────────
+# Eventos e tabela FALSOS de 2027 (times fictícios) precisam ser recusados por um app de 2026 — e,
+# ao contrário, dados de 2026 por um app de 2027. Nenhuma chamada de rede.
+
+REPO = Path(__file__).resolve().parents[3]
+
+
+def _event(ev_id, date, year=None, home="Time Alfa", away="Time Beta", state="post"):
+    ev = {
+        "id": ev_id, "date": date,
+        "competitions": [{
+            "status": {"type": {"state": state}},
+            "competitors": [
+                {"homeAway": "home", "score": "1", "team": {"displayName": home}},
+                {"homeAway": "away", "score": "0", "team": {"displayName": away}},
+            ],
+        }],
+    }
+    if year is not None:
+        ev["season"] = {"year": year, "type": 1, "slug": f"temporada-{year}"}
+    return ev
+
+
+def _standings(year_top=None, year_child=None, leader="Time Alfa", points=30):
+    st = {"entries": [
+        {"team": {"displayName": leader, "abbreviation": "ALF"},
+         "stats": [{"name": "points", "value": points}, {"name": "gamesPlayed", "value": 1}]},
+        {"team": {"displayName": "Time Beta", "abbreviation": "BET"},
+         "stats": [{"name": "points", "value": 0}, {"name": "gamesPlayed", "value": 1}]},
+    ]}
+    if year_child is not None:
+        st["season"] = year_child
+    data = {"children": [{"standings": st}]}
+    if year_top is not None:
+        data["season"] = {"year": year_top, "displayName": f"Temporada {year_top}"}
+    return data
+
+
+def _match(ev_id, date):
+    return {"id": ev_id, "date": date, "state": "post", "statusName": None, "statusDescription": None,
+            "statusShortDetail": None, "statusDetail": None, "completed": None,
+            "homeTeam": "Time Alfa", "awayTeam": "Time Beta", "homeTeamId": None, "awayTeamId": None,
+            "homeScore": 1, "awayScore": 0, "homeWinner": None, "awayWinner": None,
+            "venue": None, "city": "", "clockSec": None, "clockStr": "", "period": None, "details": []}
+
+
+def _snapshot(matches, competition="bra.1"):
+    return {"schemaVersion": ep.SCHEMA_VERSION, "competitionId": competition, "provider": "espn",
+            "generatedAt": "2026-12-01T00:00:00Z", "sourceUpdatedAt": "2026-12-01T00:00:00Z",
+            "stale": False, "staleReason": None, "payloadHash": ep.payload_hash(matches),
+            "matches": matches}
+
+
+def _opener_for(payload):
+    raw = json.dumps(payload).encode("utf-8")
+    def _opener(url, timeout_s):
+        return raw
+    return _opener
+
+
+class ReadAppSeasonTests(unittest.TestCase):
+    def _cfg(self, text):
+        d = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, d, ignore_errors=True)
+        p = Path(d) / "config.js"
+        p.write_text(text, encoding="utf-8")
+        return p
+
+    def test_live_2026_apps_declare_2026_in_their_own_config(self):
+        self.assertEqual(ep.read_app_season(REPO / "bolao/br2026/js/config.js"), 2026)
+        self.assertEqual(ep.read_app_season(REPO / "bolao/cdb2026/js/config.js"), 2026)
+
+    def test_reads_only_the_espn_block_top_level_key(self):
+        p = self._cfg('window.X = {\n  apiFootball: {\n    season: 1999,\n  },\n'
+                      '  espn: {\n    // season: 1998 (comentário não conta)\n'
+                      '    nested: { season: 1997 },\n    leagueSlug: "x{y}",\n    season: 2027,\n  },\n};\n')
+        self.assertEqual(ep.read_app_season(p), 2027)
+
+    def test_missing_block_key_or_file_is_none_never_raises(self):
+        self.assertIsNone(ep.read_app_season(self._cfg('window.X = { espn: { leagueSlug: "x" } };\n')))
+        self.assertIsNone(ep.read_app_season(self._cfg('window.X = { other: { season: 2026 } };\n')))
+        self.assertIsNone(ep.read_app_season("/caminho/que/nao/existe/config.js"))
+
+
+class WrapperSeasonWiringTests(unittest.TestCase):
+    """Os wrappers dos apps de 2026 passam a temporada do config para o provider e para a URL."""
+
+    def _load(self, app):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(f"sync_{app}", REPO / f"bolao/{app}/scripts/sync_espn.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_br2026_standings_and_scoreboard_are_pinned_to_2026(self):
+        w = self._load("br2026")
+        self.assertEqual(w.STANDINGS_CONFIG["season"], 2026)
+        self.assertEqual(w.SCOREBOARD_CONFIG["season"], 2026)
+        self.assertIn("season=2026", w.STANDINGS_CONFIG["source_url"])
+        self.assertTrue(w.SCOREBOARD_CONFIG["source_urls"])
+        for u in w.SCOREBOARD_CONFIG["source_urls"]:
+            self.assertIn("season=2026", u)
+            self.assertIn("/bra.1/scoreboard", u)
+
+    def test_cdb2026_scoreboard_is_pinned_to_2026(self):
+        w = self._load("cdb2026")
+        self.assertEqual(w.CONFIG["season"], 2026)
+        self.assertTrue(w.CONFIG["source_urls"])
+        for u in w.CONFIG["source_urls"]:
+            self.assertIn("season=2026", u)
+            self.assertIn("/bra.copa_do_brazil/scoreboard", u)
+
+
+class SeasonFilterTests(unittest.TestCase):
+    def test_fake_2027_events_are_rejected_for_a_2026_app(self):
+        data = {"events": [
+            _event("a26", "2026-12-06T19:00Z", 2026),
+            _event("x27", "2027-01-17T22:00Z", 2027),        # 1ª rodada de 2027
+            _event("y27", "2026-12-20T22:00Z", 2027),        # temporada 2027 com data de 2026
+            _event("z26", "2027-01-17T22:00Z", 2026),        # rotulado 2026 mas fora da janela
+            _event("u00", "2026-12-06T19:00Z", None),        # temporada desconhecida
+            _event("d00", None, 2026),                       # sem data
+            _event("b00", "não-é-data", 2026),               # data ilegível
+        ]}
+        out, dropped = ep.filter_events_to_season(data, 2026)
+        self.assertEqual([e["id"] for e in out["events"]], ["a26"])
+        self.assertEqual(len(dropped), 6)
+        self.assertTrue(all("descartado" in d for d in dropped))
+        self.assertEqual(len(data["events"]), 7)  # pura: não muta a entrada
+
+    def test_reverse_2026_events_are_rejected_for_a_2027_app(self):
+        data = {"events": [_event("a26", "2026-12-06T19:00Z", 2026), _event("x27", "2027-01-17T22:00Z", 2027)]}
+        out, dropped = ep.filter_events_to_season(data, 2027)
+        self.assertEqual([e["id"] for e in out["events"]], ["x27"])
+        self.assertEqual(len(dropped), 1)
+
+    def test_window_edges(self):
+        keep = ["2026-01-01T00:00Z", "2026-12-31T23:59Z", "2027-01-01T00:30Z", "2027-01-01T05:59Z"]
+        drop = ["2025-12-31T23:59Z", "2027-01-01T06:00Z"]
+        for d in keep:
+            self.assertIsNone(ep.event_season_problem(_event("k", d, 2026), 2026), d)
+        for d in drop:
+            self.assertIsNotNone(ep.event_season_problem(_event("k", d, 2026), 2026), d)
+
+    def test_payload_with_only_2026_events_is_returned_untouched(self):
+        data = {"events": [_event("a26", "2026-12-06T19:00Z", 2026)]}
+        out, dropped = ep.filter_events_to_season(data, 2026)
+        self.assertIs(out, data)
+        self.assertEqual(dropped, [])
+
+    def test_standings_season_problem(self):
+        self.assertIsNone(ep.standings_season_problem(_standings(2026, 2026), 2026))
+        self.assertIsNone(ep.standings_season_problem(_standings(2026, None), 2026))
+        self.assertIsNone(ep.standings_season_problem(_standings(None, 2026), 2026))
+        self.assertIsNotNone(ep.standings_season_problem(_standings(2027, 2027), 2026))
+        self.assertIsNotNone(ep.standings_season_problem(_standings(2026, 2027), 2026))  # divergente
+        self.assertIsNotNone(ep.standings_season_problem(_standings(None, None), 2026))  # desconhecida
+        self.assertIsNotNone(ep.standings_season_problem(_standings(2026, 2026), 2027))  # reverso
+
+    def test_with_season_param(self):
+        self.assertEqual(ep.with_season_param("https://h/x/scoreboard", 2026), "https://h/x/scoreboard?season=2026")
+        self.assertEqual(ep.with_season_param("https://h/x?a=1", 2026), "https://h/x?a=1&season=2026")
+        urls = ep.scoreboard_window_urls(ep.with_season_param("https://h/x/scoreboard", 2026),
+                                         days_back=0, days_ahead=0, today=datetime(2026, 12, 3).date())
+        self.assertEqual(urls, ["https://h/x/scoreboard?season=2026&dates=20261203"])
+
+
+class RunSyncSeasonGuardTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, self.dir, ignore_errors=True)
+        self.path = str(Path(self.dir) / "snap.json")
+
+    def _scoreboard_cfg(self, season=2026):
+        cfg = {"competition_id": "bra.1", "provider": "espn", "kind": "scoreboard",
+               "source_urls": ["https://fake/scoreboard?season=2026&dates=20270117"],
+               "output_path": self.path, "aliases": {}}
+        if season is not None:
+            cfg["season"] = season
+        return cfg
+
+    def test_2027_round_never_merges_into_a_2026_snapshot(self):
+        previous = _snapshot([_match("f26", "2026-12-06T19:00Z")])
+        ep.write_snapshot_atomic(self.path, previous)
+        payload = {"events": [_event("r27a", "2027-01-17T22:00Z", 2027, "Time Gama", "Time Delta"),
+                              _event("r27b", "2027-01-18T00:30Z", 2027),
+                              _event("r27c", "2027-01-18T19:00Z", None)]}
+        before = Path(self.path).read_bytes()
+        outcome = ep.run_sync(self._scoreboard_cfg(), opener=_opener_for(payload))
+        self.assertFalse(outcome.wrote)
+        self.assertEqual(outcome.reason, "unchanged")
+        self.assertEqual(len([p for p in outcome.problems if "descartado" in p]), 3)
+        self.assertEqual(Path(self.path).read_bytes(), before)  # byte a byte
+
+    def test_mixed_payload_keeps_only_2026_events(self):
+        ep.write_snapshot_atomic(self.path, _snapshot([_match("f26", "2026-12-06T19:00Z")]))
+        payload = {"events": [_event("f26", "2026-12-06T19:00Z", 2026, state="in"),
+                              _event("r27", "2027-01-17T22:00Z", 2027)]}
+        outcome = ep.run_sync(self._scoreboard_cfg(), opener=_opener_for(payload))
+        self.assertTrue(outcome.wrote)
+        snap = ep.read_snapshot(self.path)
+        self.assertEqual([m["id"] for m in snap["matches"]], ["f26"])
+        self.assertEqual(snap["matches"][0]["state"], "in")  # o jogo de 2026 continua atualizando
+
+    def test_2027_standings_never_overwrite_the_2026_table(self):
+        ep.write_snapshot_atomic(self.path, _snapshot(
+            ep.normalize_standings(_standings(2026, 2026, "Time Alfa", 80), {})))
+        cfg = {"competition_id": "bra.1", "provider": "espn", "kind": "standings",
+               "source_url": "https://fake/standings?season=2026", "output_path": self.path,
+               "aliases": {}, "season": 2026}
+        outcome = ep.run_sync(cfg, opener=_opener_for(_standings(2027, 2027, "Time Gama", 3)))
+        self.assertTrue(outcome.stale)
+        self.assertIn("guarda de temporada", " ".join(outcome.problems))
+        snap = ep.read_snapshot(self.path)
+        self.assertTrue(snap["stale"])
+        self.assertEqual(snap["matches"][0]["name"], "Time Alfa")
+        self.assertEqual(snap["matches"][0]["points"], 80)  # tabela de 2026 preservada
+
+    def test_standings_without_declared_season_are_refused(self):
+        ep.write_snapshot_atomic(self.path, _snapshot(ep.normalize_standings(_standings(2026, 2026), {})))
+        cfg = {"competition_id": "bra.1", "provider": "espn", "kind": "standings",
+               "source_url": "https://fake/standings", "output_path": self.path, "aliases": {}, "season": 2026}
+        outcome = ep.run_sync(cfg, opener=_opener_for(_standings(None, None, "Time Gama", 3)))
+        self.assertTrue(outcome.stale)
+        self.assertEqual(ep.read_snapshot(self.path)["matches"][0]["name"], "Time Alfa")
+
+    def test_2026_standings_still_refresh(self):
+        cfg = {"competition_id": "bra.1", "provider": "espn", "kind": "standings",
+               "source_url": "https://fake/standings?season=2026", "output_path": self.path,
+               "aliases": {}, "season": 2026}
+        outcome = ep.run_sync(cfg, opener=_opener_for(_standings(2026, 2026, "Time Alfa", 81)))
+        self.assertTrue(outcome.wrote)
+        self.assertFalse(outcome.stale)
+        self.assertEqual(ep.read_snapshot(self.path)["matches"][0]["points"], 81)
+
+    def test_missing_season_fails_closed_without_fetching(self):
+        ep.write_snapshot_atomic(self.path, _snapshot([_match("f26", "2026-12-06T19:00Z")]))
+        def opener(url, timeout_s):
+            raise AssertionError("não deveria buscar nada sem temporada")
+        for bad in (None, "2026", 0, True):
+            outcome = ep.run_sync(self._scoreboard_cfg(season=bad), opener=opener)
+            self.assertTrue(outcome.stale, bad)
+            self.assertIn("guarda de temporada", " ".join(outcome.problems))
+            snap = ep.read_snapshot(self.path)
+            self.assertEqual([m["id"] for m in snap["matches"]], ["f26"])
+
+    def test_reverse_a_2027_app_rejects_the_2026_table_and_events(self):
+        cfg = {"competition_id": "bra.1", "provider": "espn", "kind": "standings",
+               "source_url": "https://fake/standings?season=2027", "output_path": self.path,
+               "aliases": {}, "season": 2027}
+        outcome = ep.run_sync(cfg, opener=_opener_for(_standings(2026, 2026)))
+        self.assertFalse(outcome.wrote)
+        self.assertEqual(ep.read_snapshot(self.path)["matches"], [])
+        path2 = str(Path(self.dir) / "sb.json")
+        cfg2 = {**self._scoreboard_cfg(season=2027), "output_path": path2}
+        ep.run_sync(cfg2, opener=_opener_for({"events": [_event("f26", "2026-12-06T19:00Z", 2026)]}))
+        self.assertEqual(ep.read_snapshot(path2)["matches"], [])
 
 
 if __name__ == "__main__":
