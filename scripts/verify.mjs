@@ -809,6 +809,8 @@ const CHECKS = [
     why: "controle positivo (valor real montado em tempo de execucao reprova) e negativo (dominio reservado passa)" },
   { id: "corporate-brand", group: "app", cmd: ["node", "scripts/test_corporate_brand.mjs"],
     why: "site corporativo: so Arial/Helvetica, nenhum webfont (docs/website/BRAND_SYSTEM.md); rodava so sob demanda" },
+  { id: "apps-md-versions", group: "app", cmd: ["node", "scripts/test_apps_md_versions.mjs"],
+    why: "docs/bolao/APPS.md nao diverge do siteVersion de cada app (tabela usada para conferir deploy); autoteste prova que morde" },
 ];
 
 function capabilities() {
