@@ -280,7 +280,8 @@ parecia não ter relação com o que estava sendo mexido.
 (`scripts/verify.mjs`, todos os checks agregados — `node scripts/verify.mjs --list`) + verificação de árvore/evidência. Ele é a única
 porta de entrada — não crie um segundo comando canônico e não invente uma suíte paralela.
 
-Variantes: `npm run check -- --with-npm-test` (roda também a cadeia literal do `npm test`);
+Desde 2026-12-07 o `npm test` é o próprio `node scripts/verify.mjs` (um runner só).
+Variantes: `npm run check -- --with-npm-test` (roda o `npm test` de novo; hoje redundante);
 `npm run check -- --fast` (pula o grupo `browser` — **não vale como verificação final**).
 
 **Superfícies críticas não podem mudar incidentalmente.** Se uma mudar de propósito, o agente

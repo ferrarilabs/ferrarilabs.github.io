@@ -67,6 +67,12 @@ escondeu **oito** suítes que passavam.
 
 Quem quiser a cadeia literal: `npm run check -- --with-npm-test`.
 
+**Desde 2026-12-07 (C4, aprovado pelo Eduardo) o `npm test` é só `node scripts/verify.mjs`.** Os dois
+runners sincronizados à mão viraram um. As sub-suítes (`test:scoring`, `test:node`,
+`test:notifications`, `test:provider`, `test:browser`) continuam no `package.json` para rodar uma
+parte isolada; o **G1** exige que cada uma exista e que todo comando dela seja um check do verify, e
+o **G4** pega o `npm test` deixando de rodar o verify. `--with-npm-test` hoje só repete o verify.
+
 ---
 
 ## Políticas
@@ -202,13 +208,13 @@ que reprova tudo por um motivo só também satisfaria.
 | M1 | elemento estrutural do hero removido | `H:br2026` |
 | M2 | token compartilhado removido | `L1` |
 | M3 | constante de scoring alterada | `S1` |
-| M4 | gate removido da cadeia do npm test | `G4` |
+| M4 | `npm test` deixa de rodar o `verify.mjs` | `G4` |
 | M5 | cron de workflow alterado | `N:POWERBALL_RESULTS_EMAIL` |
 | M6 | guard de envio real removido | `N:BR2026_ROUND_EMAILS` |
 | M7 | rollback SQL sob `migrations/` | `M1` |
 | M8 | allowlist visual alargada | `G8` |
 | M9 | check removido do verify.mjs | `G3` |
-| M10 | sub-suíte removida do npm test | `G1`/`G4` |
+| M10 | sub-suíte obrigatória apagada do `package.json` | `G1`/`G4` |
 | M11 | gate silenciosamente pulado | `G6` |
 | M12 | gate esvaziado (assertions removidas) | `G7` |
 | M13 | gatilho do CI estreitado | `C1` |

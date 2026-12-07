@@ -291,6 +291,15 @@ export function changedPaths(baseSha) {
 
 /** Expande `npm test` seguindo os `npm run <x>` aninhados ate os comandos folha. */
 export function npmTestChain(pkgJsonText) {
+  return npmScriptChain(pkgJsonText, "test");
+}
+
+/**
+ * Cadeia de comandos de QUALQUER script do package.json (expande `npm run x` recursivamente).
+ * Desde 2026-12-07 o `npm test` é só `node scripts/verify.mjs`; as sub-suites (`test:scoring`,
+ * `test:node`, ...) continuam existindo e o G1 confere que cada comando delas é um check do verify.
+ */
+export function npmScriptChain(pkgJsonText, root) {
   const scripts = JSON.parse(pkgJsonText).scripts || {};
   const seen = new Set();
   const walk = (name) => {
@@ -306,7 +315,7 @@ export function npmTestChain(pkgJsonText) {
     }
     return out;
   };
-  return walk("test");
+  return walk(root);
 }
 
 /** Arquivos de gate invocados pela cadeia do `npm test`. */
