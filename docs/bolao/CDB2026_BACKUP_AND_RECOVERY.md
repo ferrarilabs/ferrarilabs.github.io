@@ -31,7 +31,7 @@ deveriam ser — são dados pessoais reais).
 - **Backup automático agendado do Supabase.** Não há nenhuma rotina (`cron`, Supabase scheduled
   function, etc.) que exporte a linha `bolao_state` periodicamente. Confirmado por ausência de
   qualquer script de agendamento no repositório e por não haver menção em
-  `bolao/cdb2026/docs/DATABASE_SETUP_SUPABASE.md` além do point-in-time recovery padrão do
+  `bolao/copa2026/docs/DATABASE_SETUP_SUPABASE.md` (o SQL é o mesmo para os três apps; não existe cópia no cdb2026) além do point-in-time recovery padrão do
   Supabase (que é do provedor, não do app).
 - **Teste de restauração.** Nenhum procedimento documentado ou script testa "pegar um backup e
   restaurá-lo" de ponta a ponta antes desta modernização.

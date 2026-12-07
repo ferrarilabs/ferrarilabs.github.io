@@ -19,29 +19,30 @@
   ">
   <link rel="icon" href="data:,">
   <title>Bolão do Ferrari — Copa do Mundo Feminina - 2027</title>
-  <link rel="stylesheet" href="../shared/css/tokens.css?v=ea1d520128e3">
-  <link rel="stylesheet" href="../shared/css/reset.css?v=ea1d520128e3">
-  <link rel="stylesheet" href="../shared/css/shell.css?v=ea1d520128e3">
-  <link rel="stylesheet" href="../shared/css/navigation.css?v=ea1d520128e3">
-  <link rel="stylesheet" href="../shared/css/components.css?v=ea1d520128e3">
-  <link rel="stylesheet" href="../shared/css/forms.css?v=ea1d520128e3">
-  <link rel="stylesheet" href="../shared/css/admin.css?v=ea1d520128e3">
-  <link rel="stylesheet" href="../shared/css/responsive.css?v=ea1d520128e3">
-  <link rel="stylesheet" href="../shared/bracket/bracket.css?v=ea1d520128e3">
-  <link rel="stylesheet" href="css/styles.css?v=ea1d520128e3">
-  <script src="js/config.js?v=ea1d520128e3"></script>
-  <script src="js/data.js?v=ea1d520128e3"></script>
-  <script src="js/i18n.js?v=ea1d520128e3"></script>
-  <script src="../shared/js/money.js?v=ea1d520128e3"></script>
+  <link rel="stylesheet" href="../shared/css/tokens.css?v=a6a37970b596">
+  <link rel="stylesheet" href="../shared/css/reset.css?v=a6a37970b596">
+  <link rel="stylesheet" href="../shared/css/shell.css?v=a6a37970b596">
+  <link rel="stylesheet" href="../shared/css/navigation.css?v=a6a37970b596">
+  <link rel="stylesheet" href="../shared/css/components.css?v=a6a37970b596">
+  <link rel="stylesheet" href="../shared/css/forms.css?v=a6a37970b596">
+  <link rel="stylesheet" href="../shared/css/admin.css?v=a6a37970b596">
+  <link rel="stylesheet" href="../shared/css/responsive.css?v=a6a37970b596">
+  <link rel="stylesheet" href="../shared/bracket/bracket.css?v=a6a37970b596">
+  <link rel="stylesheet" href="css/styles.css?v=a6a37970b596">
+  <script src="js/config.js?v=a6a37970b596"></script>
+  <script src="js/data.js?v=a6a37970b596"></script>
+  <script src="js/i18n.js?v=a6a37970b596"></script>
+  <script src="../shared/js/money.js?v=a6a37970b596"></script>
+  <script src="../shared/js/ui_util.js?v=a6a37970b596"></script>
   <!-- live_clock.js / football_live_store.js: carregados só porque o cache-bust compartilhado
        (bolao/scripts/cachebust.mjs, SHARED_FILES) exige que todo app referencie os módulos de
        runtime comuns. São bibliotecas passivas — este app não chama nenhuma função delas. -->
-  <script src="../shared/js/live_clock.js?v=ea1d520128e3"></script>
-  <script src="../shared/js/football_live_store.js?v=ea1d520128e3"></script>
-  <script src="../shared/bracket/bracket_core.js?v=ea1d520128e3"></script>
-  <script src="../shared/bracket/bracket_view.js?v=ea1d520128e3"></script>
-  <script src="../shared/bracket/fixture_core.js?v=ea1d520128e3"></script>
-  <script defer src="js/app.js?v=ea1d520128e3"></script>
+  <script src="../shared/js/live_clock.js?v=a6a37970b596"></script>
+  <script src="../shared/js/football_live_store.js?v=a6a37970b596"></script>
+  <script src="../shared/bracket/bracket_core.js?v=a6a37970b596"></script>
+  <script src="../shared/bracket/bracket_view.js?v=a6a37970b596"></script>
+  <script src="../shared/bracket/fixture_core.js?v=a6a37970b596"></script>
+  <script defer src="js/app.js?v=a6a37970b596"></script>
 </head>
 <body>
 <a href="#entry" class="skip-link" data-i18n="skipToContent">Pular para o conteúdo</a>
@@ -72,7 +73,7 @@
       <div>
         <div class="eyebrow" data-i18n="heroEyebrow">Copa do Mundo Feminina - 2027</div>
         <h1 data-i18n="heroTitle">A Copa inteira: fase de grupos + mata-mata.</h1>
-        <p data-i18n="heroText">Brasil, 24 jun – 25 jul 2027. Palpite o placar dos 48 jogos de grupos e, depois, monte o bracket do mata-mata.</p>
+        <p data-i18n="heroText">Brasil, 24 jun – 25 jul 2027. Palpite o placar dos 48 jogos de grupos e o bracket inteiro do mata-mata, tudo de uma vez.</p>
       </div>
       <div class="count-card">
         <div id="countdown" aria-live="polite"></div>
@@ -85,7 +86,6 @@
   <section id="entry" class="page active">
     <div id="stageNav" class="card stage-nav" aria-live="polite"></div>
 
-    <div id="editByCodeCard" class="card hidden"></div>
 
     <div id="entryFormCard" class="card">
       <h2 data-i18n="entryTitle">Nova entrada</h2>
@@ -115,10 +115,10 @@
       <div id="paymentBox"></div>
     </div>
 
-    <!-- ── 1ª fase: fase de grupos ── -->
+    <!-- ── Fase de grupos (placares + classificação prevista) ── -->
     <section id="groupStage" class="stage-block" aria-labelledby="groupStageTitle">
       <div class="card">
-        <h2 id="groupStageTitle" data-i18n="stageGroupsTitle">1ª fase — Fase de grupos</h2>
+        <h2 id="groupStageTitle" data-i18n="stageGroupsTitle">1. Fase de grupos</h2>
         <p id="groupStageNote" class="muted"></p>
         <div class="button-row">
           <button id="groupSmartPick" type="button" data-i18n="simulateSmart">⚡ Simular automático</button>
@@ -134,12 +134,12 @@
       <div id="groupStageList" class="group-grid gm-grid"></div>
     </section>
 
-    <!-- ── 2ª fase: mata-mata (bracket) ── -->
+    <!-- ── Mata-mata: bracket semeado pelos palpites de grupos, mesma inscrição, mesmo prazo ── -->
     <section id="knockoutStage" class="stage-block" aria-labelledby="knockoutStageTitle">
       <div id="seedSourceCard" class="card"></div>
 
       <div class="card simulator">
-        <h2 id="knockoutStageTitle" data-i18n="stageKnockoutTitle">2ª fase — Mata-mata</h2>
+        <h2 id="knockoutStageTitle" data-i18n="stageKnockoutTitle">2. Mata-mata (bracket)</h2>
         <p data-i18n="simulatorText"></p>
         <div class="button-row">
           <button id="smartPick" type="button" data-i18n="simulateSmart">⚡ Simular automático</button>
@@ -159,7 +159,7 @@
     </section>
 
     <div class="sticky-submit">
-      <button id="saveEntry" type="button">Salvar entrada</button>
+      <button id="saveEntry" type="button">Salvar entrada completa</button>
     </div>
 
     <div id="latestReceiptBox" class="card receipt-ready hidden" aria-live="polite"></div>
@@ -205,6 +205,6 @@
   </section>
 </main>
 
-<footer class="site-footer-bar"><span class="muted" data-i18n="footerPreview">Prévia v0.2 — Copa do Mundo Feminina - 2027</span></footer>
+<footer class="site-footer-bar"><span class="muted" data-i18n="footerPreview">Prévia v0.4 — Copa do Mundo Feminina - 2027</span></footer>
 </body>
 </html>

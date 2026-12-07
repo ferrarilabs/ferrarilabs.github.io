@@ -290,7 +290,8 @@ const CHECKS = [
     why: "o caminho JS (bracket_core + config/data reais) reproduz o MESMO fixture que o audit_scoring.py — licao de julho/2026: dois motores que discordam em silencio" },
   // Libertadores - 2027 (bolao/lib2027) — app NÃO publicado; regras = mata-mata do CDB2026 (decisao
   // do Eduardo, 2026-12-03). Dois motores independentes (Python aqui, JS em lib-scoring-parity)
-  // contra UM fixture que cobre a competicao inteira (preliminares, grupos, chave, final unica).
+  // contra UM fixture que cobre o bolao inteiro (grupos, chave, final unica; sem preliminares desde
+  // 2026-12-03: o bolao comeca na fase de grupos).
   { id: "scoring-lib", group: "scoring", cmd: ["python3", "bolao/lib2027/scripts/audit_scoring.py"],
     why: "lib2027 scoring self-test: constantes = CDB2026, final SINGLE_MATCH (R1), fixture da competicao inteira nos dois modos do mata-mata" },
   { id: "lib-scoring-parity", group: "scoring", cmd: ["node", "bolao/lib2027/scripts/test_scoring_parity.mjs"],
@@ -360,12 +361,14 @@ const CHECKS = [
     why: "os sorteios e horarios da Copa do Brasil 2027 ainda nao sairam (REC 2027 desconhecido); entram fase a fase pelo importador, validados pelo proprio motor (registerDraw). Prova com a pagina da CBF no formato real (blocos __next_f com id_jogo) e com o contrato cdb2027.official.v1, e com fontes malformadas: dry-run sem escrita (R11), apply idempotente, jogo unico com UMA perna e final unica sem ida/volta (R1), prazo so antecipa via cutoffAt (R3), clube repetido/confronto a menos/volta sem inverter mando/data longe do calendario e formato mudado recusados" },
   { id: "cdb2027-unpublished-guard", group: "security", cmd: ["node", "bolao/cdb2027/scripts/test_unpublished_guard.mjs"],
     why: "cdb2027 e previa: noindex, CSP connect-src 'self', sem banco/e-mail/remetente, nada linka para ele, nenhum workflow/supabase o menciona" },
+  { id: "ui-util-2027", group: "app", cmd: ["node", "bolao/shared/scripts/test_ui_util.mjs"],
+    why: "helpers de UI dos apps 2027 vieram para bolao/shared/js/ui_util.js: mesma saida das copias antigas (corpus de escape de HTML, data curta), toast/download num DOM falso, cada app carrega o modulo antes do app.js e o declara no cache-bust, e os apps de 2026 nao o carregam" },
   { id: "cdb2027-bracket-browser", group: "browser", cmd: ["node", "bolao/cdb2027/scripts/test_bracket_browser.mjs"],
     why: "a chave da Copa do Brasil - 2027 no navegador REAL, desktop e mobile: bloco abre de uma vez, jogo unico x ida e volta, propagacao, invalidacao anunciada, salvar local, Ver palpites, zero requisicao externa" },
   { id: "lib-engine", group: "app", cmd: ["node", "bolao/lib2027/scripts/test_engine.mjs"],
-    why: "lib2027: fluxo COMPLETO em ordem de calendario ate a final de jogo unico (licao R1), R2 (sem kickoff nao abre), R3 (kickoff so antecipa prazo), inscricao fecha na fase 1 e nao reabre, casamento ESPN por id" },
+    why: "lib2027: fluxo COMPLETO em ordem de calendario ate a final de jogo unico (licao R1), R2 (sem kickoff nao abre), R3 (kickoff so antecipa prazo), nenhuma preliminar existe/pontua, inscricao abre com a rodada 1 dos grupos, fecha no prazo dela e nao reabre, chave so depois do sorteio das oitavas para quem ja esta inscrito, casamento ESPN por id" },
   { id: "lib-import-official", group: "app", cmd: ["node", "bolao/lib2027/scripts/test_import_official.mjs"],
-    why: "vagas, sorteios (preliminares em data desconhecida, grupos 17/03, oitavas 02/06/2027) e horarios da Libertadores 2027 ainda nao sairam; entram pelo importador, validados pelo proprio motor (registerDraw/registerGroupDraw/registerKnockoutDraw). Prova com amostras no contrato lib2027.official.v1 e no formato real da ESPN e com fontes malformadas: dry-run sem escrita (R11), apply idempotente, prazo so antecipa via cutoffAt (R3), final so `single` (R1), clube fora do catalogo/duas vagas/sem vaga/fora da semana oficial e formato mudado recusados" },
+    why: "vagas, sorteios (grupos 17/03, oitavas 02/06/2027; preliminares lidas e IGNORADAS — o bolao comeca na fase de grupos) e horarios da Libertadores 2027 ainda nao sairam; entram pelo importador, validados pelo proprio motor (registerDraw/registerGroupDraw/registerKnockoutDraw). Prova com amostras no contrato lib2027.official.v1 e no formato real da ESPN e com fontes malformadas: dry-run sem escrita (R11), apply idempotente, prazo so antecipa via cutoffAt (R3), final so `single` (R1), clube fora do catalogo/duas vagas/sem vaga/fora da semana oficial e formato mudado recusados" },
   { id: "lib-unpublished-guard", group: "security", cmd: ["node", "bolao/lib2027/scripts/test_unpublished_guard.mjs"],
     why: "lib2027 e previa: noindex, CSP connect-src 'self', sem cliente de banco/e-mail, nada linka para ele, nenhum workflow/supabase o menciona" },
   { id: "lib-bracket-browser", group: "browser", cmd: ["node", "bolao/lib2027/scripts/test_bracket_browser.mjs"],
@@ -435,6 +438,8 @@ const CHECKS = [
     why: "Issue #379, visto em producao: com o pipeline saudavel, o relogio do hero congelava e a tela dizia \"Atualizacao atrasada · ha 4 min\" durante ~2 de cada 5 minutos. O teto de interpolacao era medido contra o intervalo de poll do CLIENTE (3x60s=180s), mas quem limita o frescor da observacao e a cadencia do PRODUTOR (cron de 5 em 5 min, #369) — entao TODA janela normal passava do teto. Este gate prova que o teto segue quem ESCREVE, que dentro da cadencia o relogio corre sem alarme, e que acima dela o atraso real continua sendo dito. Controle negativo nos dois sentidos" },
   { id: "hero-copy-contract", group: "app", cmd: ["node", "bolao/shared/scripts/test_hero_copy_contract.mjs"],
     why: "o invariante de EXISTENCIA do hero ficou verde e o TEXTO continuou regredindo: \"Dados ao vivo temporariamente indisponiveis\" impresso embaixo de uma proxima partida autoritativa que a queda da fonte nao torna incerta, e \"Encerra em\" impresso acima de \"Prazo encerrado\". Este gate prova o contrato de texto -- degradacao so vira aviso quando o conteudo exibido depende do frescor, e sorteio LOCKED nunca produz linguagem de espera de sorteio -- com controle negativo para cada mutacao que reintroduziria os dois defeitos" },
+  { id: "tie-prob-model", group: "app", cmd: ["node", "bolao/shared/scripts/test_tie_prob.mjs"],
+    why: "final da Copa do Brasil 2026: o card ao vivo mostrou o Gremio com ~60% perdendo por 0-2 -- modelo pre-jogo no card ao vivo, mando de campo em campo neutro e empate contado duas vezes no ajuste Elo. Prova o modelo corrigido de bolao/shared/js/tie_prob.js (base dos apps 2027): placar ao vivo, campo neutro, ajuste vitoria + 1/2 empate, ordem do confronto na volta e o rotulo pre-jogo, com controle negativo" },
   { id: "live-hero-reliability", group: "app", cmd: ["node", "bolao/scripts/audit_live_hero_reliability.mjs"],
     why: "hero nao pode sumir por falha transitoria: retencao de ultimo estado confirmado, TTL 15min, sem inventar resultado" },
   { id: "powerball-reversal-integrity", group: "app", cmd: ["python3", "bolao/loterias/powerball/scripts/test_payment_writer_integrity.py"],

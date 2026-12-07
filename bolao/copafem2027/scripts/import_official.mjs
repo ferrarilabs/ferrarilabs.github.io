@@ -16,8 +16,9 @@
  * nenhuma seleção duas vezes, Brasil em A1, posições do jogo pertencem ao grupo, cada rodada do
  * grupo usa as 4 posições uma vez, 6 confrontos distintos por grupo, mata-mata SEMPRE jogo único
  * (lição R1: `two_leg` recusado), datas dentro da Copa (24/06–25/07/2027), horário HH:MM,
- * classificadas 1A..2H coerentes com os grupos. Prazos (`stages.groupCutoffIso`,
- * `stages.knockoutCutoffIso`) = kickoff − 1h, e SÓ ANTECIPAM (lição R3).
+ * classificadas 1A..2H coerentes com os grupos. Prazo ÚNICO (`stages.groupCutoffIso`) = kickoff da
+ * abertura − 1h, e SÓ ANTECIPA (lição R3). Desde a v0.4 (decisão de 2026-12-03, "palpites totais,
+ * sem abrir dessa vez") não existe prazo do mata-mata: o horário do M49 é só dado de exibição.
  *
  * `--dry-run` (padrão) imprime o diff e não grava (R11); `--apply` grava js/data.js e js/config.js;
  * rodar de novo com a mesma fonte = "sem mudança" (idempotente). Depois de gravar, relê o data.js
@@ -239,8 +240,8 @@ function applyPackage(DATA, CONFIG, pkg, opts) {
     if (!P.length) D.officialSeeds = Object.fromEntries(SEED_KEYS.map(k => [k, alias(s[k])]));
   }
 
-  // 5) prazos: kickoff − 1h, só antecipa
-  const C = { groupCutoffIso: CONFIG.stages.groupCutoffIso, knockoutCutoffIso: CONFIG.stages.knockoutCutoffIso };
+  // 5) prazo único: kickoff da abertura − 1h, só antecipa (não há janela do mata-mata)
+  const C = { groupCutoffIso: CONFIG.stages.groupCutoffIso };
   const cut = [];
   const deadline = (key, m) => {
     if (!m || !m.timeBRT) return;
@@ -251,7 +252,6 @@ function applyPackage(DATA, CONFIG, pkg, opts) {
     else if (cand > cur) cut.push(`${key}: mantido ${C[key]} (kickoff de ${m.id} − 1h = ${iso} seria MAIS TARDE; só antecipa — R3)`);
   };
   deadline("groupCutoffIso", D.groupMatches.find(m => m.id === D.openingMatch));
-  deadline("knockoutCutoffIso", D.knockoutMatches.find(m => m.id === "49"));
   return { D, C, problems: P, warnings: W, cutoffLines: cut };
 }
 
@@ -280,7 +280,7 @@ function patchData(src, OLD, D) {
 
 function patchConfig(src, CONFIG, C) {
   let out = src;
-  for (const k of ["groupCutoffIso", "knockoutCutoffIso"]) {
+  for (const k of ["groupCutoffIso"]) {
     if (C[k] === CONFIG.stages[k]) continue;
     const re = new RegExp(`^(\\s*${k}:\\s*")[^"]+(",?.*)$`, "m");
     if (!re.test(out)) throw new IntakeError(EXIT.INVALID, [`config.js sem a linha ${k}`]);

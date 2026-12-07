@@ -626,6 +626,9 @@
     "bolao/shared/scripts/test_hero_copy_contract.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "bolao/shared/scripts/test_tie_prob.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "bolao/scripts/test_cachebust_app_shared_files.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
@@ -669,6 +672,9 @@
       "classification": "REGISTERED_AND_EXECUTED"
     },
     "bolao/shared/scripts/test_live_store_lifecycle.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/shared/scripts/test_ui_util.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
     "bolao/shared/scripts/test_money_interop.mjs": {

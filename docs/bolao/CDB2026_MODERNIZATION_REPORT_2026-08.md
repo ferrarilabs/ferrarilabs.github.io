@@ -351,7 +351,7 @@ Substituído por uma tag derivada do conteúdo: os primeiros 12 hex de SHA-256 d
 críticos (`styles.css`, `config.js`, `data.js`, `i18n.js`, `app.js`) concatenados, em vez de um
 identificador escolhido à mão. Editar qualquer um desses arquivos muda a tag automaticamente —
 "conteúdo mudou mas o cache-bust ficou parado" deixa de ser possível por construção. Novo script
-`scripts/check_cachebust.mjs` (com `--write` para regenerar) falha com código de saída != 0 se a
+`bolao/cdb2026/scripts/check_cachebust.mjs` (com `--write` para regenerar) falha com código de saída != 0 se a
 tag não bater com o conteúdo atual — cobre os dois gatilhos pedidos (`siteVersion` mudar OU
 qualquer arquivo crítico mudar), já que `config.js` é um dos 5 arquivos hasheados. Rodado com
 `--write` como último passo desta fase, depois de todo o código estar finalizado — **sem deploy**.

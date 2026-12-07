@@ -6,7 +6,8 @@ mas já deixe o framework pronto para receber quando sair."
 Em 03/12/2026 faltam: o **sorteio final** (11/12/2026, 13:30 de Brasília, MAM Rio), os **horários**
 de todos os jogos (a FIFA publica depois do sorteio), as **7 vagas da UEFA** (repescagem até
 05/12/2026) e as **3 da repescagem intercontinental** (fev–mar/2027), e — já durante a Copa — as
-**16 classificadas** do mata-mata (fim dos grupos, 08/07/2027).
+**16 classificadas** do mata-mata (fim dos grupos, 08/07/2027) — que definem o mata-mata REAL
+(resultados, pódio, desempate de oitavas); o bracket de cada participante sai dos palpites dele.
 
 Importador: `bolao/copafem2027/scripts/import_official.mjs` (Node, sem dependências).
 Gate: `bolao/copafem2027/scripts/test_import_official.mjs`.
@@ -21,7 +22,7 @@ Gate: `bolao/copafem2027/scripts/test_import_official.mjs`.
 | **Mata-mata** (horários; chave M49–M64 é FIXA) | `knockoutMatches[].timeBRT` | depois do sorteio |
 | **Estádios** | `venues` (8 sedes, fixas) + `venue` por jogo | já publicado; o importador só aceita código existente |
 | **16 classificadas** (1A..2H) | `officialSeeds` | 08/07/2027 (ou o admin lança no painel) |
-| **Prazos** | `js/config.js` → `stages.groupCutoffIso` (abertura A-1 − 1h), `stages.knockoutCutoffIso` (M49 − 1h) | junto com os horários; **só antecipam** (R3) |
+| **Prazo único** | `js/config.js` → `stages.groupCutoffIso` (abertura A-1 − 1h). Desde a v0.4 não existe prazo do mata-mata (palpites totais numa janela só, decisão de 2026-12-03): o horário do M49 é só exibição | junto com os horários; **só antecipa** (R3) |
 
 Os ids `A-1`..`H-6` e `49`..`64` são as CHAVES dos palpites e nunca mudam. Todo jogo da Copa é
 jogo único (`single`); `two_leg` é recusado (R1).
@@ -69,7 +70,7 @@ Só jogos não iniciados entram.
 ## 4. Garantias
 
 `--dry-run` (padrão) não escreve nada; `--apply` grava `js/data.js` (só as linhas que mudaram, os
-comentários ficam) e `js/config.js` (só as linhas de prazo, e só para antecipar), relê o data.js e
+comentários ficam) e `js/config.js` (só a linha do prazo único, e só para antecipar), relê o data.js e
 desfaz tudo se ele não carregar exatamente o objeto pretendido. Mesma fonte de novo = "sem mudança".
 Saída: `0` ok · `2` fonte inválida · `3` formato não reconhecido ("publicado mas formato mudou") ·
 `4` recusado. Em 2/3/4 nada é gravado.

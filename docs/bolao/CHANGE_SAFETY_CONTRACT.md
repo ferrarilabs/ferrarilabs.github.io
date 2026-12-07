@@ -38,8 +38,8 @@ bolao/shared/safety/
 scripts/safety/
   surfaces.mjs                  biblioteca comum (registros, globs, base do git)
   classify.mjs                  CHANGE_SAFETY_REPORT
-  audit_safety_contract.mjs     o meta-gate  (36 checks)
-  test_safety_contract.mjs      as 33 mutações que provam que ele morde
+  audit_safety_contract.mjs     o meta-gate  (contagem: rode o próprio script)
+  test_safety_contract.mjs      as mutações (M1…M35 em 2026-12) que provam que ele morde
   check.mjs                     npm run check
 CHANGE_INTENT.json              declaração — só existe quando algo crítico muda de propósito
 .github/workflows/safety_check.yml
@@ -49,7 +49,7 @@ CHANGE_INTENT.json              declaração — só existe quando algo crítico
 
 1. **classificação da mudança** — quais superfícies o diff tocou;
 2. **contrato de segurança** — invariantes + autoproteção dos gates *(roda antes da suíte longa: custa ~1 s e responde "esta mudança tem direito de existir?")*;
-3. **suíte canônica** — `scripts/verify.mjs`, 150 checks, agregados;
+3. **suíte canônica** — `scripts/verify.mjs`, todos os checks agregados (a lista atual: `node scripts/verify.mjs --list`; 310 em 2026-12);
 4. **árvore/evidência** — nada gerado pela própria execução fica para trás.
 
 ### Por que a suíte canônica é o `verify.mjs` e não o `npm test`
