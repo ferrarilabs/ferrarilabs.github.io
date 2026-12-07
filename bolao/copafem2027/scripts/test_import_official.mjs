@@ -76,6 +76,19 @@ await test("--apply grava sorteio, horários e classificadas; data.js carrega o 
   assert(hashDir(root) === h, "2º apply mudou bytes");
 });
 
+await test("grafias OFICIAIS da FIFA (página de classificadas, 05/12/2026) entram sem --alias", async () => {
+  // Como a FIFA escreve: "China PR", "DPR Korea", "Korea Republic", "USA", "Ireland". Em 07/12 a
+  // grafia "DPR Korea" era recusada (só existia "Korea DPR") — e o sorteio sai com essa grafia.
+  const root = appCopy();
+  const fifa = { "China PR": "China", "DPR Korea": "North Korea", "Korea Republic": "South Korea", "USA": "United States", "Ireland": "Republic of Ireland" };
+  const q = clone(OFFICIAL.qualified).map(x => { const back = Object.keys(fifa).find(k => fifa[k] === x.team); return back ? { ...x, team: back } : x; });
+  assert(Object.keys(fifa).every(k => q.some(x => x.team === k)), "a fixture deveria conter as 5 seleções");
+  const r = await imp(root, "--source", "official", srcFile(root, { contract: OFFICIAL.contract, source: OFFICIAL.source, qualified: q, pendingSlots: OFFICIAL.pendingSlots }), "--apply");
+  assert(r.code === 0, r.out);
+  const D = load(root, "data.js", "BOLAO_DATA");
+  for (const [k, v] of Object.entries(fifa)) assert(D.qualified.some(x => x.team === v) && !D.qualified.some(x => x.team === k), `${k} -> ${v}`);
+});
+
 await test("prazo único só ANTECIPA: abertura 19:00 mantém 12:00; M49 10:00 NÃO cria prazo do mata-mata (R3, v0.4)", async () => {
   const root = appCopy(); const doc = clone(OFFICIAL);
   doc.schedule.knockoutMatches.find(m => m.id === "49").timeBRT = "10:00";
@@ -128,7 +141,7 @@ await recusa("seleção inexistente", d => { d.draw.groups.B[1] = "Atlantis"; },
 await recusa("seleção sorteada duas vezes", d => { d.draw.groups.B[1] = "Norway"; }, "duas vezes");
 await recusa("Brasil fora de A1", d => { d.draw.groups.A = ["Norway", "Brazil", "Argentina", "Jamaica"]; }, "A1 tem de ser Brazil");
 await recusa("grupo com 3 posições", d => { d.draw.groups.C = ["United States", "Australia", "Morocco"]; }, "precisa de 4 posições");
-await recusa("sorteada sem estar classificada", d => { d.qualified = d.qualified.filter(q => q.team !== "Portugal"); d.pendingSlots.UEFA = 1; }, "sem estar em `qualified`");
+await recusa("sorteada sem estar classificada", d => { d.qualified = d.qualified.filter(q => q.team !== "Republic of Ireland"); d.pendingSlots.UEFA = 1; }, "sem estar em `qualified`");
 await recusa("classificadas + vagas ≠ 32", d => { d.pendingSlots.UEFA = 2; }, "≠ 32");
 await recusa("posição de outro grupo", d => { d.schedule.groupMatches[6].a = "A1"; }, "não são duas posições distintas do grupo B");
 await recusa("rodada do grupo com posição repetida", d => { const m = d.schedule.groupMatches[7]; m.a = "B1"; m.b = "B3"; }, "cada uma deve jogar uma vez");
