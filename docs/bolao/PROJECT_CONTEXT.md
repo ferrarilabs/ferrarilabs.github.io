@@ -8,7 +8,7 @@ Everything runs in the browser — no server, no login, no database required to 
 
 ## Access
 
-- **URL:** `https://ferrarilabs.github.io/bolao-teste/`
+- **URL:** `https://www.ferrarilabs.com/bolao/copa2026/` (archived; the old `/bolao-teste/` path only redirects)
 - **Admin contact:** emferrari@gmail.com (Eduardo Ferrari)
 - **WhatsApp group:** linked from the payment section and header support button
 

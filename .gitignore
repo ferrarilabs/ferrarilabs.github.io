@@ -52,3 +52,7 @@ bolao/loterias/config/*.jsonl.lock
 # Foi versionado por engano no #331 e disparava o check de superficie critica
 # (`workers/user-report-intake/**`) a cada execucao de wrangler.
 .wrangler/
+# Worktrees de agentes do Claude Code (EnterWorktree / Agent isolation) ficam DENTRO do checkout
+# principal; sem isto um `git add -A` na árvore principal levaria worktrees inteiras para o commit
+# (o mesmo acidente que já aconteceu com AGENTS.md e com o symlink de node_modules).
+.claude/worktrees/
