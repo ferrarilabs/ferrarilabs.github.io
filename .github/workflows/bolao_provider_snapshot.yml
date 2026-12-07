@@ -200,6 +200,9 @@ jobs:
           echo "committed=true" >> "$GITHUB_OUTPUT"
           # 2026-11-01: o PR do bot ficava BLOCKED para sempre (run de pull_request em
           # action_required). merge_data_pr.sh aprova esse run, espera os checks e faz o merge.
-          scripts/ci/merge_data_pr.sh "auto/data/espn-snapshot-${APP}" \
+          # 2026-12-06: MERGE_DATA_PR_UPDATE_IF_BEHIND=1 -- se main andou durante o check, o script
+          # atualiza o branch, refaz o `npm run check` no topo novo e so entao faz o merge (antes:
+          # "head branch is not up to date", 16 falhas). So este workflow liga o opt-in.
+          MERGE_DATA_PR_UPDATE_IF_BEHIND=1 scripts/ci/merge_data_pr.sh "auto/data/espn-snapshot-${APP}" \
             "chore(espn): refresh ${APP} snapshot (automatico)" \
             "Snapshot ESPN de ${APP} gerado por bolao_provider_snapshot.yml e validado por validate_snapshot_before_publish.mjs."

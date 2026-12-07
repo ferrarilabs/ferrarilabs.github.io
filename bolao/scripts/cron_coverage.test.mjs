@@ -293,7 +293,10 @@ const UNSCHEDULED = new Map([
    "producao (removidos ao fim). Rodar sozinho de tempos em tempos seria escrita e ruido sem " +
    "nenhum evento de negocio por tras. Executado apos mudanca na ponte M8/M9."],
   ["deploy-pages.yml", "Triggered by push to main."],
-  ["sync_version.yml", "Triggered by push to main, path-filtered."],
+  ["sync_version.yml",
+   "Verificacao manual de ?v= (2026-12-06): o bot de commit foi aposentado porque o ruleset recusa " +
+   "push direto em main; o ?v= e exigido pelo npm run check em todo PR. Agendar nao acrescentaria " +
+   "nada ao que o gate ja garante."],
   ["cdb2026_result_correction.yml",
    "E-mail de CORRECAO de uma perna ja gravada (2026-11-01). So existe por decisao humana depois de " +
    "um dado corrigido; agendar isto seria reenviar e-mail a participantes por relogio."],
