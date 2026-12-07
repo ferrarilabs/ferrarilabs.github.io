@@ -85,16 +85,22 @@ test("a validacao so gasta navegador quando o snapshot MUDOU", () => {
 
 // 2026-11-05: o cron de 10 min do snapshot rodava 3 a 7 vezes por dia; o produtor (5 min, Cloudflare)
 // passou a acioná-lo. Este caso trava as três propriedades que mantêm esse gatilho seguro.
-test("o produtor aciona o snapshot um app por vez, só sem outra execução ativa e gravando de verdade", () => {
+test("o produtor NAO aciona mais o snapshot (temporada 2026 arquivada) e o disparo manual continua", () => {
+  // 2026-12-06: o job aciona-snapshot (br2026/cdb2026 alternados) foi aposentado com os bolões de
+  // 2026. Este teste trava as duas metades: nada acorda o snapshot sozinho, e o disparo manual por
+  // app continua existindo para reprocessar algo histórico. Um app novo que volte a ser acionado
+  // deve trazer de volta as verificações de execução ativa e dry_run=false do job antigo.
   const produtor = readFileSync(join(RAIZ, ".github/workflows/live_cache_producer.yml"), "utf-8");
-  const job = produtor.split(/\n  aciona-snapshot:\n/)[1];
-  assert(job, "o job aciona-snapshot sumiu do live_cache_producer.yml");
-  assert(/inputs\.dry_run != true/.test(job), "um dispatch de diagnóstico (dry_run) passaria a acionar o snapshot");
-  assert(/--workflow bolao_provider_snapshot\.yml[\s\S]*select\(\.status != "completed"\)/.test(job),
-    "sem a checagem de execução ativa, dois snapshots disputariam a main");
-  assert(/-f app="\$APP" -f dry_run=false/.test(job), "o dispatch do snapshot tem padrão dry_run=true e não publicaria nada");
-  assert(/APP=br2026/.test(job) && /APP=cdb2026/.test(job), "um dos apps deixou de ser acionado");
+  const ativo = produtor.replace(/^\s*#.*$/gm, "");
+  assert(!/\n  aciona-snapshot:\n/.test(ativo), "o job aciona-snapshot voltou sem app ativo para acionar");
+  assert(!/bolao_provider_snapshot\.yml/.test(ativo), "o produtor voltou a acionar o snapshot");
+  assert(!/^\s*schedule:/m.test(wf), "o snapshot voltou a ter schedule sem app ativo");
   assert(/app:[\s\S]*options: \["copa2026", "br2026", "cdb2026"\]/.test(wf), "o snapshot deixou de aceitar o app por input");
+  assert(/^\s*workflow_dispatch:/m.test(wf), "o snapshot perdeu o disparo manual");
+  assert(/dry_run:[\s\S]*?default: true/.test(wf), "o disparo manual do snapshot deixou de ser dry-run por padrao");
+  // O produtor continua acordado pela Cloudflare por causa das loterias: aposentar o bolão não pode
+  // levar junto o acionador do e-mail de resultado do Powerball/Mega Millions.
+  assert(/\n  aciona-email-resultado-loterias:\n/.test(ativo), "o acionador do e-mail das loterias sumiu do produtor");
 });
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
