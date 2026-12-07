@@ -1,5 +1,5 @@
 window.BOLAO_CONFIG = {
-  siteVersion: "v0.6.1-preview",
+  siteVersion: "v0.6.2-preview",
   // NÃO PUBLICADO. `preview: true` mostra a faixa "Prévia — nada é registrado" e mantém o app
   // 100% local: sem banco, sem e-mail, sem link no seletor de bolões nem no site.
   preview: true,
@@ -35,7 +35,8 @@ window.BOLAO_CONFIG = {
     fourth: 5
   },
   // Fase de grupos — SEM PRECEDENTE DIRETO em 2026 (a Copa 2026 só teve palpites de mata-mata).
-  // Análogo mais próximo, sinalizado no PR: a mesma fórmula da Copa 2026 (matchPoints), com
+  // CONFIRMADO pelo Eduardo em 2026-12-07 ("a pontuacao segue a mesma formula da copa do mundo mas
+  // essa sugestao pode ser"): a mesma fórmula da Copa 2026 (matchPoints), com
   // "acertar quem avança" lido como "acertar o resultado" (vitória/empate/derrota). Placar exato 10
   // OU 1 por time com gols exatos, MAIS 5 pelo resultado — máximo 15 por jogo, igual ao mata-mata.
   // Valores iguais aos do mata-mata de propósito: audit_scoring.py trava result == scoring.advance.

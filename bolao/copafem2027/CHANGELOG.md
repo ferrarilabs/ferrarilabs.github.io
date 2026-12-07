@@ -1,6 +1,6 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
-## v0.6.1-preview — caminho de inscrição pelo servidor, construído e DESLIGADO (2026-12-07)
+## v0.6.2-preview — caminho de inscrição pelo servidor, construído e DESLIGADO (2026-12-07)
 
 Pedido do Eduardo: construir o caminho de inscrição da Copa Feminina seguindo o br2027, testado de
 ponta a ponta na homologação local, sem publicar nada. Classificação: `TOURNAMENT_SPECIFIC` (app) +
@@ -50,6 +50,14 @@ prévia publicada:** `preview: true`, `database.enabled: false`, `emailjs.enable
 - Testes: `scripts/db/test_copafem2027_entry_writer.mjs` (CI), `scripts/db/test_copafem2027_entry_pglite.mjs`
   (PGlite, local), `scripts/staging/e2e_copafem2027.mjs` (Playwright no staging, local).
 - Não propagado: nenhum outro app muda (cdb2027/lib2027 ganham escritor em PRs próprios).
+
+## v0.6.1-preview — pontuação da fase de grupos confirmada (2026-12-07)
+
+Decisão do Eduardo (2026-12-07, literal): "a pontuacao segue a mesma forumla da copa do mundo mas
+essa sugestao pode ser". A fórmula proposta desde a v0.2 fica confirmada: placar exato 10 OU 1 por
+time com gols exatos, MAIS 5 pelo resultado (máximo 15 por jogo). Nenhum valor muda; sai o item
+"Pontuação da fase de grupos" do quadro "Itens a confirmar" nos 3 idiomas (fica só o horário da
+abertura, que depende da FIFA). Classificação: `DATA_ONLY` (texto e comentários).
 
 ## v0.6.0-preview — classificação dos grupos pelo regulamento FIFA 2027 (2026-12-07)
 
