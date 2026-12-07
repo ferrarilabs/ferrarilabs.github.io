@@ -772,7 +772,6 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
         <li>${escapeHtml(t("tbShared"))}</li>
       </ol></div>
       <div class="card pending-approval" role="note"><strong>${escapeHtml(t("rulesOpenTitle"))}</strong><ul class="rules-list">
-        <li>${escapeHtml(t("rulesOpenGroupRule"))}</li>
         <li>${escapeHtml(t("rulesOpenTimes"))}</li>
       </ul></div>`;
   }

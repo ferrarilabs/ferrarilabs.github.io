@@ -19,7 +19,8 @@ choice for ties scores can't break). Ranking: total -> exact scores -> R16 quali
   1. the app's own config (bolao/copafem2027/js/config.js) — every money/points constant;
   2. the golden master's config (bolao/copa2026/js/config.js) — DECIDED 2026-12-03: "mesmas
      regras de 2026". The group-stage values have no 2026 precedent and are locked to the
-     closest analogue (copa2026 knockout values: result == advance). Changing any of them is a
+     closest analogue (copa2026 knockout values: result == advance) — CONFIRMED by Eduardo on
+     2026-12-07. Changing any of them is a
      deliberate change in the same PR as the config;
   3. the official FIFA bracket topology (M49–M64) and the 48-match group schedule from js/data.js;
   4. scoring_fixtures.json — the SAME fixture the JS path (bolao/shared/bracket/fixture_core.js +

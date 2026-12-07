@@ -55,7 +55,8 @@ Implementação: cdb2027 e lib2027 no próprio `js/engine.js` (`tieBonus`); copa
 
 - **Uma janela só**: os 48 placares de grupos e o bracket inteiro (M49–M64, com 3º lugar) até o
   prazo único antes da abertura (`stages.groupCutoffIso`); sem inscrição tardia.
-- Grupos: exato 10 + resultado 5 / gols de um lado 1 (fórmula da Copa 2026).
+- Grupos: exato 10 + resultado 5 / gols de um lado 1 (fórmula da Copa 2026; confirmada pelo
+  Eduardo em 2026-12-07).
 - Mata-mata: exato 10 / gols de um lado 1 pela vaga; classificado 5 pelo time (as quatro decisões
   acima). Bônus de pódio pelo time: campeã 25, vice 15, 3º 10, 4º 5.
 - O bracket de cada um sai dos próprios palpites de grupo (2 por grupo, 3/1 pontos, critérios FIFA
