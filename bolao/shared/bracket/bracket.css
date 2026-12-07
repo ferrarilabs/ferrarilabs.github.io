@@ -79,7 +79,18 @@
 .bkt-match.is-review { border-color: var(--gold); }
 .bkt-match.is-review .bkt-note { color: var(--gold); }
 
-/* mobile: one round at a time behind tabs */
+/* mobile bar (pills + "Ver em lista"): desktop never shows it */
+.bkt-mnav { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); }
+.bkt-mnav[hidden] { display: none; }
+.bkt-mnav .bkt-tabs { flex: 1 1 auto; min-width: 0; margin-bottom: 0; padding: 2px; scrollbar-width: none; }
+.bkt-mnav .bkt-tabs::-webkit-scrollbar { display: none; }
+.bkt-viewtoggle {
+  flex: 0 0 auto; min-height: var(--tabs-min-height); padding: 0 var(--space-5);
+  border-radius: var(--radius-pill); font-size: 13px; white-space: nowrap;
+}
+.bkt-viewtoggle:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* mobile, list view (opt-in): one round at a time behind tabs */
 .bkt-tabs { display: flex; gap: var(--space-2); overflow-x: auto; margin-bottom: var(--space-5); }
 .bkt-tabs[hidden] { display: none; }
 .bkt-tab {
@@ -87,17 +98,50 @@
   border-radius: var(--radius-pill); border: 1px solid var(--border2); background: var(--bg2);
   color: var(--muted); font-weight: var(--font-weight-bold); cursor: pointer;
 }
-.bkt-tab[aria-selected="true"] { background: var(--green); color: var(--green-dk); border-color: var(--green); }
-.bkt.is-mobile .bkt-tree { display: block; overflow: visible; }
-.bkt.is-mobile .bkt-col[hidden] { display: none; }
-.bkt.is-mobile .bkt-col__title { display: none; }
-.bkt.is-mobile .bkt-col__title--stacked { display: block; text-align: left; }
-.bkt.is-mobile .bkt-col__body, .bkt.is-mobile .bkt-pair { gap: var(--space-5); }
-.bkt.is-mobile .bkt-pair::after,
-.bkt.is-mobile .bkt-slot::before,
-.bkt.is-mobile .bkt-slot::after { display: none; }
-.bkt.is-mobile .bkt-col__nav { display: flex; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-6); }
-.bkt.is-mobile .bkt-col__nav .bkt-nav:only-child { margin-left: auto; }
+.bkt-tab[aria-selected="true"], .bkt-tab[aria-current="true"] { background: var(--green); color: var(--green-dk); border-color: var(--green); }
+.bkt.is-list .bkt-tree { display: block; overflow: visible; }
+.bkt.is-list .bkt-col[hidden] { display: none; }
+.bkt.is-list .bkt-col__title { display: none; }
+.bkt.is-list .bkt-col__title--stacked { display: block; text-align: left; }
+.bkt.is-list .bkt-col__body, .bkt.is-list .bkt-pair { gap: var(--space-5); }
+.bkt.is-list .bkt-pair::after,
+.bkt.is-list .bkt-slot::before,
+.bkt.is-list .bkt-slot::after { display: none; }
+.bkt.is-list .bkt-col__nav { display: flex; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-6); }
+.bkt.is-list .bkt-col__nav .bkt-nav:only-child { margin-left: auto; }
+
+/* mobile, tree view (default, v1.1): the real tree in the component's own horizontal scroller,
+   one snap stop per round; the next round peeks in so the reader knows there is more. */
+.bkt.is-mtree { --bkt-gap: 10px; }
+/* the two scrollers must never widen an ancestor (a grid/flex item sizes to its min-content):
+   their intrinsic width is ignored, they take the width they are given and scroll inside it */
+.bkt.is-mobile .bkt-tree, .bkt-mnav .bkt-tabs { contain: inline-size; }
+.bkt.is-mtree .bkt-tree {
+  grid-auto-columns: min(17rem, calc(100% - 2.75rem)); gap: calc(var(--bkt-gap) * 2);
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 0;
+  -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+}
+.bkt.is-mtree .bkt-col { scroll-snap-align: start; }
+.bkt.is-mtree .bkt-col__body, .bkt.is-mtree .bkt-pair { gap: var(--space-3); }
+.bkt.is-mtree .bkt-col__title { margin-bottom: var(--space-3); color: var(--text); }
+.bkt.is-mtree .bkt-match { padding: var(--space-3) var(--space-4); }
+.bkt.is-mtree .bkt-match__head { margin-bottom: var(--space-1); }
+.bkt-match__round { display: none; }
+.bkt.is-mtree .bkt-match__head .match-badge { white-space: nowrap; flex: 0 0 auto; }
+.bkt.is-mtree .bkt-match__round {
+  display: inline; margin-right: auto; color: var(--muted); font-size: 11px;
+  font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; flex: 0 0 auto;
+}
+.bkt.is-mtree .bkt-match__meta { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.bkt.is-mtree .bkt-team { gap: var(--space-2); margin-top: var(--space-2); }
+/* touch targets >= 44px; names wrap instead of being cut off */
+.bkt.is-mtree .bkt-pick { min-height: 44px; padding: var(--space-1) var(--space-3); gap: var(--space-2); }
+.bkt.is-mtree .bkt-pick__name { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+.bkt.is-mtree .bkt-goals { width: 44px; min-height: 44px; font-size: 16px; } /* >= 16px: no iOS zoom */
+.bkt.is-mtree .bkt-note, .bkt.is-mtree .bkt-annot { font-size: 11px; line-height: 1.35; }
+.bkt.is-mtree .bkt-review-ok { min-height: 44px; }
+.bkt.is-mtree .bkt-col__nav { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .bkt-match { transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }

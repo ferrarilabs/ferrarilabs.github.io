@@ -1,5 +1,22 @@
 # Bolão Libertadores - 2027 — CHANGELOG
 
+## v0.4.0-preview — chave em árvore também no celular (2026-12-07)
+
+Pedido do Eduardo: "sim, bracket no celular". Classificação: `PLATFORM_SHARED` (componente
+`bolao/shared/bracket/` v1.1, carregado por copafem2027, cdb2027 e lib2027; nenhum app no ar o
+carrega). Nada de pontuação, regra, dado ou texto de regra mudou.
+
+- No celular (<= 900px) a chave agora é a ÁRVORE, como no desktop: 15 confrontos (oitavas → quartas → semis → final), com conectores, num
+  rolador horizontal da própria chave (a página nunca rola para o lado), parando fase a fase
+  (`scroll-snap`). Pílulas das fases em cima mostram onde você está (`aria-current`) e levam à fase
+  (toque ou setas/Home/End); o nome da fase aparece também em cada cartão.
+- Edita na própria árvore: botões de time e campos de placar com 44px, fonte 16px nos campos (sem
+  zoom do iOS), nome do time quebra linha em vez de ser cortado.
+- A lista por fase (a tela antiga, com abas e "Próxima fase →") continua como alternativa: botão
+  "Ver em lista" / "Ver chave" (3 idiomas: `bkt.viewList`, `bkt.viewTree` em `js/i18n.js`).
+- Desktop: sem mudança (capturas de 1280px antes/depois idênticas byte a byte).
+- Testes: `scripts/test_bracket_browser.mjs`: "tablist visível, só oitavas" e "'Próxima fase' propaga" continuam, depois de "Ver em lista"; antes entra "árvore por padrão com as 4 fases" + pílulas por teclado. Novos em 320/375/430: fases alcançáveis pela pílula sem rolar a página, controles >= 44px, cliques na árvore propagando oitavas → final com o painel de pernas acompanhando, "Ver palpites" somente leitura em árvore (375), zero erro/zero requisição externa.
+
 ## Pré-envio dos vencedores: trilha de palpites + autoaudit (2026-12-06) — depende da PR do banco
 
 Pedido do Eduardo depois da auditoria da final do CDB2026, que não conseguiu provar que nenhum

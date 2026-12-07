@@ -102,6 +102,7 @@
       "bkt.reviewGeneric": "Adversário mudou. Confira o placar.", "bkt.reviewOk": "OK, conferido",
       "bkt.announceCleared": "{n} palpite(s) seguinte(s) removido(s): {list}.", "bkt.announceReview": "{n} palpite(s) com adversário novo: {list}.",
       "bkt.prevRound": "← Fase anterior", "bkt.nextRound": "Próxima fase →", "bkt.roundsNav": "Fases da chave",
+      "bkt.viewList": "Ver em lista", "bkt.viewTree": "Ver chave",
       "bkt.progress": "{done}/{total} confrontos escolhidos",
     },
     "es": {
@@ -187,6 +188,7 @@
       "bkt.reviewGeneric": "Cambió el rival. Revisa el marcador.", "bkt.reviewOk": "OK, revisado",
       "bkt.announceCleared": "{n} pronóstico(s) siguiente(s) eliminado(s): {list}.", "bkt.announceReview": "{n} pronóstico(s) con rival nuevo: {list}.",
       "bkt.prevRound": "← Fase anterior", "bkt.nextRound": "Fase siguiente →", "bkt.roundsNav": "Fases del cuadro",
+      "bkt.viewList": "Ver en lista", "bkt.viewTree": "Ver cuadro",
       "bkt.progress": "{done}/{total} cruces elegidos",
     },
     "en-US": {
@@ -272,6 +274,7 @@
       "bkt.reviewGeneric": "Opponent changed. Check the score.", "bkt.reviewOk": "OK, checked",
       "bkt.announceCleared": "{n} later pick(s) removed: {list}.", "bkt.announceReview": "{n} pick(s) with a new opponent: {list}.",
       "bkt.prevRound": "← Previous round", "bkt.nextRound": "Next round →", "bkt.roundsNav": "Bracket rounds",
+      "bkt.viewList": "List view", "bkt.viewTree": "Bracket view",
       "bkt.progress": "{done}/{total} ties picked",
     },
   };
