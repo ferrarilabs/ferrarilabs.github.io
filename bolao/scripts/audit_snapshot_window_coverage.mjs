@@ -31,7 +31,10 @@ import { dirname, join } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const WORKFLOW = join(ROOT, ".github", "workflows", "bolao_provider_snapshot.yml");
-const APPS = ["br2026", "cdb2026"]; // copa2026 está arquivada e fora do schedule, de propósito.
+// Apps com snapshot AGENDADO. copa2026 está arquivada e fora do schedule, de propósito; br2026 e
+// cdb2026 saíram em 2026-12-06, com o fim da temporada 2026 (bolões encerrados e arquivados). Um app
+// novo volta para esta lista no MESMO PR que devolver o `schedule:` ao workflow.
+const APPS = [];
 
 // Uma partida de futebol dura ~2h com intervalo e acréscimos; o pós-jogo ainda muda o snapshot
 // (resultado final, cartões tardios). 3h a partir do apito inicial é folgado e honesto.
@@ -66,8 +69,14 @@ console.log("\nCobertura do cron do snapshot × jogos reais da tabela\n");
 const yaml = readFileSync(WORKFLOW, "utf8");
 const covered = cronCoveredHours(yaml);
 
-test("o workflow declara pelo menos um cron", () => {
-  assert(covered.size > 0, "nenhum `schedule.cron` encontrado — o snapshot voltaria a congelar");
+test("o workflow declara cron se, e somente se, existe app agendado", () => {
+  if (APPS.length) {
+    assert(covered.size > 0, "nenhum `schedule.cron` encontrado — o snapshot voltaria a congelar");
+  } else {
+    // Sem app ativo um cron so commitaria o mesmo snapshot de competicao encerrada. E o inverso
+    // tambem e verificado: cron sem app nesta lista e cobertura que ninguem confere.
+    assert(covered.size === 0, "cron agendado sem app em APPS — acrescente o app aqui para que a cobertura seja verificada");
+  }
 });
 
 for (const app of APPS) {

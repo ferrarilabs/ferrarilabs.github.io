@@ -55,11 +55,9 @@
 name: Bolão CDB2026 — Vigia do e-mail de resultado
 
 on:
-  schedule:
-    # Duas vezes por dia, bem depois das janelas de envio (que rodam 16-23 e 0-5 UTC). A folga de
-    # 3h do proprio detector ja evita acusar perna recente; esta cadencia so precisa ser regular.
-    - cron: "17 8 * * *"
-    - cron: "17 20 * * *"
+  # 2026-12-06: AGENDAMENTO APOSENTADO. Os bolões de 2026 terminaram (e-mails finais enviados,
+  # prêmios pagos) e o Eduardo pediu para arquivá-los. Sem `schedule:`; o disparo manual continua
+  # disponível. Para um bolão novo, crie o workflow do app novo em vez de religar este.
   workflow_dispatch:
 
 permissions:

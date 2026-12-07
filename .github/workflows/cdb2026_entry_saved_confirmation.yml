@@ -20,8 +20,9 @@
 name: CDB2026 — comprovante de entrada salva
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
+  # 2026-12-06: AGENDAMENTO APOSENTADO. Os bolões de 2026 terminaram (e-mails finais enviados,
+  # prêmios pagos) e o Eduardo pediu para arquivá-los. Sem `schedule:`; o disparo manual continua
+  # disponível. Para um bolão novo, crie o workflow do app novo em vez de religar este.
   workflow_dispatch:
 
 concurrency:
