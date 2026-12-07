@@ -1,7 +1,8 @@
 # Apps da plataforma Bolão — tabela de versões e estado
 
 Fonte da versão: `siteVersion` em `bolao/<app>/js/config.js` (é ela que vale; esta tabela é o
-retrato conferido na data abaixo). Ao subir `siteVersion`, atualize a linha do app aqui no mesmo PR.
+retrato conferido na data abaixo). Ao subir `siteVersion`, atualize a linha do app aqui no mesmo PR. O gate
+`apps-md-versions` (`scripts/test_apps_md_versions.mjs`) reprova a divergência.
 
 Conferido em: **2026-12-07** (main depois de #894, #888, #881 e #891).
 

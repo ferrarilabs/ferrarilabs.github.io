@@ -1113,6 +1113,9 @@
     "scripts/test_corporate_brand.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "scripts/test_apps_md_versions.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "bolao/br2026/scripts/test_round_email_guards.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
