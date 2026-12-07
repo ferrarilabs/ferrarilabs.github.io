@@ -11,7 +11,7 @@ Comparação feita entre os três aplicativos reais no estado de código corresp
 
 > **ATENÇÃO (atualizado em 2026-08):** a tabela abaixo e os itens numerados desta matriz foram
 > escritos em versões MUITO anteriores às atuais e várias afirmações já não descrevem o código.
-> A auditoria de 2026-08 (`docs/bolao/CDB2026_CODE_AUDIT_2026-08.md`) confirmou, lendo o código,
+> A auditoria de 2026-08 (`docs/bolao/archive/CDB2026_CODE_AUDIT_2026-08.md`) confirmou, lendo o código,
 > que pelo menos estas afirmações da matriz estão **erradas hoje**: que o CDB2026 não teria
 > detecção de jogo adiado (item 25 — existe desde a v3.54: `postponed`, `isLegPostponed`, i18n
 > `gamePostponed`) e que não teria auditor de pontuação (`bolao/cdb2026/scripts/audit_scoring.py`
@@ -1869,7 +1869,7 @@ alimenta a *projeção ao vivo*, não a fórmula de scoring do bolão em si, que
 
 ## Nota manual — auditoria CDB2026 de 2026-08: dois achados são PLATFORM_SHARED (BR2026 também afetado)
 
-Auditoria completa: `docs/bolao/CDB2026_CODE_AUDIT_2026-08.md`. Dois dos problemas confirmados no
+Auditoria completa: `docs/bolao/archive/CDB2026_CODE_AUDIT_2026-08.md`. Dois dos problemas confirmados no
 CDB2026 existem, **com o mesmo código**, no BR2026 — foram corrigidos **apenas no CDB2026** (escopo
 explícito da tarefa). Registrado aqui para não se perder, conforme a regra de propagação.
 
@@ -1892,7 +1892,7 @@ confrontos): descarte dos flags de migração `espnSync` no merge.
 
 ## Nota manual — Fase 2 (modernização) do CDB2026, 2026-08: i18n de idioma único é intencional, `localFallback` é padrão compartilhado
 
-Relatório completo: `docs/bolao/CDB2026_MODERNIZATION_REPORT_2026-08.md`. Dois achados desta fase
+Relatório completo: `docs/bolao/archive/CDB2026_MODERNIZATION_REPORT_2026-08.md`. Dois achados desta fase
 tocam consistência entre apps e ficam registrados aqui:
 
 - **`bolao/cdb2026/js/i18n.js` só define `pt-BR`** — confirmado por leitura direta do arquivo
@@ -1995,7 +1995,7 @@ vivo e auto-scroll confirmados funcionando.
 ## Nota manual — branch `fase2.2-correcao-final`: harness visual real, padronização de tabs, aria-current, e item 8 (padding/form-grid) autorizado (2026-08, Copa v4.166 / BR2026 v1.85 / CDB2026 v3.83)
 
 Rodada de várias sessões consolidando a correção final da FASE 2.2 (ver
-`docs/bolao/FASE2.2_CORRECAO_FINAL_REPORT.md` para o relato completo, sessão a sessão, incluindo
+`docs/bolao/archive/FASE2.2_CORRECAO_FINAL_REPORT.md` para o relato completo, sessão a sessão, incluindo
 o que ficou pendente entre rodadas). Resumo do que mudou na plataforma nesta branch, na ordem em
 que foi implementado:
 
@@ -2008,7 +2008,7 @@ que foi implementado:
    nos três apps, que exatamente um botão tem `aria-current="page"` a qualquer momento, que
    nenhum `aria-selected` é usado em lugar nenhum (navegação simples, não um tab-widget ARIA), e
    que o atributo sempre acompanha a classe `.active`. Resolve o item H-3/P2 que
-   `VISUAL_STANDARDIZATION_REPORT.md` (2026-08-02) tinha listado como pendência aberta —
+   `archive/VISUAL_STANDARDIZATION_REPORT.md` (2026-08-02) tinha listado como pendência aberta —
    **agora fechado**. PLATFORM_SHARED (acessibilidade).
 3. **Overflow real em `cdb2026 Jogos@320x568`** corrigido de verdade (`.leg-info` ganhou
    `white-space:normal`/`min-width:0` no breakpoint `max-width:600px` já existente) — não
@@ -2249,7 +2249,7 @@ maior severidade.
 
 ## Identidade de entrega do comprovante — cross-path (CDB2026) — 2026-08-16
 
-Incidente e endurecimento completos: `docs/bolao/CDB2026_RECEIPT_IDENTITY_INCIDENT_2026-08-16.md`.
+Incidente e endurecimento completos: `docs/bolao/archive/CDB2026_RECEIPT_IDENTITY_INCIDENT_2026-08-16.md`.
 Suíte: `bolao/cdb2026/scripts/test_receipt_catchup_dedupe.py` (offline).
 
 | Área | Categoria | Situação |

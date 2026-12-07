@@ -37,37 +37,33 @@ name: Bolão — Sync cache-bust version in index.html
 #
 #     Powerball (`bolao/loterias/powerball/`) is NOT part of this change — it is explicitly out of
 #     scope for the branch that made this fix (separate, already-registered PII findings freeze
-#     that directory; see docs/bolao/FASE2.2_CORRECAO_FINAL_REPORT.md) — so its cache-bust step
+#     that directory; see docs/bolao/archive/FASE2.2_CORRECAO_FINAL_REPORT.md) — so its cache-bust step
 #     below is untouched from v5 (still commit-SHA + sed), kept as its own separate step so the
 #     three-bolão-app fix above doesn't ripple into a directory this branch must not touch.
+# v7 (2026-12-06): APOSENTADO como bot de commit; vira VERIFICAÇÃO manual.
+#     As últimas 30 execuções falharam: o push direto em `main` é recusado pelo ruleset
+#     main-protection (GH013, "Changes must be made through a pull request") desde 2026-10-14, então
+#     o bump nunca mais chegou a main e cada push em js/css gerava um e-mail de falha. O que o bot
+#     garantia já é garantido de outro jeito: o `npm run check` (obrigatório em todo PR) reprova
+#     `?v=` desatualizado (verify.mjs: cachebust-integration, app-shared-files e o check_cachebust do
+#     cdb2026), e quem muda um arquivo crítico roda `node bolao/scripts/cachebust.mjs write
+#     --app=<app>` no próprio PR. O deploy do Pages roda no push do merge (deploy-pages.yml).
+#     Também nunca cobriu os apps 2027 nem bolao/shared/**.
+#     Agora: só `workflow_dispatch`, permissões de leitura, roda o MESMO comando de escrita no runner
+#     e REPROVA se ele mudou algum index.html (= ?v= desatualizado em main). Nada é commitado.
+#     O passo do Powerball (fora do escopo dos bolões) fica idêntico; o resultado dele não é
+#     verificado nem commitado aqui.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'bolao/copa2026/js/**.js'
-      - 'bolao/copa2026/css/**.css'
-      - 'bolao/br2026/js/**.js'
-      - 'bolao/br2026/css/**.css'
-      - 'bolao/cdb2026/js/**.js'
-      - 'bolao/cdb2026/css/**.css'
-      - 'bolao/loterias/powerball/js/**.js'
-      - 'bolao/loterias/powerball/css/**.css'
+  workflow_dispatch:
 
 permissions:
-  contents: write
-  # actions: write — necessário para o passo "Trigger Pages deploy" no fim deste workflow.
-  # Ver o comentário longo lá: um push feito com o GITHUB_TOKEN NUNCA dispara outro workflow
-  # (proteção anti-loop do GitHub), então o deploy tem de ser pedido EXPLICITAMENTE.
-  actions: write
+  contents: read
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -91,82 +87,12 @@ jobs:
             echo "$INDEX not found — skipping"
           fi
 
-      - name: Commit updated index.html files (if any changed)
-        id: commit
+      - name: Fail if main had a stale ?v= (nothing is committed)
         run: |
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config user.name "github-actions[bot]"
-          git add bolao/copa2026/index.html bolao/br2026/index.html bolao/cdb2026/index.html bolao/loterias/powerball/index.html
-          if git diff --cached --quiet; then
-            echo "No index.html changes — nothing to commit"
+          if git diff --quiet -- bolao/copa2026/index.html bolao/br2026/index.html bolao/cdb2026/index.html; then
+            echo "?v= em dia nos três apps de 2026."
           else
-            # NÃO usar [skip ci] aqui (removido 2026-08-07). Ele bloqueava TODOS os workflows
-            # neste commit — inclusive o "Deploy GitHub Pages". Resultado: o bump de ?v= era
-            # commitado em main mas NUNCA publicado, então o index.html ao vivo continuava
-            # apontando para o ?v= ANTIGO e os navegadores que já tinham o app em cache seguiam
-            # servindo o JS velho. A invalidação de cache falhava exatamente quando mais
-            # importava (um hotfix), e só entrava de carona no próximo deploy não relacionado.
-            # Observado duas vezes em 2026-08-07, incluindo no deploy do hotfix P0, cada vez
-            # exigindo um `gh workflow run "Deploy GitHub Pages"` manual e lembrado.
-            #
-            # Sem [skip ci] este push dispara apenas o Deploy GitHub Pages (push:main, sem filtro
-            # de path) — que é precisamente o que precisa rodar. NÃO há loop: o filtro `paths:`
-            # deste próprio workflow (acima) cobre só js/**.js e css/**.css, e este commit toca
-            # exclusivamente arquivos index.html, então ele não pode se re-disparar. E não pode
-            # disparar envio de email: todos os workflows de email são schedule/workflow_dispatch,
-            # nenhum roda em push.
-            git commit -m "chore: bump cache-bust version in index.html"
-            # CORRIDA COM OUTRO COMMIT (corrigido 2026-08-12).
-            #
-            # `git push` puro falhava com "! [rejected] main -> main (fetch first)" sempre que
-            # outro commit legitimo chegava em main entre o checkout e o push -- o que acontece
-            # com frequencia aqui, porque varias sessoes e workflows escrevem no mesmo repo.
-            #
-            # Isso e um FALSO VERMELHO: nada esta errado, so chegou gente antes. E o operador
-            # recebia e-mail de falha do GitHub por isso. Ruido constante e como uma falha DE
-            # VERDADE passa despercebida.
-            #
-            # `--rebase --autostash` reaplica o bump por cima do que chegou; o commit toca apenas
-            # index.html, entao conflito real e improvavel. Tres tentativas cobrem uma rajada de
-            # commits concorrentes sem virar laco infinito.
-            ok=""
-            for tentativa in 1 2 3; do
-              if git pull --rebase --autostash origin main && git push; then ok="sim"; break; fi
-              echo "push recusado (tentativa $tentativa) — outro commit chegou em main; refazendo"
-              sleep 3
-            done
-            if [ -z "$ok" ]; then
-              echo "::error::nao consegui empurrar o bump de cache-bust apos 3 tentativas"
-              exit 1
-            fi
-            echo "bumped=true" >> "$GITHUB_OUTPUT"
+            git --no-pager diff --stat -- bolao/copa2026/index.html bolao/br2026/index.html bolao/cdb2026/index.html
+            echo "::error::?v= desatualizado em main. Corrija num PR: node bolao/scripts/cachebust.mjs write --app=<app>"
+            exit 1
           fi
-
-      # ── Por que este passo existe (2026-08-07) ────────────────────────────────────────────
-      # O bump de ?v= era commitado em main mas NUNCA publicado: o index.html ao vivo seguia
-      # apontando para o ?v= ANTIGO e navegadores com o app em cache continuavam servindo JS
-      # velho. A invalidação de cache falhava exatamente quando mais importa (um hotfix), e o
-      # bump só chegava à produção de carona no próximo deploy não relacionado.
-      #
-      # A causa NÃO era só o "[skip ci]" que este commit carregava (removido no mesmo dia).
-      # A causa raiz é uma regra do GitHub: um push autenticado com o GITHUB_TOKEN não dispara
-      # nenhum workflow — é a proteção anti-loop deles. Ou seja: mesmo sem marcador de skip, o
-      # push acima jamais acordaria o "Deploy GitHub Pages". Comprovado em 2026-08-07: o commit
-      # 43d5904 saiu sem marcador de skip e continuou sem nenhum run associado.
-      #
-      # Um `workflow_dispatch` EXPLÍCITO, por outro lado, é permitido com o GITHUB_TOKEN desde
-      # que `actions: write` esteja concedido (ver o bloco permissions no topo). É por isso que
-      # o deploy é PEDIDO aqui em vez de esperado como efeito colateral do push.
-      #
-      # Alternativa descartada: usar um PAT no push. Resolveria, mas troca uma credencial de
-      # escopo mínimo por um segredo de longa duração com permissão de push em main — custo de
-      # segurança desnecessário para o problema.
-      #
-      # `if` garante que só dispara quando houve bump de verdade (nada de deploy a cada push).
-      - name: Trigger Pages deploy for the cache-bust commit
-        if: steps.commit.outputs.bumped == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh workflow run "Deploy GitHub Pages" --ref main
-          echo "Deploy GitHub Pages dispatched for the cache-bust commit."

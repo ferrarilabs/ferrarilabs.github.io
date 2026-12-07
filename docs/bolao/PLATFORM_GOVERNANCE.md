@@ -4,13 +4,11 @@ Conteúdo manual pode ser adicionado **fora** do bloco `AUTO:GOVERNANCE` abaixo 
 si é substituído inteiramente a cada auditoria de governança.
 
 <!-- AUTO:GOVERNANCE:START -->
-## Os três aplicativos
+## Os aplicativos
 
-| App | Pasta | URL | Status |
-|---|---|---|---|
-| Copa do Mundo 2026 | `bolao/copa2026/` | `ferrarilabs.github.io/bolao/copa2026/` | **Encerrada e arquivada 2026-07-19 (Espanha campeã) — `/bolao/` redireciona para o Brasileirão** |
-| Brasileirão 2026 | `bolao/br2026/` | `ferrarilabs.github.io/bolao/br2026/` | Não publicado (sem link do site principal) |
-| Copa do Brasil 2026 | `bolao/cdb2026/` | `ferrarilabs.github.io/bolao/cdb2026/` | Publicado 2026-07-19, em produção (convite por e-mail; sem link do site principal pessoal) |
+Lista, versões e estado: **`docs/bolao/APPS.md`** (os três de 2026, arquivados, e os quatro de 2027,
+não publicados). Origem canônica: `www.ferrarilabs.com` (os hosts `ferrarilabs.github.io` e o apex
+respondem 301 para ela).
 
 Os três são aplicativos **independentes** (sem imports/módulos compartilhados) que seguem o
 mesmo padrão de arquivos (`index.html`, `css/styles.css`, `js/config.js`, `js/data.js`,
@@ -91,9 +89,13 @@ ser implementada:
 
 ## Apps de 2027 em preparação (manual, 2026-12-02)
 
-- `bolao/br2027/` — **Brasileirão - 2027**, esboço v0.1 **não publicado** (noindex, sem link no
-  seletor, banco/e-mail/gateway desligados, sem workflow). Cópia do BR2026 v1.140; regras iguais às
-  de 2026 e pendentes de aprovação. Não entra na tabela "três aplicativos" acima nem nas varreduras
-  cross-app até ser publicado.
-- Copa do Brasil - 2027 e Libertadores - 2027: só planejamento, aguardando o componente de chave
-  compartilhado. Plano, pesquisa e cronograma: `docs/bolao/2027_PLAN.md`.
+Atualizado em 2026-12-06. Os quatro apps de 2027 existem como prévias **não publicadas**
+(noindex, sem link, sem banco/e-mail/workflow), cada um com `README.md` e `docs/DATA_INTAKE.md`:
+
+- `bolao/br2027/` — **Brasileirão - 2027**, cópia do BR2026 v1.140; regras iguais às de 2026 e
+  pendentes de aprovação.
+- `bolao/cdb2027/` — **Copa do Brasil - 2027**, motor próprio sobre o bracket compartilhado.
+- `bolao/lib2027/` — **Libertadores - 2027**, fase de grupos + mata-mata (sem preliminares).
+- `bolao/copafem2027/` — **Copa do Mundo Feminina - 2027**, palpites totais numa janela só.
+
+Versões: `docs/bolao/APPS.md`. Plano, pesquisa e cronograma: `docs/bolao/2027_PLAN.md`.

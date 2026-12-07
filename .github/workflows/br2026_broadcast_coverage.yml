@@ -7,8 +7,9 @@
 name: BR2026 — cobertura de "Onde assistir"
 
 on:
-  schedule:
-    - cron: "0 12 * * *" # uma vez por dia, meio-dia UTC
+  # 2026-12-06: AGENDAMENTO APOSENTADO. Os bolões de 2026 terminaram (e-mails finais enviados,
+  # prêmios pagos) e o Eduardo pediu para arquivá-los. Sem `schedule:`; o disparo manual continua
+  # disponível. Para um bolão novo, crie o workflow do app novo em vez de religar este.
   workflow_dispatch: {}
 
 permissions:
