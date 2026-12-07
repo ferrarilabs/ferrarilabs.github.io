@@ -17,6 +17,14 @@ carrega). Nada de pontuação, regra, dado ou texto de regra mudou.
 - Desktop: sem mudança (capturas de 1280px antes/depois idênticas byte a byte).
 - Testes: `scripts/test_bracket_browser.mjs`: as asserções de abas (tablist visível, só um painel, setas, 'Próxima fase') continuam, agora depois de tocar em "Ver em lista"; a asserção "tablist visível por padrão" virou a equivalente mais forte "árvore por padrão com as 4 fases e os 16 jogos". Novos: árvore em 320/375/430 (todas as fases alcançáveis pela pílula, rolagem só dentro do componente, 1º jogo de cada fase na tela, controles >= 44px, inputs >= 16px, placar + cliques propagando oitavas → final, empate pede pênaltis), pílulas por teclado e seguindo a rolagem, "Ver chave" volta na fase da lista, chave somente leitura do ranking em árvore (375), zero erro de console e zero requisição externa.
 
+## v0.6.1-preview — pontuação da fase de grupos confirmada (2026-12-07)
+
+Decisão do Eduardo (2026-12-07, literal): "a pontuacao segue a mesma forumla da copa do mundo mas
+essa sugestao pode ser". A fórmula proposta desde a v0.2 fica confirmada: placar exato 10 OU 1 por
+time com gols exatos, MAIS 5 pelo resultado (máximo 15 por jogo). Nenhum valor muda; sai o item
+"Pontuação da fase de grupos" do quadro "Itens a confirmar" nos 3 idiomas (fica só o horário da
+abertura, que depende da FIFA). Classificação: `DATA_ONLY` (texto e comentários).
+
 ## v0.6.0-preview — classificação dos grupos pelo regulamento FIFA 2027 (2026-12-07)
 
 O regulamento oficial da Copa do Mundo Feminina 2027 (FIFA, versão de março/2026, art. 13.1) já
