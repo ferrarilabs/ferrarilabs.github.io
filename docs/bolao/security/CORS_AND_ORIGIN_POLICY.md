@@ -109,3 +109,17 @@ Regra permanente: CORS nunca substitui autorização real no endpoint. Mesmo com
 exato, o endpoint ainda precisa validar RLS/RPC/claims — CORS só decide se o *navegador* de um
 usuário legítimo pode fazer a chamada a partir daquela origem, nunca decide se a chamada em si é
 permitida.
+
+## Gate automático (desde 2026-12-07)
+
+`bolao/scripts/security/check_cors.mjs` passou a rodar em todo `npm run check` (id `cors-gate`,
+com `cors-gate-tests`). Ele ficou fora da suíte de 2026-08-02 a 2026-12-07 (Issue #219) porque a
+heurística confundia `PRODUCTION_ORIGINS.includes(location.origin)`, pertinência EXATA num array,
+que é a allowlist que esta política pede, com match por substring. Agora o alvo é o receptor da
+chamada: `.includes/.endsWith/.startsWith/.indexOf` sobre um valor de Origin (singular) ou com
+literal de string como argumento reprova; `ARRAY_DE_ORIGENS.includes(origin)` não. Os 5 achados
+antigos eram todos desse tipo seguro; `startsWith`/`indexOf` entraram na regra.
+
+Na mesma mudança, `check_pii_fixtures.py` deixou de sair sempre 0: e-mail ou txId com cara de real
+em `bolao/` reprova (id `pii-fixtures-gate`); domínios reservados (`.invalid`, `.test`,
+`example.com`...) são fixtures sintéticos e passam.

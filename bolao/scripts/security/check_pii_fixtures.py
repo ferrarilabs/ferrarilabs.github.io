@@ -20,13 +20,18 @@ What it does:
     site's own admin email, already documented everywhere on purpose).
   - Scans for transaction-id-shaped tokens (heuristic: a field literal named txId/transactionId
     with a long alphanumeric value) as a proxy for "real financial data hardcoded in source".
-  - Everything found is reported as REVIEW NEEDED, never auto-failed with a hard exit code,
-    because this platform's own design intentionally has some real PII in git (e.g. the
-    powerball participants list, already known and accepted, documented in
-    SECURITY_RISK_REGISTER.md SR-14) -- a script that hard-fails on every known, already-reviewed
-    instance would just be noise. It exists so a *new* occurrence introduced in a future commit
-    doesn't slip in unnoticed -- pair this script's output with a manual diff against the
-    baseline list below when reviewing a PR that touches these files.
+  - Addresses on RESERVED domains (RFC 2606 / RFC 6761: the .invalid, .test, .example and
+    .localhost TLDs, and example.com/.net/.org) are synthetic by definition and are not findings:
+    that is exactly what the repo's fixture rule asks for (bolao/CLAUDE.md, "AI agent PII
+    handling": email-shaped fixtures use a reserved domain, `.invalid` preferred).
+
+Exit code (since 2026-12-07, C4 -- approved by Eduardo): 1 when any finding is NOT on the known
+baseline (KNOWN_EMAILS / the SR-14 txId file). Until then this script always exited 0 ("review
+aid"), so a new real address or payment id in source passed every check; the 131 findings it
+reported were all reserved-domain fixtures. Now it is a gate, registered in scripts/verify.mjs,
+and test_check_pii_fixtures.py proves both directions (reserved = pass, real-looking = fail).
+
+    python3 bolao/scripts/security/check_pii_fixtures.py [--root DIR]   # DIR: scan DIR instead of bolao/
 """
 import os
 import re
@@ -47,6 +52,16 @@ KNOWN_EMAILS = {
 }
 KNOWN_TXID_FILE_SUFFIX = os.path.join("loterias", "powerball", "js", "data.js")
 
+RESERVED_TLDS = (".invalid", ".test", ".example", ".localhost")
+RESERVED_DOMAINS = ("example.com", "example.net", "example.org")
+
+
+def is_reserved_domain(domain):
+    d = domain.lower().rstrip(".")
+    if d.endswith(RESERVED_TLDS):
+        return True
+    return any(d == r or d.endswith("." + r) for r in RESERVED_DOMAINS)
+
 
 def walk_files(root, exts):
     for dirpath, dirnames, filenames in os.walk(root):
@@ -56,10 +71,14 @@ def walk_files(root, exts):
                 yield os.path.join(dirpath, fn)
 
 
-def main():
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    scan_root = BOLAO
+    if "--root" in argv:
+        scan_root = os.path.abspath(argv[argv.index("--root") + 1])
     findings = []
 
-    for f in walk_files(BOLAO, {".js", ".py"}):
+    for f in walk_files(scan_root, {".js", ".py"}):
         rel = os.path.relpath(f, ROOT)
         try:
             with open(f, "r", encoding="utf-8", errors="ignore") as fh:
@@ -69,7 +88,7 @@ def main():
 
         for m in EMAIL_RE.finditer(text):
             email = m.group(0)
-            if email in KNOWN_EMAILS:
+            if email in KNOWN_EMAILS or is_reserved_domain(email.split("@", 1)[1]):
                 continue
             line = text.count("\n", 0, m.start()) + 1
             findings.append({"file": rel, "line": line, "type": "email", "value_masked": email.split("@")[0][:2] + "…@" + email.split("@")[1]})
@@ -95,10 +114,13 @@ def main():
         f"already-known/accepted instance in bolao/loterias/powerball/js/data.js).",
         file=sys.stderr,
     )
-    # Always exits 0 -- this script's purpose is a review aid (diff against baseline), not a
-    # hard gate, per the task's instruction not to build a scanner that's just noise. If this
-    # repo later wants CI enforcement, the caller should diff `new_findings` against a checked-in
-    # baseline file itself, not rely on this script's own exit code.
+    # Gate since 2026-12-07 (C4): reserved-domain fixtures are no longer findings, so what is left
+    # is either the accepted baseline (SR-14) or a NEW real-looking value -- and a new one fails.
+    if new_findings:
+        print("PII_FIXTURES: FAIL -- valor com cara de PII real fora da baseline (use dominio reservado, "
+              "ex. .invalid, ou monte o valor em tempo de execucao)", file=sys.stderr)
+        sys.exit(1)
+    print("PII_FIXTURES: OK -- nenhum valor com cara de PII real fora da baseline", file=sys.stderr)
     sys.exit(0)
 
 

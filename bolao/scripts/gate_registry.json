@@ -206,7 +206,7 @@
     },
     "bolao/cdb2026/scripts/visual/check_manifest.mjs": {
       "classification": "INTENTIONALLY_STANDALONE_WITH_REASON",
-      "reason": "Verificador de manifesto visual: depende de artefatos de captura gerados sob demanda por scripts/visual/, nao de codigo-fonte. Rodado junto com a geracao de evidencia visual. ACHADO ABERTO em 2026-08-10: acusa overflow horizontal em cdb2026/Jogos@320x568 e @375x667."
+      "reason": "APOSENTADO como gate em 2026-12-07 (C4, aprovado pelo Eduardo). Valida um ARTEFATO gerado sob demanda (docs/bolao/evidence/visual/manifest.json, de capture_evidence.mjs da Fase 2.2), nao codigo: o manifesto commitado e um retrato de agosto/2026 do cdb2026, app hoje ARQUIVADO e congelado, e acusa 2 overflows (Jogos@320x568/@375x667) dessa captura antiga. Ligado na suite reprovaria por um artefato velho de um app que nao muda mais; regenerar a evidencia de um arquivo congelado nao protege nada. Continua utilizavel como ferramenta junto de capture_evidence.mjs se a evidencia visual for refeita."
     },
     "bolao/cdb2026/scripts/visual/check_sticky_overlap.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
@@ -518,12 +518,10 @@
       "classification": "REGISTERED_AND_EXECUTED"
     },
     "bolao/scripts/security/check_cors.mjs": {
-      "classification": "INTENTIONALLY_STANDALONE_WITH_REASON",
-      "reason": "Revisao 2026-08-02 (PR #121): gate real (exit 1 em padrao CORS inseguro), mas hoje acusa 4 ocorrencias de .includes(origin)/.endsWith(origin) que sao checagens de allowlist exata (ARRAY.includes(origin)), nao match de sufixo sobre Origin nao confiavel -- a heuristica nao distingue os dois lados da chamada. Provavel falso positivo, nao confirmado para todos os 4 casos. Ver Issue #219: enforcement automatico fica fora da suite ate a heuristica ser revisada ou os 4 achados triados."
+      "classification": "REGISTERED_AND_EXECUTED"
     },
     "bolao/scripts/security/check_pii_fixtures.py": {
-      "classification": "INTENTIONALLY_STANDALONE_WITH_REASON",
-      "reason": "Revisao 2026-08-02 (PR #121): sempre sai 0 por design proprio (docstring do script) -- e um auxiliar de revisao (diff contra baseline conhecida), nao um gate de bloqueio. Ver Issue #219."
+      "classification": "REGISTERED_AND_EXECUTED"
     },
     "bolao/scripts/security/check_public_secrets.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
@@ -736,8 +734,8 @@
       "classification": "REGISTERED_AND_EXECUTED"
     },
     "scripts/db/audit_chain_backfill.mjs": {
-      "classification": "INTENTIONALLY_STANDALONE_WITH_REASON",
-      "reason": "Suite da campanha de modernizacao de banco. E EXECUTADO, mas pelo runner proprio da campanha (`node scripts/gates.mjs`), nao pelo agregador do site: o codigo que ele protege (model/, scripts/db/, supabase/migrations/) ainda nao esta no caminho de producao — READ_CUTOVER=NO e WRITE_CUTOVER=NO. Registrado como standalone para nao nascer invisivel e para nao inflar o pipeline de um workstream paralelo com ~40 suites que nao guardam nada que hoje serve o navegador. GATILHO DE PROMOCAO: no momento em que READ_CUTOVER ou WRITE_CUTOVER virar SIM, estes gates passam a proteger caminho de producao e devem virar REGISTERED_AND_EXECUTED (package.json + scripts/verify.mjs)."
+      "classification": "NON_GATE_HELPER",
+      "reason": "Reclassificado em 2026-12-07 (C4): nao e gate -- e a BIBLIOTECA do backfill M10 (so exporta construtores de SQL: stagingDdl, chainSql, preflightSql...; sem CLI, sai 0 sem fazer nada). Ligado na suite seria um check que nunca pode falhar. Quem o testa e scripts/db/test_audit_chain_backfill.mjs (standalone ate READ_CUTOVER/WRITE_CUTOVER, ver a entrada dele)."
     },
     "scripts/db/audit_client_structural_privs.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
@@ -1093,8 +1091,7 @@
       "coverage": "Backfill de venue/city do CDB2026 (#393). A operacao toca pernas de partidas JA JOGADAS num app que paga dinheiro real, entao a maioria das assercoes verifica AUSENCIA de mudanca: kickoff, placar, status, qualifiedTeamId, resultSource, lockedBy, entries e paid provados estaveis por fingerprint. Trava tambem que CURADORIA VENCE PROVEDOR (local ja gravado nunca e sobrescrito), que o casamento e side-aware (mando invertido, time diferente ou data distante nao casam -- a ida e a volta sao estadios diferentes), que perna sem data fica de fora (#395), que a segunda execucao produz zero mutacoes, que o comando aborta se o servidor nao registrar a trilha, e que o app.js continua sem referenciar o backfill (renderizar nao repara dado, #392). Mutacao: 7/8 mortas individualmente; a guarda de 'sem data' e tripla (guarda externa + guarda do matcher + parse) e o trio morre junto. O teste 9b existe porque a verificacao pos-escrita nao era exercida por servidor falso bem-comportado -- ele simula um servidor que encosta em `status` e exige aborto."
     },
     "scripts/test_corporate_brand.mjs": {
-      "classification": "INTENTIONALLY_STANDALONE_WITH_REASON",
-      "reason": "Guarda de tipografia do site CORPORATIVO (styles.css: so Arial/Helvetica, nenhum webfont), rodada sob demanda com `node scripts/test_corporate_brand.mjs` quando a marca corporativa muda. Fora da cadeia do bolao de proposito: o site corporativo nao faz parte dos tres apps nem das superficies criticas, e o docs/website/BRAND_SYSTEM.md e a referencia."
+      "classification": "REGISTERED_AND_EXECUTED"
     },
     "bolao/br2026/scripts/test_round_email_guards.py": {
       "classification": "REGISTERED_AND_EXECUTED"
@@ -1169,6 +1166,12 @@
       "classification": "REGISTERED_AND_EXECUTED"
     },
     "bolao/cdb2027/scripts/test_import_official.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/scripts/security/test_check_cors.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/scripts/security/test_check_pii_fixtures.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     }
   }
