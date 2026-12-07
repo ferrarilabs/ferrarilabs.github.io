@@ -145,7 +145,10 @@ async function collect(appPath, width = 1280, liveState = "FRESH") {
   let css = await folhaDoAppInteira();
   for (let tentativa = 0; tentativa < 3 && !css.ok; tentativa++) {
     await page.reload({ waitUntil: "load" });
-    await page.waitForTimeout(400);
+    // Era `waitForTimeout(400)`: espera a condicao que a re-checagem mede (toda folha com `.sheet`),
+    // nao o relogio. Se nao vier em 5 s, a re-checagem abaixo decide e a 3a falha ainda reprova.
+    await page.waitForFunction(() => [...document.querySelectorAll('link[rel~="stylesheet"]')].every(l => l.sheet !== null),
+      null, { timeout: 5000 }).catch(() => { /* folhaDoAppInteira() decide logo abaixo */ });
     css = await folhaDoAppInteira();
   }
   if (!css.ok) {
@@ -369,8 +372,14 @@ for (const [app, { page }] of Object.entries(collected)) {
       return { tag: el.tagName, cls: (el.className || "").toString(), el: true };
     });
     // `.skip-link` vai de `top:-48px` a `top:8px` com `transition: top .15s`. Medir na hora lê a
-    // posição no MEIO da animação e conclui, errado, que ele não aparece.
-    await page.waitForTimeout(320);
+    // posição no MEIO da animação e conclui, errado, que ele não aparece. Era `waitForTimeout(320)`;
+    // agora: dois frames (a transição precisa COMEÇAR) e depois espera toda animação do elemento
+    // focado terminar — a condição real, não um palpite de tempo.
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await page.waitForFunction(() => {
+      const el = document.activeElement;
+      return !el || !el.getAnimations || el.getAnimations().every(a => a.playState === "finished");
+    }, null, { timeout: 5000 });
     Object.assign(first || {}, await page.evaluate(() => {
       const el = document.activeElement, cs = getComputedStyle(el), r = el.getBoundingClientRect();
       return { onScreen: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight + r.height,

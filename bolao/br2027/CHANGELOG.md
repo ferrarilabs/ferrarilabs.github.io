@@ -1,5 +1,19 @@
 # Bolão Brasileirão - 2027 — CHANGELOG
 
+## v0.7 — RPC com corpo ilegível falha fechada; falha do service worker não some em silêncio (2026-12-06)
+
+Classificação: `TOURNAMENT_SPECIFIC` (higiene de erro, só neste app; nada visual, nenhum texto novo,
+nenhuma regra de pontuação). O BR2026 tem o mesmo código, mas está arquivado e não foi tocado.
+
+- `callNarrowRpc()`: um 2xx cujo corpo não é JSON agora **lança** (com `httpStatus` e
+  `parseError: true`), igual ao ramo `!r.ok`. Antes devolvia `{ ok: true, data: null }`, e o único
+  chamador (`submit_entry`) só testa `skipped`: o participante veria "salvo" sem `entryId`. Agora
+  cai no `catch` existente (toast `syncFailed`, botão liberado); o reenvio é idempotente pelo
+  `clientRef`, que só é zerado depois de sucesso.
+- `serviceWorker.register(...).catch(() => {})` virou `console.warn` — o app segue funcionando sem
+  service worker, mas a falha fica visível para depuração.
+- `siteVersion` v0.7; cache-bust regravado (`cachebust.mjs write --app=br2027`).
+
 ## v0.6 — hero sem flash de "Próxima partida ainda não disponível" no primeiro load (2026-12-06)
 
 Classificação: `TOURNAMENT_SPECIFIC` (só o BR2027; apresentação, nenhuma regra/scoring/dado).
