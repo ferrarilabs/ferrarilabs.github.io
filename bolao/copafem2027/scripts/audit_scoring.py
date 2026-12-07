@@ -12,9 +12,9 @@ The pool is COMPLETE with TOTAL picks (Eduardo, 2026-12-03: "entra só na fase d
 não entra mais. Palpites totais, sem abrir dessa vez. Para desempate usa criterio similar ao
 BR2026"): ONE entry, ONE fee, ONE deadline (before the opener) covering the score of the 48 group
 matches AND the whole knockout bracket (M49–M64), which is seeded by the 1st/2nd of the entry's
-OWN predicted group tables (FIFA criteria computable from scores — 2023 Women's World Cup
-regulations, the 2027 ones are PENDENTE — plus the participant's choice for ties scores can't
-break). Ranking: total -> exact scores -> R16 qualifiers right -> champion -> runner-up -> shared.
+OWN predicted group tables (FIFA criteria computable from scores — 2027 Women's World Cup
+regulations, art. 13.1: head-to-head before overall goal difference — plus the participant's
+choice for ties scores can't break). Ranking: total -> exact scores -> R16 qualifiers right -> champion -> runner-up -> shared.
 
   1. the app's own config (bolao/copafem2027/js/config.js) — every money/points constant;
   2. the golden master's config (bolao/copa2026/js/config.js) — DECIDED 2026-12-03: "mesmas
@@ -218,35 +218,53 @@ def table(teams, matches, picks):
 
 
 def standings(teams, matches, picks, manual=None, decisive=2):
-    """FIFA WWC 2023 a-c over all group matches, then d-f among the teams still level (one pass);
-    what is still level is ordered by the participant's `manual` list when it names every team of
-    the cluster, else reported unresolved (kept in draw order). Returns (order, points, ties, unresolved)."""
+    """FIFA Women's World Cup 2027 regulations, art. 13.1, as far as scores can decide.
+    Teams equal on points over all group matches -> step 1: a) points, b) goal difference,
+    c) goals scored in the matches AMONG them; step 2: a)-c) again over the matches among the
+    teams still level only (repeated while it separates anyone), and when that decides nothing,
+    d) goal difference and e) goals scored over all group matches, in that order (no restart).
+    f) team conduct and step 3 (FIFA ranking) are not in the score: what is still level is ordered
+    by the participant's `manual` list when it names every team of the cluster, else reported
+    unresolved (kept in draw order). Returns (order, points, ties, unresolved)."""
     manual = manual or []
     own = [m for m in matches if m["a"] in teams and m["b"] in teams]
     full = table(teams, own, picks)
     order, ties = [], []
 
-    def clusters(ts, key):
-        ts = sorted(ts, key=lambda t: (tuple(-x for x in key[t]), teams.index(t)))
-        out = []
+    def split(ts, key):
+        """`ts` grouped by equal `key(t)`, best first (draw order inside a group)."""
+        groups = {}
         for t in ts:
-            if out and key[out[-1][0]] == key[t]:
-                out[-1].append(t)
-            else:
-                out.append([t])
-        return out
+            groups.setdefault(key(t), []).append(t)
+        return [sorted(groups[k], key=teams.index) for k in sorted(groups, reverse=True)]
 
-    for cl in clusters(teams, full):
-        if len(cl) == 1:
-            order.append(cl[0]); continue
-        for sub in clusters(cl, table(cl, own, picks)):
-            if len(sub) == 1:
-                order.append(sub[0]); continue
-            chosen = all(t in manual for t in sub)
-            if chosen:
-                sub = sorted(sub, key=manual.index)
-            ties.append({"teams": list(sub), "from": len(order) + 1, "resolvedBy": "choice" if chosen else None})
-            order.extend(sub)
+    def settle(cluster):
+        if len(cluster) == 1:
+            order.append(cluster[0]); return
+        chosen = all(t in manual for t in cluster)
+        if chosen:
+            cluster = sorted(cluster, key=manual.index)
+        ties.append({"teams": list(cluster), "from": len(order) + 1, "resolvedBy": "choice" if chosen else None})
+        order.extend(cluster)
+
+    def among(cluster):
+        mini = table(cluster, own, picks)
+        parts = split(cluster, lambda t: mini[t])
+        if len(parts) == 1:
+            for part in split(cluster, lambda t: (full[t][1], full[t][2])):
+                settle(part)
+            return
+        for part in parts:
+            if len(part) == 1:
+                order.append(part[0])
+            else:
+                among(part)
+
+    for level in split(teams, lambda t: full[t][0]):
+        if len(level) == 1:
+            order.append(level[0])
+        else:
+            among(level)
     unresolved = [t["teams"] for t in ties if t["resolvedBy"] is None and t["from"] <= decisive]
     return order, [full[t][0] for t in order], ties, unresolved
 
@@ -417,6 +435,8 @@ def check_rules_flags():
         return False, 'rules.groupCombine must be "copa2026" (copa2026 matchPoints formula on group matches)'
     if not re.search(r'seedMode:\s*"groupPicks"', src):
         return False, 'bracket.seedMode must be "groupPicks" (owner decision 2026-12-03: total picks, one window)'
+    if not re.search(r'standingsCriteria:\s*"fifaWwc2027"', src):
+        return False, 'bracket.standingsCriteria must be "fifaWwc2027" (FIFA 2027 regulations, art. 13.1; this audit implements only those)'
     if not re.search(r'qualifyPerGroup:\s*2\b', src) or not re.search(r"points:\s*\{\s*win:\s*3,\s*draw:\s*1\s*\}", src):
         return False, "bracket.qualifyPerGroup must be 2 and points {win: 3, draw: 1} (2027 format: top 2, no best thirds)"
     m = re.search(r"tiebreak:\s*\[([^\]]*)\]", src)
@@ -559,8 +579,9 @@ def check_standings_cases():
         want = (case["expectedOrder"], case["expectedPoints"], case["expectedTies"], case["expectedUnresolved"])
         if got != want:
             errs.append(f"{case['name']}: got {got} want {want}")
-    if len(fx["standingsCases"]) < 8:
-        errs.append("standingsCases shrank (points, GD, GF, head-to-head, unresolved, choice, 4-way, 3rd/4th)")
+    if len(fx["standingsCases"]) < 11:
+        errs.append("standingsCases shrank (points, head-to-head before GD, d), step-2 re-application, d)+e), "
+                    "unresolved, cycle, choice, 4-way, 3rd/4th)")
     return (not errs), "; ".join(errs)
 
 
@@ -714,7 +735,7 @@ CHECKS = [
     ("knockout topology = FIFA M49–M64", check_topology),
     ("group schedule = 8 round robins A-1..H-6, opener A-1 at Maracanã", check_group_schedule),
     ("single window: everything locks before the opener; no knockout window, no late entries", check_stage_windows),
-    ("predicted group tables: FIFA a-f from scores, unresolved ties left to the participant", check_standings_cases),
+    ("predicted group tables: FIFA 2027 art. 13.1 from scores, unresolved ties left to the participant", check_standings_cases),
     ("participant tiebreak: total -> exact -> R16 qualifiers -> champion -> runner-up -> shared", check_tiebreak_cascade),
     ("knockout match points table (10 / 5 / 1); +5 only for the right TEAM (teamAdvance)", check_match_points_table),
     ("final: +5 to whoever picked the champion, on top of Campeão; wrong finalists keep only the slot score", check_final_advance_by_team),

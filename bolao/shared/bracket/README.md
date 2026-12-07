@@ -147,7 +147,8 @@ ctl.setReadOnly(true); ctl.relabel(); ctl.showRound("QF"); ctl.resolve(); ctl.de
 ## 5. Fixed fixtures — `fixture_core.js` (`window.BolaoFixtures`)
 
 Additive module (nothing in `bracket_core.js` / `bracket_view.js` changed; v1.2 of 2026-12-03 only
-ADDED `groupStandings`, `groupSeeds` and the optional `rankTotals` cascade). For matches whose two
+ADDED `groupStandings`, `groupSeeds` and the optional `rankTotals` cascade; v1.3 of 2026-12-07 only
+ADDED `opts.criteria: "fifaWwc2027"`). For matches whose two
 teams are known in advance — nothing propagates, so no bracket is needed. A pick/result is
 `{goalsA, goalsB}`; ids are whatever the app uses (`"A-1"`, `"r1-m3"`…).
 
@@ -170,8 +171,8 @@ BolaoFixtures.groupSeeds({A: ["A1","A2","A3","A4"], …}, fixtures, picks, { man
 | `scoreFixtures(ids, picks, results, rules)` | Sum over `ids` only (stray picks/results never count). |
 | `combine(fixtureScore, bracketScore)` | `{total, exact, podiumHits, fixtureTotal, bracketTotal, bonus, fixture, bracket}`; either part may be `null`. Exact scores add up across stages; podium hits come from the bracket. |
 | `rankTotals(items, opts?)` | copa2026 cascade (total → exact → podiumHits, reverse-alpha display), output shape of `rankEntries`, so `BolaoBracket.payouts` takes it unchanged. v1.2: `opts.tiebreak` = levels after the total (score field names or `score => number`, each desc); the rank advances whenever any level changes (composite `tieKey`, the br2026 pattern). Without `opts` the behaviour is byte-identical to v1.0. |
-| `groupStandings(teams, fixtures, picks, opts?)` | v1.2. Predicted group table: FIFA Women's World Cup 2023 criteria that scores can decide — a) points, b) goal difference, c) goals scored over all group matches; still level: d–f) the same among the tied teams (one pass). Fair play / drawing of lots are not computable: a cluster still level is ordered by `opts.manualOrder` (the participant's choice) when it names every tied team, else it is in `unresolved` (when it touches positions `1..opts.decisive`) and kept in `teams` order — never randomised. Returns `{table, order, ties, unresolved, complete}`; `opts.points` default `{win: 3, draw: 1}`. |
-| `groupSeeds(groups, fixtures, picks, opts?)` | v1.2. `{seeds: {"1A": …, "2A": …}, standings, incomplete, unresolved}` for the top `opts.qualify` (default 2) of every complete group; a qualifying position inside an unresolved tie is left out until the participant orders it (`opts.manualOrder` = `{group: [...]}`), the others are seeded. Best-placed thirds are not handled (no consumer needs them). |
+| `groupStandings(teams, fixtures, picks, opts?)` | v1.2. Predicted group table: FIFA Women's World Cup 2023 criteria that scores can decide — a) points, b) goal difference, c) goals scored over all group matches; still level: d–f) the same among the tied teams (one pass). Fair play / drawing of lots are not computable: a cluster still level is ordered by `opts.manualOrder` (the participant's choice) when it names every tied team, else it is in `unresolved` (when it touches positions `1..opts.decisive`) and kept in `teams` order — never randomised. Returns `{table, order, ties, unresolved, complete}`; `opts.points` default `{win: 3, draw: 1}`. v1.3: `opts.criteria: "fifaWwc2027"` = FIFA Women's World Cup 2027 regulations, art. 13.1 — teams level on points: a–c) points, goal difference, goals scored in the matches AMONG them, re-applied to the teams still level only while it separates anyone; then d) goal difference and e) goals scored over all group matches, in order, without restarting; what is still level goes to `manualOrder`/`unresolved` as above. Omitted = the 2023 order, byte-identical. |
+| `groupSeeds(groups, fixtures, picks, opts?)` | v1.2. `{seeds: {"1A": …, "2A": …}, standings, incomplete, unresolved}` for the top `opts.qualify` (default 2) of every complete group; a qualifying position inside an unresolved tie is left out until the participant orders it (`opts.manualOrder` = `{group: [...]}`), the others are seeded. Best-placed thirds are not handled (no consumer needs them). v1.3: forwards `opts.criteria`. |
 
 `rules.combine`:
 

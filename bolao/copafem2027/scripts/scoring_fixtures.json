@@ -541,7 +541,7 @@
       "expectedUnresolved": []
     },
     {
-      "name": "level on points, goal difference decides",
+      "name": "level on points: head-to-head decides BEFORE overall goal difference (2027 art. 13.1; under 2023 A1 was 1st)",
       "scores": [
         [
           3,
@@ -569,8 +569,8 @@
         ]
       ],
       "expectedOrder": [
-        "A1",
         "A3",
+        "A1",
         "A2",
         "A4"
       ],
@@ -584,7 +584,50 @@
       "expectedUnresolved": []
     },
     {
-      "name": "level on points and goal difference, goals scored decides (before head-to-head)",
+      "name": "level on points, drew each other: d) overall goal difference decides (A1 +3, A3 +2); A2/A4 drew: d) A4 -2 over A2 -3",
+      "scores": [
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "expectedOrder": [
+        "A1",
+        "A3",
+        "A4",
+        "A2"
+      ],
+      "expectedPoints": [
+        7,
+        7,
+        1,
+        1
+      ],
+      "expectedTies": [],
+      "expectedUnresolved": []
+    },
+    {
+      "name": "three level on points: step 1 puts A2 first, step 2 re-applies a)-c) to A1/A3 only (A3 won); A1's overall +5 never counts",
       "scores": [
         [
           2,
@@ -600,28 +643,71 @@
         ],
         [
           0,
-          0
-        ],
-        [
-          0,
           1
         ],
         [
-          1,
-          0
+          0,
+          5
+        ],
+        [
+          2,
+          1
         ]
       ],
       "expectedOrder": [
-        "A1",
-        "A3",
         "A2",
+        "A3",
+        "A1",
         "A4"
       ],
       "expectedPoints": [
         6,
         6,
-        4,
-        1
+        6,
+        0
+      ],
+      "expectedTies": [],
+      "expectedUnresolved": []
+    },
+    {
+      "name": "three drew each other 1-1: d) overall goal difference puts A1 first, then e) goals scored A2 (4) over A3 (3), no restart",
+      "scores": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "expectedOrder": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "expectedPoints": [
+        5,
+        5,
+        5,
+        0
       ],
       "expectedTies": [],
       "expectedUnresolved": []
