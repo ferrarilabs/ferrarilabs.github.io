@@ -23,20 +23,20 @@ em **2026-06-27**, o projeto passou por um **rebuild completo do zero**, batizad
 A partir de v4.0-clean, o desenvolvimento passou a ser guiado por um ciclo de feedback direto
 com Eduardo (majoritariamente via WhatsApp, com screenshots de bugs reais e de referências
 visuais como o placar ao vivo do Google) e por sessões de Claude Code operando diretamente no
-repositório. O app da Copa chegou à versão **v4.125** (ver `bolao/copa2026/js/config.js`), com
-mais de 120 iterações registradas em `bolao/copa2026/CHANGELOG.md`.
+repositório. O app da Copa passou de 120 iterações (versão atual: `docs/bolao/APPS.md` / `bolao/copa2026/js/config.js`),
+com elas registradas em `bolao/copa2026/CHANGELOG.md`.
 
 Em julho de 2026, a plataforma cresceu de um app único para **três aplicativos bolão
 independentes**:
 
 1. **Copa do Mundo 2026** (`bolao/copa2026/`, movido de `bolao/` em 2026-07-19, v4.159) — o
-   original. Torneio encerrado (Espanha campeã) e arquivado — `/bolao/` agora redireciona para o
-   Brasileirão; a Copa continua acessível em `bolao/copa2026/`, dinheiro real já pago.
+   original. Torneio encerrado (Espanha campeã) e arquivado — `/bolao/` redirecionou para o
+   Brasileirão de 2026-07-19 a 2026-12-06 e hoje é o hub dos bolões; a Copa continua acessível em `bolao/copa2026/`, dinheiro real já pago.
 2. **Brasileirão 2026** (`bolao/br2026/`) — picks de classificação G4/Z4 com standings ao vivo
-   via ESPN, criado como segundo produto reaproveitando o design system da Copa. Não publicado
-   (sem link do site principal). Versão atual: `v1.13`.
+   via ESPN, criado como segundo produto reaproveitando o design system da Copa. Encerrado em 2026-12 e
+   arquivado. Versão atual: ver `docs/bolao/APPS.md`.
 3. **Copa do Brasil 2026** (`bolao/cdb2026/`) — mata-mata com times reais, terceiro produto.
-   Não publicado. Versão atual: `v1.6`.
+   Publicado em 2026-07-19; final em 2026-12-06; arquivado. Versão atual: ver `docs/bolao/APPS.md`.
 
 Um marco importante da história do projeto foi a **auditoria de julho de 2026**: Eduardo,
 after uma participante (Aline) ficou confusa com uma mudança de posição no ranking, pediu uma
