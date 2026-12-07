@@ -27,6 +27,25 @@ prevista, que semeia o bracket de cada participante) + extensão aditiva de
 - `js/i18n.js`: texto da regra nos 3 idiomas; saiu o item "PENDENTE: regulamento 2027".
 
 Fonte: https://digitalhub.fifa.com/asset/1b63b1c0-3612-40ed-8ef2-ab281e6f8f41/Regulations-for-the-FIFA-Women-s-World-Cup-2027_EN.pdf (art. 13.1).
+## v0.5.1-preview — dados conferidos com as fontes oficiais da FIFA (2026-12-07)
+
+Classificação: `DATA_ONLY` (+ um apelido no importador). Conferência item a item contra o PDF
+oficial do calendário (versão de 19/11/2026), a página de classificadas (05/12/2026) e os
+procedimentos do sorteio. Nenhuma regra ou pontuação muda.
+
+- **Classificadas: 22 → 29.** As 7 da repescagem da UEFA (England, Iceland, Italy, Netherlands,
+  Norway, Republic of Ireland, Sweden), importadas pelo próprio `import_official.mjs`.
+  `pendingSlots` = `{UEFA: 0, interconfederationPlayoff: 3}`: as 3 vagas da repescagem
+  intercontinental (fev–mar/2027) entram no sorteio como "Play-off 1..3".
+- **E-4 (2/7, Grupo E) é em Salvador**, não em Recife (jogo 26 do PDF oficial).
+- **Final sem horário.** O "16:00" não tinha fonte oficial; a FIFA publica os horários depois do
+  sorteio. Nenhum horário é oficial ainda.
+- **Importador:** a grafia oficial "DPR Korea" (como a FIFA escreve) era RECUSADA — só existia
+  "Korea DPR". Entrou o apelido e um teste com as cinco grafias oficiais (China PR, DPR Korea,
+  Korea Republic, USA, Ireland). Sem isso o sorteio de 11/12 não entraria.
+- Fixture fictícia do sorteio (`fixtures/intake/official_draw_2026-12-11.json`): Portugal, que não
+  se classificou, trocada pela Irlanda.
+- Comentários de fonte do `data.js` apontam para os documentos oficiais.
 
 ## v0.5.0-preview — os 5 pontos de quem avança passam a ir pela SELEÇÃO (2026-12-06)
 
