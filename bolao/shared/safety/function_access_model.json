@@ -351,6 +351,16 @@
       "class": "SERVICE_RPC",
       "secdef": true,
       "why": "GRANT EXECUTE explicito a service_role em 030_br_round_notification_durability.sql"
+    },
+    "public.op_pool2027_confirm_payment/3": {
+      "class": "SERVICE_RPC",
+      "secdef": true,
+      "why": "GRANT EXECUTE explicito so a service_role (revoke de public, anon, authenticated) em 20261203120300_submit_entry_normalized_writer_2027.sql. Operador dos pools 2027: pagamento/remocao de UMA entrada de UM pool, espelhando o legado."
+    },
+    "public.op_pool2027_remove_entry/2": {
+      "class": "SERVICE_RPC",
+      "secdef": true,
+      "why": "GRANT EXECUTE explicito so a service_role (revoke de public, anon, authenticated) em 20261203120300_submit_entry_normalized_writer_2027.sql. Operador dos pools 2027: pagamento/remocao de UMA entrada de UM pool, espelhando o legado."
     }
   },
   "remediated": [
