@@ -56,3 +56,7 @@ bolao/loterias/config/*.jsonl.lock
 # principal; sem isto um `git add -A` na árvore principal levaria worktrees inteiras para o commit
 # (o mesmo acidente que já aconteceu com AGENTS.md e com o symlink de node_modules).
 .claude/worktrees/
+
+# Saída do ambiente de homologação local (scripts/staging/): banco/árvores extraídas, chaves LOCAIS
+# do processo e e-mails CAPTURADOS (nunca enviados). Estado de execução, nunca fonte.
+staging-out/
