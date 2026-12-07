@@ -853,7 +853,7 @@ mecanismo e errada sobre o escopo dele, e sobreviveu a uma leitura de post-morte
   alguém.
 - Os dois scripts one-off foram arquivados e desarmados com `raise SystemExit` no nível de
   módulo (não em `__main__`): um arquivo com `enviar()` funcional dentro é uma arma carregada.
-- Detalhe completo: `docs/bolao/CDB2026_RECEIPT_IDENTITY_INCIDENT_2026-08-16.md`.
+- Detalhe completo: `docs/bolao/archive/CDB2026_RECEIPT_IDENTITY_INCIDENT_2026-08-16.md`.
 
 ### Como evitar novamente
 - **Um fato de negócio, uma identidade de entrega.** Se o mesmo documento pode sair por mais de
