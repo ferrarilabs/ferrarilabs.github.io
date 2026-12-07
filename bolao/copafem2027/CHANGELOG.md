@@ -1,5 +1,146 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.8.1-preview — textos da inscrição e do comprovante aprovados (2026-12-07)
+
+Decisão do Eduardo (2026-12-07, literal): "aprovo todos os textos". Valem como aprovados os textos
+novos da v0.6–v0.8 (toasts e recusas do servidor `srv*` nos 3 idiomas, nota do comprovante e o
+assunto do e-mail "Copa do Mundo Feminina 2027 — <entrada>"). Só comentários mudam ("RASCUNHO" →
+aprovado); nenhum texto exibido muda. Classificação: `DATA_ONLY`.
+
+## v0.8.0-preview — caminho de inscrição pelo servidor, construído e DESLIGADO (2026-12-07)
+
+Pedido do Eduardo: construir o caminho de inscrição da Copa Feminina seguindo o br2027, testado de
+ponta a ponta na homologação local, sem publicar nada. Classificação: `TOURNAMENT_SPECIFIC` (app) +
+`SUPABASE_MIGRATIONS` (migração nova `20261207120000_copafem2027_entry_writer`, **NÃO MESCLAR sem
+autorização do Eduardo** — merge em `supabase/` implanta em produção). **Nada muda para quem abre a
+prévia publicada:** `preview: true`, `database.enabled: false`, `emailjs.enabled: false`, CSP
+`connect-src 'self'`, nenhum script externo.
+
+- **O servidor recalcula a classificação** (Eduardo, 2026-12-07: "pode aplicar a migração da 912,
+  faz o servidor recalcular"): `bolao.copafem2027_group_standings` implementa em SQL o regulamento
+  FIFA 2027 art. 13.1 (o mesmo `fifaWwc2027` da v0.6.0) e o `submit_entry` só aceita se todo empate
+  que decide 1º/2º estiver escolhido e se toda posição citada nas escolhas estiver num empate
+  escolhido. Conferido contra o que o app envia: ele guarda só as escolhas em vigor (as que ficaram
+  para trás são descartadas no salvar) e pode enviar escolhas de empate de 3º/4º (o simulador as
+  pré-ordena) — essas são ACEITAS; posição citada fora de empate escolhido é RECUSADA (o app nunca
+  a envia). Novas mensagens nos 3 idiomas (`srvTieRequired`, `srvTieExtra`). Paridade SQL == JS ==
+  Python provada em mais de 12 mil grupos gerados.
+- **Banco (PR, não aplicado):** fases `grupos`/`mata-mata` e os 64 jogos da edição 2027 da Copa
+  Feminina (`provider_match_ref` prefixado `copafem2027:`), escritor do copafem2027 no
+  `submit_entry` (allowlist continua VAZIA) que revalida TUDO no servidor — 48 placares 0–20,
+  desempates só com posições do próprio grupo e sem repetição, 16 jogos com `advanceSide`
+  obrigatório e coerente — e projeção pública com `groupScores`/`groupTiebreaks`/`picks`.
+  Seleções e sementes não são gravadas: o bracket é derivado dos próprios palpites na pontuação.
+  Detalhe: `docs/DATABASE_PLAN.md` e `docs/bolao/2027_DB_MIGRATIONS.md`.
+- **App (atrás de `database.enabled`):** inscrição pela RPC `submit_entry` (fetch REST, clientRef de
+  idempotência), leitura da projeção pública, comprovante por EmailJS (participante + cópia do
+  admin, mesmo portão `emailSendAllowed()` → `productionWritesAllowed()` do br2027, inventariado no
+  gate `email-send-safety`). Com o banco desligado, o salvar continua local exatamente como antes.
+- **Prazo como o servidor** (achado do br2027, onde o app aceita no instante exato e o servidor
+  recusa): o app fecha quando `floor(agora ao segundo) >= prazo`, igual ao
+  `date_trunc('second', now()) >= entry_cutoff_at` do servidor; com o banco ligado o prazo é o do
+  servidor (`cutoffAt` da projeção) e prazo ausente = fechado. Na prévia (banco desligado) a única
+  diferença é imperceptível (frações de segundo antes do prazo de config).
+- **Sementes sempre derivadas** (`entrySeeds(e)` = `predict(groupScores, groupTiebreaks)`) no
+  ranking, no detalhe, no comprovante e na pontuação — entradas do servidor não trazem `seeds`. Para
+  as entradas locais da prévia o resultado é o mesmo (as `seeds` salvas vinham do mesmo `predict`).
+  Pontuação inalterada: `test_scoring_parity.mjs` e `audit_scoring.py` verdes.
+- **Mensagens de recusa do servidor** nos 3 idiomas (prazo, inscrições fechadas, nome, e-mail, meio,
+  pagador, formato, placar de grupo, desempate, mata-mata) e e-mail obrigatório quando o banco está
+  ligado (o servidor exige). **Textos novos = RASCUNHO** (toasts, nota do comprovante, assunto do
+  e-mail "Copa do Mundo Feminina 2027 — <entrada>"): o Eduardo aprova antes da publicação.
+- `config.js` passa a ter os identificadores PÚBLICOS do br2027 (url do projeto, chave
+  `sb_publishable_`, ids do EmailJS, `adminEmail`), desligados. **Guarda "não publicado"
+  estreitada** (mesma forma da #847): config só com esses valores, conferidos por igualdade com o
+  br2027; o único `fetch(` do app fica em `fetchJson`, chamado só pelos dois caminhos que retornam
+  primeiro quando o banco está desligado. CSP, noindex, links, workflows e allowlist: inalterados.
+- Testes: `scripts/db/test_copafem2027_entry_writer.mjs` (CI), `scripts/db/test_copafem2027_entry_pglite.mjs`
+  (PGlite, local), `scripts/staging/e2e_copafem2027.mjs` (Playwright no staging, local).
+- Não propagado: nenhum outro app muda (cdb2027/lib2027 ganham escritor em PRs próprios).
+
+## v0.7.0-preview — chave em árvore também no celular (2026-12-07)
+
+Pedido do Eduardo: "sim, bracket no celular". Classificação: `PLATFORM_SHARED` (componente
+`bolao/shared/bracket/` v1.1, carregado por copafem2027, cdb2027 e lib2027; nenhum app no ar o
+carrega). Nada de pontuação, regra, dado ou texto de regra mudou.
+
+- No celular (<= 900px) a chave agora é a ÁRVORE, como no desktop: 16 jogos (oitavas → quartas → semis → final, 3º lugar empilhado sob a final), com conectores, num
+  rolador horizontal da própria chave (a página nunca rola para o lado), parando fase a fase
+  (`scroll-snap`). Pílulas das fases em cima mostram onde você está (`aria-current`) e levam à fase
+  (toque ou setas/Home/End); o nome da fase aparece também em cada cartão.
+- Edita na própria árvore: botões de time e campos de placar com 44px, fonte 16px nos campos (sem
+  zoom do iOS), nome do time quebra linha em vez de ser cortado.
+- A lista por fase (a tela antiga, com abas e "Próxima fase →") continua como alternativa: botão
+  "Ver em lista" / "Ver chave" (3 idiomas: `bkt.viewList`, `bkt.viewTree` em `js/i18n.js`).
+- Desktop: sem mudança (capturas de 1280px antes/depois idênticas byte a byte).
+- Testes: `scripts/test_bracket_browser.mjs`: as asserções de abas (tablist visível, só um painel, setas, 'Próxima fase') continuam, agora depois de tocar em "Ver em lista"; a asserção "tablist visível por padrão" virou a equivalente mais forte "árvore por padrão com as 4 fases e os 16 jogos". Novos: árvore em 320/375/430 (todas as fases alcançáveis pela pílula, rolagem só dentro do componente, 1º jogo de cada fase na tela, controles >= 44px, inputs >= 16px, placar + cliques propagando oitavas → final, empate pede pênaltis), pílulas por teclado e seguindo a rolagem, "Ver chave" volta na fase da lista, chave somente leitura do ranking em árvore (375), zero erro de console e zero requisição externa.
+
+## v0.6.1-preview — pontuação da fase de grupos confirmada (2026-12-07)
+
+Decisão do Eduardo (2026-12-07, literal): "a pontuacao segue a mesma forumla da copa do mundo mas
+essa sugestao pode ser". A fórmula proposta desde a v0.2 fica confirmada: placar exato 10 OU 1 por
+time com gols exatos, MAIS 5 pelo resultado (máximo 15 por jogo). Nenhum valor muda; sai o item
+"Pontuação da fase de grupos" do quadro "Itens a confirmar" nos 3 idiomas (fica só o horário da
+abertura, que depende da FIFA). Classificação: `DATA_ONLY` (texto e comentários).
+
+## v0.6.0-preview — classificação dos grupos pelo regulamento FIFA 2027 (2026-12-07)
+
+O regulamento oficial da Copa do Mundo Feminina 2027 (FIFA, versão de março/2026, art. 13.1) já
+existia; o app usava, como provisório, os critérios de 2023 ("PENDENTE" desde a v0.4). Na
+conferência com as fontes oficiais de 07/12 a ordem se mostrou DIFERENTE: em 2027 o confronto
+direto vem ANTES do saldo geral. Classificação: `TOURNAMENT_SPECIFIC` (regra de classificação
+prevista, que semeia o bracket de cada participante) + extensão aditiva de
+`bolao/shared/bracket/fixture_core.js` (v1.3). Nenhum valor de pontuação muda.
+
+- **Ordem nova** (empatadas em pontos em todos os jogos do grupo): pontos, saldo e gols pró nos
+  jogos ENTRE elas; continuando empatadas, os mesmos três critérios só entre as que restaram
+  (repetido enquanto separa alguém); se isso não decide, saldo e depois gols pró em todos os jogos,
+  em ordem, sem voltar ao confronto direto. Fair play e ranking FIFA não saem do placar: o empate
+  que ainda decide 1º/2º continua sendo escolha do participante.
+- Exemplo que muda: A1 e A3 com 6 pontos, A1 com saldo geral melhor, mas A3 venceu A1. Antes A1
+  era 1º; agora A3 é 1º (e o bracket do participante é semeado assim).
+- `fixture_core.js` v1.3: `opts.criteria: "fifaWwc2027"` em `groupStandings`/`groupSeeds`; sem a
+  opção o comportamento de 2023 continua byte a byte (único consumidor é este app).
+- `js/config.js`: `bracket.standingsCriteria: "fifaWwc2027"`; `js/app.js` repassa ao `groupSeeds`.
+- `scripts/audit_scoring.py`: implementação independente da mesma regra; exige `"fifaWwc2027"`.
+- `scripts/scoring_fixtures.json`: os dois casos que codificavam a ordem de 2023 foram trocados por
+  casos de 2027 (confronto direto antes do saldo geral; confronto empatado -> saldo geral) e
+  entraram dois novos (reaplicação do passo 2 só entre as que restaram; d) e depois e) sem
+  reiniciar). Mínimo de casos 8 -> 11.
+- `js/i18n.js`: texto da regra nos 3 idiomas; saiu o item "PENDENTE: regulamento 2027".
+
+Fonte: https://digitalhub.fifa.com/asset/1b63b1c0-3612-40ed-8ef2-ab281e6f8f41/Regulations-for-the-FIFA-Women-s-World-Cup-2027_EN.pdf (art. 13.1).
+## Pré-envio dos vencedores: trilha de palpites + autoaudit (2026-12-06) — depende da PR do banco
+
+Pedido do Eduardo depois da auditoria da final do CDB2026, que não conseguiu provar que nenhum
+palpite mudou depois do prazo. Novo `scripts/winners_precheck.py`: antes de qualquer e-mail de
+vencedores deste app, roda o autoaudit de pontuação (`scripts/audit_scoring.py`) e depois o
+auditor público da trilha de palpites (`bolao/shared/scripts/pick_history_audit.py`, que lê
+`public.pool_pick_audit('copafem2027')`); qualquer falha RECUSA o envio (`SELF_AUDIT_FAILED` /
+`PICK_HISTORY_FAILED`). Não envia nada, não lê PII; o app continua sem remetente. A trilha no
+banco é a migração `20261206120000_pools_2027_pick_audit_trail` (merge só com o "pode" do
+Eduardo). Classificação: `PLATFORM_SHARED` (mesmo pré-envio nos quatro apps 2027). Pontuação
+inalterada.
+## v0.5.1-preview — dados conferidos com as fontes oficiais da FIFA (2026-12-07)
+
+Classificação: `DATA_ONLY` (+ um apelido no importador). Conferência item a item contra o PDF
+oficial do calendário (versão de 19/11/2026), a página de classificadas (05/12/2026) e os
+procedimentos do sorteio. Nenhuma regra ou pontuação muda.
+
+- **Classificadas: 22 → 29.** As 7 da repescagem da UEFA (England, Iceland, Italy, Netherlands,
+  Norway, Republic of Ireland, Sweden), importadas pelo próprio `import_official.mjs`.
+  `pendingSlots` = `{UEFA: 0, interconfederationPlayoff: 3}`: as 3 vagas da repescagem
+  intercontinental (fev–mar/2027) entram no sorteio como "Play-off 1..3".
+- **E-4 (2/7, Grupo E) é em Salvador**, não em Recife (jogo 26 do PDF oficial).
+- **Final sem horário.** O "16:00" não tinha fonte oficial; a FIFA publica os horários depois do
+  sorteio. Nenhum horário é oficial ainda.
+- **Importador:** a grafia oficial "DPR Korea" (como a FIFA escreve) era RECUSADA — só existia
+  "Korea DPR". Entrou o apelido e um teste com as cinco grafias oficiais (China PR, DPR Korea,
+  Korea Republic, USA, Ireland). Sem isso o sorteio de 11/12 não entraria.
+- Fixture fictícia do sorteio (`fixtures/intake/official_draw_2026-12-11.json`): Portugal, que não
+  se classificou, trocada pela Irlanda.
+- Comentários de fonte do `data.js` apontam para os documentos oficiais.
+
 ## v0.5.0-preview — os 5 pontos de quem avança passam a ir pela SELEÇÃO (2026-12-06)
 
 Decisão do Eduardo (2026-12-06, depois da final do CDB2026, para todos os bolões): "o placar vale

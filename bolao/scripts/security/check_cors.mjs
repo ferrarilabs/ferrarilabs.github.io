@@ -43,6 +43,39 @@ function walk(dir, files = []) {
   return files;
 }
 
+/**
+ * Substring/sufixo/prefixo sobre um valor de Origin — o padrao inseguro.
+ *
+ * 2026-12-07 (C4, Issue #219): a regex antiga, `origin[a-zA-Z]*\.(endsWith|includes)\(`, tambem
+ * casava `PRODUCTION_ORIGINS.includes(location.origin)` — pertinencia EXATA num array de origens,
+ * que e justamente a allowlist que a politica pede. Eram os 5 achados (copa2026, br2026, br2027,
+ * cdb2026, audit_test_isolation), todos falsos positivos, e por isso o gate ficou fora da suite.
+ *
+ * Agora o alvo e o RECEPTOR da chamada:
+ *   - receptor singular que termina em "origin" (`origin`, `req.headers.origin`, `location.origin`,
+ *     `allowedOrigin`) chamando .includes/.endsWith/.startsWith/.indexOf  -> INSEGURO;
+ *   - qualquer receptor com "origin" no nome chamando um desses metodos com um LITERAL de string
+ *     como argumento (`ORIGINS.includes(".ferrarilabs.com")` tambem e substring)    -> INSEGURO;
+ *   - receptor plural (`*ORIGINS`, `allowedOrigins`) com argumento que nao e literal  -> allowlist
+ *     exata, NAO e achado.
+ * `.startsWith` e `.indexOf` entraram agora: prefixo e tao exploravel quanto sufixo
+ * (`https://ferrarilabs.com.evil.tld`).
+ */
+export function insecureOriginMatches(text) {
+  const out = [];
+  const re = /([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*\.\s*(endsWith|includes|startsWith|indexOf)\s*\(\s*(['"`]?)/g;
+  for (const m of text.matchAll(re)) {
+    const receiver = m[1], method = m[2], literalArg = m[3] !== "";
+    const last = receiver.split(".").pop();
+    if (!/origin/i.test(last)) continue;
+    const singular = /origin$/i.test(last);
+    if (!singular && !literalArg) continue;          // ARRAY_OF_ORIGINS.includes(x): allowlist exata
+    const line = text.slice(0, m.index).split("\n").length;
+    out.push({ line, issue: `insecure origin match via ${receiver}.${method}(...) — use an exact allowlist instead (see docs/bolao/security/CORS_AND_ORIGIN_POLICY.md)` });
+  }
+  return out;
+}
+
 function main() {
   // Exclude this script's own directory — its doc comment above necessarily contains the exact
   // strings it searches for as examples.
@@ -61,11 +94,7 @@ function main() {
       findings.push({ file: rel, issue: "Access-Control-Allow-Origin: * combined with Access-Control-Allow-Credentials: true in the same file" });
     }
 
-    const suffixMatchRe = /origin[a-zA-Z]*\s*\.\s*(endsWith|includes)\s*\(/gi;
-    for (const m of text.matchAll(suffixMatchRe)) {
-      const line = text.slice(0, m.index).split("\n").length;
-      findings.push({ file: rel, line, issue: `insecure origin match via .${m[1]}(...) — use an exact allowlist instead (see docs/bolao/security/CORS_AND_ORIGIN_POLICY.md)` });
-    }
+    for (const f of insecureOriginMatches(text)) findings.push({ file: rel, ...f });
   }
 
   console.log(JSON.stringify({ tool: "check_cors.mjs", findings }, null, 2));
@@ -78,4 +107,4 @@ function main() {
   process.exit(0);
 }
 
-main();
+if (process.argv[1] && new URL(import.meta.url).pathname === path.resolve(process.argv[1])) main();

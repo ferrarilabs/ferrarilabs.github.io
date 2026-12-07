@@ -178,3 +178,40 @@ PY
 
 Não fabrique hash histórico para "destravar" o automático: `UNCERTAIN` sem versão é a resposta
 honesta e o banco recusa as duas formas de mentira.
+
+## Fim de temporada: retirar os apps de 2026 do sync da ESPN (passo pós-final)
+
+Contexto (2026-12-03, branch `fix/espn-season-guard`): o sync da ESPN agora é preso à temporada de
+cada app (`espn.season` no `js/config.js`; ver "GUARDA DE TEMPORADA" em
+`bolao/shared/scripts/espn_provider.py`). Mesmo que ninguém faça nada, um app de 2026 não recebe
+mais jogo nem tabela de 2027 — eventos de outra temporada são descartados e uma tabela de outro ano
+é recusada (o snapshot anterior fica, marcado stale). Este passo é limpeza, não a proteção.
+
+**Quando:** SÓ depois que o e-mail de vencedores do CDB2026 tiver saído (a final é 2026-12-06 e o
+e-mail depende do snapshot ao vivo). Para o BR2026, depois do e-mail final do Brasileirão - 2026.
+Nunca antes — tirar o app do cron antes congela o placar da final.
+
+**O quê (um PR, uma vez por app):**
+
+1. `.github/workflows/bolao_provider_snapshot.yml` — tirar o app da matriz agendada
+   (`fromJSON('["br2026","cdb2026"]')`). Deixar a opção no `workflow_dispatch` para reprocesso
+   histórico, como já é feito com o `copa2026`.
+2. `.github/workflows/live_cache_producer.yml` — job `aciona-snapshot`: a alternância
+   `APP=br2026 / APP=cdb2026` deixa de acionar o app retirado (e o job some quando os dois saírem).
+   O `produce_live_cache.mjs` já para sozinho fora da janela do calendário commitado
+   (`SKIPPED_OUT_OF_WINDOW`), mas a alternância continuaria acionando o snapshot.
+3. `cdb2026_result_emails.yml` e o job `aciona-email-resultado-cdb2026` seguem a política própria de
+   notificação — ver `bolao/shared/safety/notification_workflows.json`; não remover junto sem olhar.
+
+Os três arquivos são superfície `NOTIFICATION_WORKFLOWS` (`DECLARE_TO_CHANGE`): declarar em
+`CHANGE_INTENT.json`, e o gate `cron-coverage` / `audit_snapshot_window_coverage.mjs` precisa
+concordar (o app retirado não tem mais jogo futuro, então a cobertura não exige o cron).
+
+**Superfície ainda sem temporada (follow-up, `EDGE_FUNCTIONS`):** `supabase/functions/_shared/
+normalize.js` (`ALLOWED_COMPETITIONS`: `br2026→bra.1`, `cdb2026→bra.copa_do_brazil`) e
+`gateway_core.js` (`espnUrlFor`) montam a URL do scoreboard SEM temporada e sem filtro por evento.
+Hoje isso é contido porque o produtor só busca dentro da janela de jogos de 2026 já commitados, e a
+busca própria do gateway é bloqueada pela Akamai; mas um `force` manual do produtor em 2027, ou a
+ESPN voltando a aceitar o egresso do Supabase, serviria jogos de 2027 ao app de 2026 pelo gateway.
+Corrigir no mesmo molde (temporada por competição + descarte por `season.year`) num PR próprio com
+autorização de deploy — merge em `supabase/functions/**` implanta em produção.

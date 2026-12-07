@@ -1,5 +1,43 @@
 # Bolão Copa do Brasil - 2027 — CHANGELOG
 
+## v0.3.0-preview — chave em árvore também no celular (2026-12-07)
+
+Pedido do Eduardo: "sim, bracket no celular". Classificação: `PLATFORM_SHARED` (componente
+`bolao/shared/bracket/` v1.1, carregado por copafem2027, cdb2027 e lib2027; nenhum app no ar o
+carrega). Nada de pontuação, regra, dado ou texto de regra mudou.
+
+- No celular (<= 900px) a chave agora é a ÁRVORE, como no desktop: bloco inicial (1ª → 2ª → 3ª fase; a 5ª fase, de uma coluna só, aparece inteira e sem barra), com conectores, num
+  rolador horizontal da própria chave (a página nunca rola para o lado), parando fase a fase
+  (`scroll-snap`). Pílulas das fases em cima mostram onde você está (`aria-current`) e levam à fase
+  (toque ou setas/Home/End); o nome da fase aparece também em cada cartão.
+- Edita na própria árvore: botões de time e campos de placar com 44px, fonte 16px nos campos (sem
+  zoom do iOS), nome do time quebra linha em vez de ser cortado.
+- A lista por fase (a tela antiga, com abas e "Próxima fase →") continua como alternativa: botão
+  "Ver em lista" / "Ver chave" (3 idiomas: `bkt.viewList`, `bkt.viewTree` em `js/i18n.js`).
+- Desktop: sem mudança (capturas de 1280px antes/depois idênticas byte a byte).
+- Testes: `scripts/test_bracket_browser.mjs`: a asserção "abas por fase, uma fase visível; setas" continua, depois de "Ver em lista"; antes dela entra "árvore por padrão com as 3 fases" + pílulas por teclado. Novos em 320/375/430: fases alcançáveis pela pílula sem rolar a página, controles >= 44px, escolha na árvore propagando 1ª → 2ª → 3ª fase com o placar do painel ainda decidindo, "Ver palpites" somente leitura em árvore (375), zero erro/zero requisição externa.
+
+## Pré-envio dos vencedores: trilha de palpites + autoaudit (2026-12-06) — depende da PR do banco
+
+Pedido do Eduardo depois da auditoria da final do CDB2026, que não conseguiu provar que nenhum
+palpite mudou depois do prazo. Novo `scripts/winners_precheck.py`: antes de qualquer e-mail de
+vencedores deste app, roda o autoaudit de pontuação (`scripts/audit_scoring.py`) e depois o
+auditor público da trilha de palpites (`bolao/shared/scripts/pick_history_audit.py`, que lê
+`public.pool_pick_audit('cdb2027')`); qualquer falha RECUSA o envio (`SELF_AUDIT_FAILED` /
+`PICK_HISTORY_FAILED`). Não envia nada, não lê PII; o app continua sem remetente. A trilha no
+banco é a migração `20261206120000_pools_2027_pick_audit_trail` (merge só com o "pode" do
+Eduardo). Classificação: `PLATFORM_SHARED` (mesmo pré-envio nos quatro apps 2027). Pontuação
+inalterada.
+
+## v0.2.1-preview — helpers de UI vêm do módulo compartilhado `ui_util.js` (2026-12-06)
+
+Registro atrasado do PR #884 (a entrada esperou o #878, que tinha este arquivo aberto).
+Refatoração sem mudança de comportamento: `escapeHtml`, `fmtDay`, `showToast` (3,8 s) e
+`downloadBlob` passam a ser apelidos finos de `window.BOLAO_UI` (`bolao/shared/js/ui_util.js`),
+carregado antes de `js/app.js`; os pontos de chamada não mudaram. `fmtDateTime` (recebe ms) fica
+local. `?v=` reescrito (`cachebust.mjs write --app=cdb2027`). Testes: `bolao/shared/scripts/test_ui_util.mjs` (saídas iguais
+às das cópias antigas), guarda de "não publicado", `audit_scoring.py`. Pontuação inalterada.
+
 ## Regras: as quatro decisões do Eduardo escritas por extenso (2026-12-06) — só texto
 
 Depois da final do CDB2026 (2026-12-06) o Eduardo teve de decidir ao vivo pontos que o texto das

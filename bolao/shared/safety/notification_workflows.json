@@ -208,17 +208,17 @@
       "id": "SYNC_VERSION",
       "file": ".github/workflows/sync_version.yml",
       "triggers": [
-        "push"
+        "workflow_dispatch"
       ],
       "cron": [],
-      "cron_intent": "Sem cron: reage a push em main, e so nos caminhos de js/css dos quatro apps — os arquivos cujo ?v= precisa subir.",
+      "cron_intent": "Sem cron e, desde 2026-12-06, sem push: o bump direto em main era recusado pelo ruleset (GH013) desde 2026-10-14 (30/30 execucoes vermelhas). So disparo manual, como verificacao de ?v= sem commit; quem garante o ?v= em todo PR e o npm run check.",
       "real_send_guard": "NONE_STRUCTURALLY_INCAPABLE",
       "armed": false,
-      "command": "bump de ?v= + disparo explicito do deploy do Pages",
+      "command": "verificacao de ?v= (cachebust.mjs write no runner + git diff; nada e commitado)",
       "recipient_resolver": null,
       "dedupe_family": null,
       "provider_path": "nenhum",
-      "why_critical": "Um push com GITHUB_TOKEN nao acorda workflow nenhum — por isso este dispara o deploy do Pages EXPLICITAMENTE. Remover esse disparo faz o cache-bust ser commitado e nunca publicado.",
+      "why_critical": "Era o bot que subia o ?v= e pedia o deploy do Pages. Aposentado como bot (o ruleset recusa push direto em main); o ?v= e exigido pelo npm run check em todo PR e escrito no proprio PR com cachebust.mjs write, e o deploy roda no push do merge.",
       "required_gates": [
         "cachebust-integration"
       ]

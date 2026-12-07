@@ -43,7 +43,7 @@ const PLAYOFF_RE = /^Play-off \d$/;
 const ESPN_SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.wwc/scoreboard";
 const ESPN_UA = "curl/8.7.1"; // a ESPN recusa UA de navegador falsificado (bolao/shared/scripts/espn_provider.py)
 // Nomes que a ESPN/FIFA usam e o app não (o app usa os nomes de DATA.flags).
-const DEFAULT_ALIASES = { "USA": "United States", "Korea Republic": "South Korea", "Korea DPR": "North Korea",
+const DEFAULT_ALIASES = { "USA": "United States", "Korea Republic": "South Korea", "Korea DPR": "North Korea", "DPR Korea": "North Korea",
   "China PR": "China", "Ireland": "Republic of Ireland", "Brasil": "Brazil", "Côte d'Ivoire": "Ivory Coast" };
 // Cidade-sede -> código de DATA.venues (a Arena Pernambuco fica em São Lourenço da Mata).
 const CITY_TO_VENUE = { "rio de janeiro": "RIO", "sao paulo": "SAO", "brasilia": "BSB", "belo horizonte": "BHZ",

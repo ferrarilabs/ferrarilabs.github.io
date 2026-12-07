@@ -19,6 +19,10 @@
  * FIFA criteria computable from scores + the participant's choice for the rest) and an optional
  * tiebreak cascade for rankTotals. Defaults unchanged.
  *
+ * v1.3 (2026-12-07, additive): groupStandings/groupSeeds accept opts.criteria = "fifaWwc2027"
+ * (FIFA Women's World Cup 2027 regulations, art. 13.1: head-to-head BEFORE overall goal
+ * difference). Omitted = "fifaWwc2023", the v1.2 behaviour, byte-identical.
+ *
  * First consumer: bolao/copafem2027/ (group stage). API documentation: README.md (section 5).
  */
 (function (root, factory) {
@@ -28,7 +32,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var VERSION = "1.2.0";
+  var VERSION = "1.3.0";
 
   // Same rule as bracket_core.parseScore (copa2026): integer 0–20, anything else is null.
   function parseScore(v) {
@@ -218,7 +222,16 @@
    *   teams      ["A1","A2","A3","A4"] (any stable ids; their order is only the placeholder order)
    *   fixtures   [{id, a, b}] — a/b are team ids; fixtures with a team outside `teams` are ignored
    *   picks      {fixtureId: {goalsA, goalsB}}; a missing/invalid pick is simply not counted
-   *   opts       {points: {win: 3, draw: 1}, manualOrder: [...], decisive: n}
+   *   opts       {points: {win: 3, draw: 1}, manualOrder: [...], decisive: n, criteria}
+   *
+   * opts.criteria = "fifaWwc2027" (v1.3) follows the 2027 regulations, art. 13.1, instead:
+   *   teams equal on points over all group matches ->
+   *   Step 1: a) points, b) goal difference, c) goals scored in the matches AMONG those teams;
+   *   Step 2: teams still equal -> a)-c) again over the matches among the remaining teams only
+   *           (repeated while it separates someone); if that decides nothing -> d) goal difference,
+   *           e) goals scored over ALL group matches, in order, without restarting step 1.
+   *   f) team conduct (cards) and step 3 (FIFA ranking) cannot come from scores: what is still
+   *   level is the participant's choice (`manualOrder`), exactly as in the 2023 mode.
    * Returns
    *   table      [{team, pos, played, won, drawn, lost, gf, ga, gd, pts}] in final order
    *   order      team ids in final order
@@ -235,20 +248,50 @@
     var all = tally(teams, own, picks, pts);
     var pos = function (t) { return teams.indexOf(t); };
     var manual = Array.isArray(opts.manualOrder) ? opts.manualOrder : [];
-    var sorted = teams.slice().sort(function (x, y) { return cmpRows(all[x], all[y]) || pos(x) - pos(y); });
     var order = [], ties = [];
+    // A cluster no criterion computable from scores separates: the participant's choice orders it
+    // when it lists every team of the cluster; otherwise it is reported unresolved.
+    var leave = function (sc) {
+      if (sc.length === 1) { order.push(sc[0]); return; }
+      var chosen = sc.every(function (t) { return manual.indexOf(t) >= 0; });
+      if (chosen) sc = sc.slice().sort(function (x, y) { return manual.indexOf(x) - manual.indexOf(y); });
+      ties.push({ teams: sc.slice(), from: order.length + 1, to: order.length + sc.length, resolvedBy: chosen ? "choice" : null });
+      sc.forEach(function (t) { order.push(t); });
+    };
+    if (opts.criteria === "fifaWwc2027") {
+      var overall = function (x, y) { return (y.gd - x.gd) || (y.gf - x.gf); };
+      var stepD = function (cluster) {
+        var sub = cluster.slice().sort(function (x, y) { return overall(all[x], all[y]) || pos(x) - pos(y); });
+        var out = [];
+        sub.forEach(function (t) {
+          var last = out[out.length - 1];
+          if (last && overall(all[last[0]], all[t]) === 0) last.push(t); else out.push([t]);
+        });
+        out.forEach(leave);
+      };
+      var headToHead = function (cluster) {
+        var h2h = tally(cluster, own, picks, pts);
+        var sub = cluster.slice().sort(function (x, y) { return cmpRows(h2h[x], h2h[y]) || pos(x) - pos(y); });
+        var parts = runs(sub, h2h);
+        if (parts.length === 1) { stepD(cluster); return; }
+        parts.forEach(function (sc) { if (sc.length === 1) order.push(sc[0]); else headToHead(sc); });
+      };
+      var byPoints = teams.slice().sort(function (x, y) { return (all[y].pts - all[x].pts) || pos(x) - pos(y); });
+      var level = [];
+      byPoints.forEach(function (t) {
+        var last = level[level.length - 1];
+        if (last && all[last[0]].pts === all[t].pts) last.push(t); else level.push([t]);
+      });
+      level.forEach(function (cluster) { if (cluster.length === 1) order.push(cluster[0]); else headToHead(cluster); });
+    } else {
+    var sorted = teams.slice().sort(function (x, y) { return cmpRows(all[x], all[y]) || pos(x) - pos(y); });
     runs(sorted, all).forEach(function (cluster) {
       if (cluster.length === 1) { order.push(cluster[0]); return; }
       var h2h = tally(cluster, own, picks, pts);
       var sub = cluster.slice().sort(function (x, y) { return cmpRows(h2h[x], h2h[y]) || pos(x) - pos(y); });
-      runs(sub, h2h).forEach(function (sc) {
-        if (sc.length === 1) { order.push(sc[0]); return; }
-        var chosen = sc.every(function (t) { return manual.indexOf(t) >= 0; });
-        if (chosen) sc = sc.slice().sort(function (x, y) { return manual.indexOf(x) - manual.indexOf(y); });
-        ties.push({ teams: sc.slice(), from: order.length + 1, to: order.length + sc.length, resolvedBy: chosen ? "choice" : null });
-        sc.forEach(function (t) { order.push(t); });
-      });
+      runs(sub, h2h).forEach(leave);
     });
+    }
     var decisive = opts.decisive || teams.length;
     return {
       table: order.map(function (t, i) { return Object.assign({}, all[t], { pos: i + 1 }); }),
@@ -267,7 +310,7 @@
    * positions inside one wait for the participant's choice (listed in `unresolved`).
    *   groups    {A: ["A1","A2","A3","A4"], …}
    *   fixtures  [{id, group, a, b}]
-   *   opts      {qualify, points, manualOrder: {A: [...], …}}
+   *   opts      {qualify, points, manualOrder: {A: [...], …}, criteria} (criteria: see groupStandings)
    * Best-placed 3rd teams are not handled (no consumer needs them; a caller would add a ranking
    * across groups on top of `standings`).
    */
@@ -277,7 +320,7 @@
     var out = { seeds: {}, standings: {}, incomplete: [], unresolved: {} };
     Object.keys(groups || {}).forEach(function (g) {
       var fx = (fixtures || []).filter(function (f) { return f.group === g; });
-      var st = groupStandings(groups[g], fx, picks, { points: opts.points, manualOrder: mo[g], decisive: q });
+      var st = groupStandings(groups[g], fx, picks, { points: opts.points, manualOrder: mo[g], decisive: q, criteria: opts.criteria });
       out.standings[g] = st;
       if (!st.complete) { out.incomplete.push(g); return; }
       if (st.unresolved.length) out.unresolved[g] = st.unresolved;

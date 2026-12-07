@@ -393,14 +393,16 @@ Root cause note: ESPN sync matches events by team name + date. If two different 
 <!-- AUTO:MULTI_APP_ARCHITECTURE:START -->
 ## Multi-app architecture
 
-This document describes `bolao/` (Copa do Mundo 2026) in detail. `bolao/br2026/` and
-`bolao/cdb2026/` follow the same file-layout convention but are separate, independent
-codebases — there is no shared module, import, or build step linking them. Each app's
+This document describes `bolao/copa2026/` (Copa do Mundo 2026) in detail. `bolao/br2026/` and
+`bolao/cdb2026/` follow the same file-layout convention as separate codebases. Since 2026-08 they
+load a few shared modules from `bolao/shared/` (hero, live store, "Onde assistir"), and the 2027
+apps (`br2027`, `cdb2027`, `lib2027`, `copafem2027`; list in `docs/bolao/APPS.md`) also use the
+shared bracket in `bolao/shared/bracket/`. There is still no build step. Each app's
 `js/config.js`, `js/data.js`, `js/i18n.js`, `js/app.js` and `css/styles.css` are self-contained.
 
 ### File-path equivalence table
 
-| Purpose | Copa (`bolao/`) | BR2026 (`bolao/br2026/`) | CDB2026 (`bolao/cdb2026/`) |
+| Purpose | Copa (`bolao/copa2026/`) | BR2026 (`bolao/br2026/`) | CDB2026 (`bolao/cdb2026/`) |
 |---|---|---|---|
 | Entry point | `index.html` | `index.html` | `index.html` |
 | Styles | `css/styles.css` | `css/styles.css` | `css/styles.css` |

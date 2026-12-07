@@ -7,7 +7,7 @@ reuse it without code changes: the tournament shape is data.
 | File | Role |
 |---|---|
 | `bracket_core.js` | Pure state/logic (no DOM, no storage, no network). Browser global `window.BolaoBracket`; Node `require()`. |
-| `bracket_view.js` | DOM renderer (desktop tree / mobile tabs). Browser global `window.BolaoBracketView`. Needs `bracket_core.js` loaded first. |
+| `bracket_view.js` | DOM renderer (tree on desktop and mobile; optional per-round list on mobile). Browser global `window.BolaoBracketView`. Needs `bracket_core.js` loaded first. |
 | `bracket.css` | Styles. Only shared tokens (`tokens.css`) and the shared `.match-card` vocabulary; every selector is namespaced `.bkt*`. |
 | `fixture_core.js` | Pure scoring for per-match score picks on a **fixed** fixture list (group stage, league round, legs). Browser global `window.BolaoFixtures`; Node `require()`. Added v1.1 of this folder (2026-12-03), see §5. |
 | `test_bracket_core.mjs` | Unit tests: structure, propagation, invalidation, scoring, ranking, payouts — and `fixture_core.js`. |
@@ -134,8 +134,21 @@ ctl.setReadOnly(true); ctl.relabel(); ctl.showRound("QF"); ctl.resolve(); ctl.de
 ```
 
 * **Desktop** (> breakpoint): one column per round, connector lines between sibling matches.
-* **Mobile**: ARIA `tablist` of rounds (←/→/Home/End), one `tabpanel` at a time, prev/next buttons,
-  horizontal swipe.
+* **Mobile** (<= breakpoint), **tree view — default since v1.1 (2026-12-07)**: the same tree, with
+  its connectors, inside the component's own horizontal scroller (the page never scrolls
+  sideways), `scroll-snap` one stop per round, the next round peeking in. Above it, the round
+  pills as a `role="toolbar"` (roving tabindex, ←/→/Home/End): `aria-current="true"` marks the
+  round in view and follows the scroll; activating a pill scrolls the tree to that round and, if
+  its first match is off screen, brings it up to where the bar was. Fully editable in place:
+  team buttons and score inputs >= 44px, inputs 16px (no iOS zoom), names wrap instead of being
+  cut, the round name is repeated on each card (`.bkt-match__round`, `aria-hidden`; the column
+  already names it). Both scrollers use `contain: inline-size` so they can never widen a grid/flex
+  ancestor.
+* **Mobile, list view** (opt-in, "Ver em lista" / "Ver chave"): the v1.0 layout — ARIA `tablist`
+  of rounds (←/→/Home/End), one `tabpanel` at a time, prev/next buttons, horizontal swipe. The
+  choice lives in memory for the page session (new mounts start from it); nothing is stored. A
+  one-column bracket has no bar and is always shown whole.
+* Label keys added in v1.1: `viewList`, `viewTree`.
 * **Accessibility**: team buttons are real `<button aria-pressed>` with names like
   "Brazil avança (jogo 49)"; score inputs are labelled per team and match; cleared/review changes
   are announced in an `aria-live="polite"` region and highlighted on the card; focus visible on
@@ -147,7 +160,8 @@ ctl.setReadOnly(true); ctl.relabel(); ctl.showRound("QF"); ctl.resolve(); ctl.de
 ## 5. Fixed fixtures — `fixture_core.js` (`window.BolaoFixtures`)
 
 Additive module (nothing in `bracket_core.js` / `bracket_view.js` changed; v1.2 of 2026-12-03 only
-ADDED `groupStandings`, `groupSeeds` and the optional `rankTotals` cascade). For matches whose two
+ADDED `groupStandings`, `groupSeeds` and the optional `rankTotals` cascade; v1.3 of 2026-12-07 only
+ADDED `opts.criteria: "fifaWwc2027"`). For matches whose two
 teams are known in advance — nothing propagates, so no bracket is needed. A pick/result is
 `{goalsA, goalsB}`; ids are whatever the app uses (`"A-1"`, `"r1-m3"`…).
 
@@ -170,8 +184,8 @@ BolaoFixtures.groupSeeds({A: ["A1","A2","A3","A4"], …}, fixtures, picks, { man
 | `scoreFixtures(ids, picks, results, rules)` | Sum over `ids` only (stray picks/results never count). |
 | `combine(fixtureScore, bracketScore)` | `{total, exact, podiumHits, fixtureTotal, bracketTotal, bonus, fixture, bracket}`; either part may be `null`. Exact scores add up across stages; podium hits come from the bracket. |
 | `rankTotals(items, opts?)` | copa2026 cascade (total → exact → podiumHits, reverse-alpha display), output shape of `rankEntries`, so `BolaoBracket.payouts` takes it unchanged. v1.2: `opts.tiebreak` = levels after the total (score field names or `score => number`, each desc); the rank advances whenever any level changes (composite `tieKey`, the br2026 pattern). Without `opts` the behaviour is byte-identical to v1.0. |
-| `groupStandings(teams, fixtures, picks, opts?)` | v1.2. Predicted group table: FIFA Women's World Cup 2023 criteria that scores can decide — a) points, b) goal difference, c) goals scored over all group matches; still level: d–f) the same among the tied teams (one pass). Fair play / drawing of lots are not computable: a cluster still level is ordered by `opts.manualOrder` (the participant's choice) when it names every tied team, else it is in `unresolved` (when it touches positions `1..opts.decisive`) and kept in `teams` order — never randomised. Returns `{table, order, ties, unresolved, complete}`; `opts.points` default `{win: 3, draw: 1}`. |
-| `groupSeeds(groups, fixtures, picks, opts?)` | v1.2. `{seeds: {"1A": …, "2A": …}, standings, incomplete, unresolved}` for the top `opts.qualify` (default 2) of every complete group; a qualifying position inside an unresolved tie is left out until the participant orders it (`opts.manualOrder` = `{group: [...]}`), the others are seeded. Best-placed thirds are not handled (no consumer needs them). |
+| `groupStandings(teams, fixtures, picks, opts?)` | v1.2. Predicted group table: FIFA Women's World Cup 2023 criteria that scores can decide — a) points, b) goal difference, c) goals scored over all group matches; still level: d–f) the same among the tied teams (one pass). Fair play / drawing of lots are not computable: a cluster still level is ordered by `opts.manualOrder` (the participant's choice) when it names every tied team, else it is in `unresolved` (when it touches positions `1..opts.decisive`) and kept in `teams` order — never randomised. Returns `{table, order, ties, unresolved, complete}`; `opts.points` default `{win: 3, draw: 1}`. v1.3: `opts.criteria: "fifaWwc2027"` = FIFA Women's World Cup 2027 regulations, art. 13.1 — teams level on points: a–c) points, goal difference, goals scored in the matches AMONG them, re-applied to the teams still level only while it separates anyone; then d) goal difference and e) goals scored over all group matches, in order, without restarting; what is still level goes to `manualOrder`/`unresolved` as above. Omitted = the 2023 order, byte-identical. |
+| `groupSeeds(groups, fixtures, picks, opts?)` | v1.2. `{seeds: {"1A": …, "2A": …}, standings, incomplete, unresolved}` for the top `opts.qualify` (default 2) of every complete group; a qualifying position inside an unresolved tie is left out until the participant orders it (`opts.manualOrder` = `{group: [...]}`), the others are seeded. Best-placed thirds are not handled (no consumer needs them). v1.3: forwards `opts.criteria`. |
 
 `rules.combine`:
 
@@ -187,5 +201,5 @@ BolaoFixtures.groupSeeds({A: ["A1","A2","A3","A4"], …}, fixtures, picks, { man
 node bolao/shared/bracket/test_bracket_core.mjs          # pure logic
 node bolao/copafem2027/scripts/test_scoring_parity.mjs   # core + real app data vs shared fixture
 python3 bolao/copafem2027/scripts/audit_scoring.py       # independent Python engine, same fixture
-node bolao/copafem2027/scripts/test_bracket_browser.mjs  # Playwright, desktop + mobile
+node bolao/copafem2027/scripts/test_bracket_browser.mjs  # Playwright, desktop + mobile (tree at 320/375/430 + list view)
 ```

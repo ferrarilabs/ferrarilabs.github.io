@@ -55,6 +55,18 @@
       "declaredCapabilities": ["READS_ENTRY", "READS_PARTICIPANT_IDENTITY", "READS_PAYMENT"],
       "ratifiedBy": "Eduardo Ferrari",
       "ratificationEvidence": "Pedido do organizador em 2026-11-18 ('ter uma maneira de atualizar tudo no banco e o site le de la sem ter que fazer PR toda hora'; 'sim, faz a PR'). Definicao em 20261118140000_powerball_public_open_draws_rpc.sql, que revoga PUBLIC e concede so os tres papeis. Allowlist provada por test_live_participants.mjs."
+    },
+    {
+      "signature": "public.pool_pick_audit(text)",
+      "key": "public.pool_pick_audit/1",
+      "allowedRoles": ["anon", "authenticated", "service_role"],
+      "classification": "EXPECTED_CLIENT_RPC",
+      "reason": "Leitura publica da trilha de palpites de UM pool 2027 (br2027, cdb2027, lib2027, copafem2027), so das fases cujo prazo ja passou no relogio do servidor, para qualquer pessoa provar que nenhum palpite mudou depois do prazo. So le. Allowlist de campos no SELECT: fase, id publico da entrada, chave do palpite, valor antigo/novo, horario do servidor, ator (papel), caminho, override (id, motivo) e hashes da cadeia. Nunca le bolao.participants, bolao_entry_private nem bolao_state; dono delimitado bolao_public_reader; slug fora da lista devolve NULL.",
+      "expectedCaller": "bolao/shared/scripts/pick_history_audit.py (auditor publico e pre-envio dos e-mails de vencedores 2027)",
+      "expectedRuntime": "qualquer pessoa com a anon key publica; GitHub Actions no pre-envio",
+      "declaredCapabilities": ["READS_ENTRY", "READS_POOL_STATE"],
+      "ratifiedBy": "Eduardo Ferrari",
+      "ratificationEvidence": "Pedido do organizador em 2026-12-06 depois da auditoria da final do CDB2026 ('arrume isso para os proximos boloes para termos mais confianca'), com exposicao publica do historico por fase depois do prazo pedida explicitamente na tarefa. Definicao em 20261206120000_pools_2027_pick_audit_trail.sql (revoga PUBLIC, concede so os tres papeis). Comportamento provado por scripts/db/test_pick_audit_trail_pglite.mjs. A migracao so entra com o 'pode' do organizador no merge."
     }
   ],
 
