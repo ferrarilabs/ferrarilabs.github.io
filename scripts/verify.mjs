@@ -796,6 +796,17 @@ const CHECKS = [
   { id: "mutation-isolation", group: "security", cmd: ["node", "scripts/safety/test_mutation_isolation.mjs"],
     why: "Issue #334: a suite de mutacao escreve no disco, e este roda em paralelo com quem LE os mesmos arquivos. Prova, sem depender de timing, que a mutacao vive numa worktree isolada e que nenhum leitor canonico a observa — e que uma arvore suja nunca rende um hash acionavel para o manifesto de deploy" },
 
+  // ── C4 (2026-12-07, aprovado pelo Eduardo): gates registrados que nunca rodavam ───────────────
+  { id: "cors-gate", group: "security", cmd: ["node", "bolao/scripts/security/check_cors.mjs"],
+    why: "Issue #219: match de Origin por substring/sufixo/prefixo deixa passar evilferrarilabs.com; ficou fora da suite por 4 meses porque confundia allowlist exata com substring" },
+  { id: "cors-gate-tests", group: "security", cmd: ["node", "bolao/scripts/security/test_check_cors.mjs"],
+    why: "prova os dois lados do cors-gate: padrao inseguro pego, ARRAY_DE_ORIGENS.includes(origin) nao" },
+  { id: "pii-fixtures-gate", group: "security", cmd: ["python3", "bolao/scripts/security/check_pii_fixtures.py"],
+    why: "e-mail/txId com cara de real em codigo de bolao/ reprova; fixture usa dominio reservado. Saia sempre 0 ate 2026-12-07" },
+  { id: "pii-fixtures-gate-tests", group: "security", cmd: ["python3", "bolao/scripts/security/test_check_pii_fixtures.py"],
+    why: "controle positivo (valor real montado em tempo de execucao reprova) e negativo (dominio reservado passa)" },
+  { id: "corporate-brand", group: "app", cmd: ["node", "scripts/test_corporate_brand.mjs"],
+    why: "site corporativo: so Arial/Helvetica, nenhum webfont (docs/website/BRAND_SYSTEM.md); rodava so sob demanda" },
 ];
 
 function capabilities() {
