@@ -1018,6 +1018,9 @@
     "scripts/safety/test_safety_contract.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "scripts/staging/test_staging_shim.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "scripts/sentinel/audit_log.mjs": {
       "classification": "NON_GATE_HELPER",
       "reason": "Biblioteca de logging estruturado (createRunLogger). Nao verifica nada sozinha; e exercitada pelos testes de seguranca do Sentinel (scripts/sentinel/test_security.mjs) e usada em runtime por run.mjs/reconcile.mjs."
