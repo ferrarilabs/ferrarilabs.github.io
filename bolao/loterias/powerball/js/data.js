@@ -2043,25 +2043,66 @@ window.POWERBALL_DRAWS = [
 
     // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
     participants: [
-      { name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "06/12/2026", hora: "2:40:36 PM", status: "organizador", state: "NC" }
+      { name: "Thiago Locatelli", cotas: 1, valor: 10, metodo: "Zelle", data: "05/12/2026", hora: "12:43:53 PM", status: "verificado", state: "TX" },
+      { name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "06/12/2026", hora: "2:40:36 PM", status: "organizador", state: "NC" },
+      { name: "Marcelo Barsotti", cotas: 1, valor: 10, metodo: "Pix", data: "07/12/2026", hora: "9:55:17 AM", status: "verificado", state: "ON" },
+      { name: "Marcelo Moreira", cotas: 1, valor: 10, metodo: "Zelle", data: "07/12/2026", hora: "9:59:22 AM", status: "verificado", state: "NC" },
+      { name: "Leandro Augustineli", cotas: 1, valor: 10, metodo: "Zelle", data: "07/12/2026", hora: "10:02:17 AM", status: "verificado", state: "NC" },
+      { name: "Marcus Steffenon", cotas: 1, valor: 10, metodo: "Cash App", data: "07/12/2026", hora: "10:06:23 AM", status: "verificado", state: "NC" },
+      { name: "Ewerton Gruba Silva", cotas: 1, valor: 10, metodo: "Zelle", data: "07/12/2026", hora: "10:07:43 AM", status: "verificado", state: "NC" },
+      { name: "Marcelo Minghetti Pereira", cotas: 1, valor: 10, metodo: "Zelle", data: "07/12/2026", hora: "10:13:31 AM", status: "verificado", state: "NC" },
+      { name: "Alan Rech", cotas: 1, valor: 10, metodo: "Cash App", data: "07/12/2026", hora: "12:38:40 PM", status: "verificado", state: "FL" },
+      { name: "Marcelo G de Jesus", cotas: 1, valor: 10, metodo: "Zelle", data: "08/12/2026", hora: "12:43:35 PM", status: "verificado", state: "FL" },
+      { name: "Gustavo Bossle", cotas: 1, valor: 10, metodo: "Zelle", data: "08/12/2026", hora: "12:54:39 PM", status: "verificado", state: "NC" },
+      { name: "Samuel Huller", cotas: 1, valor: 10, metodo: "Zelle", data: "08/12/2026", hora: "1:23:29 PM", status: "verificado", state: "NC" },
+      { name: "Camila Ribeiro", cotas: 1, valor: 10, metodo: "Zelle", data: "08/12/2026", hora: "1:29:06 PM", status: "verificado", state: "NC" }
     ],
 
     // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
     // de ja existirem jogos.
     sharedTickets: {
-      compradoPor: null,
-      dataComprovante: null,
-      valorPorTicket: 5,
-      series: []
+      compradoPor: "Eduardo Ferrari (organizador)",
+      dataComprovante: "08/12/2026",
+      valorPorTicket: 5, // multiplicador embutido em cada aposta
+      series: [
+        {
+          serial: "2F3D46EA7B6000239", qtd: 20, jogos: "1–20",
+          numeros: [
+            "01-16-36-56-67 — MB 14 — 3X", "02-21-27-46-50 — MB 10 — 2X", "03-10-51-55-66 — MB 16 — 3X",
+            "03-19-30-49-54 — MB 19 — 2X", "04-09-32-39-52 — MB 05 — 2X", "04-17-24-38-47 — MB 11 — 4X",
+            "05-14-17-48-61 — MB 21 — 3X", "05-29-45-64-68 — MB 07 — 5X", "06-07-40-45-60 — MB 15 — 3X",
+            "06-11-16-51-53 — MB 23 — 3X", "07-08-23-38-57 — MB 24 — 2X", "08-18-37-54-59 — MB 20 — 3X",
+            "09-23-34-42-69 — MB 01 — 2X", "10-15-18-33-47 — MB 22 — 2X", "11-36-37-49-70 — MB 18 — 2X",
+            "12-14-34-35-55 — MB 09 — 2X", "12-29-33-48-65 — MB 12 — 2X", "13-19-22-46-60 — MB 06 — 2X",
+            "13-25-26-64-69 — MB 13 — 2X", "15-35-40-52-66 — MB 03 — 2X"
+          ]
+        },
+        {
+          serial: "2D4980524AF04394C", qtd: 7, jogos: "21–27",
+          numeros: [
+            "20-27-39-41-42 — MB 17 — 3X", "21-22-43-56-58 — MB 20 — 10X", "24-26-59-62-63 — MB 08 — 2X",
+            "25-28-43-44-68 — MB 24 — 5X", "28-31-50-61-67 — MB 02 — 3X", "30-41-44-57-58 — MB 04 — 2X",
+            "31-32-53-62-65 — MB 08 — 3X"
+          ]
+        },
+        {
+          serial: "2F28C5EE2B2702151", qtd: 8, jogos: "28–35",
+          numeros: [
+            "01-14-27-68-70 — MB 02 — 3X", "02-04-34-57-65 — MB 15 — 2X", "02-10-31-39-58 — MB 16 — 2X",
+            "06-18-61-66-69 — MB 12 — 2X", "08-11-26-45-55 — MB 05 — 2X", "17-19-41-50-70 — MB 22 — 5X",
+            "20-23-44-48-53 — MB 01 — 5X", "21-28-35-63-64 — MB 19 — 2X"
+          ]
+        }
+      ]
     },
 
     finance: {
-      totalArrecadado: 10, // 1 participante(s), soma das contribuicoes no banco
+      totalArrecadado: 130, // 13 participante(s), soma das contribuicoes no banco
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
       creditoSorteioAnterior: 46,
-      valorUtilizado: 0,
-      valorGuardadoProximoSorteio: 0,
+      valorUtilizado: 175, // 35 x US$5 (27 + 8 pelas cotas de Marcelo G de Jesus, Gustavo Bossle, Samuel Huller e Camila Ribeiro)
+      valorGuardadoProximoSorteio: 1, // 130 + 46 - 175
       ajustesPendentes: 0
     },
 
