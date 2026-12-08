@@ -1,0 +1,333 @@
+{
+  "poolId": "megamillions",
+  "drawId": "2026-12-08",
+  "publicationVersion": 1,
+  "publishedAtUtc": "2026-12-08T15:57:42.272Z",
+  "tickets": [
+    {
+      "numbers": [
+        1,
+        16,
+        36,
+        56,
+        67
+      ],
+      "special": 14,
+      "multiplier": 3,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        2,
+        21,
+        27,
+        46,
+        50
+      ],
+      "special": 10,
+      "multiplier": 2,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        3,
+        10,
+        51,
+        55,
+        66
+      ],
+      "special": 16,
+      "multiplier": 3,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        3,
+        19,
+        30,
+        49,
+        54
+      ],
+      "special": 19,
+      "multiplier": 2,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        4,
+        9,
+        32,
+        39,
+        52
+      ],
+      "special": 5,
+      "multiplier": 2,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        4,
+        17,
+        24,
+        38,
+        47
+      ],
+      "special": 11,
+      "multiplier": 4,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        5,
+        14,
+        17,
+        48,
+        61
+      ],
+      "special": 21,
+      "multiplier": 3,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        5,
+        29,
+        45,
+        64,
+        68
+      ],
+      "special": 7,
+      "multiplier": 5,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        6,
+        7,
+        40,
+        45,
+        60
+      ],
+      "special": 15,
+      "multiplier": 3,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        6,
+        11,
+        16,
+        51,
+        53
+      ],
+      "special": 23,
+      "multiplier": 3,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        7,
+        8,
+        23,
+        38,
+        57
+      ],
+      "special": 24,
+      "multiplier": 2,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        8,
+        18,
+        37,
+        54,
+        59
+      ],
+      "special": 20,
+      "multiplier": 3,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        9,
+        23,
+        34,
+        42,
+        69
+      ],
+      "special": 1,
+      "multiplier": 2,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        10,
+        15,
+        18,
+        33,
+        47
+      ],
+      "special": 22,
+      "multiplier": 2,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        11,
+        36,
+        37,
+        49,
+        70
+      ],
+      "special": 18,
+      "multiplier": 2,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        12,
+        14,
+        34,
+        35,
+        55
+      ],
+      "special": 9,
+      "multiplier": 2,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        12,
+        29,
+        33,
+        48,
+        65
+      ],
+      "special": 12,
+      "multiplier": 2,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        13,
+        19,
+        22,
+        46,
+        60
+      ],
+      "special": 6,
+      "multiplier": 2,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        13,
+        25,
+        26,
+        64,
+        69
+      ],
+      "special": 13,
+      "multiplier": 2,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        15,
+        35,
+        40,
+        52,
+        66
+      ],
+      "special": 3,
+      "multiplier": 2,
+      "serial": "2F3D46EA7B6000239"
+    },
+    {
+      "numbers": [
+        20,
+        27,
+        39,
+        41,
+        42
+      ],
+      "special": 17,
+      "multiplier": 3,
+      "serial": "2D4980524AF04394C"
+    },
+    {
+      "numbers": [
+        21,
+        22,
+        43,
+        56,
+        58
+      ],
+      "special": 20,
+      "multiplier": 10,
+      "serial": "2D4980524AF04394C"
+    },
+    {
+      "numbers": [
+        24,
+        26,
+        59,
+        62,
+        63
+      ],
+      "special": 8,
+      "multiplier": 2,
+      "serial": "2D4980524AF04394C"
+    },
+    {
+      "numbers": [
+        25,
+        28,
+        43,
+        44,
+        68
+      ],
+      "special": 24,
+      "multiplier": 5,
+      "serial": "2D4980524AF04394C"
+    },
+    {
+      "numbers": [
+        28,
+        31,
+        50,
+        61,
+        67
+      ],
+      "special": 2,
+      "multiplier": 3,
+      "serial": "2D4980524AF04394C"
+    },
+    {
+      "numbers": [
+        30,
+        41,
+        44,
+        57,
+        58
+      ],
+      "special": 4,
+      "multiplier": 2,
+      "serial": "2D4980524AF04394C"
+    },
+    {
+      "numbers": [
+        31,
+        32,
+        53,
+        62,
+        65
+      ],
+      "special": 8,
+      "multiplier": 3,
+      "serial": "2D4980524AF04394C"
+    }
+  ],
+  "sha256": "209c9315b9920b71526b31299b5fed30c6cbffbdd474511b425599e99bd456e8"
+}
