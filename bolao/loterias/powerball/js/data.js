@@ -2057,10 +2057,31 @@ window.POWERBALL_DRAWS = [
     // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
     // de ja existirem jogos.
     sharedTickets: {
-      compradoPor: null,
-      dataComprovante: null,
-      valorPorTicket: 5,
-      series: []
+      compradoPor: "Eduardo Ferrari (organizador)",
+      dataComprovante: "08/12/2026",
+      valorPorTicket: 5, // multiplicador embutido em cada aposta
+      series: [
+        {
+          serial: "2F3D46EA7B6000239", qtd: 20, jogos: "1–20",
+          numeros: [
+            "01-16-36-56-67 — MB 14 — 3X", "02-21-27-46-50 — MB 10 — 2X", "03-10-51-55-66 — MB 16 — 3X",
+            "03-19-30-49-54 — MB 19 — 2X", "04-09-32-39-52 — MB 05 — 2X", "04-17-24-38-47 — MB 11 — 4X",
+            "05-14-17-48-61 — MB 21 — 3X", "05-29-45-64-68 — MB 07 — 5X", "06-07-40-45-60 — MB 15 — 3X",
+            "06-11-16-51-53 — MB 23 — 3X", "07-08-23-38-57 — MB 24 — 2X", "08-18-37-54-59 — MB 20 — 3X",
+            "09-23-34-42-69 — MB 01 — 2X", "10-15-18-33-47 — MB 22 — 2X", "11-36-37-49-70 — MB 18 — 2X",
+            "12-14-34-35-55 — MB 09 — 2X", "12-29-33-48-65 — MB 12 — 2X", "13-19-22-46-60 — MB 06 — 2X",
+            "13-25-26-64-69 — MB 13 — 2X", "15-35-40-52-66 — MB 03 — 2X"
+          ]
+        },
+        {
+          serial: "2D4980524AF04394C", qtd: 7, jogos: "21–27",
+          numeros: [
+            "20-27-39-41-42 — MB 17 — 3X", "21-22-43-56-58 — MB 20 — 10X", "24-26-59-62-63 — MB 08 — 2X",
+            "25-28-43-44-68 — MB 24 — 5X", "28-31-50-61-67 — MB 02 — 3X", "30-41-44-57-58 — MB 04 — 2X",
+            "31-32-53-62-65 — MB 08 — 3X"
+          ]
+        }
+      ]
     },
 
     finance: {
@@ -2068,8 +2089,8 @@ window.POWERBALL_DRAWS = [
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
       creditoSorteioAnterior: 46,
-      valorUtilizado: 0,
-      valorGuardadoProximoSorteio: 0,
+      valorUtilizado: 135, // 27 x US$5
+      valorGuardadoProximoSorteio: 1, // 90 + 46 - 135
       ajustesPendentes: 0
     },
 
