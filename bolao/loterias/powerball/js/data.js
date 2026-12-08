@@ -2084,6 +2084,14 @@ window.POWERBALL_DRAWS = [
             "25-28-43-44-68 — MB 24 — 5X", "28-31-50-61-67 — MB 02 — 3X", "30-41-44-57-58 — MB 04 — 2X",
             "31-32-53-62-65 — MB 08 — 3X"
           ]
+        },
+        {
+          serial: "2F28C5EE2B2702151", qtd: 8, jogos: "28–35",
+          numeros: [
+            "01-14-27-68-70 — MB 02 — 3X", "02-04-34-57-65 — MB 15 — 2X", "02-10-31-39-58 — MB 16 — 2X",
+            "06-18-61-66-69 — MB 12 — 2X", "08-11-26-45-55 — MB 05 — 2X", "17-19-41-50-70 — MB 22 — 5X",
+            "20-23-44-48-53 — MB 01 — 5X", "21-28-35-63-64 — MB 19 — 2X"
+          ]
         }
       ]
     },
@@ -2093,8 +2101,8 @@ window.POWERBALL_DRAWS = [
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
       creditoSorteioAnterior: 46,
-      valorUtilizado: 135, // 27 x US$5
-      valorGuardadoProximoSorteio: 1, // 90 + 46 - 135
+      valorUtilizado: 175, // 35 x US$5 (27 + 8 pelas cotas de Marcelo G de Jesus, Gustavo Bossle, Samuel Huller e Camila Ribeiro)
+      valorGuardadoProximoSorteio: 1, // 130 + 46 - 175
       ajustesPendentes: 0
     },
 
