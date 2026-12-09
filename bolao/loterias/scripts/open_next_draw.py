@@ -104,12 +104,14 @@ def bloco_do_sorteio(draw_id, anterior_id, credito, jackpot, cash, jogo="powerba
         prazo_txt = (f',\n      // Prazo de pagamento decidido pelo organizador; depois dele não entra ninguém.'
                      f'\n      paymentDeadlineIso: "{prazo[0]}",\n      paymentDeadlineLabel: "{prazo[1]}"')
     cash_txt = str(cash) if cash is not None else "null"
+    # Evento especial (Mega da Virada) fica FORA da corrente de crédito: sem sorteio anterior.
+    anterior_txt = f'"{anterior_id}"' if anterior_id else "null"
     return f"""  {{
     id: "{draw_id}",
     gameType: "{jogo}",
     status: "planejamento",
     createdAt: "{agora}",
-    previousDrawId: "{anterior_id}",
+    previousDrawId: {anterior_txt},
 
     drawing: {{
       name: "{g['nome']}",
@@ -237,8 +239,10 @@ def main():
     print(f"  resultado                   null")
     print(f"  jackpot                     {a.jackpot if a.jackpot is not None else 'null (a informar)'}")
 
-    # previousDrawId é a ORIGEM do crédito: settle_draw.py lança o CARRYOVER a partir dele.
-    anterior_id = (origem or ultimo)["id"]
+    # previousDrawId é a ORIGEM do crédito: settle_draw.py lança o CARRYOVER a partir dele e confere
+    # crédito == prêmio + guardado do anterior. Por isso o evento especial (crédito 0) NÃO tem anterior:
+    # apontar para o último americano faria o portão do modelo e a liquidação cobrarem os US$36.
+    anterior_id = origem["id"] if origem else None
     bloco = bloco_do_sorteio(alvo, anterior_id, credito, a.jackpot, a.cash, a.game, a.jackpot_minimo,
                              a.jackpot_fonte, a.jackpot_em,
                              (a.prazo_iso, a.prazo_rotulo) if a.prazo_iso and a.prazo_rotulo else None)

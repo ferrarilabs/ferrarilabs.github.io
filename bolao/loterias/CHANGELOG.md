@@ -6,6 +6,21 @@ outros três bolões.
 
 ---
 
+## 2026-12-09 — Mega da Virada fora da corrente de crédito (correção da abertura)
+
+A publicação automática da abertura (PR #936) reprovou no `powerball-draw-model`: o bloco da Virada
+saiu com `previousDrawId: "2026-12-08"` e crédito 0, e o portão cobrou crédito = prêmio + guardado
+do anterior (US$36). Isso contraria a decisão do organizador ("nao use o credito de $36") e faria
+`settle_draw.py` recusar (ou lançar CARRYOVER) na liquidação da Virada.
+
+- `open_next_draw.py`: evento especial sai com `previousDrawId: null` (fora da corrente). O próximo
+  jogo americano continua herdando do último americano (inalterado).
+- `audit_draw_model_tests.mjs`: novo teste "evento especial não entra na corrente de crédito"; a
+  data de um sorteio de Mega-Sena tem de ser exatamente um `drawAtLocal` declarado em
+  `lottery_policy.json` (antes o teste quebrava com `gameType` sem calendário).
+- `test_result_pipeline.mjs`, `test_open_next_draw_special.py`, `test_loterias_page.mjs`: exigem
+  `previousDrawId` nulo no evento especial. Mutações (data trocada, anterior reposto) reprovam.
+
 ## 2026-12-09 — Mega da Virada: abertura, convite e lembretes (parte 2)
 
 Decisões do organizador em 2026-12-09:

@@ -292,13 +292,15 @@ test("cada sorteio encadeia com o anterior e o crédito bate com o resultado del
   const americano = (d) => AMERICANOS.has(d.gameType || "powerball");
   for (let i = 1; i < DRAWS.length; i++) {
     const cur = DRAWS[i];
-    if (!cur.previousDrawId) continue;
     if (!americano(cur)) {
-      eq(cur.previousDrawId, DRAWS[i - 1].id, `${cur.id} aponta para o sorteio anterior errado`);
+      // Fora da corrente: com anterior, settle_draw lançaria/cobraria CARRYOVER do último americano.
+      eq(cur.previousDrawId ?? null, null,
+        `${cur.id} é evento especial (${cur.gameType}) e não pode ter previousDrawId`);
       eq(cur.finance.creditoSorteioAnterior || 0, 0,
         `${cur.id} é evento especial (${cur.gameType}) e não pode usar o crédito em dólar`);
       continue;
     }
+    if (!cur.previousDrawId) continue;
     let j = i - 1;
     while (j > 0 && !americano(DRAWS[j])) j--;
     const prev = DRAWS[j];
