@@ -111,6 +111,10 @@ window.LOTTERY_GAME_TYPES = {
     // A Caixa responde 403 para quem está nos EUA (a maior parte do grupo): o link de resultados é
     // o do g1, que publica cada concurso com o rateio.
     previousResultsUrl: "https://g1.globo.com/loterias/mega-sena/",
+    // Sem fonte oficial acessível dos EUA (a Caixa bloqueia): o resultado é conferido em fontes
+    // públicas independentes antes de valer. A nota padrão ("automaticamente... sem digitação")
+    // seria falsa aqui.
+    resultNote: "O resultado é conferido em fontes públicas independentes antes de valer; o prêmio segue o rateio oficial da Caixa.",
     tiers: [
       { hits: 6, label: "Sena", plural: "Senas", jackpot: true },
       { hits: 5, label: "Quina", plural: "Quinas" },

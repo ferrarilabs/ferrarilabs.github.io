@@ -314,6 +314,10 @@ table.lot-history tr.is-current td, table.lot-history tr.is-current th { backgro
 .lot-history__game { display: block; color: var(--muted); font-size: .72rem; font-weight: 500; text-decoration: none; }
 table.lot-history td, table.lot-history tbody th { padding-top: 4px; padding-bottom: 4px; }
 .lot-history__more { margin-top: 10px; }
+/* Celular: a tabela do histórico cabe inteira (sem cortar a coluna Prêmio) até 320px. */
+@media (max-width: 400px) {
+  table.lot-history td, table.lot-history th, table.lot-history tbody th { padding-left: 4px; padding-right: 4px; }
+}
 .lot-tickets--won { margin-bottom: 10px; }
 .lot-muted { color: var(--muted); }
 
