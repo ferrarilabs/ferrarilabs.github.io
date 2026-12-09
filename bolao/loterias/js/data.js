@@ -2171,7 +2171,58 @@ window.POWERBALL_DRAWS = [
     },
     profit: null
   }
+,
 
+  {
+    id: "2027-01-01",
+    gameType: "megasena",
+    status: "planejamento",
+    createdAt: "2026-12-09T16:27:17-05:00",
+    previousDrawId: "2026-12-08",
+
+    drawing: {
+      name: "Mega da Virada",
+      // jackpot/cashValue sao publicados pela loteria; ficam null ate serem informados.
+      jackpot: 1000000000,
+      jackpotMinimo: true, // a loteria divulgou só um piso ("mais de")
+      jackpotSource: "caixa_noticias_2026-11-03",
+      jackpotFetchedAt: "2026-11-03T00:00:00-03:00",
+      jackpotDrawId: "2027-01-01",
+      cashValue: null,
+      drawDateIso: "2027-01-01T11:00:00-03:00",
+      drawDateLabel: "01/01/2027 11:00 Brasília",
+      // Prazo de pagamento decidido pelo organizador; depois dele não entra ninguém.
+      paymentDeadlineIso: "2026-12-29T23:59:00-05:00",
+      paymentDeadlineLabel: "terça-feira, 29/12/2026, às 23h59 (horário de Nova York)"
+    },
+
+    // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
+    participants: [
+      { name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "09/12/2026", hora: "12:10:10 PM", status: "organizador", state: "NC" }
+    ],
+
+    // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
+    // de ja existirem jogos.
+    sharedTickets: {
+      compradoPor: null,
+      dataComprovante: null,
+      valorPorTicket: 6,
+      series: []
+    },
+
+    finance: {
+      totalArrecadado: 10, // 1 participante(s), soma das contribuicoes no banco
+      // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
+      // arbitrado aqui.
+      creditoSorteioAnterior: 0,
+      valorUtilizado: 0,
+      valorGuardadoProximoSorteio: 0,
+      ajustesPendentes: 0
+    },
+
+    result: null,
+    profit: null
+  }
 ];
 
 // Sorteio ativo/mais recente — é o que a página principal exibe.
