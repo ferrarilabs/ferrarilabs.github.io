@@ -421,7 +421,7 @@ test("M17 porta de harness duplicada => PEGA", () => {
   // onde a proxima colisao entra) — e nao escrever o padrao aqui. O texto INJETADO e identico.
   const decl = (n) => `const PORT = 82${n};`;
   mutateGate("duas suites na mesma porta",
-    "bolao/loterias/powerball/scripts/test_current_balance_unicity.mjs",
+    "bolao/loterias/scripts/test_current_balance_unicity.mjs",
     (t) => t.replace(decl("14"), decl("13")), GATE_PORTAS);
 });
 

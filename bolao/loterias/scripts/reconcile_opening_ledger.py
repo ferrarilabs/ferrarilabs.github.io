@@ -34,7 +34,7 @@ sys.path.insert(0, str(AQUI))
 
 import lottery_core as L  # noqa: E402
 
-DATA_JS = RAIZ / "bolao" / "loterias" / "powerball" / "js" / "data.js"
+DATA_JS = RAIZ / "bolao" / "loterias" / "js" / "data.js"
 
 falhas = []
 

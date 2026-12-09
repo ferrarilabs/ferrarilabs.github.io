@@ -32,7 +32,7 @@ def checa(nome, cond, detalhe=""):
 
 # Remetentes reais e o propósito que cada um deve declarar.
 REMETENTES = {
-    "bolao/loterias/powerball/scripts/send_result_email.py": "LOTERIA_POWERBALL_RESULTADO",
+    "bolao/loterias/scripts/send_result_email.py": "LOTERIA_POWERBALL_RESULTADO",
     "bolao/br2026/scripts/send_round_email.py":              "FUTEBOL_RESULTADO_RODADA",
     "bolao/copa2026/scripts/send_result_email.py":           "FUTEBOL_RESULTADO_PARCIAL",
     "bolao/cdb2026/scripts/send_result_email.py":            "FUTEBOL_RESULTADO_PARCIAL",

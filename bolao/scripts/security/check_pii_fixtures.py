@@ -8,7 +8,7 @@ Python stdlib only (os, re, sys, json). Run locally:
 Why this exists: the 2026-08-02 security review found that demo/fixture data in this platform
 is generally safe (e.g. the Copa admin's "dados demo" feature creates entries named "Ana Demo",
 "Bruno Demo", "Carlos Demo" at runtime -- not hardcoded PII in source) but one real exception was
-found: bolao/loterias/powerball/js/data.js hardcodes real participant full names AND real
+found: bolao/loterias/js/data.js hardcodes real participant full names AND real
 Zelle/Venmo/CashApp transaction confirmation numbers directly in a publicly-served static JS
 file (see docs/bolao/security/SECURITY_RISK_REGISTER.md SR-14). This script generalizes that
 finding into a repeatable check: look for email-shaped strings and transaction-id-shaped strings
@@ -50,7 +50,7 @@ TXID_RE = re.compile(r'\btxId["\']?\s*:\s*["\']([^"\']{6,})["\']')
 KNOWN_EMAILS = {
     "emferrari@gmail.com",  # Eduardo's admin email, intentionally in config.js of all 3 apps
 }
-KNOWN_TXID_FILE_SUFFIX = os.path.join("loterias", "powerball", "js", "data.js")
+KNOWN_TXID_FILE_SUFFIX = os.path.join("loterias", "js", "data.js")
 
 RESERVED_TLDS = (".invalid", ".test", ".example", ".localhost")
 RESERVED_DOMAINS = ("example.com", "example.net", "example.org")
@@ -111,7 +111,7 @@ def main(argv=None):
     print(
         f"\n{len(findings)} total PII-shaped value(s) found; {len(new_findings)} not on the known baseline "
         f"(review those manually -- see docs/bolao/security/SECURITY_RISK_REGISTER.md SR-14 for the one "
-        f"already-known/accepted instance in bolao/loterias/powerball/js/data.js).",
+        f"already-known/accepted instance in bolao/loterias/js/data.js).",
         file=sys.stderr,
     )
     # Gate since 2026-12-07 (C4): reserved-domain fixtures are no longer findings, so what is left

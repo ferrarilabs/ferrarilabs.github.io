@@ -151,7 +151,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          DECISAO=$(python3 bolao/loterias/powerball/scripts/should_kick_result_email.py)
+          DECISAO=$(python3 bolao/loterias/scripts/should_kick_result_email.py)
           echo "$DECISAO"
           case "$DECISAO" in KICK*) ;; *) exit 0 ;; esac
           RECENTES=$(gh run list -R "$GITHUB_REPOSITORY" --workflow powerball-results-email.yml -L 20 \

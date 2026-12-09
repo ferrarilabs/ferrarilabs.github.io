@@ -80,7 +80,7 @@ test("nenhuma fixture de teste contém endereço de terceiro", () => {
 });
 
 test("o provedor de email é inalcançável a partir de teste (guard no ponto de envio)", () => {
-  const src = readFileSync("bolao/loterias/powerball/scripts/send_result_email.py", "utf8");
+  const src = readFileSync("bolao/loterias/scripts/send_result_email.py", "utf8");
   assert(/_SEND_AUTHORIZED/.test(src), "sumiu a trava de autorização de envio");
   assert(/if not _SEND_AUTHORIZED\["ok"\]/.test(src),
     "a trava não está mais no início de send_email() — um caminho novo poderia enviar sem plano");
@@ -89,7 +89,7 @@ test("o provedor de email é inalcançável a partir de teste (guard no ponto de
 });
 
 test("a suíte de gates de envio usa apenas domínios reservados", () => {
-  const src = readFileSync("bolao/loterias/powerball/scripts/test_email_send_gates.py", "utf8");
+  const src = readFileSync("bolao/loterias/scripts/test_email_send_gates.py", "utf8");
   const addrs = src.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || [];
   for (const a of addrs) {
     assert(RESERVED.test(a), `a suíte de envio usa domínio não reservado: ${a.split("@")[1]}`);

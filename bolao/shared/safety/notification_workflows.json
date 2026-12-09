@@ -113,7 +113,7 @@
       "real_send_guard": "POWERBALL_EMAIL_MODE",
       "armed": true,
       "command": "python3 fetch_and_send_results.py",
-      "recipient_resolver": "bolao/loterias/powerball/scripts/fetch_and_send_results.py",
+      "recipient_resolver": "bolao/loterias/scripts/fetch_and_send_results.py",
       "dedupe_family": "powerball:draw-result:<drawDateIso>",
       "provider_path": "Provedor real via ledger duravel com claim atomico",
       "why_critical": "Armado em 2026-08-10 com autorizacao explicita do Eduardo. Desarmar = remover a linha POWERBALL_EMAIL_MODE. A cobertura de cron aqui ja falhou uma vez e o unico sinal foi a ausencia.",

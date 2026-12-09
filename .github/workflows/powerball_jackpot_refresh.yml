@@ -1,4 +1,4 @@
-name: Powerball — Atualiza jackpot do sorteio aberto
+name: Loterias — Atualiza jackpot do sorteio aberto
 
 # POR QUE ESTE WORKFLOW EXISTE
 #
@@ -48,7 +48,7 @@ jobs:
           git config user.name "github-actions[bot]"
 
       - name: Atualiza jackpot
-        working-directory: bolao/loterias/powerball/scripts
+        working-directory: bolao/loterias/scripts
         run: |
           DRY=""
           [ "${{ github.event.inputs.dry_run }}" = "true" ] && DRY="--dry-run"
@@ -58,11 +58,11 @@ jobs:
         run: |
           # `--quiet` devolve 1 quando HA mudanca. Nada a fazer NAO e falha: a fonte publica o
           # mesmo jackpot durante dias, entao a esmagadora maioria das execucoes nao muda nada.
-          if git diff --quiet -- bolao/loterias/powerball/js/data.js; then
+          if git diff --quiet -- bolao/loterias/js/data.js; then
             echo "NO_CHANGE — data.js intocado."
             exit 0
           fi
-          git add bolao/loterias/powerball/js/data.js
+          git add bolao/loterias/js/data.js
           git commit -m "Auto: atualiza jackpot do sorteio aberto do Powerball"
           git pull --rebase --autostash origin main
           git push

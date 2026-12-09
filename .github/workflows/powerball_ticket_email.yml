@@ -1,7 +1,8 @@
-name: Powerball — E-mail de bilhetes publicados (operador)
+name: Loterias — E-mail de bilhetes publicados (operador)
 
 # Envia o e-mail "Bilhetes publicados" de um sorteio, com os links do PDF/CSV/manifesto que JA
-# estao no site (bolao/loterias/powerball/tickets/<draw>-v<versao>/, commitados em PR antes).
+# estao no site (bolao/loterias/tickets/<draw>-v<versao>/, commitados em PR antes; as publicacoes
+# anteriores a 2026-12-09 ficaram em bolao/loterias/powerball/tickets/).
 #
 # Ate 2026-08 este envio rodava de uma maquina com um arquivo local de contatos, que nao existe
 # mais. Os contatos agora sao montados no runner pelo MESMO caminho do e-mail de resultado
@@ -67,20 +68,20 @@ jobs:
           [[ "$VERSION" =~ ^[0-9]{1,3}$ ]] || { echo "::error::version invalida"; exit 1; }
           # Os links do e-mail apontam para estes arquivos; sem eles commitados o e-mail leva 404.
           for f in manifest.json tickets.csv tickets.pdf; do
-            test -s "bolao/loterias/powerball/tickets/${DRAW_ID}-v${VERSION}/$f" \
+            test -s "bolao/loterias/tickets/${DRAW_ID}-v${VERSION}/$f" \
               || { echo "::error::evidencia publica ausente: ${DRAW_ID}-v${VERSION}/$f"; exit 1; }
           done
 
       # Desde 2026-11-18 o deposito pode estar so no banco (o site le de la). Os contatos e o
       # e-mail saem do data.js: quem pagou e nao foi sincronizado ficaria sem e-mail, em silencio.
       - name: data.js tem todo mundo que o banco tem
-        working-directory: bolao/loterias/powerball/scripts
+        working-directory: bolao/loterias/scripts
         env:
           DRAW_ID: ${{ inputs.draw_id }}
         run: node check_datajs_matches_db.mjs --draw "$DRAW_ID"
 
       - name: Montar contatos (tudo ou nada)
-        working-directory: bolao/loterias/powerball/scripts
+        working-directory: bolao/loterias/scripts
         env:
           DRAW_ID: ${{ inputs.draw_id }}
           POWERBALL_PRIVATE_PARTICIPANT_DATA: ${{ secrets.POWERBALL_PRIVATE_PARTICIPANT_DATA }}
@@ -90,7 +91,7 @@ jobs:
         run: python3 build_ticket_email_contacts.py --draw "$DRAW_ID" --out "$RUNNER_TEMP/contatos.json"
 
       - name: Enviar (ou simular)
-        working-directory: bolao/loterias/powerball/scripts/email
+        working-directory: bolao/loterias/scripts/email
         env:
           DRAW_ID: ${{ inputs.draw_id }}
           VERSION: ${{ inputs.version }}

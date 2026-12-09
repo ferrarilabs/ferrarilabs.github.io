@@ -77,7 +77,7 @@ def decide(doc: dict) -> dict:
         f"Fonte: {jogo.get('source')} (lido em {jogo.get('fetchedAt')}).",
         "",
         "Abrir o bolao e decisao do operador. Caminho: `open_next_draw.py` + manifesto em "
-        "`bolao/loterias/powerball/operations/` aplicado pelo `powerball_open_draw.yml`.",
+        "`bolao/loterias/operations/` aplicado pelo `powerball_open_draw.yml`.",
         f"Pagina: {PAGINA}",
         "",
         "Esta issue foi aberta por `lottery_poll.yml` e e fechada por ele quando o bolao abrir "

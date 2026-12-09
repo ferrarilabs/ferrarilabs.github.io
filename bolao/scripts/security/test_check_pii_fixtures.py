@@ -73,8 +73,8 @@ case("dominios reservados (RFC 2606/6761) passam",
          ["example.invalid", "exemplo.invalid", "example.test", "x.test", "example.com",
           "sub.example.org", "example.net", "host.localhost", "a.example"])) + "\n"}, 0)
 case("o e-mail de admin ja documentado passa", {"app/js/config.js": f'adminEmail: "{ADMIN}",\n'}, 0)
-case("txId no arquivo aceito (loterias/powerball/js/data.js, SR-14) passa",
-     {"loterias/powerball/js/data.js": f'const p = {{ {TXKEY}: "{REAL_LOOKING_TX}" }};\n'}, 0)
+case("txId no arquivo aceito (loterias/js/data.js, SR-14) passa",
+     {"loterias/js/data.js": f'const p = {{ {TXKEY}: "{REAL_LOOKING_TX}" }};\n'}, 0)
 case("diretorio sem nada passa", {"app/js/empty.js": "// nada\n"}, 0)
 
 # O repositorio real tem de passar (os 131 achados antigos eram todos fixtures reservados).

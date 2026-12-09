@@ -1,7 +1,7 @@
 // notification_outbox.mjs — persisted (file-backed, NOT localStorage/in-memory-only) idempotent
 // job store for match-result notification emails (football-hardening checkpoint D).
 //
-// Reuses the proven pattern from bolao/loterias/powerball/scripts/email/outbox.mjs (commit
+// Reuses the proven pattern from bolao/loterias/scripts/email/outbox.mjs (commit
 // a3589c3, "feat(powerball): add email snapshots and idempotent outbox"): one JSON file per
 // environment, one job per recipient, idempotency key lookup before insert, a frozen
 // payloadSnapshot that retries replay verbatim rather than recompute. Extended here with:
