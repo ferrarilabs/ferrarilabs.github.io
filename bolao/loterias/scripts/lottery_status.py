@@ -35,7 +35,7 @@ ser recolhido — é declarada pelo operador. O sistema RECOMENDA; quem paga dec
 import argparse
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -48,6 +48,42 @@ import lottery_sources as S   # noqa: E402
 SAIDA = RAIZ / "bolao" / "loterias" / "config" / "lottery_status.json"
 
 
+# ═══ JANELA PÓS-SORTEIO (2026-12-09) ═════════════════════════════════════════════════════════
+#
+# Às 23:11 ET de 08/12 o status gravou a Mega Millions de 11/12 com US$820M, ELEGÍVEL. O jackpot
+# de 08/12 tinha saído e o oficial do sorteio seguinte era US$50M; a API da megamillions.com só
+# atualizou o objeto `Jackpot` às 00:06 ET, uma hora depois de publicar os números. Nessa hora a
+# data do próximo sorteio já estava no futuro, então a guarda do sorteio passado deixava passar.
+#
+# Logo depois de um sorteio, nenhuma fonte sabe ainda se o jackpot saiu: o número anunciado é o
+# de antes do sorteio. Nessa janela o jogo fica NÃO MEDIDO (UNKNOWN), que não autoriza nem nega
+# nada, em vez de um número que parece certo.
+JANELA_POS_SORTEIO = timedelta(hours=6)
+_DIAS = {"monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3, "friday": 4,
+         "saturday": 5, "sunday": 6}
+
+
+def ultimo_sorteio(cfg_jogo, agora):
+    """Instante (UTC) do sorteio mais recente do jogo até `agora`, pelo calendário da política."""
+    hh, mm = (int(x) for x in cfg_jogo["drawTimeEt"].split(":"))
+    dias = {_DIAS[d] for d in cfg_jogo["drawDays"]}
+    local = agora.astimezone(S.FUSO_SORTEIO)
+    for n in range(8):
+        dia = (local - timedelta(days=n)).date()
+        if dia.weekday() not in dias:
+            continue
+        inst = datetime(dia.year, dia.month, dia.day, hh, mm, tzinfo=S.FUSO_SORTEIO)
+        if inst <= local:
+            return inst.astimezone(timezone.utc)
+    return None
+
+
+def em_atualizacao(cfg_jogo, agora):
+    """True se `agora` cai na janela em que o jackpot do próximo sorteio ainda não é confiável."""
+    ult = ultimo_sorteio(cfg_jogo, agora)
+    return ult is not None and agora < ult + JANELA_POS_SORTEIO
+
+
 def mede_jogos(cfg, fetcher=None, agora=None):
     """
     Jackpot corrente de cada jogo, com procedência. Falha de UM jogo não derruba o outro.
@@ -58,6 +94,15 @@ def mede_jogos(cfg, fetcher=None, agora=None):
     jogos = {}
     for jogo in cfg["games"]:
         try:
+            # A janela vale para toda leitura real. Com `fetcher` de teste e sem `agora`
+            # explícito, o relógio de parede tornaria o teste instável perto de um sorteio.
+            ref = agora or datetime.now(timezone.utc)
+            if (fetcher is None or agora is not None) and em_atualizacao(cfg["games"][jogo], ref):
+                raise S.ResultadoInvalido(
+                    "JACKPOT_EM_ATUALIZACAO: sorteio de "
+                    f"{ultimo_sorteio(cfg['games'][jogo], ref).isoformat()} há menos de "
+                    f"{int(JANELA_POS_SORTEIO.total_seconds() // 3600)}h; a fonte ainda pode "
+                    "anunciar o jackpot de antes do sorteio")
             # Precedência oficial -> NC, a MESMA dos resultados. powerball.com devolve a casca
             # sem conteúdo em cerca de metade das requisições; sem a secundária, metade das
             # leituras concluía "não medido" para uma fonte que estava no ar.
