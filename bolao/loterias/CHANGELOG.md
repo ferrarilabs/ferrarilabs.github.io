@@ -6,6 +6,49 @@ outros três bolões.
 
 ---
 
+## 2026-12-09 — Mega da Virada: motor de rateio, regras oficiais e página (parte 1 do framework)
+
+Pedido do organizador: preparar o bolão para a Mega da Virada. Decisões dele: cota de US$10 paga
+em dólar como hoje, e a compra feita por ele pelo app da Caixa.
+
+**Regras oficiais** (`lottery_policy.json`, chave nova `specialGames.megasena`, com a fonte de cada
+item). Todas vêm da página da Mega-Sena da Caixa, lida por cópia no Wayback porque a Caixa responde
+403 para IP dos EUA:
+- 6 a 20 números de 1 a 60;
+- R$ 6,00 a aposta simples desde jul/2025, e C(n,6) × R$ 6,00 para n números, conferido contra a
+  tabela oficial de 7 a 20;
+- faixas sena, quina e quadra, com rateio;
+- **concurso 3100: apostas até 22h de 31/12/2026 e sorteio em 01/01/2027 às 11h (Brasília)**.
+
+A Mega-Sena fica fora de `games`. Nada mede jackpot, compara com o limiar de US$500M ou escolhe
+próximo bolão para ela, porque é um evento aberto por decisão do organizador.
+
+**Motor de prêmio** (`lottery_core.premio_parimutuel`):
+- Uma aposta de n números concorre com todas as combinações de 6 dentro dela, e a quantidade por
+  faixa é C(k,j)·C(n−k,6−j). Por exemplo, 8 números com a sena dão 1 sena, 12 quinas e 15 quadras.
+- O valor por faixa é o rateio oficial por ganhador. Faixa premiada sem rateio levanta erro, em vez
+  de virar zero ou estimativa.
+- `test_megasena_prize.py` confere a fórmula contra a força bruta em 300 apostas aleatórias.
+- Com o resultado real da Virada 2025 (concurso 2955), devolve exatamente o valor oficial da sena.
+
+**Página:**
+- Tipo de jogo `megasena` no `data.js`, e o parser aceita apostas só com números ("04-15-23-38-41-59").
+- Bilhetes e prêmios aparecem em reais. A frase do topo e o histórico usam a moeda do sorteio.
+- Sem "lucro" misturando reais e dólares.
+- A simulação de impostos dos EUA fica escondida.
+- O resultado não é buscado no navegador, porque a API da Caixa recusa fora do Brasil: ele entra
+  pelo organizador, com o rateio.
+- O QA da página ganhou o estado "Mega da Virada liquidada", com o resultado real de 2025 e
+  bilhetes sintéticos: bolas sem especial, premiados iguais à força bruta, valores em reais, nada
+  vazando em 320px.
+- Esse QA achou e corrigiu um defeito: o rótulo longo de prêmio ("2 Quinas + 5 Quadras · R$ …")
+  não quebrava linha e vazava em 320px.
+
+**Ainda falta**, nas próximas partes:
+- abrir o sorteio e publicar os bilhetes (e o e-mail de bilhetes) com aposta sem bola especial;
+- registrar o resultado oficial colado pelo organizador e mandar o e-mail de resultado;
+- decidir como o prêmio em reais volta para o caixa em dólar.
+
 ## 2026-12-09 — Sem "powerball" nos caminhos internos
 
 Continuação do pedido do organizador. Tudo o que ainda morava em `bolao/loterias/powerball/` passou

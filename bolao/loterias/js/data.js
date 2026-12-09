@@ -92,6 +92,53 @@ window.LOTTERY_GAME_TYPES = {
       if (coluna === -1) throw new Error("MULTIPLICADOR_FORA_DA_MATRIZ: Mega Millions " + multiplier);
       return { label: faixa[0], amount: faixa[coluna + 1] };
     }
+  },
+  // MEGA DA VIRADA (Mega-Sena, Caixa) — evento especial, aberto por decisao do organizador e nao
+  // pelo limiar de US$500M. Jogo de RATEIO: o premio de cada faixa e o que a Caixa divulga POR
+  // GANHADOR depois do sorteio (result.rateio, em reais), nunca uma tabela fixa. Aposta de 6 a 20
+  // números de 1 a 60, sem bola especial nem multiplicador. A conta e a mesma do motor Python
+  // (lottery_core.premio_parimutuel), com prova por forca bruta em test_megasena_prize.py.
+  megasena: {
+    label: "Mega da Virada",
+    icon: "🍀",
+    specialBallLabel: null,
+    currency: "BRL",
+    pick: 6,
+    mainRange: [1, 60],
+    betSizeRange: [6, 20],
+    accent: "#209869",
+    accent2: "#0b5d3b",
+    previousResultsUrl: "https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx",
+    tiers: [
+      { hits: 6, label: "Sena", plural: "Senas", jackpot: true },
+      { hits: 5, label: "Quina", plural: "Quinas" },
+      { hits: 4, label: "Quadra", plural: "Quadras" }
+    ],
+    // ticket: {numbers:[6..20]}; official: {numbers:[6], rateio:{"6":reais,"5":reais,"4":reais}}.
+    // Devolve {label, amount (reais), jackpot} ou null. Faixa premiada sem rateio LEVANTA.
+    prizeForTicket: function (ticket, official) {
+      var self = window.LOTTERY_GAME_TYPES.megasena;
+      function comb(n, k) {
+        if (k < 0 || k > n) return 0;
+        var r = 1;
+        for (var i = 1; i <= k; i++) r = r * (n - k + i) / i;
+        return Math.round(r);
+      }
+      var n = ticket.numbers.length;
+      var k = ticket.numbers.filter(function (x) { return official.numbers.indexOf(x) !== -1; }).length;
+      var partes = [], total = 0, jackpot = false;
+      self.tiers.forEach(function (f) {
+        var qtd = comb(k, f.hits) * comb(n - k, self.pick - f.hits);
+        if (!qtd) return;
+        var valor = official.rateio ? official.rateio[String(f.hits)] : undefined;
+        if (typeof valor !== "number") throw new Error("RATEIO_AUSENTE: Mega-Sena " + f.label);
+        total += qtd * valor;
+        if (f.jackpot) jackpot = true;
+        partes.push(qtd + " " + (qtd === 1 ? f.label : f.plural));
+      });
+      if (!partes.length) return null;
+      return { label: partes.join(" + "), amount: Math.round(total * 100) / 100, jackpot: jackpot };
+    }
   }
 };
 
@@ -99,6 +146,11 @@ window.LOTTERY_GAME_TYPES = {
 // "01-14-27-63-64 — MB 25 — 3X". Quem confere premio usa isto em vez de ter a propria regex.
 window.LOTTERY_TICKETS = {
   parse: function (str) {
+    // Mega-Sena: so os numeros, de 6 a 20, sem bola especial ("04-15-23-38-41-59").
+    var plain = String(str).match(/^\s*(\d{1,2}(?:[\s-]+\d{1,2}){5,19})\s*$/);
+    if (plain) {
+      return { numbers: plain[1].trim().split(/[\s-]+/).map(Number), code: null, special: null, multiplier: null };
+    }
     var m = String(str).match(/^([\d\s-]+?)\s*—\s*(PB|MB)\s*(\d+)(?:\s*—\s*(\d+)X)?$/);
     if (!m) return null;
     return {

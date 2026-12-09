@@ -63,6 +63,18 @@ const ESTADOS = {
     D.drawing.drawDateIso = new Date(Date.now() - 2 * 36e5).toISOString();
     D.result = null;`,
   liquidado: ``,  // o último sorteio real (08/12/2026) já está liquidado, com US$35 de prêmio
+  // Mega da Virada liquidada: jogo de rateio, sem bola especial, prêmio em REAIS. Resultado e rateio
+  // reais do concurso 2955 (Virada 2025); os bilhetes são sintéticos, escolhidos para premiar:
+  // 1 aposta de 7 números com 5 acertos (2 quinas + 5 quadras) e 1 simples com 4 (1 quadra).
+  virada: `${ULTIMO}
+    D.gameType = "megasena";
+    D.drawing.jackpot = 1000000000; D.drawing.cashValue = null;
+    D.sharedTickets = { compradoPor: "Organizador", dataComprovante: "31/12/2026", valorPorTicket: 6,
+      series: [{ serial: "SYNTH-VIRADA-1", qtd: 3, jogos: "1–3", valorTotal: 54, numeros: [
+        "09-13-21-32-33-01-02", "09-13-21-32-40-41", "01-02-03-04-05-06"] }] };
+    D.result = { numbers: [9, 13, 21, 32, 33, 59], special: null, multiplier: null, checkedAt: "x",
+      rateio: { "6": 181892881.09, "5": 11931.42, "4": 216.76 },
+      premiosGanhos: 2 * 11931.42 + 5 * 216.76 + 216.76, jackpotHit: false, breakdown: [] };`,
   semPremio: `${ULTIMO}
     D.result = { numbers: [70, 69, 68, 67, 66], special: 1, multiplier: 1, checkedAt: "x",
       premiosGanhos: 0, jackpotHit: false, breakdown: [] };`,
@@ -82,7 +94,7 @@ const browser = await pw.chromium.launch();
 
 // O status tem de ser COERENTE com o estado do sorteio, como em produção: antes do resultado o
 // lottery_status.py diz OPEN/LOCKED/AWAITING_RESULT, e o saldo do livro-razão não é o corrente.
-const CICLO = { aberto: "OPEN", comprado: "LOCKED", realizado: "AWAITING_RESULT", liquidado: "SETTLED", semPremio: "SETTLED" };
+const CICLO = { virada: "SETTLED", aberto: "OPEN", comprado: "LOCKED", realizado: "AWAITING_RESULT", liquidado: "SETTLED", semPremio: "SETTLED" };
 function statusPara(estado) {
   const st = JSON.parse(JSON.stringify(STATUS_FIX));
   st.currentDraw = { ...(st.currentDraw || {}), lifecycleState: CICLO[estado] };
@@ -126,6 +138,22 @@ async function medir(page) {
       jogos++;
       if (!r || !r.numbers || !r.numbers.length) return;
       const t = window.LOTTERY_TICKETS.parse(str);
+      if (!gt.prizeTable) {
+        // Rateio (Mega-Sena): premiado = alguma combinação de 6 dentro da aposta com 4+ acertos.
+        // Força bruta aqui, sem usar a fórmula da página.
+        const nums = t.numbers, combo = [];
+        let premiado = false;
+        (function rec(i) {
+          if (premiado) return;
+          if (combo.length === 6) {
+            if (combo.filter((n) => r.numbers.includes(n)).length >= 4) premiado = true;
+            return;
+          }
+          for (let j = i; j < nums.length; j++) { combo.push(nums[j]); rec(j + 1); combo.pop(); }
+        })(0);
+        if (premiado) esperados++;
+        return;
+      }
       const main = t.numbers.filter((n) => r.numbers.includes(n)).length;
       const p = gt.prizeTable(main, t.special === r.special, window.LOTTERY_TICKETS.multiplier(gt, t, r));
       if (p && (p.amount === null || p.amount > 0)) esperados++;
@@ -168,6 +196,7 @@ const RX = {
   comprado: /^\d+ jogos comprados/,
   realizado: /^Sorteio realizado — conferindo/,
   liquidado: /^Ganhamos \$35 neste sorteio$/,
+  virada: /^Ganhamos R\$ 25\.163,4 neste sorteio$|^Ganhamos R\$ 25\.163,40 neste sorteio$/,
   semPremio: /^Nenhum prêmio neste sorteio$/,
 };
 
@@ -191,7 +220,7 @@ try {
       checa(`${tag} premiados = tabela oficial`, m.premiadosNaTela === m.premiadosEsperados,
         `${m.premiadosNaTela}/${m.premiadosEsperados}`);
       checa(`${tag} histórico tem todos os sorteios`, m.historico === m.totalSorteios, `${m.historico}/${m.totalSorteios}`);
-      const comResultado = estado === "liquidado" || estado === "semPremio";
+      const comResultado = estado === "liquidado" || estado === "semPremio" || estado === "virada";
       checa(`${tag} resultado ${comResultado ? "antes" : "depois"} do resumo`,
         comResultado ? m.ordemResultado < m.ordemResumo : m.ordemResultado > m.ordemResumo,
         `resultado=${m.ordemResultado} resumo=${m.ordemResumo}`);
@@ -200,6 +229,19 @@ try {
       if (estado === "comprado" || estado === "aberto") {
         checa(`${tag} antes do sorteio a lista de jogos fica aberta`, m.jogosVisiveis === m.jogosDados,
           `${m.jogosVisiveis}/${m.jogosDados}`);
+      }
+      if (estado === "virada") {
+        const v = await page.evaluate(() => ({
+          especiais: document.querySelectorAll("#pbTicketsBody .lot-ball--special, #pbResultNumbers .lot-ball--special").length,
+          lucro: /Lucro/.test(document.getElementById("pbResultProfit").textContent),
+          premioTexto: document.getElementById("pbResultProfit").textContent,
+          sim: !document.getElementById("lotSimulacao").hidden,
+          dolarNoBilhete: /\$\d/.test(document.getElementById("pbTicketsBody").textContent.replace(/R\$/g, "")),
+        }));
+        checa(`${tag} sem bola especial em bilhete nem resultado`, v.especiais === 0, String(v.especiais));
+        checa(`${tag} prêmio em reais, sem 'lucro' misturando moedas`, !v.lucro && /R\$/.test(v.premioTexto), v.premioTexto);
+        checa(`${tag} simulação de impostos dos EUA escondida`, !v.sim);
+        checa(`${tag} bilhetes sem valor em dólar`, !v.dolarNoBilhete);
       }
       if (estado === "aberto") {
         checa(`${tag} nome vindo do banco é escapado`, m.xss === 0 && m.nomeXssTexto, `img=${m.xss}`);
@@ -262,7 +304,7 @@ try {
     await ctx.close();
   }
   {
-    const app = muta("var pbHit = parsed.special === result.special;", "var pbHit = true;", "especial sempre");
+    const app = muta("var pbHit = temEspecial && parsed.special === result.special;", "var pbHit = true;", "especial sempre");
     const { ctx, page } = await abrir({ estado: "liquidado", largura: 390, app });
     const m = await medir(page);
     checa("MUTAÇÃO acerto de bola especial inventado => RED", m.premiadosNaTela !== m.premiadosEsperados,
