@@ -131,6 +131,19 @@ export function publishableFiles(root) {
     .map((rel) => path.join(root, rel));
 }
 
+// A PÁGINA saiu desta pasta em 2026-12-09 (bolao/loterias/index.html, js/, css/, assets/, sw.js).
+// Ela é publicada e renderiza o que vem do banco, então continua na varredura: o escopo é a pasta
+// dos dados (ROOT) MAIS os arquivos da página. Sem isto o gate encolheria em silêncio.
+const PAGINA = path.join(ROOT, "..");
+const PAGINA_ITENS = ["index.html", "sw.js", "js", "css", "assets"];
+export function arquivosVarridos() {
+  const daPagina = publishableFiles(PAGINA).filter((f) => {
+    const rel = path.relative(PAGINA, f);
+    return PAGINA_ITENS.some((item) => rel === item || rel.startsWith(item + path.sep));
+  });
+  return [...new Set([...publishableFiles(ROOT), ...daPagina])];
+}
+
 const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
 
 function isAllowedEmail(addr) {
@@ -139,7 +152,7 @@ function isAllowedEmail(addr) {
 }
 
 export function main() {
-  const files = publishableFiles(ROOT);
+  const files = arquivosVarridos();
   const failures = [];
 
   const dataJsPath = path.join(ROOT, "js", "data.js");

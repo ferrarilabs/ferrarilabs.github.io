@@ -37,7 +37,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..
 // (de proposito), entao a SEGUNDA a rodar morria com "porta JA ESTA EM USO" — e quem falhava era
 // uma suite sem relacao nenhuma com a mudanca em curso. Quem chegou depois cede o numero.
 const PORT = 8214;
-const PAGINA = "/bolao/loterias/powerball/";
+const PAGINA = "/bolao/loterias/";
 
 const falhas = [];
 function checa(nome, cond, detalhe = "") {
@@ -224,8 +224,8 @@ try {
   // memória provaria que o array mudou; só mutando o código é que se prova que o portão
   // enxerga o defeito no produto.
   console.log("\n3. mutações (cada uma DEVE ficar VERMELHA)");
-  const appJs = readFileSync(join(ROOT, "bolao/loterias/powerball/js/app.js"), "utf8");
-  const rota = "/bolao/loterias/powerball/js/app.js";
+  const appJs = readFileSync(join(ROOT, "bolao/loterias/js/app.js"), "utf8");
+  const rota = "/bolao/loterias/js/app.js";
 
   // (a) restaurar "Guardado p/ próximo sorteio: $1" depois da liquidação
   const mutA = appJs.replace(

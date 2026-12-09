@@ -44,7 +44,7 @@ ADMIN_EMAIL   = "emferrari@gmail.com"
 # ORIGEM CANONICA. `ferrarilabs.github.io` responde 301 para `www.ferrarilabs.com` (CNAME na
 # raiz do repo), entao o link antigo custava um salto extra a cada participante -- e alguns
 # clientes de email tratam redirecionamento como sinal de phishing. Ver docs/bolao/TEST_ISOLATION.md.
-SITE_URL      = "https://www.ferrarilabs.com/bolao/loterias/powerball/"
+SITE_URL      = "https://www.ferrarilabs.com/bolao/loterias/"
 
 EMAILJS_HEADERS = {
     "Content-Type": "application/json",

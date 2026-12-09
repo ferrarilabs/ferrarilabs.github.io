@@ -286,6 +286,9 @@
     "bolao/loterias/powerball/scripts/test_current_balance_unicity.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "bolao/loterias/powerball/scripts/test_loterias_page.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "bolao/loterias/powerball/scripts/test_draw_combo.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },

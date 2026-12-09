@@ -50,7 +50,7 @@
       "allowedRoles": ["anon", "authenticated", "service_role"],
       "classification": "EXPECTED_CLIENT_RPC",
       "reason": "Leitura publica dos participantes dos sorteios dos ultimos 7 dias em diante do Powerball/Mega Millions, para o site mostrar o banco sem PR a cada deposito. So le. Devolve exatamente o que o data.js publico ja publica (nome, cotas, valor liquido, meio e horario da contribuicao): a allowlist esta no SELECT, e email, phone, external_reference, memo, reason, operator_client_ref e ids nunca sao lidos. READS_PARTICIPANT_IDENTITY e READS_PAYMENT estao declarados porque o corpo toca lottery_participants (so display_name) e lottery_payment_transactions (so amount, method, paid_at, type).",
-      "expectedCaller": "bolao/loterias/powerball/js/live_participants.js",
+      "expectedCaller": "bolao/loterias/js/live_participants.js",
       "expectedRuntime": "navegador do participante, com a anon key publica",
       "declaredCapabilities": ["READS_ENTRY", "READS_PARTICIPANT_IDENTITY", "READS_PAYMENT"],
       "ratifiedBy": "Eduardo Ferrari",

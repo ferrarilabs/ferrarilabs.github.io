@@ -277,6 +277,8 @@
     var gt = GAME_TYPES[gameType] || GAME_TYPES.powerball;
     document.documentElement.style.setProperty("--lot-accent", gt.accent);
     document.documentElement.style.setProperty("--lot-accent2", gt.accent2);
+    // A cor da bola especial segue o jogo (vermelha no Powerball, dourada na Mega Millions).
+    document.documentElement.setAttribute("data-game", gameType in GAME_TYPES ? gameType : "powerball");
     document.getElementById("pbLogo").textContent = gt.icon;
     document.getElementById("pbPreviousResultsLink").href = gt.previousResultsUrl;
     // Padrão dos outros três bolões: "Bolão do Ferrari — <competição>". Antes daqui esta linha
@@ -352,8 +354,8 @@
       // O rótulo passa a dizer de que MOMENTO o número é, em cada caso.
       liquidado
         ? [fmtUsd(draw.finance.valorGuardadoProximoSorteio), "Saldo antes dos prêmios (histórico)", false]
-        : [fmtUsd(draw.finance.valorGuardadoProximoSorteio), "Previsto p/ próximo sorteio (projeção)", false],
-      [fmtJackpot(draw), "Jackpot", false]
+        : [fmtUsd(draw.finance.valorGuardadoProximoSorteio), "Previsto p/ próximo sorteio (projeção)", false]
+      // O jackpot saiu daqui em 2026-12-09: o topo da página já o mostra, em destaque.
     );
     el.innerHTML = rows.map(function (row) {
       // `data-current-balance` marca O saldo corrente. Exatamente um elemento na página pode
@@ -455,35 +457,63 @@
   window.POWERBALL_PRIZE_CALC = { calculatePrizePerParticipant: calculatePrizePerParticipant };
 
   function renderTable(draw) {
-    var tbody = document.getElementById("pbParticipantsBody");
+    var lista = document.getElementById("pbParticipantsBody");
+    var sim = document.getElementById("lotSimBody");
     var sorted = draw.participants.slice().sort(function (a, b) {
       return parseEntryTimestamp(a) - parseEntryTimestamp(b);
     });
-    tbody.innerHTML = sorted.map(function (p) {
+    var cotas = sorted.reduce(function (s, p) { return s + (p.cotas || 0); }, 0);
+    var conta = document.getElementById("lotParticipantesCount");
+    if (conta) conta.textContent = sorted.length ? "· " + sorted.length + " · " + cotas + " cota" + (cotas === 1 ? "" : "s") : "";
+
+    if (!sorted.length) {
+      lista.innerHTML = '<li class="lot-person lot-person--empty pb-pending">Ninguém entrou neste sorteio ainda.</li>';
+      if (sim) sim.innerHTML = "";
+      return;
+    }
+
+    // Escapado: desde 2026-11-18 estas linhas podem vir do banco em tempo real
+    // (live_participants.js), nao so do data.js revisado em PR.
+    lista.innerHTML = sorted.map(function (p) {
       // "pendente" é um status próprio: participação registrada, pagamento ainda não confirmado.
       // Sem ele, qualquer participante novo cairia em "✓ Verificado" — afirmação falsa sobre dinheiro.
       var statusClass = p.status === "organizador" ? "organizador"
         : p.status === "pendente" ? "pendente" : "verificado";
       var statusLabel = p.status === "organizador" ? "Organizador"
         : p.status === "pendente" ? "Pagamento pendente" : "✓ Verificado";
+      var stateLabel = p.state ? ' <span class="lot-person__state">' + esc(p.state) + "</span>" : "";
+      // Participação registrada COM PAGAMENTO PENDENTE: `valor`/`metodo` nulos são um estado
+      // legítimo. Renderizar "—/Pendente" é honesto; "$NaN" ou "undefined" não.
+      var valor = p.valor == null ? "—" : fmtUsd(p.valor);
+      var metodo = p.metodo == null ? "Pendente" : esc(p.metodo);
+      var quando = esc(p.data) + (p.hora !== "—" ? " " + esc(p.hora) : "");
+      return '<li class="lot-person">' +
+        '<div class="lot-person__main"><span class="lot-person__name">' + esc(p.name) + "</span>" + stateLabel + "</div>" +
+        '<div class="lot-person__money"><strong>' + valor + "</strong>" +
+          (p.cotas > 1 ? ' <span class="lot-person__cotas">' + p.cotas + " cotas</span>" : "") + "</div>" +
+        '<div class="lot-person__meta">' + metodo + " · " + quando + "</div>" +
+        '<span class="pb-status-pill ' + statusClass + '">' + statusLabel + "</span>" +
+        "</li>";
+    }).join("");
+
+    // Simulação de jackpot: as mesmas contas de sempre (calculatePrizePerParticipant), recolhidas.
+    // Sem jackpot publicado não há base para simular — a tabela fica vazia e a seção diz por quê.
+    if (!sim) return;
+    var simBox = document.getElementById("lotSimulacao");
+    if (!temJackpot(draw)) {
+      if (simBox) simBox.hidden = true;
+      sim.innerHTML = "";
+      return;
+    }
+    if (simBox) simBox.hidden = false;
+    sim.innerHTML = sorted.map(function (p) {
       var prize = calculatePrizePerParticipant(draw, p);
-      // Escapado: desde 2026-11-18 estas linhas podem vir do banco em tempo real
-      // (live_participants.js), nao so do data.js revisado em PR.
-      var stateLabel = p.state ? " (" + esc(p.state) + ")" : "";
       return "<tr>" +
-        '<td data-label="Nome">' + esc(p.name) + stateLabel + "</td>" +
-        // Participação registrada COM PAGAMENTO PENDENTE: `valor`/`metodo` nulos são um estado
-        // legítimo — alguém entrou no sorteio e a contribuição ainda não foi definida/confirmada.
-        // Antes disto o modelo obrigava os dois campos, então registrar participação sem pagamento
-        // exigiria inventar um valor. Renderizar "—/Pendente" é honesto; "$NaN" ou "undefined" não.
-        '<td data-label="Valor">' + (p.valor == null ? "—" : fmtUsd(p.valor)) + "</td>" +
-        '<td data-label="Método" class="pb-td-mobile-hide">' + (p.metodo == null ? "Pendente" : esc(p.metodo)) + "</td>" +
-        '<td data-label="Data / Hora">' + esc(p.data) + (p.hora !== "—" ? " " + esc(p.hora) : "") + "</td>" +
-        '<td data-label="Status"><span class="pb-status-pill ' + statusClass + '">' + statusLabel + "</span></td>" +
-        '<td data-label="Lump Sum Bruto" class="pb-td-mobile-hide">' + fmtUsdCompact(prize.lumpSumBruto) + "</td>" +
-        '<td data-label="Lump Sum Impostos" class="pb-td-mobile-hide">' + (prize.stateKnown ? fmtUsdCompact(prize.lumpSumTax) : "—") + "</td>" +
+        '<th scope="row" data-label="Nome">' + esc(p.name) + (p.state ? " (" + esc(p.state) + ")" : "") + "</th>" +
+        '<td data-label="Lump Sum Bruto">' + fmtUsdCompact(prize.lumpSumBruto) + "</td>" +
+        '<td data-label="Lump Sum Impostos">' + (prize.stateKnown ? fmtUsdCompact(prize.lumpSumTax) : "—") + "</td>" +
         '<td data-label="Lump Sum Líquido"><strong>' + (prize.stateKnown ? fmtUsdCompact(prize.lumpSumNet) : "—") + "</strong></td>" +
-        '<td data-label="Anuidade Total Bruto" class="pb-td-mobile-hide">' + (prize.stateKnown ? fmtUsdCompact(prize.annuityTotalBruto) : "—") + "</td>" +
+        '<td data-label="Anuidade Total Bruto">' + (prize.stateKnown ? fmtUsdCompact(prize.annuityTotalBruto) : "—") + "</td>" +
         '<td data-label="Anuidade Total Líquido"><strong>' + (prize.stateKnown ? fmtUsdCompact(prize.annuityTotalNet) : "—") + "</strong></td>" +
         '<td data-label="Anuidade Média Mensal Líquida">' + (prize.stateKnown ? fmtUsdCompact(prize.annuityMonthlyNet) : "—") + "</td>" +
         "</tr>";
@@ -497,57 +527,84 @@
   // Só destaca quando o sorteio JÁ TEM resultado oficial gravado. Sem resultado não há acerto a
   // mostrar, e inventar destaque antes do sorteio seria pior que não ter.
   function highlightTicketNumbers(numeroStr, result, gt) {
-    if (!result || !result.numbers || !result.numbers.length) return esc(numeroStr);
+    // Destaque de acerto no bilhete. Pedido do Eduardo (2026-08-09, depois do sorteio de 08/08):
+    // "não marcou os bilhetes venceram em negrito". Só destaca quando o sorteio JÁ TEM resultado
+    // oficial gravado: sem resultado não há acerto a mostrar, e inventar destaque seria pior.
     var parsed = parseTicketNumeros(numeroStr);
-    if (!parsed) return esc(numeroStr);
-    var mainHits = parsed.numbers.filter(function (n) { return result.numbers.indexOf(n) !== -1; }).length;
+    if (!parsed) return { html: '<span class="lot-ticket__raw">' + esc(numeroStr) + "</span>", prize: null };
+    var mult = parsed.multiplier ? '<span class="lot-mult">' + parsed.multiplier + "X</span>" : "";
+    if (!result || !result.numbers || !result.numbers.length) {
+      return {
+        html: parsed.numbers.map(function (n) { return bola(n, false, false); }).join("") +
+          bola(parsed.special, true, false) + mult,
+        prize: null
+      };
+    }
     var pbHit = parsed.special === result.special;
-    // Reconstrói a string marcando cada bola individualmente, preservando o formato original
-    // ("01-14-27-63-64 — PB 25") em vez de reescrevê-lo.
-    var balls = parsed.numbers.map(function (n) {
-      var b = (n < 10 ? "0" : "") + n;
-      return result.numbers.indexOf(n) !== -1 ? '<b class="pb-hit">' + b + "</b>" : b;
-    }).join("-");
-    var sp = (parsed.special < 10 ? "0" : "") + parsed.special;
-    var pbTxt = pbHit ? '<b class="pb-hit pb-hit--special">' + sp + "</b>" : sp;
+    var html = parsed.numbers.map(function (n) {
+      return bola(n, false, result.numbers.indexOf(n) !== -1);
+    }).join("") + bola(parsed.special, true, pbHit) + mult;
+    var mainHits = parsed.numbers.filter(function (n) { return result.numbers.indexOf(n) !== -1; }).length;
     var prize = gt && gt.prizeTable ? gt.prizeTable(mainHits, pbHit, window.LOTTERY_TICKETS.multiplier(gt, parsed, result)) : null;
-    var tag = prize && prize.amount
-      ? ' <span class="pb-ticket-prize">' + esc(prize.label) + " · " + fmtUsd(prize.amount) + "</span>"
-      : "";
-    return balls + " — " + parsed.code + " " + pbTxt + (parsed.multiplier ? " — " + parsed.multiplier + "X" : "") + tag;
+    return { html: html, prize: prize && (prize.amount || prize.amount === null) ? prize : null };
   }
 
   function renderSharedTickets(draw, gt) {
     var t = draw.sharedTickets;
-    // Planning-stage draw: no tickets purchased yet (empty series, no
-    // compradoPor/dataComprovante) — show a clear pending message instead of
-    // "Comprado por null · null ...".
+    // Sorteio sem bilhete comprado ainda: mensagem clara em vez de "Comprado por null · null".
     if (!t || !t.series || t.series.length === 0) {
-      document.getElementById("pbTicketsMeta").textContent = "Nenhum ticket comprado ainda para este sorteio.";
-      document.getElementById("pbTicketsBody").innerHTML = '<div class="pb-pending">Os tickets serão publicados assim que forem comprados para este sorteio.</div>';
+      document.getElementById("pbTicketsMeta").textContent = "Nenhum bilhete comprado ainda para este sorteio.";
+      document.getElementById("pbTicketsBody").innerHTML = '<div class="pb-pending">Os bilhetes aparecem aqui assim que forem comprados.</div>';
       return;
     }
+    var total = 0;
+    t.series.forEach(function (s) { total += s.qtd; });
     document.getElementById("pbTicketsMeta").textContent =
-      "Comprado por " + t.compradoPor + " · " + t.dataComprovante + " · US$" + t.valorPorTicket + "/ticket" + (gt.multiplierLabel ? " (" + gt.multiplierLabel + ")" : "");
+      total + " jogos · comprados por " + t.compradoPor + " em " + t.dataComprovante + " · US$" + t.valorPorTicket +
+      " por jogo" + (gt.multiplierLabel ? " (" + gt.multiplierLabel + ")" : "") +
+      ". Compra única com o dinheiro do bolão: todos concorrem a todos os jogos.";
 
-    document.getElementById("pbTicketsBody").innerHTML = t.series.map(function (s) {
-      var numsHtml = s.numeros && s.numeros.length
-        ? "<ul>" + s.numeros.map(function (n, i) {
-            var body = highlightTicketNumbers(n, draw.result, gt);
-            var won = body.indexOf("pb-ticket-prize") !== -1;
-            return '<li' + (won ? ' class="pb-ticket-won"' : "") + ">Jogo " + (i + 1) + ": " + body + "</li>";
-          }).join("") +
-          (s.qtd > s.numeros.length ? '<li class="pb-pending">+ ' + (s.qtd - s.numeros.length) + " ticket(s) desse serial ainda não cadastrado(s)</li>" : "") +
-          "</ul>"
-        : '<div class="pb-pending">Números individuais deste serial ainda não cadastrados.</div>';
-      var total = s.valorTotal || (s.qtd * t.valorPorTicket);
-      var precoUnit = total / s.qtd;
+    var n = 0;
+    var premiados = 0;
+    var blocos = t.series.map(function (s) {
+      var linhas = (s.numeros || []).map(function (str) {
+        n++;
+        var r = highlightTicketNumbers(str, draw.result, gt);
+        if (r.prize) premiados++;
+        var tag = r.prize
+          ? '<span class="pb-ticket-prize">' + esc(r.prize.label) + (r.prize.amount === null ? "" : " · " + fmtUsd(r.prize.amount)) + "</span>"
+          : "";
+        return '<li class="lot-ticket' + (r.prize ? " pb-ticket-won" : "") + '">' +
+          '<span class="lot-ticket__n">' + (n < 10 ? "0" : "") + n + "</span>" +
+          '<span class="lot-balls">' + r.html + "</span>" + tag + "</li>";
+      }).join("");
+      var faltam = s.qtd > (s.numeros || []).length
+        ? '<li class="pb-pending">+ ' + (s.qtd - (s.numeros || []).length) + " jogo(s) desse serial ainda não cadastrado(s)</li>" : "";
+      var valorTotal = s.valorTotal || (s.qtd * t.valorPorTicket);
       return '<div class="pb-ticket-block">' +
-        '<div class="serial">Serial: ' + s.serial + (s.jogos ? " · Jogos " + s.jogos : "") + (s.compradoEm ? " · " + s.compradoEm : "") + '</div>' +
-        '<div class="qtd">' + s.qtd + " ticket(s) · " + fmtUsd(precoUnit) + "/ticket · total " + fmtUsd(total) + "</div>" +
-        numsHtml +
-        "</div>";
+        '<div class="serial">Serial ' + esc(s.serial) + (s.jogos ? " · jogos " + esc(s.jogos) : "") +
+          (s.compradoEm ? " · " + esc(s.compradoEm) : "") + " · " + s.qtd + " × " + fmtUsd(valorTotal / s.qtd) + "</div>" +
+        '<ul class="lot-tickets">' + linhas + faltam + "</ul></div>";
     }).join("");
+    // Com resultado, os jogos premiados aparecem logo (é o que se procura); a lista completa fica
+    // num bloco recolhido — 35 linhas abertas eram metade da página no celular. Sem resultado, os
+    // jogos ficam abertos: antes do sorteio é a lista que o participante quer conferir.
+    var temResultado = !!(draw.result && draw.result.numbers && draw.result.numbers.length);
+    if (!temResultado) {
+      document.getElementById("pbTicketsBody").innerHTML = blocos;
+      return;
+    }
+    var ganhos = document.createElement("div");
+    ganhos.innerHTML = blocos;
+    var vencedores = Array.prototype.map.call(ganhos.querySelectorAll(".pb-ticket-won"), function (li) {
+      return li.outerHTML;
+    }).join("");
+    var resumo = '<p class="lot-tickets-sum">' + (premiados
+      ? premiados + " de " + n + " jogos premiados:"
+      : "Nenhum dos " + n + " jogos foi premiado.") + "</p>" +
+      (premiados ? '<ul class="lot-tickets lot-tickets--won">' + vencedores + "</ul>" : "");
+    document.getElementById("pbTicketsBody").innerHTML = resumo +
+      '<details class="lot-details"><summary>Ver os ' + n + " jogos</summary>" + blocos + "</details>";
   }
 
   function parseTicketNumeros(str) {
@@ -681,9 +738,11 @@
       pending.style.display = "none";
       display.style.display = "";
       var sortedNums = r.numbers.slice().sort(function (a, b) { return a - b; });
-      document.getElementById("pbResultNumbers").textContent =
-        sortedNums.join("-") + "  ·  " + gt.specialBallLabel + " " + r.special +
-        (r.multiplier && gt.multiplierLabel ? "  ·  " + gt.multiplierLabel + " " + r.multiplier + "x" : "");
+      var box = document.getElementById("pbResultNumbers");
+      box.innerHTML = sortedNums.map(function (n) { return bola(n, false, false); }).join("") +
+        bola(r.special, true, false) +
+        (r.multiplier && gt.multiplierLabel ? '<span class="lot-mult">' + esc(gt.multiplierLabel) + " " + r.multiplier + "x</span>" : "");
+      box.setAttribute("aria-label", "Números sorteados: " + sortedNums.join(", ") + "; " + gt.specialBallLabel + " " + r.special);
       document.getElementById("pbResultChecked").textContent = "Conferido automaticamente em " + r.checkedAt;
 
       renderHitStats(draw, gt);
@@ -693,7 +752,7 @@
         profitEl.innerHTML = "🎉 <strong>JACKPOT!</strong> Ligue para o organizador imediatamente.";
       } else if (r.premiosGanhos > 0) {
         profitEl.innerHTML = "Prêmios ganhos: <strong>" + fmtUsd(r.premiosGanhos) + "</strong>" +
-          (r.breakdown && r.breakdown.length ? " (" + r.breakdown.join(", ") + ")" : "") +
+          (r.breakdown && r.breakdown.length ? " (" + esc(r.breakdown.join(", ")) + ")" : "") +
           " · Lucro: <strong>" + fmtUsd(r.premiosGanhos - draw.finance.valorUtilizado) + "</strong>";
       } else {
         profitEl.innerHTML = "Nenhum prêmio nesse sorteio · Lucro: <strong>" + fmtUsd(-draw.finance.valorUtilizado) + "</strong>";
@@ -704,7 +763,7 @@
     // Sem resultado salvo ainda: se o sorteio já passou, busca automaticamente.
     var drawPassed = new Date(draw.drawing.drawDateIso).getTime() <= Date.now();
     if (!drawPassed) {
-      renderResultPending("waiting", "O resultado é buscado automaticamente na fonte oficial (NY Open Data) assim que o sorteio acontecer.");
+      renderResultPending("waiting", "O resultado é conferido automaticamente na fonte oficial assim que o sorteio acontecer.");
       return;
     }
 
@@ -743,13 +802,17 @@
       var box = document.getElementById("pbCountdownNums");
       var statusBadge = document.getElementById("pbStatusBadge");
 
+      var caixa = box.parentNode;
       if (diff <= 0) {
-        box.innerHTML = '<div class="n">Sorteio realizado</div>';
+        // Depois do sorteio a frase do topo já diz em que pé está; o relógio zerado só ocupava espaço.
+        box.innerHTML = "";
+        if (caixa) caixa.hidden = true;
         statusBadge.textContent = gt.icon + " " + gt.label.toUpperCase() + " — SORTEIO ENCERRADO";
         clearInterval(countdownTimer);
         return;
       }
 
+      if (caixa) caixa.hidden = false;
       var d = Math.floor(diff / 86400000);
       var h = Math.floor((diff % 86400000) / 3600000);
       var m = Math.floor((diff % 3600000) / 60000);
@@ -784,6 +847,120 @@
     });
   }
 
+  function bola(n, special, hit) {
+    var txt = (n < 10 ? "0" : "") + n;
+    var cls = "lot-ball" + (special ? " lot-ball--special" : "") + (hit ? " pb-hit" + (special ? " pb-hit--special" : "") : "");
+    return '<span class="' + cls + '">' + txt + "</span>";
+  }
+
+  function renderHeadline(draw) {
+    var el = document.getElementById("lotHeadline");
+    if (!el) return;
+    var r = draw.result;
+    var nJogos = 0;
+    ((draw.sharedTickets && draw.sharedTickets.series) || []).forEach(function (s) { nJogos += s.qtd; });
+    var passou = new Date(draw.drawing.drawDateIso).getTime() <= Date.now();
+    var txt, cls;
+    if (r && r.numbers && r.numbers.length) {
+      if (r.jackpotHit) { txt = "🎉 Acertamos o JACKPOT!"; cls = "win"; }
+      else if (r.premiosGanhos > 0) { txt = "Ganhamos " + fmtUsd(r.premiosGanhos) + " neste sorteio"; cls = "win"; }
+      else { txt = "Nenhum prêmio neste sorteio"; cls = "done"; }
+    } else if (passou) {
+      txt = "Sorteio realizado — conferindo o resultado"; cls = "wait";
+    } else if (nJogos) {
+      txt = nJogos + " jogos comprados — boa sorte!"; cls = "open";
+    } else {
+      txt = "Bolão aberto — os bilhetes ainda não foram comprados"; cls = "open";
+    }
+    el.textContent = txt;
+    el.className = "lot-headline lot-headline--" + cls;
+  }
+
+  function ordenaSecoes(draw) {
+    var temResultado = !!(draw.result && draw.result.numbers && draw.result.numbers.length);
+    var ordem = temResultado
+      ? ["lotSecResultado", "lotSecResumo", "lotSecBilhetes", "lotSecParticipantes"]
+      : ["lotSecResumo", "lotSecBilhetes", "lotSecParticipantes", "lotSecResultado"];
+    ordem.forEach(function (id, i) {
+      var el = document.getElementById(id);
+      if (el) el.style.order = String(i + 1);
+    });
+  }
+
+  var HISTORICO_INICIAL = 8;
+  var historicoTodo = false;
+  function renderHistory() {
+    var body = document.getElementById("lotHistoryBody");
+    if (!body) return;
+    var linhas = [];
+    for (var i = DRAWS.length - 1; i >= 0; i--) {
+      var d = getEffectiveDraw(DRAWS[i]);
+      var gt = GAME_TYPES[d.gameType] || GAME_TYPES.powerball;
+      var cotas = d.participants.reduce(function (s, p) { return s + (p.cotas || 0); }, 0);
+      var jogos = 0;
+      ((d.sharedTickets && d.sharedTickets.series) || []).forEach(function (s) { jogos += s.qtd; });
+      var r = d.result;
+      var premio = r && r.numbers && r.numbers.length
+        ? (r.jackpotHit ? "JACKPOT" : fmtUsd(r.premiosGanhos || 0))
+        : '<span class="lot-muted">aguardando</span>';
+      var data = String(d.drawing.drawDateLabel || "").split(" ")[0];
+      var atual = i === currentIdx;
+      var escondida = !historicoTodo && linhas.length >= HISTORICO_INICIAL && !atual;
+      linhas.push('<tr' + (atual ? ' class="is-current"' : "") + (escondida ? " hidden" : "") + ">" +
+        '<th scope="row"><button type="button" class="lot-history__open" data-idx="' + i + '"' +
+          (atual ? ' aria-current="true"' : "") + ">" + esc(data) +
+          '<span class="lot-history__game">' + gt.icon + " " + esc(gt.label) + "</span></button></th>" +
+        "<td>" + cotas + "</td><td>" + (jogos || "—") + "</td>" +
+        "<td>" + premio + "</td></tr>");
+    }
+    body.innerHTML = linhas.join("");
+    var mais = document.getElementById("lotHistoryMore");
+    if (mais) {
+      var ocultas = body.querySelectorAll("tr[hidden]").length;
+      mais.hidden = !ocultas;
+      mais.textContent = "Ver todos os " + DRAWS.length + " sorteios";
+    }
+  }
+
+  function wireHistory() {
+    var body = document.getElementById("lotHistoryBody");
+    if (!body) return;
+    var mais = document.getElementById("lotHistoryMore");
+    if (mais) mais.addEventListener("click", function () {
+      historicoTodo = true;
+      renderHistory();
+      // O foco ia para um botão que sumiu; vai para a primeira linha que acabou de aparecer.
+      var alvo = body.querySelectorAll(".lot-history__open")[HISTORICO_INICIAL];
+      if (alvo) alvo.focus();
+    });
+    body.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest(".lot-history__open") : null;
+      if (!b) return;
+      var idx = Number(b.getAttribute("data-idx"));
+      if (idx !== currentIdx) renderDraw(idx);
+      var topo = document.getElementById("conteudo");
+      if (topo && topo.scrollIntoView) topo.scrollIntoView({ block: "start" });
+      var btn = document.getElementById("pbDrawButton");
+      if (btn) btn.focus();
+    });
+  }
+
+  function lotDataEt(iso) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(iso || "") ? iso.split("-").reverse().join("/") : (iso || "—");
+  }
+
+  function lotQuandoEt(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso || "—");
+    try {
+      return d.toLocaleString("pt-BR", { timeZone: "America/New_York", day: "2-digit", month: "2-digit",
+        hour: "2-digit", minute: "2-digit" }).replace(", ", " às ") + " ET";
+    } catch (e) {
+      // Navegador sem fuso IANA: mostra o instante em UTC, dizendo que é UTC.
+      return d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+    }
+  }
+
   function renderDraw(idx) {
     currentIdx = idx;
     syncDrawCombo(); // o botão do combo mostra o sorteio corrente -- fonte de verdade é currentIdx
@@ -803,20 +980,22 @@
         ? fmtUsdCompact(draw.drawing.cashValue)
         : fmtUsdCompact(draw.drawing.jackpot * 0.505) + " (estimado)";
       document.getElementById("pbJackpotOptions").innerHTML =
-        '<span class="pb-jackpot-opt"><strong>Anuidade</strong> (30 anos): $' + (draw.drawing.jackpot / 1e6).toFixed(0) + "M</span>" +
-        '<span class="pb-jackpot-opt"><strong>Lump Sum</strong> (à vista): ' + cashValueLabel + "</span>";
+        '<span class="pb-jackpot-opt"><strong>Anuidade</strong> (30 anos): ' + fmtUsdCompact(draw.drawing.jackpot) + "</span>" +
+        '<span class="pb-jackpot-opt"><strong>À vista</strong>: ' + cashValueLabel + "</span>";
     }
 
+    renderHeadline(draw);
     renderSummary(draw);
     renderTable(draw);
     renderSharedTickets(draw, gt);
     renderResult(draw, gt);
     wireResultRetry();
+    ordenaSecoes(draw);
+    renderHistory();
     tick(draw, gt);
     // NÃO reconstruir o combo aqui. buildDrawCombo() faz innerHTML, o que (a) destrói o botão que
     // acabou de receber o foco depois de Enter/clique e (b) re-registra os listeners a cada render,
-    // inclusive o de `document` (vazamento). Refrescar os rótulos é suficiente: as opções só mudam
-    // de TEXTO quando um resultado entra, nunca de quantidade.
+    // inclusive o de `document` (vazamento). Refrescar os rótulos é suficiente.
     syncDrawComboLabels();
     wireShareButtons(draw, gt);
   }
@@ -845,7 +1024,7 @@
   // implementações da regra de US$500M — e a divergência entre elas apareceria como o site
   // dizendo uma coisa e o e-mail dizendo outra, que é exatamente o defeito que a matriz da Mega
   // Millions ensinou a não repetir.
-  var LOT_STATUS_URL = "../config/lottery_status.json";
+  var LOT_STATUS_URL = "config/lottery_status.json";
 
   function lotDinheiro(cents) {
     return cents == null ? "—" : fmtUsdCompact(cents / 100);
@@ -853,26 +1032,29 @@
 
   function lotCartaoJogo(g) {
     var cls = g.game === "powerball" ? "powerball" : "megamillions";
-    var badge, texto;
+    var badge, texto, meta;
+    // NÃO MEDIDO ≠ NÃO QUALIFICA. E logo depois de um sorteio a fonte ainda anuncia o jackpot de
+    // ANTES dele (08/12/2026: US$820M exibidos quando o oficial já era US$50M) — o status grava
+    // JACKPOT_EM_ATUALIZACAO e a página diz "atualizando", nunca um número.
     if (g.error) {
-      // NÃO MEDIDO ≠ NÃO QUALIFICA. Tratar os dois como o mesmo estado esconderia uma fonte fora
-      // do ar atrás de uma afirmação tranquilizadora sobre o jackpot.
-      badge = "unknown"; texto = "não medido";
-    } else if (g.eligible) {
-      badge = "eligible"; texto = "acima do limiar";
+      var atualizando = /JACKPOT_EM_ATUALIZACAO/.test(g.error);
+      badge = "unknown";
+      texto = atualizando ? "atualizando" : "não medido";
+      meta = atualizando
+        ? "A loteria ainda está atualizando o prêmio depois do último sorteio."
+        : "Fonte oficial indisponível nesta leitura.";
     } else {
-      badge = "below"; texto = "abaixo do limiar";
+      badge = g.eligible ? "eligible" : "below";
+      texto = g.eligible ? "acima do limiar" : "abaixo do limiar";
+      meta = "À vista " + esc(lotDinheiro(g.cashValueCents)) +
+        "<br>Sorteio " + esc(lotDataEt(g.nextDrawDate)) +
+        (g.fetchedAt ? "<br>Medido " + esc(lotQuandoEt(g.fetchedAt)) : "");
     }
     return '<div class="lot-game lot-game--' + cls + '">'
       + '<div class="lot-game__name"><span class="lot-dot lot-dot--' + cls + '"></span>'
       + esc(g.label) + '</div>'
-      + '<div class="lot-game__jackpot">' + esc(lotDinheiro(g.advertisedAnnuityCents)) + '</div>'
-      + '<div class="lot-game__meta">'
-      + (g.error
-          ? 'Fonte oficial indisponível nesta leitura.'
-          : 'Cash value ' + esc(lotDinheiro(g.cashValueCents))
-            + '<br>Próximo sorteio ' + esc(g.nextDrawDate || "—"))
-      + '</div>'
+      + '<div class="lot-game__jackpot">' + (g.error ? "—" : esc(lotDinheiro(g.advertisedAnnuityCents))) + '</div>'
+      + '<div class="lot-game__meta">' + meta + '</div>'
       + '<span class="lot-badge lot-badge--' + badge + '">' + esc(texto) + '</span>'
       + '</div>';
   }
@@ -909,7 +1091,7 @@
         + '</div>'
         + '<div class="lot-next__value">' + esc(doc.nextPool.label) + ' — '
         + esc(lotDinheiro(doc.nextPool.jackpotCents))
-        + ' <small>(sorteio ' + esc(doc.nextPool.drawDate) + ')</small></div>';
+        + ' <small>(sorteio ' + esc(lotDataEt(doc.nextPool.drawDate)) + ')</small></div>';
     } else {
       next.className = "lot-next lot-next--none";
       next.innerHTML = '<div class="lot-next__label">Próximo bolão</div>'
@@ -953,7 +1135,7 @@
     }).join("");
 
     document.getElementById("lotFoot").textContent =
-      "Jackpots lidos das fontes oficiais em " + (doc.generatedAt || "—")
+      "Jackpots lidos das fontes oficiais " + (doc.generatedAt ? lotQuandoEt(doc.generatedAt) : "—")
       + ". A compra de bilhete continua sendo decisão do organizador — nada é comprado "
       + "automaticamente.";
     sec.hidden = false;
@@ -986,6 +1168,7 @@
     var deepLinked = deepLinkedIndex();
     if (deepLinked !== -1) currentIdx = deepLinked;
     renderDrawSelector();
+    wireHistory();
     renderDraw(currentIdx);
     carregaLotteryStatus();
     carregaParticipantesAoVivo();

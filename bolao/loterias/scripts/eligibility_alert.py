@@ -35,7 +35,7 @@ LABEL = "bolao-elegivel"
 # Estados do sorteio corrente em que o operador JA agiu: o sorteio existe no site. ELIGIBLE aqui e
 # o sorteio criado por `open_next_draw.py` ainda sem participantes -- aberto, so vazio.
 EM_ANDAMENTO = ("ELIGIBLE", "OPEN", "LOCKED", "AWAITING_RESULT")
-PAGINA = "https://www.ferrarilabs.com/bolao/loterias/powerball/"
+PAGINA = "https://www.ferrarilabs.com/bolao/loterias/"
 
 
 def _usd(cents) -> str:

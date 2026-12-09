@@ -28,7 +28,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { publishableFiles } from "./audit_pii_tests.mjs";
+import { publishableFiles, arquivosVarridos } from "./audit_pii_tests.mjs";
 
 let pass = 0, fail = 0;
 function test(name, fn) {
@@ -144,7 +144,8 @@ test("nenhum arquivo EFETIVAMENTE ignorado aparece na varredura", () => {
 // ─── Contrato sobre o repositório REAL: a varredura tem que cobrir as superfícies públicas ───
 test("no repositório real, a varredura cobre as superfícies publicáveis (html/js/json/css/docs)", () => {
   const raiz = new URL("..", import.meta.url).pathname;
-  const reais = publishableFiles(raiz).map((f) => relative(raiz, f));
+  // O que o audit REALMENTE varre: a pasta dos dados + a página (que saiu daqui em 2026-12-09).
+  const reais = arquivosVarridos().map((f) => relative(raiz, f));
   assert(reais.length >= 50,
     `só ${reais.length} arquivos varridos no app real — cobertura encolheu`);
   for (const ext of [".html", ".js", ".css", ".json", ".md"]) {
@@ -153,6 +154,9 @@ test("no repositório real, a varredura cobre as superfícies publicáveis (html
   }
   assert(reais.includes(join("js", "data.js")),
     "js/data.js — o arquivo que originou o incidente de PII — não está sendo varrido");
+  for (const f of [join("..", "index.html"), join("..", "js", "app.js"), join("..", "js", "live_participants.js")]) {
+    assert(reais.includes(f), `${f} — a página publicada — não está sendo varrida`);
+  }
 });
 
 rmSync(repo, { recursive: true, force: true });

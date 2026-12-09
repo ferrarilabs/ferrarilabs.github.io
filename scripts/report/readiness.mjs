@@ -208,7 +208,7 @@ item("browser_secrets_zero", "REPO",
 item("ui_flag_matches_rollout", "REPO",
   `a UI dos tres apps ativos bate com o rollout declarado (${ROLLOUT.state || "?"})`, () => {
     const apps = ROLLOUT.apps_ativos || ["bolao/cdb2026/js/config.js", "bolao/br2026/js/config.js",
-                                         "bolao/loterias/powerball/js/config.js"];
+                                         "bolao/loterias/js/config.js"];
     const fora = apps.filter((p) => {
       const s = ler(p) || "";
       const m = s.match(/reportProblem\s*:\s*\{[\s\S]*?enabled\s*:\s*(true|false)/);
@@ -325,7 +325,7 @@ item("security_tests_green", "REPO",
 item("client_endpoint_configured", "REPO",
   "os tres apps apontam para o Worker, e a CSP permite EXATAMENTE essa origem", () => {
     const apps = { "bolao/br2026": "index.html", "bolao/cdb2026": "index.html",
-                   "bolao/loterias/powerball": "index.html" };
+                   "bolao/loterias": "index.html" };
     const problemas = [];
     for (const [dir, html] of Object.entries(apps)) {
       const cfg = ler(`${dir}/js/config.js`) || "";

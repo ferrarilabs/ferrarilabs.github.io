@@ -167,7 +167,7 @@ test("HTML includes a real link/button to the site to see all games", () => {
   // produção. O CLAUDE.md registra que assumir a origem github.io já causou um incidente neste
   // repositório. O produto já usa a origem canônica (`payload.mjs`, `siteUrl` padrão); era o
   // teste que exigia o endereço legado.
-  assert.ok(html.includes("https://www.ferrarilabs.com/bolao/loterias/powerball/"),
+  assert.ok(html.includes("https://www.ferrarilabs.com/bolao/loterias/"),
     "o link do e-mail precisa apontar para a origem canônica de produção");
   assert.ok(!html.includes("ferrarilabs.github.io"),
     "a origem legada github.io voltou ao e-mail — ela só responde 301 e já causou um incidente");

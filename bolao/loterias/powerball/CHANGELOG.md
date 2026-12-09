@@ -6,6 +6,64 @@ outros três bolões.
 
 ---
 
+## 2026-12-09 — Página única em /bolao/loterias/ (redesenho para o celular)
+
+Pedido do organizador: tirar "/powerball" do endereço e refazer a página. A página tinha quase
+9.000 px de altura no celular (cada participante virava um cartão de 11 linhas de simulação de
+imposto).
+
+**Endereço.** A página passa a ser `/bolao/loterias/` (`index.html`, `js/app.js`, `js/config.js`,
+`js/live_participants.js`, `css/styles.css`, `assets/`, `sw.js`, movidos com `git mv`).
+`/bolao/loterias/powerball/` vira redirect que preserva `?draw=` e `#id`, porque já foi enviado
+por e-mail. Os bilhetes publicados (`powerball/tickets/`) ficam onde estão, já que arquivo não
+redireciona no GitHub Pages, e os e-mails novos continuam apontando para lá. Dados
+(`powerball/js/data.js`), operações e scripts continuam em `powerball/` nesta etapa. Os e-mails
+passam a linkar a página nova. O `Referer` mandado ao provedor de e-mail não muda.
+
+**Ordem da página.** Topo com a situação em uma frase (resultado, jogos comprados, aberto ou
+conferindo), depois este sorteio (dinheiro), resultado, bilhetes, participantes, próximos bolões e
+todos os sorteios. Com resultado gravado, o Resultado sobe para logo depois do topo.
+
+**O que mudou de forma:**
+- Bolas no lugar de texto. Acerto em verde, e a bola especial na cor do jogo (vermelha no
+  Powerball, dourada na Mega Millions).
+- Com resultado, os jogos premiados aparecem logo, e a lista completa fica num bloco recolhido.
+  Antes do resultado, a lista fica aberta.
+- Participantes em lista compacta (nome, estado, valor, meio, data). A simulação "se ganharmos o
+  jackpot" (Lump Sum e anuidade com impostos) fica num bloco recolhido, com as mesmas contas
+  (`calculatePrizePerParticipant`) e o mesmo aviso.
+- Nova tabela com todos os sorteios (cotas, jogos, prêmio). Tocar numa linha abre aquele sorteio,
+  pelo mesmo caminho do seletor do topo.
+- O relógio some depois do sorteio, e o tile "Jackpot" saiu do resumo (o topo já mostra).
+- O saldo corrente (`data-current-balance`, um só) é o único tile em verde.
+- Próximos bolões: jogo com `JACKPOT_EM_ATUALIZACAO` (#924) aparece como "atualizando", sem
+  número. Os horários de medição aparecem em ET, não em ISO.
+
+**O que não mudou:** contas de dinheiro e de prêmio, regra de saldo corrente único, seletor de
+sorteio (ARIA), participantes ao vivo do banco, e-mails e bilhetes.
+
+**CSS removido:** as regras de admin, modal e formulário que nenhuma página usava mais.
+
+**QA novo:** `test_loterias_page.mjs` (gate `loterias-page`, 184 verificações). Cobre cada estado
+do sorteio (aberto, comprado, realizado, liquidado com e sem prêmio) em 320, 390 e 1280 px:
+- a frase do topo;
+- nada vazando da tela e nenhum erro de console;
+- exatamente um saldo corrente;
+- participantes e jogos batendo com os dados;
+- jogos premiados batendo com a tabela oficial de prêmios (contados pelo teste, não pela página);
+- a ordem das seções;
+- o relógio;
+- o escape de nome vindo do banco;
+- "em atualização" sem número;
+- o histórico;
+- o redirect do endereço antigo.
+
+Quatro mutações no app.js real provam que o portão fica vermelho.
+
+**Achado fora do escopo, não corrigido aqui:** no desktop, o texto do botão compartilhado
+"Reportar problema" encosta na borda. O defeito já existe em produção e vem de
+`bolao/shared/css/report.css`.
+
 ## 2026-12-05 — Powerball de 05/12: reembolsos ao organizador (só no site)
 
 A pedido do organizador, o cabeçalho dos tickets do sorteio de 05/12 passa a dizer quem já o

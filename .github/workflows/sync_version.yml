@@ -77,7 +77,7 @@ jobs:
           VERSION=$(git rev-parse --short HEAD)
           echo "Powerball cache-bust value: $VERSION"
           CRITICAL_ASSETS=(css/styles.css js/config.js js/data.js js/i18n.js js/app.js)
-          INDEX=bolao/loterias/powerball/index.html
+          INDEX=bolao/loterias/index.html
           if [ -f "$INDEX" ]; then
             for REL in "${CRITICAL_ASSETS[@]}"; do
               ESCAPED_REL=$(printf '%s' "$REL" | sed 's/[.]/\\./g')

@@ -1,0 +1,384 @@
+/* ============================================================
+   Bolão do Ferrari — Loterias (Mega Millions e Powerball) — styles.css
+   Mesma linguagem visual dos demais bolões (Copa/BR2026/CDB2026):
+   fundo escuro, Inter, verde como acento primário. As cores da
+   loteria do sorteio escolhido (--lot-accent*) só marcam o topo,
+   as bolas especiais e os cartões de jogo.
+   Página única desde 2026-12-09 (antes /bolao/loterias/powerball/).
+   ============================================================ */
+
+/* BATCH 8 — Este arquivo continha uma CÓPIA MANUAL dos tokens e das regras base do framework
+   compartilhado (`bolao/shared/css/*`). Era exatamente essa duplicação que produzia a divergência
+   contra a Copa: dois lugares descrevendo o mesmo componente, drifting sem ninguém perceber — a
+   mesma classe de falha que `check_shared_visual_contract.mjs` já existe para pegar nos outros três
+   apps. Removido daqui: `:root` (tokens), box-sizing, `html/body`, `button`, `.topbar`, `.brand`,
+   `main`, `.card`, `.whatsapp-btn`, `.secondary`. Todos passam a vir do framework.
+   O que fica: só o que é genuinamente do Powerball. */
+
+:root {
+  /* Marca da loteria ativa (definida em runtime por app.js conforme gameType). Único token
+     próprio do Powerball — não existe equivalente nos apps de futebol. */
+  --lot-accent: #CE1141;
+  --lot-accent2: #003DA5;
+}
+
+/* `.brand span` do framework deixa o span em 12px/muted (é o subtítulo nos apps de futebol).
+   Aqui o span é o emoji do logo, não texto de apoio — mantém o tamanho próprio. */
+#pbLogo { font-size: 20px; line-height: 1; color: var(--text); }
+
+/* ── BATCH 6: dropdown customizado de sorteio (2026-08-07) ──
+   O <select> nativo saiu do index.html. O botão herda EXATAMENTE os tokens que a regra antiga
+   de `.bolao-switcher select` usava (bg3/border2/999px/7px 14px/12px/700) para o header não
+   mudar de aparência — a troca é de mecânica e acessibilidade, não de visual. */
+/* .bolao-switcher ficou sem nenhuma regra própria depois que o <select> nativo saiu — como item
+   flex sem `min-width: 0`, o navegador não deixava encolher abaixo do texto do botão (min-width
+   inicial de item flex é `auto`, isto é, o tamanho do conteúdo). Resultado: a caixa toda
+   (`.bolao-switcher` → `.pb-select` → `.pb-select__button`/`.pb-select__listbox`, todos width:100%
+   em cascata) vazava até 450px numa tela de 390px. `min-width: 0` é a correção padrão para item
+   flex encolher normalmente; `.pb-select__value` já tem overflow:hidden + ellipsis para truncar
+   o texto quando isso acontece. */
+.bolao-switcher { min-width: 0; flex: 1 1 auto; }
+.pb-select { position: relative; }
+
+.pb-select__button {
+  appearance: none; -webkit-appearance: none;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg3); color: var(--text);
+  border: 1px solid var(--border2); border-radius: 999px;
+  padding: 7px 14px; font-size: 12px; font-weight: 700;
+  font-family: inherit; text-align: left;
+  cursor: pointer; width: auto; min-width: 180px; max-width: 260px;
+}
+.pb-select__button:hover { border-color: var(--green); }
+/* Foco SEMPRE visível: o <select> nativo tinha `outline: none` e dependia da borda. Num botão
+   customizado isso não basta para teclado — mantém a borda E um anel explícito. */
+.pb-select__button:focus-visible {
+  border-color: var(--green);
+  outline: 2px solid var(--green); outline-offset: 2px;
+}
+.pb-select__value {
+  flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* Chevron via CSS (o conteúdo fica vazio no HTML, aria-hidden) — gira quando aberto. */
+.pb-select__chevron {
+  flex: 0 0 auto; width: 0; height: 0;
+  border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  transition: transform .15s ease;
+}
+.pb-select.is-open .pb-select__chevron { transform: rotate(180deg); }
+
+.pb-select__listbox {
+  position: absolute; z-index: 60; top: calc(100% + 6px); left: 0;
+  margin: 0; padding: 4px; list-style: none;
+  min-width: 100%; max-width: min(92vw, 420px); max-height: 320px; overflow-y: auto;
+  background: var(--bg2, var(--bg3)); color: var(--text);
+  border: 1px solid var(--border2); border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+.pb-select__listbox[hidden] { display: none; }
+
+.pb-select__option {
+  padding: 9px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+  cursor: pointer; white-space: normal;
+  /* Alvo de toque >= 40px de altura no mobile (padding + line-height) — o <select> nativo
+     ganhava isso do sistema; num listbox customizado é responsabilidade nossa. */
+  min-height: 40px; display: flex; align-items: center;
+}
+/* SELEÇÃO vs NAVEGAÇÃO — são estados diferentes e precisam PARECER diferentes.
+   Antes os dois usavam preenchimento: ao abrir, a opção escolhida recebia `is-selected` E
+   `is-active` juntos, e ao navegar com as setas duas linhas ficavam marcadas ao mesmo tempo —
+   uma com fundo, outra com verde+✓. Duas marcações simultâneas de "estado" leem como indicador
+   de seleção duplicado, que foi exatamente a queixa.
+   Agora: SELEÇÃO = verde + ✓ (um indicador só, o da escolha real).
+          NAVEGAÇÃO = anel de foco, sem preenchimento que compita com a seleção. */
+.pb-select__option.is-active {
+  outline: 2px solid var(--border2);
+  outline-offset: -2px;
+}
+/* `is-selected` = o sorteio realmente escolhido.
+   SEM marcador de check — decisão explícita do Eduardo (2026-08-09): o desenho original nunca teve
+   checkbox nem ✓. A seleção se distingue por FUNDO + PESO, e o estado semântico continua em
+   `aria-selected`, que é o que leitor de tela usa. Acessibilidade não depende de glifo visível. */
+.pb-select__option.is-selected {
+  background: var(--bg3);
+  color: var(--green);
+  font-weight: 800;
+}
+/* Selecionada E sob navegação: o anel usa o verde para não parecer um segundo estado. */
+.pb-select__option.is-selected.is-active { outline-color: var(--green); }
+
+@media (max-width: 720px) {
+  .pb-select, .pb-select__button { width: 100%; max-width: none; }
+  /* max-width: none (não 100%) deixava a listbox crescer além da tela com opções
+     longas (ex.: "01/08/2026 22:59 ET — Resultado: 8 30 41 48 54 | PB 4"),
+     cortando o texto na borda direita — confirmado 450px de caixa numa tela de
+     390px. 100% trava no tamanho do botão, que já ocupa a largura toda aqui. */
+  .pb-select__listbox { max-width: 100%; }
+}
+
+/* ══ PÁGINA ÚNICA (2026-12-09) ═══════════════════════════════════════════════════════════════
+   As seções são irmãs num flex em coluna para que o app.js (ordenaSecoes) suba o Resultado para
+   logo depois do topo quando o sorteio já tem números, sem mexer no DOM. `main` e `.card` vêm do
+   shell compartilhado; o respiro no rodapé existe porque a página é rolagem única (sem tabs). */
+main.lot-main { display: flex; flex-direction: column; padding-bottom: 60px; }
+main.lot-main > .card { margin-top: 0; min-height: 0; } /* flex item: mesmo min-height dos outros apps */
+.lot-brand-sub { font-weight: var(--font-weight-regular); color: var(--muted); }
+
+/* ── Topo: em que pé está ─────────────────────────────────────────────────────────────────── */
+.pb-hero {
+  order: 0;
+  background: linear-gradient(135deg, var(--lot-accent) 0%, var(--lot-accent2) 130%);
+  border: none;
+  color: #fff;
+  transition: background .3s ease;
+}
+.pb-status-badge {
+  display: inline-block; background: rgba(255,255,255,.92); color: #0b1f2a;
+  font-weight: 900; font-size: .72rem; padding: 4px 10px; border-radius: 999px;
+  letter-spacing: .02em;
+}
+/* A frase do estado. Contraste: texto branco com sombra sobre o degradê da loteria — as duas
+   paletas (vermelho/azul e azul/amarelo) passam de 4.5:1 no ponto mais claro com o fundo
+   escurecido do .lot-headline. */
+.lot-headline {
+  margin: 10px 0 12px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(0,0,0,.32); font-size: 1.15rem; font-weight: 900; line-height: 1.3;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+}
+.lot-headline:empty { display: none; }
+.pb-hero-grid { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+.pb-hero-grid:has(.pb-countdown[hidden]) { grid-template-columns: 1fr; }
+.pb-jackpot { font-size: clamp(1.8rem, 6vw, 2.6rem); font-weight: 900; letter-spacing: -1px; line-height: 1.1;
+  font-variant-numeric: tabular-nums; }
+.pb-jackpot small { display: block; font-size: .82rem; font-weight: 500; opacity: .92; letter-spacing: 0; margin-top: 4px; }
+.pb-jackpot-options { display: flex; gap: 6px 14px; flex-wrap: wrap; margin-top: 8px; font-size: .8rem;
+  font-weight: 500; letter-spacing: 0; opacity: .95; }
+.pb-jackpot-opt strong { font-weight: 900; }
+.pb-countdown {
+  background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.25);
+  border-radius: 14px; padding: 10px 16px; text-align: center; min-width: 200px;
+}
+.pb-countdown[hidden] { display: none; }
+.pb-countdown-label { font-size: .7rem; opacity: .88; margin-bottom: 2px; }
+.pb-countdown-nums { display: flex; gap: 10px; justify-content: center; }
+.pb-countdown-nums .n { font-size: 1.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.pb-countdown-nums .u { font-size: .6rem; opacity: .88; text-transform: uppercase; }
+@media (max-width: 640px) {
+  .pb-hero-grid { grid-template-columns: 1fr; gap: 10px; }
+  .pb-countdown { min-width: 0; padding: 8px 12px; }
+}
+
+/* ── Dinheiro do sorteio ──────────────────────────────────────────────────────────────────── */
+.pb-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.pb-summary-item { background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; padding: 12px; text-align: center; }
+.pb-summary-item .v { font-size: 1.2rem; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+.pb-summary-item .l { font-size: .74rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+/* O saldo corrente (um só na página, data-current-balance) é o único tile em verde. */
+.pb-summary-item[data-current-balance] { border-color: var(--green); }
+.pb-summary-item[data-current-balance] .v { color: var(--green); }
+@media (max-width: 420px) {
+  .pb-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pb-summary-item { padding: 10px 8px; }
+  .pb-summary-item .v { font-size: 1.05rem; }
+}
+
+/* ── Bolas ────────────────────────────────────────────────────────────────────────────────── */
+.lot-balls { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.lot-ball {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #eef2f4; color: #10202a; border: 1px solid #c9d3d8;
+  font-size: .78rem; font-weight: 900; font-variant-numeric: tabular-nums;
+}
+.lot-ball--special { background: var(--lot-accent); border-color: var(--lot-accent); color: #fff; }
+/* A Mega Ball é amarela no bilhete real; o accent2 da Mega Millions é esse amarelo e o accent é
+   azul. A bola especial segue a regra do jogo: vermelha (PB) e dourada (MM). */
+[data-game="megamillions"] .lot-ball--special { background: var(--lot-accent2); border-color: var(--lot-accent2); color: #10202a; }
+.lot-balls--result { gap: 6px; margin: 4px 0 10px; }
+.lot-balls--result .lot-ball { width: 38px; height: 38px; font-size: 1rem; }
+.lot-mult {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 7px; margin-left: 2px;
+  border-radius: 999px; background: var(--bg2); border: 1px solid var(--border2);
+  color: var(--muted); font-size: .7rem; font-weight: 800;
+}
+.lot-balls--result .lot-mult { height: 26px; font-size: .78rem; }
+
+/* ── Acerto no bilhete (2026-08-09, pedido do Eduardo depois do sorteio de 08/08) ─────────────
+   Bola acertada vira verde cheio (a especial também, com um anel a mais para se distinguir). */
+.pb-hit, [data-game] .lot-ball--special.pb-hit { background: var(--green); border-color: var(--green); color: var(--green-dk); }
+.pb-hit--special { box-shadow: 0 0 0 3px var(--green); }
+.pb-ticket-won { background: rgba(47, 229, 110, .08); border-color: rgba(47, 229, 110, .45) !important; }
+.pb-ticket-prize {
+  color: var(--green); font-weight: 900; font-size: .76rem; white-space: nowrap;
+}
+.lot-result-profit { font-size: .95rem; margin: 0 0 4px; }
+#pbResultRetryBtn { margin-top: 8px; }
+
+/* ── Bilhetes ─────────────────────────────────────────────────────────────────────────────── */
+.pb-ticket-block { background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.pb-ticket-block .serial { font-family: var(--font-family-mono); font-size: .72rem; color: var(--muted); overflow-wrap: anywhere; }
+.lot-tickets { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.lot-ticket {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  padding: 5px 6px; border: 1px solid transparent; border-radius: 8px;
+}
+.lot-ticket__n { min-width: 20px; color: var(--muted); font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lot-tickets-sum { margin: 0 0 10px; font-weight: 700; }
+.pb-pending { color: var(--muted); font-style: italic; font-size: .82rem; }
+.pb-modal-sub { color: var(--muted); font-size: .82rem; margin-bottom: 12px; }
+@media (max-width: 420px) {
+  .lot-tickets { grid-template-columns: 1fr; }
+  .lot-ball { width: 26px; height: 26px; font-size: .74rem; }
+}
+
+/* ── Participantes: lista compacta ────────────────────────────────────────────────────────── */
+.lot-count { color: var(--muted); font-weight: var(--font-weight-regular); font-size: .9rem; }
+.lot-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.lot-person {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center;
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px; padding: 8px 10px;
+}
+.lot-person--empty { display: block; }
+.lot-person__main { min-width: 0; overflow-wrap: anywhere; }
+.lot-person__name { font-weight: 800; }
+.lot-person__state { color: var(--muted); font-size: .72rem; font-weight: 700; margin-left: 2px; }
+.lot-person__money { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lot-person__cotas { color: var(--muted); font-size: .72rem; }
+.lot-person__meta { color: var(--muted); font-size: .74rem; min-width: 0; overflow-wrap: anywhere; }
+.lot-person .pb-status-pill { justify-self: end; }
+
+.pb-status-pill {
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+}
+.pb-status-pill.verificado { background: rgba(47,229,110,.15); color: var(--green); }
+.pb-status-pill.organizador { background: rgba(0,61,165,.2); color: #7fa8ff; }
+/* Participação registrada com pagamento ainda não confirmado. Cor de atenção (não verde): o verde
+   é reservado para "verificado", e usar verde aqui afirmaria pagamento que não aconteceu. */
+.pb-status-pill.pendente { background: rgba(245,158,11,.15); color: var(--gold); }
+
+/* ── Blocos recolhíveis ───────────────────────────────────────────────────────────────────── */
+.lot-details { margin-top: 14px; border: 1px solid var(--border2); border-radius: 10px; background: var(--bg2); }
+.lot-details > summary {
+  cursor: pointer; padding: 10px 12px; font-weight: 700; list-style: revert;
+  min-height: 44px; display: list-item;
+}
+.lot-details > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 10px; }
+.lot-details[open] > summary { border-bottom: 1px solid var(--border2); }
+.lot-details > :not(summary) { margin: 10px 12px; }
+.lot-details[hidden] { display: none; }
+
+.pb-disclaimer {
+  background: rgba(255, 193, 7, 0.1); border: 1px solid rgba(255, 193, 7, 0.3);
+  border-radius: 8px; padding: 10px 12px;
+  font-size: .78rem; color: #ffd54f; line-height: 1.5;
+}
+.pb-disclaimer strong { color: #ffe082; }
+
+/* ── Tabelas ──────────────────────────────────────────────────────────────────────────────── */
+.pb-table-wrap { overflow-x: auto; }
+table.pb-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+table.pb-table th {
+  text-align: left; background: var(--bg3); color: var(--muted);
+  font-size: .7rem; text-transform: uppercase; letter-spacing: .03em;
+  padding: 8px 10px; border-bottom: 1px solid var(--border2);
+}
+table.pb-table td, table.pb-table tbody th { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle;
+  font-variant-numeric: tabular-nums; }
+table.pb-table tbody th { text-transform: none; letter-spacing: 0; font-size: .84rem; color: var(--text); background: none; font-weight: 700; }
+.pb-th-group { text-align: center; border-left: 2px solid var(--border2); color: var(--gold); font-weight: 900; }
+/* Simulação: 7 colunas. No celular rola na horizontal DENTRO do bloco recolhido (o nome fica
+   preso à esquerda), em vez de virar 11 linhas por pessoa como antes. */
+table.lot-sim-table { min-width: 680px; }
+table.lot-sim-table tbody th { position: sticky; left: 0; background: var(--bg2); }
+
+/* Histórico */
+table.lot-history tr.is-current td, table.lot-history tr.is-current th { background: var(--bg3); }
+.lot-history__open {
+  appearance: none; background: none; border: 0; padding: 6px 0; margin: 0;
+  color: var(--text); font: inherit; font-weight: 700; text-align: left; cursor: pointer;
+  min-height: 32px; text-decoration: underline; text-decoration-color: var(--border2); text-underline-offset: 3px;
+}
+.lot-history__open:hover { color: var(--green); }
+.lot-history__open:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
+.lot-history__open[aria-current="true"] { color: var(--green); text-decoration: none; }
+.lot-history__game { display: block; color: var(--muted); font-size: .72rem; font-weight: 500; text-decoration: none; }
+table.lot-history td, table.lot-history tbody th { padding-top: 4px; padding-bottom: 4px; }
+.lot-history__more { margin-top: 10px; }
+.lot-tickets--won { margin-bottom: 10px; }
+.lot-muted { color: var(--muted); }
+
+/* ── "Números que mais acertamos" (sugestão do Alan Rech, aprovada) ────────────────────────
+   Informativo — não altera nenhum cálculo. */
+.pb-hit-stats__title { font-size: var(--font-size-h3); color: var(--text); }
+.pb-hit-stats__table { min-width: 0; }
+.pb-hit-ball {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  font-weight: 900; font-size: .8rem; color: var(--text);
+}
+.pb-hit-ball--special { background: var(--lot-accent); border-color: var(--lot-accent); color: #fff; }
+.pb-hit-stats__special td { border-top: 1px solid var(--border2); }
+
+.pb-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.pb-noindex-note { font-size: .72rem; color: var(--muted); text-align: center; margin-top: 30px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* ══ PRÓXIMOS BOLÕES ═════════════════════════════════════════════════════════════════════════
+   Os dois jogos, o limiar, o pool escolhido e o caixa. Usa os tokens compartilhados e reaproveita
+   .pb-summary-grid para o bloco de fundos — o mesmo componente do resumo, para os dois blocos de
+   dinheiro serem o MESMO objeto visual. */
+.lot-status { order: 20; }
+#lotSecHistorico { order: 30; }
+.lot-rule {
+  margin: 0 0 var(--space-7); padding: var(--space-5) var(--space-7);
+  background: var(--bg3); border-left: 3px solid var(--gold); border-radius: 6px;
+  color: var(--text); font-weight: var(--font-weight-bold); line-height: 1.45;
+}
+.lot-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--space-5); }
+.lot-game {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+  padding: var(--space-6); border-top: 3px solid var(--border2);
+}
+/* Cores fixas por jogo: o card mostra os DOIS jogos ao mesmo tempo, então não pode herdar o
+   accent do sorteio escolhido no topo. */
+.lot-game--powerball    { border-top-color: #CE1141; }
+.lot-game--megamillions { border-top-color: #ffc72c; }
+.lot-game__name { display: flex; align-items: center; gap: var(--space-3); font-weight: var(--font-weight-bold); margin-bottom: var(--space-3); }
+.lot-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.lot-dot--powerball    { background: #CE1141; }
+.lot-dot--megamillions { background: #ffc72c; }
+.lot-game__jackpot { font-size: 1.5rem; font-weight: var(--font-weight-black); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.lot-game__meta { color: var(--muted); font-size: .85rem; margin-top: var(--space-2); line-height: 1.5; }
+.lot-badge {
+  display: inline-block; margin-top: var(--space-4); padding: 3px var(--space-4);
+  border-radius: 999px; font-size: .75rem; font-weight: var(--font-weight-bold);
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.lot-badge--eligible { background: var(--green); color: var(--green-dk); }
+.lot-badge--below    { background: var(--bg2); color: var(--muted); border: 1px solid var(--border2); }
+/* NÃO MEDIDO não é "não qualifica". Um jogo que não pôde ser lido não autoriza nem nega nada. */
+.lot-badge--unknown  { background: var(--danger-bg); color: var(--danger-tx); border: 1px solid var(--danger-br); }
+.lot-next {
+  margin-top: var(--space-7); padding: var(--space-6) var(--space-7);
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+}
+.lot-next__label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+.lot-next__value { font-size: 1.1rem; font-weight: var(--font-weight-bold); margin-top: var(--space-2); }
+.lot-next--none .lot-next__value { color: var(--muted); }
+.lot-funds { margin-top: var(--space-7); }
+.lot-foot { margin-top: var(--space-6); }
+
+@media (max-width: 420px) {
+  .lot-games { grid-template-columns: 1fr; }
+  .lot-game__jackpot { font-size: 1.3rem; }
+  .lot-rule { padding: var(--space-4) var(--space-5); font-size: .92rem; }
+}
