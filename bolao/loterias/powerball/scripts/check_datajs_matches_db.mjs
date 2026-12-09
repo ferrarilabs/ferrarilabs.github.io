@@ -28,7 +28,7 @@ import vm from "node:vm";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const DATA_JS = join(AQUI, "..", "js", "data.js");
-const CONFIG_JS = join(AQUI, "..", "js", "config.js");
+const CONFIG_JS = join(AQUI, "..", "..", "js", "config.js");
 
 /** Carrega os sorteios do data.js num contexto sem `require`, sem rede, sem processo. */
 export function sorteiosDoDataJs(src) {

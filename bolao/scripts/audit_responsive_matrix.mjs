@@ -65,7 +65,7 @@ const APPS = [
   { nome: "br2026", url: "/bolao/br2026/", live: true },
   { nome: "cdb2026", url: "/bolao/cdb2026/", live: true },
   { nome: "copa2026", url: "/bolao/copa2026/", live: false, arquivado: true },
-  { nome: "powerball", url: "/bolao/loterias/powerball/", live: false },
+  { nome: "powerball", url: "/bolao/loterias/", live: false },
 ];
 
 let passed = 0;

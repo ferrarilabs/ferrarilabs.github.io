@@ -13,7 +13,7 @@
   "apps_ativos": [
     "bolao/cdb2026/js/config.js",
     "bolao/br2026/js/config.js",
-    "bolao/loterias/powerball/js/config.js"
+    "bolao/loterias/js/config.js"
   ],
   "_rollback": "O rollback comeca SEMPRE pelo servidor: `REPORT_INTAKE_ENABLED=false` no Cloudflare para a requisicao de verdade. Esconder o botao NAO e rollback -- um navegador com a pagina em cache continua conseguindo POSTar. Depois disso, voltar este arquivo para BACKEND_PROVISIONED_DISABLED e as flags de cliente para false pelo caminho normal de deploy.",
   "_owner_attestations": "Os quatro itens OWNER do manifesto de prontidao nao tem caminho de API -- eles dependem de acao de painel e de criacao de GitHub App. Registra-los aqui NAO os transforma em PASS automatico: o item so e considerado atestado se o proprio dono o nomear abaixo, com data. Renomear um item, remover a entrada ou trocar o id faz ele voltar a UNKNOWN na hora. E atestacao humana, datada e revisavel -- nao deteccao.",

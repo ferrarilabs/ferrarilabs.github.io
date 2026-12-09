@@ -20,13 +20,14 @@ import { dirname, join } from "node:path";
 import vm from "node:vm";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
-const APP = join(AQUI, "..");
+const APP = join(AQUI, "..");          // bolao/loterias/powerball: dados (js/data.js)
+const PAGINA = join(APP, "..");        // bolao/loterias: a página (index.html, js/app.js, ...)
 const ROOT = join(APP, "..", "..", "..");
 
 const ctx = { Intl, Date, Number, isFinite, isNaN, setTimeout, clearTimeout, Promise, JSON };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-vm.runInContext(readFileSync(join(APP, "js/live_participants.js"), "utf8"), ctx);
+vm.runInContext(readFileSync(join(PAGINA, "js/live_participants.js"), "utf8"), ctx);
 const LIVE = ctx.POWERBALL_LIVE;
 
 let pass = 0, fail = 0;
@@ -179,7 +180,7 @@ await test("buscar: fora da origem de producao nao chama o banco (testes e servi
 await test("config.js de producao: ligado, so na origem canonica, chave publica (nunca service_role)", () => {
   const c = { window: {} };
   vm.createContext(c);
-  vm.runInContext(readFileSync(join(APP, "js/config.js"), "utf8"), c);
+  vm.runInContext(readFileSync(join(PAGINA, "js/config.js"), "utf8"), c);
   const cfg = c.window.POWERBALL_CONFIG.liveDb;
   eq([cfg.enabled, [...cfg.origins]], [true, ["https://www.ferrarilabs.com"]], "liveDb");
   assert(/^sb_publishable_/.test(cfg.anonKey), "chave nao e a publishable");
@@ -208,13 +209,15 @@ await test("a migracao so le colunas publicas e nunca concede a PUBLIC", () => {
 });
 
 await test("a tabela de participantes escapa o que pode vir do banco", () => {
-  const app = readFileSync(join(APP, "js/app.js"), "utf8");
+  const app = readFileSync(join(PAGINA, "js/app.js"), "utf8");
   for (const campo of ["esc(p.name)", "esc(p.state)", "esc(p.metodo)", "esc(p.data)", "esc(p.hora)"]) {
     assert(app.includes(campo), `renderTable sem ${campo}`);
   }
-  const html = readFileSync(join(APP, "index.html"), "utf8");
+  const html = readFileSync(join(PAGINA, "index.html"), "utf8");
   assert(/connect-src[^;]*https:\/\/cmhqkkfczotdnssupkni\.supabase\.co/.test(html), "CSP sem a origem do Supabase");
-  const tag = (f) => html.indexOf(`<script src="js/${f}`);
+  // O data.js continua na pasta dos dados (powerball/js/) enquanto os scripts de operação o
+  // escrevem lá; a página e o resto dos scripts dela ficam em bolao/loterias/js/.
+  const tag = (f) => html.indexOf(f === "data.js" ? `<script src="powerball/js/${f}` : `<script src="js/${f}`);
   assert(tag("data.js") !== -1 && tag("live_participants.js") > tag("data.js") &&
          tag("live_participants.js") < tag("app.js"), "ordem dos scripts");
 });

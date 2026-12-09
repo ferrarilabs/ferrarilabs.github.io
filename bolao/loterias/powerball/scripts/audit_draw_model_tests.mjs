@@ -49,7 +49,7 @@ import { loadAllDraws } from "./email/snapshot.mjs";
 import { loadRealPrizeCalculator } from "./email/prize-calc-bridge.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const APP_JS = join(HERE, "..", "js", "app.js");
+const APP_JS = join(HERE, "..", "..", "js", "app.js");
 // Pools cujo premio virou reserva de ganhadores (config/lottery_reserves.json): o dinheiro tem
 // dono e NAO passa para o proximo sorteio como credito.
 const POOLS_RESERVADOS = new Set(

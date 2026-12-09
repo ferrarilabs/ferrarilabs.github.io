@@ -35,9 +35,9 @@ import { dirname, join } from "node:path";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..", "..", "..");
-const APP_JS = join(HERE, "..", "js", "app.js");
+const APP_JS = join(HERE, "..", "..", "js", "app.js");
 const PORT = 8204;                       // distinto do 8203 de test_draw_combo.mjs
-const PATH = "/bolao/loterias/powerball/";
+const PATH = "/bolao/loterias/";
 
 let pass = 0, fail = 0;
 async function test(name, fn) {

@@ -845,7 +845,7 @@
   // implementações da regra de US$500M — e a divergência entre elas apareceria como o site
   // dizendo uma coisa e o e-mail dizendo outra, que é exatamente o defeito que a matriz da Mega
   // Millions ensinou a não repetir.
-  var LOT_STATUS_URL = "../config/lottery_status.json";
+  var LOT_STATUS_URL = "config/lottery_status.json";
 
   function lotDinheiro(cents) {
     return cents == null ? "—" : fmtUsdCompact(cents / 100);
