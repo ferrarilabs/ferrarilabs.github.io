@@ -122,7 +122,7 @@
    logo depois do topo quando o sorteio já tem números, sem mexer no DOM. `main` e `.card` vêm do
    shell compartilhado; o respiro no rodapé existe porque a página é rolagem única (sem tabs). */
 main.lot-main { display: flex; flex-direction: column; padding-bottom: 60px; }
-main.lot-main > .card { margin-top: 0; }
+main.lot-main > .card { margin-top: 0; min-height: 0; } /* flex item: mesmo min-height dos outros apps */
 .lot-brand-sub { font-weight: var(--font-weight-regular); color: var(--muted); }
 
 /* ── Topo: em que pé está ─────────────────────────────────────────────────────────────────── */

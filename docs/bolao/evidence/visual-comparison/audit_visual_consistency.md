@@ -1,6 +1,6 @@
 # Auditoria de Consistência Visual — Estilos Computados (PR120-final review items 3/4/7)
 
-Gerado em 2026-08-28T20:55:02.331Z · commit `459f742b` · referência visual: **copa2026** (golden master, ver CLAUDE.md).
+Gerado em 2026-12-09T14:14:46.688Z · commit `96839f17` · referência visual: **copa2026** (golden master, ver CLAUDE.md).
 
 Classificação: **EQUAL** (idêntico) · **EQUIVALENT** (representação diferente, mesmo efeito) · **JUSTIFIED** (diferença documentada em `ALLOWLIST.json`, com fonte/owner/data) · **DIVERGENT** (diferença sem entrada no allowlist — bloqueia exit 0) · **N/A** (componente não existe no app).
 
@@ -53,9 +53,9 @@ Nenhuma. Todas as diferenças encontradas são EQUAL, EQUIVALENT ou JUSTIFIED (v
 
 ### Topbar (`topbar`)
 
-Seletores: copa2026=`.topbar`, br2026=`.topbar`, cdb2026=`.topbar`, loterias/powerball=`.topbar`
+Seletores: copa2026=`.topbar`, br2026=`.topbar`, cdb2026=`.topbar`, loterias=`.topbar`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | EQUAL | — |
 | fontSize | `15px` | `15px` | `15px` | `15px` | EQUAL | — |
@@ -70,13 +70,13 @@ Seletores: copa2026=`.topbar`, br2026=`.topbar`, cdb2026=`.topbar`, loterias/pow
 | color | `rgb(238, 247, 241)` | `rgb(238, 247, 241)` | `rgb(238, 247, 241)` | `rgb(238, 247, 241)` | EQUAL | — |
 | height | `110.5px` | `110.5px` | `110.5px` | `66.5px` | JUSTIFIED | Ratificado por Eduardo em 2026-08-20 (Issue #194), a partir do memo de ratificacao visual de 2026-08-08. O checador exige aprovador com nome e recusa auto-aprovacao -- esta entrada existe porque a decisao foi tomada, nao inferida. DECISAO 1 do memo: o cabecalho do Powerball e mais baixo porque tem MENOS COISA DENTRO, nao porque foi estilizado diferente. Os tres boloes de futebol tem uma linha de abas (Ranking/Jogos/Regras/Palpites) e uma linha de botoes de idioma; o Powerball e pagina unica, num idioma so, e nao tem nenhuma das duas. Fundo, borda, padding, gap, comportamento sticky, blur, marca, botao do WhatsApp e seletor de sorteio ja batem EXATAMENTE com os outros tres, no desktop e no celular -- e a mesma barra com menos itens. Igualar as alturas exigiria inventar uma linha de abas que nao navega para lugar nenhum, ou empurrar espaco vazio no cabecalho: as duas pioram a pagina para produzir um numero igual num relatorio. Valor FIXADO por app: se qualquer um dos quatro mudar de altura, esta entrada para de casar e o gate reprova. ATUALIZADO em 2026-08-26 (#321, refinamento cosmetico do canal de reporte, autorizado explicitamente pelo dono): os VALORES fixados mudaram; a DECISAO e o escopo nao. O par de suporte (WhatsApp + Reportar problema) ganhou uma borda de 1px transparente no WhatsApp para que os dois botoes tenham a MESMA caixa -- isso desloca a altura do cabecalho em exatamente 2px em TODOS os quatro apps, de forma uniforme, entao a relacao ratificada continua valendo palavra por palavra: os tres boloes de futebol seguem iguais entre si e o Powerball segue mais baixo por ter menos coisa dentro. Nada foi alargado: o escopo (componente, propriedade, apps) e identico e o casamento continua `exact`, entao qualquer mudanca futura NAO intencional volta a reprovar. [docRef: Issue #194 (ratificacao 2026-08-20); memo VISUAL_RATIFICATION_REQUIRED.md DECISAO 1 (2026-08-08); owner: Platform; approvedBy: Eduardo; reviewDate: 2026-08-26; reviewBy: 2027-08-20] |
 | minHeight | `0px` | `0px` | `0px` | `0px` | EQUAL | — |
-| gridTemplateColumns | `625.562px 179.578px 260.859px 142px` | `438.531px 366.609px 260.859px 142px` | `438.531px 366.609px 260.859px 142px` | `687.906px 309.25px 0px 210.844px` | JUSTIFIED | Ratificado por Eduardo em 2026-08-20 (Issue #194). MESMA causa da DECISAO 1, medida por outra propriedade: o cabecalho tem as mesmas quatro colunas nos quatro apps, mas no Powerball a trilha das abas/idiomas mede 0px porque nao existe conteudo nela, e as demais se redistribuem. NAO e `exact` de proposito: as larguras das trilhas sao definidas pelo CONTEUDO de cada celula (texto da marca, rotulos dos botoes) e portanto dependem das metricas de fonte da plataforma -- a primeira versao desta entrada fixou os valores medidos no macOS e o CI (Linux) mediu outros, deixando a entrada sem uso e a divergencia sem aprovacao. Fixar pixel dependente de plataforma nao mede design, mede o runner. A assercao que MORDE para este componente continua sendo `topbar:height`, que e `exact` e fixada por app: provado por mutacao que subir o padding-top do .topbar do Powerball leva a altura de 64.5px para 84.5px e reprova o gate. [docRef: Issue #194 (ratificacao 2026-08-20); memo VISUAL_RATIFICATION_REQUIRED.md DECISAO 1 (2026-08-08); owner: Platform; approvedBy: Eduardo; reviewDate: 2026-08-20; reviewBy: 2027-08-20] |
+| gridTemplateColumns | `548.406px 189.828px 268.766px 201px` | `349.453px 388.781px 268.766px 201px` | `349.453px 388.781px 268.766px 201px` | `627.672px 325.953px 0px 254.375px` | JUSTIFIED | Ratificado por Eduardo em 2026-08-20 (Issue #194). MESMA causa da DECISAO 1, medida por outra propriedade: o cabecalho tem as mesmas quatro colunas nos quatro apps, mas no Powerball a trilha das abas/idiomas mede 0px porque nao existe conteudo nela, e as demais se redistribuem. NAO e `exact` de proposito: as larguras das trilhas sao definidas pelo CONTEUDO de cada celula (texto da marca, rotulos dos botoes) e portanto dependem das metricas de fonte da plataforma -- a primeira versao desta entrada fixou os valores medidos no macOS e o CI (Linux) mediu outros, deixando a entrada sem uso e a divergencia sem aprovacao. Fixar pixel dependente de plataforma nao mede design, mede o runner. A assercao que MORDE para este componente continua sendo `topbar:height`, que e `exact` e fixada por app: provado por mutacao que subir o padding-top do .topbar do Powerball leva a altura de 64.5px para 84.5px e reprova o gate. [docRef: Issue #194 (ratificacao 2026-08-20); memo VISUAL_RATIFICATION_REQUIRED.md DECISAO 1 (2026-08-08); owner: Platform; approvedBy: Eduardo; reviewDate: 2026-08-20; reviewBy: 2027-08-20] |
 
 ### Brand / logo (`brand`)
 
-Seletores: copa2026=`.brand`, br2026=`.brand`, cdb2026=`.brand`, loterias/powerball=`.brand`
+Seletores: copa2026=`.brand`, br2026=`.brand`, cdb2026=`.brand`, loterias=`.brand`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | EQUAL | — |
 | fontSize | `16px` | `16px` | `16px` | `16px` | EQUAL | — |
@@ -95,9 +95,9 @@ Seletores: copa2026=`.brand`, br2026=`.brand`, cdb2026=`.brand`, loterias/powerb
 
 ### Seletor de competição (Alternar bolão) (`competition-selector`)
 
-Seletores: copa2026=`.bolao-switcher`, br2026=`.bolao-switcher`, cdb2026=`.bolao-switcher`, loterias/powerball=`.bolao-switcher`
+Seletores: copa2026=`.bolao-switcher`, br2026=`.bolao-switcher`, cdb2026=`.bolao-switcher`, loterias=`.bolao-switcher`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | EQUAL | — |
 | fontSize | `15px` | `15px` | `15px` | `15px` | EQUAL | — |
@@ -116,9 +116,9 @@ Seletores: copa2026=`.bolao-switcher`, br2026=`.bolao-switcher`, cdb2026=`.bolao
 
 ### Botão de idioma (`lang-button`)
 
-Seletores: copa2026=`.lang-links button`, br2026=`.lang-links button`, cdb2026=`.lang-links button`, loterias/powerball=`N/A`
+Seletores: copa2026=`.lang-links button`, br2026=`.lang-links button`, cdb2026=`.lang-links button`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `12px` | `12px` | `12px` | `—` | EQUAL | — |
@@ -137,9 +137,9 @@ Seletores: copa2026=`.lang-links button`, br2026=`.lang-links button`, cdb2026=`
 
 ### Botão de idioma ativo (`lang-button-active`)
 
-Seletores: copa2026=`.lang-links button.active`, br2026=`.lang-links button.active`, cdb2026=`.lang-links button.active`, loterias/powerball=`N/A`
+Seletores: copa2026=`.lang-links button.active`, br2026=`.lang-links button.active`, cdb2026=`.lang-links button.active`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `12px` | `12px` | `12px` | `—` | EQUAL | — |
@@ -158,9 +158,9 @@ Seletores: copa2026=`.lang-links button.active`, br2026=`.lang-links button.acti
 
 ### Nav de tabs (.nav) (`tabs-nav`)
 
-Seletores: copa2026=`.nav`, br2026=`.nav`, cdb2026=`.nav`, loterias/powerball=`N/A`
+Seletores: copa2026=`.nav`, br2026=`.nav`, cdb2026=`.nav`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `15px` | `15px` | `15px` | `—` | EQUAL | — |
@@ -179,9 +179,9 @@ Seletores: copa2026=`.nav`, br2026=`.nav`, cdb2026=`.nav`, loterias/powerball=`N
 
 ### Botão de tab (inativo) (`tab-button`)
 
-Seletores: copa2026=`[data-section="ranking"]`, br2026=`[data-section="ranking"]`, cdb2026=`[data-section="ranking"]`, loterias/powerball=`N/A`
+Seletores: copa2026=`[data-section="ranking"]`, br2026=`[data-section="ranking"]`, cdb2026=`[data-section="ranking"]`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `13px` | `13px` | `13px` | `—` | EQUAL | — |
@@ -200,9 +200,9 @@ Seletores: copa2026=`[data-section="ranking"]`, br2026=`[data-section="ranking"]
 
 ### Botão de tab ativo (`tab-button-active`)
 
-Seletores: copa2026=`.nav button.active`, br2026=`.nav button.active`, cdb2026=`.nav button.active`, loterias/powerball=`N/A`
+Seletores: copa2026=`.nav button.active`, br2026=`.nav button.active`, cdb2026=`.nav button.active`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | `—` | `—` | N/A | component not present in enough apps to compare |
 | fontSize | `13px` | `—` | `—` | `—` | N/A | component not present in enough apps to compare |
@@ -221,9 +221,9 @@ Seletores: copa2026=`.nav button.active`, br2026=`.nav button.active`, cdb2026=`
 
 ### main (`main`)
 
-Seletores: copa2026=`main`, br2026=`main`, cdb2026=`main`, loterias/powerball=`main`
+Seletores: copa2026=`main`, br2026=`main`, cdb2026=`main`, loterias=`main`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | EQUAL | — |
 | fontSize | `15px` | `15px` | `15px` | `15px` | EQUAL | — |
@@ -236,17 +236,17 @@ Seletores: copa2026=`main`, br2026=`main`, cdb2026=`main`, loterias/powerball=`m
 | borderRadius | `0px` | `0px` | `0px` | `0px` | EQUAL | — |
 | backgroundColor | `rgba(0, 0, 0, 0)` | `rgba(0, 0, 0, 0)` | `rgba(0, 0, 0, 0)` | `rgba(0, 0, 0, 0)` | EQUAL | — |
 | color | `rgb(238, 247, 241)` | `rgb(238, 247, 241)` | `rgb(238, 247, 241)` | `rgb(238, 247, 241)` | EQUAL | — |
-| height | `8328.97px` | `1597.91px` | `4511.77px` | `4950.55px` | JUSTIFIED | Total rendered page length — a function of how much content each app currently has loaded (fixture size, number of phases/rounds/results), not a fixed design token. Comparing it as if it were a token would flag a DIVERGENT finding on every future content change in any app, forever, with no CSS fix possible. PR120-final review item 3 explicitly instructs: 'não compare altura total de main'. | 2026-08-20 (Issue #194): Powerball entrou na cobertura do checador. A altura dele e content-driven pelo mesmo motivo que nos outros tres -- e funcao de quanto conteudo a pagina carregou, nao de token de design -- entao a entrada passa a cobrir os quatro apps. Nao e uma excecao nova: e a mesma excecao aplicada ao app que antes nem era medido. [docRef: PR120-final review item 3 (verbatim task text); docs/bolao/PLATFORM_GOVERNANCE.md; owner: Platform; approvedBy: Eduardo; reviewDate: 2026-08-20; reviewBy: 2027-08-03] |
+| height | `8381.97px` | `1653.91px` | `4567.77px` | `2921.19px` | JUSTIFIED | Total rendered page length — a function of how much content each app currently has loaded (fixture size, number of phases/rounds/results), not a fixed design token. Comparing it as if it were a token would flag a DIVERGENT finding on every future content change in any app, forever, with no CSS fix possible. PR120-final review item 3 explicitly instructs: 'não compare altura total de main'. | 2026-08-20 (Issue #194): Powerball entrou na cobertura do checador. A altura dele e content-driven pelo mesmo motivo que nos outros tres -- e funcao de quanto conteudo a pagina carregou, nao de token de design -- entao a entrada passa a cobrir os quatro apps. Nao e uma excecao nova: e a mesma excecao aplicada ao app que antes nem era medido. [docRef: PR120-final review item 3 (verbatim task text); docs/bolao/PLATFORM_GOVERNANCE.md; owner: Platform; approvedBy: Eduardo; reviewDate: 2026-08-20; reviewBy: 2027-08-03] |
 | minHeight | `0px` | `0px` | `0px` | `0px` | EQUAL | — |
 | gridTemplateColumns | `none` | `none` | `none` | `none` | EQUAL | — |
 
 ### Card base (marcado) (`card-base`)
 
-Seletores: copa2026=`[data-visual-audit="card-base"]`, br2026=`[data-visual-audit="card-base"]`, cdb2026=`[data-visual-audit="card-base"]`, loterias/powerball=`section[class="card"]`
+Seletores: copa2026=`[data-visual-audit="card-base"]`, br2026=`[data-visual-audit="card-base"]`, cdb2026=`[data-visual-audit="card-base"]`, loterias=`section[class="card"]`
 
 > Powerball nao tem o marcador data-visual-audit; section[class="card"] casa o cartao SIMPLES (class exatamente "card"), nunca .card.pb-hero nem .card.lot-status. A primeira versao usava .card, pegava o hero -- fundo transparente, cor propria, altura de hero -- e produzia TRES DIVERGENTES que eram artefato do seletor, nao diferenca de design. Mesma classe de erro do fixture de storeKey errado da Copa registrado no APPS acima.
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | EQUAL | — |
 | fontSize | `15px` | `15px` | `15px` | `15px` | EQUAL | — |
@@ -259,17 +259,17 @@ Seletores: copa2026=`[data-visual-audit="card-base"]`, br2026=`[data-visual-audi
 | borderRadius | `18px` | `18px` | `18px` | `18px` | EQUAL | — |
 | backgroundColor | `rgb(13, 32, 40)` | `rgb(13, 32, 40)` | `rgb(13, 32, 40)` | `rgb(13, 32, 40)` | EQUAL | — |
 | color | `rgb(238, 247, 241)` | `rgb(238, 247, 241)` | `rgb(238, 247, 241)` | `rgb(238, 247, 241)` | EQUAL | — |
-| height | `395.391px` | `756.109px` | `444.781px` | `346.562px` | JUSTIFIED | The marked card (data-visual-audit="card-base", the scoring-rules card in Regras) wraps a <table class="rules-table"> whose row COUNT is tournament-specific scoring content (Copa 7 rows, BR2026 10 rows, CDB2026 6 rows) — TOURNAMENT_SPECIFIC data (CLAUDE.md: 'Diferenças específicas de torneio devem ser preservadas'), not a shared card-base token. Padding/margin/border-radius/background/font tokens on the card itself ARE compared normally (not excluded) — only the content-driven total height is excluded here. | 2026-08-20 (Issue #194): Powerball entrou na cobertura do checador. A altura dele e content-driven pelo mesmo motivo que nos outros tres -- e funcao de quanto conteudo a pagina carregou, nao de token de design -- entao a entrada passa a cobrir os quatro apps. Nao e uma excecao nova: e a mesma excecao aplicada ao app que antes nem era medido. [docRef: CLAUDE.md platform governance ('Diferenças específicas de torneio devem ser preservadas — não generalizar entre apps'); owner: Platform; approvedBy: Eduardo; reviewDate: 2026-08-20; reviewBy: 2027-08-03] |
+| height | `414.578px` | `956.812px` | `486.781px` | `166.578px` | JUSTIFIED | The marked card (data-visual-audit="card-base", the scoring-rules card in Regras) wraps a <table class="rules-table"> whose row COUNT is tournament-specific scoring content (Copa 7 rows, BR2026 10 rows, CDB2026 6 rows) — TOURNAMENT_SPECIFIC data (CLAUDE.md: 'Diferenças específicas de torneio devem ser preservadas'), not a shared card-base token. Padding/margin/border-radius/background/font tokens on the card itself ARE compared normally (not excluded) — only the content-driven total height is excluded here. | 2026-08-20 (Issue #194): Powerball entrou na cobertura do checador. A altura dele e content-driven pelo mesmo motivo que nos outros tres -- e funcao de quanto conteudo a pagina carregou, nao de token de design -- entao a entrada passa a cobrir os quatro apps. Nao e uma excecao nova: e a mesma excecao aplicada ao app que antes nem era medido. [docRef: CLAUDE.md platform governance ('Diferenças específicas de torneio devem ser preservadas — não generalizar entre apps'); owner: Platform; approvedBy: Eduardo; reviewDate: 2026-08-20; reviewBy: 2027-08-03] |
 | minHeight | `0px` | `0px` | `0px` | `0px` | EQUAL | — |
 | gridTemplateColumns | `none` | `none` | `none` | `none` | EQUAL | — |
 
 ### h2 (`h2`)
 
-Seletores: copa2026=`h2`, br2026=`h2`, cdb2026=`h2`, loterias/powerball=`N/A`
+Seletores: copa2026=`h2`, br2026=`h2`, cdb2026=`h2`, loterias=`N/A`
 
 > N/A no Powerball de proposito. Nos tres apps de futebol o PRIMEIRO h2 do documento esta numa secao oculta -- getComputedStyle devolve height:auto porque o elemento nao e renderizado. O primeiro h2 do Powerball (pagina unica) esta VISIVEL, com 30px. Comparar os dois mediria VISIBILIDADE, nao token de tipografia, e o verde ou vermelho dependeria de qual secao o app abre primeiro. O heading de secao tem componente proprio (rules-heading).
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `20px` | `20px` | `20px` | `—` | EQUAL | — |
@@ -288,9 +288,9 @@ Seletores: copa2026=`h2`, br2026=`h2`, cdb2026=`h2`, loterias/powerball=`N/A`
 
 ### Heading de seção (Regras) (`rules-heading`)
 
-Seletores: copa2026=`[data-visual-audit="rules-heading"]`, br2026=`[data-visual-audit="rules-heading"]`, cdb2026=`[data-visual-audit="rules-heading"]`, loterias/powerball=`N/A`
+Seletores: copa2026=`[data-visual-audit="rules-heading"]`, br2026=`[data-visual-audit="rules-heading"]`, cdb2026=`[data-visual-audit="rules-heading"]`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `16.8px` | `16.8px` | `16.8px` | `—` | EQUAL | — |
@@ -309,9 +309,9 @@ Seletores: copa2026=`[data-visual-audit="rules-heading"]`, br2026=`[data-visual-
 
 ### Heading do formulário (Nova entrada) (`form-heading`)
 
-Seletores: copa2026=`h2[data-i18n="entryTitle"]`, br2026=`h2[data-i18n="entryTitle"]`, cdb2026=`h2[data-i18n="entryTitle"]`, loterias/powerball=`N/A`
+Seletores: copa2026=`h2[data-i18n="entryTitle"]`, br2026=`h2[data-i18n="entryTitle"]`, cdb2026=`h2[data-i18n="entryTitle"]`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `20px` | `20px` | `20px` | `—` | EQUAL | — |
@@ -330,9 +330,9 @@ Seletores: copa2026=`h2[data-i18n="entryTitle"]`, br2026=`h2[data-i18n="entryTit
 
 ### Input de texto (`input-text`)
 
-Seletores: copa2026=`#entryName`, br2026=`#entryName`, cdb2026=`#entryName`, loterias/powerball=`N/A`
+Seletores: copa2026=`#entryName`, br2026=`#entryName`, cdb2026=`#entryName`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `15px` | `15px` | `15px` | `—` | EQUAL | — |
@@ -351,9 +351,9 @@ Seletores: copa2026=`#entryName`, br2026=`#entryName`, cdb2026=`#entryName`, lot
 
 ### Select (`select`)
 
-Seletores: copa2026=`#paymentMethod`, br2026=`#paymentMethod`, cdb2026=`#paymentMethod`, loterias/powerball=`N/A`
+Seletores: copa2026=`#paymentMethod`, br2026=`#paymentMethod`, cdb2026=`#paymentMethod`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `15px` | `15px` | `15px` | `—` | EQUAL | — |
@@ -372,9 +372,9 @@ Seletores: copa2026=`#paymentMethod`, br2026=`#paymentMethod`, cdb2026=`#payment
 
 ### Form grid (.form-grid) (`form-grid`)
 
-Seletores: copa2026=`[data-visual-audit="form-grid"]`, br2026=`[data-visual-audit="form-grid"]`, cdb2026=`[data-visual-audit="form-grid"]`, loterias/powerball=`N/A`
+Seletores: copa2026=`[data-visual-audit="form-grid"]`, br2026=`[data-visual-audit="form-grid"]`, cdb2026=`[data-visual-audit="form-grid"]`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `—` | `—` | `—` | `—` | N/A | component not present in enough apps to compare |
 | fontSize | `—` | `—` | `—` | `—` | N/A | component not present in enough apps to compare |
@@ -393,9 +393,9 @@ Seletores: copa2026=`[data-visual-audit="form-grid"]`, br2026=`[data-visual-audi
 
 ### Botão primário (texto sintético) (`button-primary`)
 
-Seletores: copa2026=`[data-visual-audit="button-primary"]`, br2026=`[data-visual-audit="button-primary"]`, cdb2026=`[data-visual-audit="button-primary"]`, loterias/powerball=`N/A`
+Seletores: copa2026=`[data-visual-audit="button-primary"]`, br2026=`[data-visual-audit="button-primary"]`, cdb2026=`[data-visual-audit="button-primary"]`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `—` | `—` | `—` | `—` | N/A | component not present in enough apps to compare |
 | fontSize | `—` | `—` | `—` | `—` | N/A | component not present in enough apps to compare |
@@ -414,9 +414,9 @@ Seletores: copa2026=`[data-visual-audit="button-primary"]`, br2026=`[data-visual
 
 ### Botão small (texto sintético) (`button-small`)
 
-Seletores: copa2026=`[data-visual-audit="button-small"]`, br2026=`[data-visual-audit="button-small"]`, cdb2026=`[data-visual-audit="button-small"]`, loterias/powerball=`N/A`
+Seletores: copa2026=`[data-visual-audit="button-small"]`, br2026=`[data-visual-audit="button-small"]`, cdb2026=`[data-visual-audit="button-small"]`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `—` | `—` | `—` | `—` | N/A | component not present in enough apps to compare |
 | fontSize | `—` | `—` | `—` | `—` | N/A | component not present in enough apps to compare |
@@ -435,9 +435,9 @@ Seletores: copa2026=`[data-visual-audit="button-small"]`, br2026=`[data-visual-a
 
 ### Botão destrutivo (texto sintético) (`button-danger`)
 
-Seletores: copa2026=`[data-visual-audit="button-danger"]`, br2026=`[data-visual-audit="button-danger"]`, cdb2026=`[data-visual-audit="button-danger"]`, loterias/powerball=`N/A`
+Seletores: copa2026=`[data-visual-audit="button-danger"]`, br2026=`[data-visual-audit="button-danger"]`, cdb2026=`[data-visual-audit="button-danger"]`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `—` | `—` | `—` | `—` | N/A | component not present in enough apps to compare |
 | fontSize | `—` | `—` | `—` | `—` | N/A | component not present in enough apps to compare |
@@ -456,9 +456,9 @@ Seletores: copa2026=`[data-visual-audit="button-danger"]`, br2026=`[data-visual-
 
 ### Botão secundário (Sair) (`button-secondary`)
 
-Seletores: copa2026=`#adminLogoutBtn`, br2026=`#adminLogoutBtn`, cdb2026=`#adminLogoutBtn`, loterias/powerball=`N/A`
+Seletores: copa2026=`#adminLogoutBtn`, br2026=`#adminLogoutBtn`, cdb2026=`#adminLogoutBtn`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `15px` | `15px` | `15px` | `—` | EQUAL | — |
@@ -477,9 +477,9 @@ Seletores: copa2026=`#adminLogoutBtn`, br2026=`#adminLogoutBtn`, cdb2026=`#admin
 
 ### Linha de ranking (.rank-row) (`ranking-row`)
 
-Seletores: copa2026=`.rank-row`, br2026=`.rank-row`, cdb2026=`.rank-row`, loterias/powerball=`N/A`
+Seletores: copa2026=`.rank-row`, br2026=`.rank-row`, cdb2026=`.rank-row`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `15px` | `15px` | `15px` | `—` | EQUAL | — |
@@ -494,15 +494,15 @@ Seletores: copa2026=`.rank-row`, br2026=`.rank-row`, cdb2026=`.rank-row`, loteri
 | color | `rgb(238, 247, 241)` | `rgb(238, 247, 241)` | `rgb(238, 247, 241)` | `—` | EQUAL | — |
 | height | `65px` | `76.5px` | `76.5px` | `—` | JUSTIFIED | `.rank-row` CSS itself is byte-identical (`display:grid; grid-template-columns:48px 1fr auto auto; gap:10px` in all three -- verified by diffing the stylesheets directly). The height gap is a real, intentional per-app business rule, not a token: BR2026/CDB2026 gate the 'Ver palpites' button on `isPastCutoff()`/`isPastEntryCutoff()` (privacy protection -- picks stay hidden from other participants until the reveal cutoff, so no one can copy another entrant's picks before submissions close) and this harness's synthetic fixture doesn't simulate a past-cutoff state for either. Copa is fully concluded/archived (cutoff long past for the real tournament), so its ranking row always renders the 4th column. Same class of exclusion as main/card-base height above -- state-driven, not CSS-driven. [docRef: bolao/br2026/js/app.js isPastCutoff() gating comment (verbatim); bolao/cdb2026/js/app.js isPastEntryCutoff() (same pattern); owner: Platform; approvedBy: Eduardo; reviewDate: 2026-08-03; reviewBy: 2027-08-03] |
 | minHeight | `0px` | `0px` | `0px` | `—` | EQUAL | — |
-| gridTemplateColumns | `48px 882.484px 18.2031px 99.3125px` | `48px 882.484px 18.2031px 99.3125px` | `48px 882.484px 18.2031px 99.3125px` | `—` | EQUAL | — |
+| gridTemplateColumns | `48px 876.516px 18.0938px 105.391px` | `48px 876.516px 18.0938px 105.391px` | `48px 876.516px 18.0938px 105.391px` | `—` | EQUAL | — |
 
 ### Card de jogo (`game-card`)
 
-Seletores: copa2026=`.game-card`, br2026=`.game-card`, cdb2026=`.game-card`, loterias/powerball=`N/A`
+Seletores: copa2026=`.game-card`, br2026=`.game-card`, cdb2026=`.game-card`, loterias=`N/A`
 
 > CDB2026 migrated its per-leg match cards to the same canonical .game-card as Copa/BR2026 (visual-framework-copa-canonical branch, structural DOM unification) — .confronto-card is now only the tie-group summary/aggregate wrapper, not the per-match card.
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `15px` | `15px` | `15px` | `—` | EQUAL | — |
@@ -521,11 +521,11 @@ Seletores: copa2026=`.game-card`, br2026=`.game-card`, cdb2026=`.game-card`, lot
 
 ### Badge de status de jogo (estado 'encerrado') (`status-badge`)
 
-Seletores: copa2026=`.status-chip.done`, br2026=`.game-status.post`, cdb2026=`.game-status.post`, loterias/powerball=`N/A`
+Seletores: copa2026=`.status-chip.done`, br2026=`.game-status.post`, cdb2026=`.game-status.post`, loterias=`N/A`
 
 > Class names differ by app (CONSISTENCY_MATRIX.md item 67: '.status-chip' vs '.game-status', kept per-app deliberately to avoid JS renaming risk) — CSS visual treatment is what's compared here, not the selector name.
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `11px` | `11px` | `11px` | `—` | EQUAL | — |
@@ -544,9 +544,9 @@ Seletores: copa2026=`.status-chip.done`, br2026=`.game-status.post`, cdb2026=`.g
 
 ### Badge de pagamento (.paid-badge) (`paid-badge`)
 
-Seletores: copa2026=`.paid-badge`, br2026=`.paid-badge`, cdb2026=`.paid-badge`, loterias/powerball=`N/A`
+Seletores: copa2026=`.paid-badge`, br2026=`.paid-badge`, cdb2026=`.paid-badge`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `—` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `—` | `11px` | `11px` | `—` | EQUAL | — |
@@ -565,9 +565,9 @@ Seletores: copa2026=`.paid-badge`, br2026=`.paid-badge`, cdb2026=`.paid-badge`, 
 
 ### Admin toolbar (.admin-toolbar) (`admin-toolbar`)
 
-Seletores: copa2026=`.admin-toolbar`, br2026=`.admin-toolbar`, cdb2026=`.admin-toolbar`, loterias/powerball=`N/A`
+Seletores: copa2026=`.admin-toolbar`, br2026=`.admin-toolbar`, cdb2026=`.admin-toolbar`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `15px` | `15px` | `15px` | `—` | EQUAL | — |
@@ -586,11 +586,11 @@ Seletores: copa2026=`.admin-toolbar`, br2026=`.admin-toolbar`, cdb2026=`.admin-t
 
 ### Card/linha de entrada no admin (`admin-card-row`)
 
-Seletores: copa2026=`.admin-entry`, br2026=`.admin-row`, cdb2026=`.admin-row`, loterias/powerball=`N/A`
+Seletores: copa2026=`.admin-entry`, br2026=`.admin-row`, cdb2026=`.admin-row`, loterias=`N/A`
 
 > Copa renders each admin entry as a full `.card.admin-entry`; BR2026/CDB2026 use a dense `.admin-row` list — CONSISTENCY_MATRIX.md item 78, NEEDS_REVIEW, deliberately not converted (admin-only screen, list can be long) — documented divergence, not an oversight.
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `15px` | `14px` | `14px` | `—` | JUSTIFIED | Same formalized `admin-entry-full` vs `admin-entry-dense` variant as admin-card-row:height above (see docs/bolao/DESIGN_SYSTEM.md § 'Admin entry row — full vs. dense variant'). `admin-entry-full` reuses Copa's `.card` base font-size (15px, same as every other `.card` in Copa); `admin-entry-dense` is a plain list row with the base body font-size (14px). Newly surfaced after the copa2026 fixture storeKey fix let Copa's admin-card-row render real comparable content for the first time this round -- not a new divergence, the same pre-existing documented one, just previously masked by the harness bug (Copa's admin-card-row was N/A, not compared, before the fix). [docRef: docs/bolao/DESIGN_SYSTEM.md § Admin entry row — full vs. dense variant; docs/bolao/CONSISTENCY_MATRIX.md item 78; owner: Platform; approvedBy: Eduardo; reviewDate: 2026-08-03; reviewBy: 2027-08-03] |
@@ -609,9 +609,9 @@ Seletores: copa2026=`.admin-entry`, br2026=`.admin-row`, cdb2026=`.admin-row`, l
 
 ### Célula de tabela de regras (.rules-table td) (`rules-table-cell`)
 
-Seletores: copa2026=`.rules-table td`, br2026=`.rules-table td`, cdb2026=`.rules-table td`, loterias/powerball=`N/A`
+Seletores: copa2026=`.rules-table td`, br2026=`.rules-table td`, cdb2026=`.rules-table td`, loterias=`N/A`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `—` | EQUAL | — |
 | fontSize | `15px` | `15px` | `15px` | `—` | EQUAL | — |
@@ -630,9 +630,9 @@ Seletores: copa2026=`.rules-table td`, br2026=`.rules-table td`, cdb2026=`.rules
 
 ### Botão WhatsApp (.whatsapp-btn) (`whatsapp-button`)
 
-Seletores: copa2026=`.whatsapp-btn`, br2026=`.whatsapp-btn`, cdb2026=`.whatsapp-btn`, loterias/powerball=`.whatsapp-btn`
+Seletores: copa2026=`.whatsapp-btn`, br2026=`.whatsapp-btn`, cdb2026=`.whatsapp-btn`, loterias=`.whatsapp-btn`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | EQUAL | — |
 | fontSize | `13px` | `13px` | `13px` | `13px` | EQUAL | — |
@@ -651,9 +651,9 @@ Seletores: copa2026=`.whatsapp-btn`, br2026=`.whatsapp-btn`, cdb2026=`.whatsapp-
 
 ### Toast (notificação) (`toast`)
 
-Seletores: copa2026=`.bolao-toast.info`, br2026=`.bolao-toast.info`, cdb2026=`.bolao-toast.info`, loterias/powerball=`.bolao-toast.info`
+Seletores: copa2026=`.bolao-toast.info`, br2026=`.bolao-toast.info`, cdb2026=`.bolao-toast.info`, loterias=`.bolao-toast.info`
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | `Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif` | EQUAL | — |
 | fontSize | `13px` | `13px` | `13px` | `13px` | EQUAL | — |
@@ -672,11 +672,11 @@ Seletores: copa2026=`.bolao-toast.info`, br2026=`.bolao-toast.info`, cdb2026=`.b
 
 ### Modal / diálogo (`modal`)
 
-Seletores: copa2026=`N/A`, br2026=`N/A`, cdb2026=`N/A`, loterias/powerball=`N/A`
+Seletores: copa2026=`N/A`, br2026=`N/A`, cdb2026=`N/A`, loterias=`N/A`
 
 > NOT_APPLICABLE nos três apps — nenhum modal customizado existe; toda confirmação usa window.confirm() nativo do navegador (confirmado por leitura de app.js e por CSS: 0 ocorrências de .modal nas três folhas de estilo), que não é um elemento da página e não é comparável via getComputedStyle().
 
-| Propriedade | copa2026 | br2026 | cdb2026 | loterias/powerball | Status | Motivo |
+| Propriedade | copa2026 | br2026 | cdb2026 | loterias | Status | Motivo |
 |---|---|---|---|---|---|---|
 | fontFamily | `—` | `—` | `—` | `—` | N/A | component not present in enough apps to compare |
 | fontSize | `—` | `—` | `—` | `—` | N/A | component not present in enough apps to compare |

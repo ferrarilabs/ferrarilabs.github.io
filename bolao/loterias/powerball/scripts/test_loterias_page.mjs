@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
-const PORT = 8231;
+const PORT = 8232;
 const PAGINA = "/bolao/loterias/";
 const DATA_ROTA = "/bolao/loterias/powerball/js/data.js";
 const APP_ROTA = "/bolao/loterias/js/app.js";
