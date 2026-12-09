@@ -201,6 +201,20 @@ if lembretes:
     rc, log, ch = roda(["--onda", o, "--apply"], BancoFalso(), ok, agora=antes)
     checa(f"{o}: antes do dia do lembrete, nada", rc == 0 and not ch and "OUT_OF_WINDOW" in log)
 
+print("\n5. agendamento (cron diário; o script escolhe a onda pela data)")
+dt = lambda t: datetime.fromisoformat(t)  # noqa: E731
+checa("14/12 10h ET = lembrete-15", A.onda_do_dia(dt("2026-12-14T15:00:00+00:00")) == "lembrete-15")
+checa("19/12 = lembrete-10, 24/12 = lembrete-5, 28/12 = lembrete-1",
+      [A.onda_do_dia(dt(f"2026-12-{d}T15:00:00+00:00")) for d in (19, 24, 28)]
+      == ["lembrete-10", "lembrete-5", "lembrete-1"])
+checa("dia sem lembrete = None", A.onda_do_dia(dt("2026-12-15T15:00:00+00:00")) is None)
+checa("mesmo dia/mês em 2027 = None (não volta a disparar)", A.onda_do_dia(dt("2027-12-14T15:00:00+00:00")) is None)
+rc, log, ch = roda(["--onda", "agendada", "--apply"], BancoFalso(), ok, agora=dt("2026-12-15T15:00:00+00:00"))
+checa("agendada num dia sem lembrete: nada a fazer, nenhum envio", rc == 0 and not ch and "NOTHING_SCHEDULED" in log)
+rc, log, ch = roda(["--onda", "agendada", "--apply"], BancoFalso(), ok, agora=dt("2026-12-14T15:00:00+00:00"))
+checa("agendada em 14/12 manda o lembrete-15 só para quem não entrou", rc == 0 and len(ch) == 2, f"rc={rc} n={len(ch)}")
+checa("todas as ondas têm texto aprovado de verdade", all(A.TEXTOS_APROVADOS[o] == A.hash_texto(o) for o in A.ONDAS))
+
 print("\n" + "=" * 78)
 if falhas:
     print(f"SEND_ANNOUNCEMENT = FALHOU ({len(falhas)})")

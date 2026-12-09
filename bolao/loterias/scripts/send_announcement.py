@@ -179,10 +179,11 @@ TEXTOS_APROVADOS = {
     # comprovante do Pix por e-mail ("pede para as pessoas mandarem o comprovante de pix para meu email")
     # e o comentário "Bolão Mega da Virada" no Pix, com o link da cotação ao vivo
     "convite": "ab5ad7e9bfc9ee3d5bbb513b98052336eb75cb7936e4bfcd176a77540f4d5519",
-    "lembrete-15": "PENDENTE",
-    "lembrete-10": "PENDENTE",
-    "lembrete-5": "PENDENTE",
-    "lembrete-1": "PENDENTE",
+    # lembretes aprovados em 2026-12-09 ("pode aprovar os lembretes e mandar quando passar")
+    "lembrete-15": "2f271a217d42f87c37e79e02a518d4fe5526ee7a27ad502ca8d4f1a9d7d9d903",
+    "lembrete-10": "f213a41e5e810543f5c4887b2eeef784acf69076570087fbde31626b3b8e076c",
+    "lembrete-5": "132b01b1316e74fe1165d6e9a97a5ed23b6360e92090792398c9de0a3af16419",
+    "lembrete-1": "961f903c15ec96ed9f1057d8554ae277be94584457dd62074cbbd6f1043c6ab9",
 }
 
 
@@ -341,13 +342,30 @@ def janela_ok(onda, agora):
     return True, None
 
 
+def onda_do_dia(agora):
+    """Onda de lembrete agendada para o dia (ET) de `agora`, ou None. Puro."""
+    dia = agora.astimezone(PRAZO.tzinfo).date()
+    for nome, o in ONDAS.items():
+        if o["desde"] and datetime.fromisoformat(o["desde"]).date() == dia:
+            return nome
+    return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--onda", required=True, choices=sorted(ONDAS))
+    ap.add_argument("--onda", required=True, choices=sorted(ONDAS) + ["agendada"],
+                    help="'agendada' = o lembrete do dia de hoje (ET), usado pelo cron do workflow")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--dry-run", action="store_true")
     g.add_argument("--apply", action="store_true")
     a = ap.parse_args(argv)
+    if a.onda == "agendada":
+        hoje = onda_do_dia(datetime.now(timezone.utc))
+        if hoje is None:
+            print("  nenhum lembrete agendado para hoje — nada a fazer")
+            print("\n  ANNOUNCEMENT_STATUS = NOTHING_SCHEDULED")
+            return 0
+        a.onda = hoje
     onda = ONDAS[a.onda]
 
     print("=" * 72)

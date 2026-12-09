@@ -102,6 +102,15 @@ function loadWorkflows() {
  */
 const EXPECTED = [
   {
+    // Lembretes da Mega da Virada 2026 (pedido e aprovação do organizador em 2026-12-09): 14, 19,
+    // 24 e 28/12 às 10h de NY. O cron roda todo dia às 15:00 UTC (remover depois de 29/12) e o script escolhe
+    // a onda pela data; um dia sem disparo seria um lembrete que não sai, sem sinal nenhum.
+    file: "loterias_announcement_email.yml",
+    why: "lembretes da Mega da Virada 15/10/5/1 dia antes do prazo de 29/12",
+    events: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ label: `UTC dow ${d}`, utcDows: [d] })),
+    hourWindows: { evening: [14, 23], overnight: [0, 2] },
+  },
+  {
     // Issue #246: vigia do pipeline ao vivo. Sem ele, uma indisponibilidade do produtor, do cache
     // ou do gateway so vira conhecimento quando alguem abre o site e ve que esta errado -- foi
     // assim que TODOS os incidentes de 2026-08 foram descobertos. De hora em hora e de proposito:
@@ -242,8 +251,6 @@ const UNSCHEDULED = new Map([
    "Abertura de sorteio no banco a partir de um manifesto revisado em PR. NAO e agendada de " +
    "proposito: abrir sorteio e decisao do operador (o ciclo so RECOMENDA via ELIGIBLE), e cada " +
    "execucao grava fato financeiro. Um cron aqui criaria sorteio sem ninguem decidir."],
-  ["loterias_announcement_email.yml",
-   "Convite e lembretes da Mega da Virada 2026 (pedido do organizador em 2026-12-09). Disparo MANUAL por enquanto: cada texto precisa da aprovacao dele (hash em send_announcement.py), e os lembretes agendados (14/12, 19/12, 24/12, 28/12) entram so depois dessa aprovacao."],
   ["powerball_ticket_email.yml",
    "E-mail de bilhetes publicados, disparado pelo operador depois de os bilhetes e a evidencia " +
    "publica entrarem em PR. NAO e agendado de proposito: o controle de duplicidade do envio e local " +

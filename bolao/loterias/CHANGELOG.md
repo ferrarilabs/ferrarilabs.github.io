@@ -46,7 +46,12 @@ Agora os três pulam jogos sem fonte automática, com o status `MANUAL_RESULT` /
 - **Aprovação:** texto só sai se o hash bater com o aprovado. O convite foi aprovado em 2026-12-09,
   na versão "à prova de perguntas óbvias": separado do futebol, todos os prêmios contam, devolução
   se a compra falhar, prazo firme sem exceções, Pix, e onde conferir o nome. Os textos partem das
-  dúvidas reais do grupo. Os lembretes estão pendentes.
+  dúvidas reais do grupo. Os lembretes também foram aprovados em 2026-12-09.
+- **Agendamento:** os lembretes saem por cron diário às 15:00 UTC (10h de NY). O script escolhe a
+  onda pela data (14, 19, 24 e 28/12); nos outros dias sai sem ler contato. Remover o cron depois
+  de 29/12.
+- **Pix:** comprovante por e-mail obrigatório, comentário "Bolão Mega da Virada" e link da
+  cotação ao vivo (Google Finance USD-BRL).
 - **Sem duplicidade:** cada (onda, pessoa) é uma obrigação durável no banco, então rodar de novo
   não reenvia.
 - **Lembrete suspenso** se algum participante do sorteio estiver sem contato, para não cobrar quem

@@ -9,15 +9,20 @@ name: Loterias — Convite e lembretes da Mega da Virada (operador)
 #   - o log tem só contagens, nenhum endereço (o log deste repositório é público).
 #
 # Sem `apply` é simulação: lê os contatos, conta e para — nenhum provedor, nenhuma linha gravada.
-# Disparo MANUAL apenas. Os lembretes agendados entram depois que o organizador aprovar o texto.
+# Lembretes (aprovados em 2026-12-09): o cron roda TODO dia às 15:00 UTC (10h de NY,
+# EST) e o script escolhe pela DATA se hoje tem lembrete (14, 19, 24 e 28/12); nos outros dias sai
+# em NOTHING_SCHEDULED sem ler contato nenhum. Depois do prazo (29/12 23h59 NY) nenhuma onda vale.
+# O convite é disparado à mão.
 
 on:
+  schedule:
+    - cron: '0 15 * * *'
   workflow_dispatch:
     inputs:
       onda:
         description: "Qual envio"
         type: choice
-        options: [convite, lembrete-15, lembrete-10, lembrete-5, lembrete-1]
+        options: [convite, agendada, lembrete-15, lembrete-10, lembrete-5, lembrete-1]
         required: true
       apply:
         description: "Enviar de verdade (sem isto e simulacao)"
@@ -54,8 +59,8 @@ jobs:
       - name: Enviar (ou simular)
         working-directory: bolao/loterias/scripts
         env:
-          ONDA: ${{ inputs.onda }}
-          APPLY: ${{ inputs.apply }}
+          ONDA: ${{ inputs.onda || 'agendada' }}
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           POWERBALL_PRIVATE_PARTICIPANT_DATA: ${{ secrets.POWERBALL_PRIVATE_PARTICIPANT_DATA }}
           POWERBALL_PRIVATE_CONTACTS_EXTRA: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA }}
@@ -64,7 +69,8 @@ jobs:
           # Chave Pix (CPF do organizador): segredo, nunca no repositorio publico nem no log.
           LOTERIAS_PIX_KEY: ${{ secrets.LOTERIAS_PIX_KEY }}
           # A autorizacao de envio real existe SO quando o operador marca `apply`.
-          BOLAO_ALLOW_REAL_SEND: ${{ inputs.apply && 'I UNDERSTAND' || '' }}
+          # (ou no lembrete agendado, cujo texto ele aprovou).
+          BOLAO_ALLOW_REAL_SEND: ${{ (github.event_name == 'schedule' || inputs.apply) && 'I UNDERSTAND' || '' }}
         run: |
           set -euo pipefail
           MODO="--dry-run"
