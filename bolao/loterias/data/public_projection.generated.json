@@ -1,0 +1,1751 @@
+{
+  "_gerado_por": "bolao/loterias/scripts/generate_public_projection.mjs",
+  "_fonte": "PostgreSQL/Supabase — sistema de registro autoritativo (Issue #303-A)",
+  "_aviso": "ARTEFATO DERIVADO. Nao edite a mao: `--check` compara `js/data.js` com este arquivo e reprova na divergencia.",
+  "campos_derivados_do_banco": [
+    "name",
+    "cotas",
+    "valor",
+    "metodo"
+  ],
+  "campos_de_apresentacao_nao_derivados": [
+    "data",
+    "hora",
+    "status",
+    "state"
+  ],
+  "sorteios": [
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Amanda Quaresma",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Venmo"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Nathalia Galeazzi Nedel",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Simone Hirle da Costa",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Venmo"
+      },
+      {
+        "name": "Tatiana Bossle",
+        "cotas": 1,
+        "valor": 20,
+        "metodo": "Zelle (depósito de Gustavo Bossle)"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Amanda Quaresma",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 8,
+        "metodo": "Saldo anterior (cobriu -US$ 2.00 do sorteio 08-03)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Jorge Augusto Junqueira Ferreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Nathalia Galeazzi Nedel",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Simone Hirle da Costa",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Amanda Quaresma",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Jorge Augusto Junqueira Ferreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Simone Hirle da Costa",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Amanda Quaresma",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Jorge Augusto Junqueira Ferreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Simone Hirle da Costa",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Amanda Quaresma",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Jorge Augusto Junqueira Ferreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Nathalia Galeazzi Nedel",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Simone Hirle da Costa",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Amanda Quaresma",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Simone Hirle da Costa",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Jorge Augusto Junqueira Ferreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Simone Hirle da Costa",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Simone Hirle da Costa",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Pix"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Simone Hirle da Costa",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Pix"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Simone Hirle da Costa",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Pix"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Simone Hirle da Costa",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Reserva dos ganhadores de 02/11"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "PayPal"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Simone Hirle da Costa",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Venmo"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Pix"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Pix"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Pix"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      }
+    ],
+    [
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Jorge Augusto Junqueira Ferreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Pix"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Pix"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Pix"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      }
+    ],
+    [
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 25,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Rodrigo Hajj",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      }
+    ],
+    [
+      {
+        "name": "Alan Rech",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Camila Ribeiro",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Eduardo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Fundo próprio (organizador)"
+      },
+      {
+        "name": "Ewerton Gruba Silva",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Gustavo Bossle",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Leandro Augustineli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Barsotti",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Pix"
+      },
+      {
+        "name": "Marcelo G de Jesus",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Minghetti Pereira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcelo Moreira",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Marcus Steffenon",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Cash App"
+      },
+      {
+        "name": "Samuel Huller",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      },
+      {
+        "name": "Thiago Locatelli",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Zelle"
+      }
+    ]
+  ]
+}

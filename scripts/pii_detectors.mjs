@@ -220,7 +220,7 @@ export const DETECTORS = [
  */
 export const DECLARED_EXPOSURES = {
   "lottery-ticket-serial": {
-    "bolao/loterias/powerball/js/data.js":
+    "bolao/loterias/js/data.js":
       "Seriais REAIS de bilhetes Powerball comprados com o fundo do bolao. Sao renderizados na " +
       "pagina de proposito: e a evidencia com que cada participante confere quais bilhetes o bolao " +
       "comprou — dinheiro real, transparencia deliberada. MAS o repositorio e PUBLICO e a propria " +

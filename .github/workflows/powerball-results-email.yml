@@ -1,4 +1,4 @@
-name: Powerball Results (auto fetch + email)
+name: Loterias — Resultado (busca automática + e-mail)
 
 on:
   schedule:
@@ -103,7 +103,7 @@ jobs:
       # premio e os destinatarios saem do data.js. So confere sorteio que ja aconteceu: entre
       # sorteios nao ha resultado a enviar e o deposito ainda pode estar so no banco.
       - name: data.js tem todo mundo que o banco tem (sorteios ja realizados)
-        working-directory: bolao/loterias/powerball/scripts
+        working-directory: bolao/loterias/scripts
         # `--allow-unknown`: Supabase fora do ar vira aviso, nao derruba o e-mail de resultado (que
         # ja depende do banco pelo ledger). Divergencia medida reprova.
         run: node check_datajs_matches_db.mjs --only-past-draws --allow-unknown
@@ -118,7 +118,7 @@ jobs:
       # `continue-on-error`: um conjunto incompleto NAO deve derrubar o job, porque o passo
       # seguinte ja falha fechado sozinho. O valor aqui e o DIAGNOSTICO visivel no log.
       - name: Preflight de destinatarios (nao envia nada)
-        working-directory: bolao/loterias/powerball/scripts
+        working-directory: bolao/loterias/scripts
         continue-on-error: true
         env:
           POWERBALL_PRIVATE_PARTICIPANT_DATA: ${{ secrets.POWERBALL_PRIVATE_PARTICIPANT_DATA }}
@@ -138,7 +138,7 @@ jobs:
       #
       # Grava e apaga um job SINTETICO. Nunca toca notificacao real. Nunca imprime a credencial.
       - name: Canario do ledger (nao envia nada)
-        working-directory: bolao/loterias/powerball/scripts
+        working-directory: bolao/loterias/scripts
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
@@ -150,7 +150,7 @@ jobs:
           python3 ledger_canary.py ${{ inputs.post_cutover && '--post-cutover' || '' }}
 
       - name: Fetch and send results
-        working-directory: bolao/loterias/powerball/scripts
+        working-directory: bolao/loterias/scripts
         env:
           # Fallback participant emails, used only if the live Supabase read fails.
           # data.js is public and no longer carries email/txId (P0.1 hotfix) — this
@@ -267,7 +267,7 @@ jobs:
           scripts/ci/publish_data_via_pr.sh "$BRANCH" \
             "Powerball: resultado do sorteio de $DRAW (automatico)" \
             "Resultado oficial e premios do sorteio de $DRAW gravados no data.js, e livro-razao e caixa liquidados, por powerball-results-email.yml. Merge automatico com \`npm run check\` verde." \
-            bolao/loterias/powerball/js/data.js \
+            bolao/loterias/js/data.js \
             bolao/loterias/config/lottery_ledger.jsonl \
             bolao/loterias/config/lottery_status.json
           scripts/ci/merge_data_pr.sh "$BRANCH" \

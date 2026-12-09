@@ -68,8 +68,8 @@ PROVEDOR = re.compile(r"api\.emailjs\.com|smtplib|sendgrid|mailgun|ses\.send_ema
 # Acrescentar a esta lista deve doer um pouco -- e o momento de perguntar se o caminho novo
 # realmente precisa falar com o provedor.
 REMETENTES = {
-    "bolao/loterias/powerball/scripts/send_result_email.py":  "resultado do sorteio",
-    "bolao/loterias/powerball/scripts/email/send.mjs":        "transporte do powerball",
+    "bolao/loterias/scripts/send_result_email.py":  "resultado do sorteio",
+    "bolao/loterias/scripts/email/send.mjs":        "transporte do powerball",
     "bolao/br2026/scripts/send_round_email.py":               "resultado de rodada",
     "bolao/copa2026/scripts/send_result_email.py":            "resultado (Copa, arquivada)",
     "bolao/copa2026/scripts/send_bracket_correction_email.py": "correcao de chaveamento (Copa)",

@@ -24,7 +24,7 @@
 # vai para o banco; o log do Actions e legivel por qualquer pessoa com acesso ao repositorio, que e
 # audiencia maior do que esse dado merece.
 
-name: Powerball — Registrar pagamento (operador)
+name: Loterias — Registrar pagamento (operador)
 
 on:
   workflow_dispatch:
@@ -89,7 +89,7 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
-          cd bolao/loterias/powerball/scripts
+          cd bolao/loterias/scripts
           ARGS="--operation '${{ inputs.operation }}'"
           [ -n "${{ inputs.participation_id }}" ]        && ARGS="$ARGS --participation-id '${{ inputs.participation_id }}'"
           [ -n "${{ inputs.amount }}" ]                  && ARGS="$ARGS --amount '${{ inputs.amount }}'"

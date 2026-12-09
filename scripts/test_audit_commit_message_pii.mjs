@@ -3,7 +3,7 @@
  * Regression suite for audit_commit_message_pii.mjs.
  *
  * Builds a real, temporary git repository (same technique as
- * bolao/loterias/powerball/scripts/test_pii_scan_scope.mjs) because the thing under test — whether
+ * bolao/loterias/scripts/test_pii_scan_scope.mjs) because the thing under test — whether
  * a commit MESSAGE trips the detector, and whether the scan is correctly scoped to only new
  * commits — can only be proven against real git history, not asserted from reading the source.
  *

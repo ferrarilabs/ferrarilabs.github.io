@@ -12,7 +12,7 @@
  *
  *   - `scripts/test_audit_pii_repo_wide.mjs` continha QUATRO enderecos REAIS de participantes,
  *     copiados do vazamento historico para servir de fixture;
- *   - `bolao/loterias/powerball/scripts/audit_pii_tests.mjs` continha DEZESSEIS referencias de
+ *   - `bolao/loterias/scripts/audit_pii_tests.mjs` continha DEZESSEIS referencias de
  *     pagamento REAIS em texto claro — e se auto-excluia do proprio scan para nao se acusar.
  *
  * Ou seja: os dois arquivos que existem para impedir vazamento de PII eram, eles mesmos, o
@@ -49,7 +49,7 @@ export const FONTES_DO_DETECTOR = [
   "scripts/test_pii_detectors.mjs",
   "scripts/audit_pii_repo_wide.mjs",
   "scripts/test_audit_pii_repo_wide.mjs",
-  "bolao/loterias/powerball/scripts/audit_pii_tests.mjs",
+  "bolao/loterias/scripts/audit_pii_tests.mjs",
 ];
 
 /**

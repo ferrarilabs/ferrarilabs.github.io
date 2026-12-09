@@ -426,7 +426,7 @@ def secao_compra():
     proibidos = ["stripe", "checkout", "payment", "requests.post", "card_number",
                  "comprar_bilhete", "buy_ticket", "paypal", "braintree"]
     modulos = list((RAIZ / "bolao" / "loterias" / "scripts").glob("*.py"))
-    modulos += [RAIZ / "bolao" / "loterias" / "powerball" / "scripts" /
+    modulos += [RAIZ / "bolao" / "loterias" / "scripts" /
                 "inspect_production_state.py"]
     achados = []
     for m in modulos:

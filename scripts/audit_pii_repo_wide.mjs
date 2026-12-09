@@ -61,7 +61,7 @@ const DETECTOR_SOURCES = [
   "scripts/test_pii_detectors.mjs",
   "scripts/audit_pii_repo_wide.mjs",
   "scripts/test_audit_pii_repo_wide.mjs",
-  "bolao/loterias/powerball/scripts/audit_pii_tests.mjs",
+  "bolao/loterias/scripts/audit_pii_tests.mjs",
 ];
 
 function trackedFiles() {

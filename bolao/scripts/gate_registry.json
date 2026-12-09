@@ -229,169 +229,169 @@
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Estatico, sem rede. Nenhum script le o documento PRIVADO bolao_state com a chave publica (que vai em todo navegador, entao quem so a tem nao tem nada que um visitante nao tenha); leitor de linha crua falha fechado sem service_role; leitores estreitos usam a view sanitizada; leitores de backup exigem allow-list explicita de pool, porque service_role ignora RLS e a lista deixa de ser recomendacao para virar a unica barreira. Adicionado por outra sessao."
     },
-    "bolao/loterias/powerball/scripts/audit_data_js_authority.mjs": {
+    "bolao/loterias/scripts/audit_data_js_authority.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/audit_draw_model_tests.mjs": {
+    "bolao/loterias/scripts/audit_draw_model_tests.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/audit_email_tests.mjs": {
+    "bolao/loterias/scripts/audit_email_tests.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/audit_email_tests_round2.mjs": {
+    "bolao/loterias/scripts/audit_email_tests_round2.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/audit_email_tests_round3.mjs": {
+    "bolao/loterias/scripts/audit_email_tests_round3.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/audit_email_tests_round4.mjs": {
+    "bolao/loterias/scripts/audit_email_tests_round4.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/audit_pii_tests.mjs": {
+    "bolao/loterias/scripts/audit_pii_tests.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/audit_scoring.py": {
+    "bolao/loterias/scripts/audit_scoring.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/email/test_private_data_contract.mjs": {
+    "bolao/loterias/scripts/email/test_private_data_contract.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_anon_notification_denied.py": {
+    "bolao/loterias/scripts/test_anon_notification_denied.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "N24. Usa a anon key publica real contra o banco real: mark_bolao_notif_sent suprimia o e-mail dos 15."
     },
-    "bolao/loterias/powerball/scripts/test_audit_scoring_email_placeholder.py": {
+    "bolao/loterias/scripts/test_audit_scoring_email_placeholder.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_backfill_reconcile.mjs": {
+    "bolao/loterias/scripts/test_backfill_reconcile.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_combo_lifecycle.mjs": {
+    "bolao/loterias/scripts/test_combo_lifecycle.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_combo_next_label.mjs": {
+    "bolao/loterias/scripts/test_combo_next_label.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_combo_visual.mjs": {
+    "bolao/loterias/scripts/test_combo_visual.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_crash_matrix.py": {
+    "bolao/loterias/scripts/test_crash_matrix.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Matriz A-M contra a orquestracao real. Encontrou o `or esperados` que reenviava para 15."
     },
-    "bolao/loterias/powerball/scripts/test_cross_draw_resolution.py": {
+    "bolao/loterias/scripts/test_cross_draw_resolution.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Resolucao entre sorteios. Achado no preflight real: sorteio novo sem entrada no segredo dava RESOLVED=0."
     },
-    "bolao/loterias/powerball/scripts/test_current_balance_unicity.mjs": {
+    "bolao/loterias/scripts/test_current_balance_unicity.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_loterias_page.mjs": {
+    "bolao/loterias/scripts/test_loterias_page.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_draw_combo.mjs": {
+    "bolao/loterias/scripts/test_draw_combo.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_email_safety_contract.mjs": {
+    "bolao/loterias/scripts/test_email_safety_contract.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_email_send_gates.py": {
+    "bolao/loterias/scripts/test_email_send_gates.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_ledger_actual_consumer.py": {
+    "bolao/loterias/scripts/test_ledger_actual_consumer.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "POWERBALL_NOTIFICATION_LEDGER_ACTUAL_CONSUMER. Duble observador sobre o ledger real; falha se run_lifecycle parar de consumi-lo."
     },
-    "bolao/loterias/powerball/scripts/test_ledger_totals.mjs": {
+    "bolao/loterias/scripts/test_ledger_totals.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_lifecycle_observability.py": {
+    "bolao/loterias/scripts/test_lifecycle_observability.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Registro do ciclo: providerCalls = invocacao REAL, nunca intencao. Sem endereco, sem segredo."
     },
-    "bolao/loterias/powerball/scripts/test_metadata_concurrency.py": {
+    "bolao/loterias/scripts/test_metadata_concurrency.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_open_draw_metadata.mjs": {
+    "bolao/loterias/scripts/test_open_draw_metadata.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_live_participants.mjs": {
+    "bolao/loterias/scripts/test_live_participants.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_manifest_add_contribution.py": {
+    "bolao/loterias/scripts/test_manifest_add_contribution.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/check_datajs_matches_db.mjs": {
+    "bolao/loterias/scripts/check_datajs_matches_db.mjs": {
       "classification": "NON_GATE_HELPER",
       "reason": "Trava de RUNTIME dos workflows de e-mail (powerball_ticket_email.yml e powerball-results-email.yml), nao gate de CI: consulta a RPC publica lottery_public_open_draws, que o CI hermetico nao alcanca. A logica (divergencias, sorteiosAConferir, modos --draw/--only-past-draws/--allow-unknown, mascara de nome) e exercitada por test_live_participants.mjs, que e REGISTERED_AND_EXECUTED."
     },
-    "bolao/loterias/powerball/scripts/test_build_ticket_email_contacts.py": {
+    "bolao/loterias/scripts/test_build_ticket_email_contacts.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_sync_draw_participants.mjs": {
+    "bolao/loterias/scripts/test_sync_draw_participants.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_operator_open_draw.py": {
+    "bolao/loterias/scripts/test_operator_open_draw.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_operator_payments.py": {
+    "bolao/loterias/scripts/test_operator_payments.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_outbox_precedes_provider.py": {
+    "bolao/loterias/scripts/test_outbox_precedes_provider.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Afirma a SEQUENCIA emit_outbox -> provedor -> settle, nao so a existencia do evento. Cobre desfecho espelhando o ledger, UNCERTAIN terminal, recusa de transporte (providerCalls=0 e obrigacao retentavel). 2 mutacoes reais pegas; a de providerCalls so foi pega depois de adicionar o cenario de RECUSA -- com o transporte sempre aceitando, contar intencao e contar efeito dao o mesmo numero."
     },
-    "bolao/loterias/powerball/scripts/test_payment_writer_integrity.py": {
+    "bolao/loterias/scripts/test_payment_writer_integrity.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_pii_scan_scope.mjs": {
+    "bolao/loterias/scripts/test_pii_scan_scope.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_production_workflow_health.py": {
+    "bolao/loterias/scripts/test_production_workflow_health.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Achado das 3 falhas de 2026-08-10: caminho de producao dependia de `supabase link` local."
     },
-    "bolao/loterias/powerball/scripts/test_public_projection.mjs": {
+    "bolao/loterias/scripts/test_public_projection.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_result_draw_identity.py": {
+    "bolao/loterias/scripts/test_result_draw_identity.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Identidade de sorteio (P0 de 2026-08-10) + POWERBALL_PARTIAL_HISTORICAL_DELIVERY_RECOVERY: a entrega parcial de 2026-08-08 (14 de 15) nunca pode virar reenvio para os 14. Exercita retryable_recipients/settle reais com o banco substituido; mutacao-testado."
     },
-    "bolao/loterias/powerball/scripts/test_result_email_caixa.py": {
+    "bolao/loterias/scripts/test_result_email_caixa.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "O e-mail de 2026-11-02 mostrou o caixa de 31/10 ($36/$38) com US$432 ganhos. Caixa vem do livro deste sorteio; jackpot passado nao sai; liquidacao antes do e-mail."
     },
-    "bolao/loterias/powerball/scripts/test_megamillions_game.py": {
+    "bolao/loterias/scripts/test_megamillions_game.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Mega Millions: prizeTable do data.js centavo a centavo com a matriz da politica, multiplicador por aposta, toda aposta gravada valida para o jogo, abertura com calendario/hora/preco do jogo, jackpot pela fonte do jogo."
     },
-    "bolao/loterias/powerball/scripts/test_megamillions_pipeline.py": {
+    "bolao/loterias/scripts/test_megamillions_pipeline.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Mega Millions do bilhete ao livro: todas as faixas e multiplicadores dao o mesmo total no Node do resultado, no motor do livro e no calculo do e-mail; aposta sem multiplicador recusa; e-mail sem Power Play."
     },
-    "bolao/loterias/powerball/scripts/test_result_email_visual.py": {
+    "bolao/loterias/scripts/test_result_email_visual.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "PB-R1. Achou o link do e-mail apontando para origem que responde 301."
     },
-    "bolao/loterias/powerball/scripts/test_result_pipeline.mjs": {
+    "bolao/loterias/scripts/test_result_pipeline.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_run_31679185588_regression.py": {
+    "bolao/loterias/scripts/test_run_31679185588_regression.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_send_result_email_gating.py": {
+    "bolao/loterias/scripts/test_send_result_email_gating.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
-    "bolao/loterias/powerball/scripts/test_settle_rpc_real_db.py": {
+    "bolao/loterias/scripts/test_settle_rpc_real_db.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Executa settle/set_recipient no Postgres real sob pool sintetico. Fecha a lacuna do N23. Executa APENAS no GitHub Actions (credencial privilegiada); localmente pula, dizendo alto que pulou."
     },
-    "bolao/loterias/powerball/scripts/test_transport_honors_targets.py": {
+    "bolao/loterias/scripts/test_transport_honors_targets.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "A fronteira que a matriz de crash substituia por um duble. _default_send_email ignorava entry_refs e difundia para todos."
     },
-    "bolao/loterias/powerball/scripts/test_workflow_arming_contract.py": {
+    "bolao/loterias/scripts/test_workflow_arming_contract.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "PB-R3 + POWERBALL_NO_FAKE_EMAIL_GATE. Cobre o YAML, que nenhum teste Python alcancava."
     },

@@ -34,7 +34,7 @@ def checa(nome, cond, detalhe=""):
 def draws():
     out = subprocess.run(
         ["node", "-e",
-         f"global.window={{}};require({json.dumps(str(RAIZ / 'bolao/loterias/powerball/js/data.js'))});"
+         f"global.window={{}};require({json.dumps(str(RAIZ / 'bolao/loterias/js/data.js'))});"
          "process.stdout.write(JSON.stringify(window.POWERBALL_DRAWS));"],
         capture_output=True, text=True, check=True)
     return json.loads(out.stdout)

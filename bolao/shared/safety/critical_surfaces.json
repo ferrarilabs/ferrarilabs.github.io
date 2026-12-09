@@ -53,7 +53,7 @@
         "bolao/copa2026/scripts/audit_scoring.py",
         "bolao/br2026/scripts/audit_scoring.py",
         "bolao/cdb2026/scripts/audit_scoring.py",
-        "bolao/loterias/powerball/scripts/audit_scoring.py",
+        "bolao/loterias/scripts/audit_scoring.py",
         "bolao/loterias/scripts/test_prize_authority.py",
         "bolao/br2027/scripts/audit_scoring.py",
         "bolao/cdb2027/scripts/audit_scoring.py",
@@ -96,7 +96,7 @@
       "paths": [
         "bolao/loterias/scripts/test_lottery_core.py",
         "bolao/loterias/scripts/test_jackpot_identity.py",
-        "bolao/loterias/powerball/scripts/test_result_draw_identity.py"
+        "bolao/loterias/scripts/test_result_draw_identity.py"
       ],
       "why": "O jackpot exibido tem de ser o do sorteio CERTO — a pagina de resultado publica o valor SORTEADO, nao o proximo. Confundir os dois ja produziu um resultado orfao com e-mails ja entregues.",
       "required_gates": ["lottery-core", "lottery-jackpot-identity", "powerball-result-identity", "lottery-failure-injection"]

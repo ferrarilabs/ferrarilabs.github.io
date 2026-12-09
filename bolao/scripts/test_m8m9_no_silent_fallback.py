@@ -47,7 +47,7 @@ def test(nome, fn):
 
 
 PONTE = RAIZ / "bolao/shared/scripts/m8m9.py"
-LIFECYCLE = RAIZ / "bolao/loterias/powerball/scripts/fetch_and_send_results.py"
+LIFECYCLE = RAIZ / "bolao/loterias/scripts/fetch_and_send_results.py"
 CONVITE = RAIZ / "bolao/cdb2026/scripts/send_invitation_email.py"
 
 fonte_ponte = PONTE.read_text()

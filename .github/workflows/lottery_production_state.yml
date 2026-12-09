@@ -42,7 +42,7 @@ jobs:
       - name: Prova de que este caminho nao envia e-mail
         run: |
           set -euo pipefail
-          F=bolao/loterias/powerball/scripts/inspect_production_state.py
+          F=bolao/loterias/scripts/inspect_production_state.py
           if grep -nE '^\s*(import|from)\s+send_result_email' "$F"; then
             echo "::error::o inspetor importa o remetente — este workflow deixaria de ser seguro"
             exit 1
@@ -57,6 +57,6 @@ jobs:
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          python3 bolao/loterias/powerball/scripts/inspect_production_state.py \
+          python3 bolao/loterias/scripts/inspect_production_state.py \
             --draw "${{ inputs.draw }}" \
             ${{ inputs.repair && '--repair' || '' }}
