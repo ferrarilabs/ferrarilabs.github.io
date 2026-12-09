@@ -1,8 +1,10 @@
 /* ============================================================
-   Bolão Powerball — styles.css
+   Bolão do Ferrari — Loterias (Mega Millions e Powerball) — styles.css
    Mesma linguagem visual dos demais bolões (Copa/BR2026/CDB2026):
-   fundo escuro, Inter, verde como acento primário. Vermelho/azul
-   Powerball usados só como destaque de marca no hero.
+   fundo escuro, Inter, verde como acento primário. As cores da
+   loteria do sorteio escolhido (--lot-accent*) só marcam o topo,
+   as bolas especiais e os cartões de jogo.
+   Página única desde 2026-12-09 (antes /bolao/loterias/powerball/).
    ============================================================ */
 
 /* BATCH 8 — Este arquivo continha uma CÓPIA MANUAL dos tokens e das regras base do framework
@@ -115,320 +117,227 @@
   .pb-select__listbox { max-width: 100%; }
 }
 
-/* `main` e `.card` vêm do shell compartilhado. Único acréscimo: o respiro extra no rodapé, que
-   existe porque esta página é rolagem única e longa (sem tabs), então o último card não pode
-   encostar no fim do viewport. É layout, não identidade de componente. */
-main { padding-bottom: 60px; }
+/* ══ PÁGINA ÚNICA (2026-12-09) ═══════════════════════════════════════════════════════════════
+   As seções são irmãs num flex em coluna para que o app.js (ordenaSecoes) suba o Resultado para
+   logo depois do topo quando o sorteio já tem números, sem mexer no DOM. `main` e `.card` vêm do
+   shell compartilhado; o respiro no rodapé existe porque a página é rolagem única (sem tabs). */
+main.lot-main { display: flex; flex-direction: column; padding-bottom: 60px; }
+main.lot-main > .card { margin-top: 0; }
+.lot-brand-sub { font-weight: var(--font-weight-regular); color: var(--muted); }
 
+/* ── Topo: em que pé está ─────────────────────────────────────────────────────────────────── */
 .pb-hero {
+  order: 0;
   background: linear-gradient(135deg, var(--lot-accent) 0%, var(--lot-accent2) 130%);
   border: none;
   color: #fff;
   transition: background .3s ease;
 }
-.pb-hero-grid { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; }
-@media (max-width: 640px) { .pb-hero-grid { grid-template-columns: 1fr; text-align: center; } }
-
 .pb-status-badge {
-  display: inline-block; background: rgba(255,255,255,.92); color: var(--lot-accent);
-  font-weight: 900; font-size: .74rem; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+  display: inline-block; background: rgba(255,255,255,.92); color: #0b1f2a;
+  font-weight: 900; font-size: .72rem; padding: 4px 10px; border-radius: 999px;
+  letter-spacing: .02em;
 }
-.pb-jackpot { font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 900; letter-spacing: -1px; }
-.pb-jackpot small { display: block; font-size: .85rem; font-weight: 500; opacity: .9; }
-.pb-jackpot-options { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: .8rem; opacity: .95; }
+/* A frase do estado. Contraste: texto branco com sombra sobre o degradê da loteria — as duas
+   paletas (vermelho/azul e azul/amarelo) passam de 4.5:1 no ponto mais claro com o fundo
+   escurecido do .lot-headline. */
+.lot-headline {
+  margin: 10px 0 12px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(0,0,0,.32); font-size: 1.15rem; font-weight: 900; line-height: 1.3;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+}
+.lot-headline:empty { display: none; }
+.pb-hero-grid { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+.pb-hero-grid:has(.pb-countdown[hidden]) { grid-template-columns: 1fr; }
+.pb-jackpot { font-size: clamp(1.8rem, 6vw, 2.6rem); font-weight: 900; letter-spacing: -1px; line-height: 1.1;
+  font-variant-numeric: tabular-nums; }
+.pb-jackpot small { display: block; font-size: .82rem; font-weight: 500; opacity: .92; letter-spacing: 0; margin-top: 4px; }
+.pb-jackpot-options { display: flex; gap: 6px 14px; flex-wrap: wrap; margin-top: 8px; font-size: .8rem;
+  font-weight: 500; letter-spacing: 0; opacity: .95; }
 .pb-jackpot-opt strong { font-weight: 900; }
-
 .pb-countdown {
-  background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.25);
-  border-radius: 14px; padding: 14px 18px; text-align: center; min-width: 220px;
+  background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.25);
+  border-radius: 14px; padding: 10px 16px; text-align: center; min-width: 200px;
 }
-.pb-countdown-label { font-size: .72rem; opacity: .85; margin-bottom: 4px; }
+.pb-countdown[hidden] { display: none; }
+.pb-countdown-label { font-size: .7rem; opacity: .88; margin-bottom: 2px; }
 .pb-countdown-nums { display: flex; gap: 10px; justify-content: center; }
-.pb-countdown-nums .n { font-size: 1.4rem; font-weight: 900; }
-.pb-countdown-nums .u { font-size: .62rem; opacity: .85; text-transform: uppercase; }
-
-/* Heading de seção. Os apps de futebol usam `<h2>` puro; o Powerball usa `<h2 class="section-title">`.
-   A regra local ficou VAZIA de propósito: tipo, peso, cor e margem vêm todos do `h2` canônico do
-   reset compartilhado. O que existia aqui (1rem/900/margem própria) não era decisão de design — era
-   a cópia manual tendo drifted do golden master. A classe permanece no HTML só como gancho
-   semântico; se voltar a precisar de regra própria, ela precisa de justificativa, não de herança
-   acidental. */
-
-.pb-table-wrap { overflow-x: auto; }
-table.pb-table { width: 100%; border-collapse: collapse; font-size: .86rem; min-width: 760px; }
-table.pb-table th {
-  text-align: left; background: var(--bg3); color: var(--muted);
-  font-size: .7rem; text-transform: uppercase; letter-spacing: .03em;
-  padding: 10px 12px; border-bottom: 1px solid var(--border2);
-}
-table.pb-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-table.pb-table tr:hover td { background: var(--bg3); }
-.pb-th-group {
-  text-align: center; border-left: 2px solid var(--border2);
-  color: var(--gold); font-weight: 900;
-}
-
-/* Mobile: tabela vira uma lista de cards (sem scroll horizontal). Esconde colunas
-   secundárias (Método, Data/Hora, valores Brutos e Impostos) e mantém só o essencial:
-   Nome, Valor, Status, Líquido (Lump Sum e Anuidade) e Média Mensal da anuidade. */
+.pb-countdown-nums .n { font-size: 1.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.pb-countdown-nums .u { font-size: .6rem; opacity: .88; text-transform: uppercase; }
 @media (max-width: 640px) {
-  .pb-table-wrap { overflow-x: visible; }
-  table.pb-table { min-width: 0; font-size: .82rem; }
-  table.pb-table thead { display: none; }
-  table.pb-table, table.pb-table tbody, table.pb-table tr { display: block; width: 100%; }
-  table.pb-table tr {
-    margin-bottom: 10px; border: 1px solid var(--border2); border-radius: 12px;
-    padding: 10px 12px; background: var(--bg3);
-  }
-  table.pb-table td {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 5px 0; border-bottom: 1px dashed var(--border);
-  }
-  table.pb-table tr td:last-child { border-bottom: none; }
-  table.pb-table td[data-label]::before {
-    content: attr(data-label); color: var(--muted);
-    font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em;
-  }
-  table.pb-table td[data-label="Nome"] { font-weight: 900; font-size: .95rem; }
-  .pb-td-mobile-hide { display: none !important; }
+  .pb-hero-grid { grid-template-columns: 1fr; gap: 10px; }
+  .pb-countdown { min-width: 0; padding: 8px 12px; }
 }
 
-.pb-tickets-btn {
-  background: var(--bg3); color: var(--text); border: 1px solid var(--border2);
-  border-radius: 9px; padding: 6px 12px; font-size: .78rem; font-weight: 700; cursor: pointer;
+/* ── Dinheiro do sorteio ──────────────────────────────────────────────────────────────────── */
+.pb-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.pb-summary-item { background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; padding: 12px; text-align: center; }
+.pb-summary-item .v { font-size: 1.2rem; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+.pb-summary-item .l { font-size: .74rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+/* O saldo corrente (um só na página, data-current-balance) é o único tile em verde. */
+.pb-summary-item[data-current-balance] { border-color: var(--green); }
+.pb-summary-item[data-current-balance] .v { color: var(--green); }
+@media (max-width: 420px) {
+  .pb-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pb-summary-item { padding: 10px 8px; }
+  .pb-summary-item .v { font-size: 1.05rem; }
 }
-.pb-tickets-btn:hover { border-color: var(--green); }
+
+/* ── Bolas ────────────────────────────────────────────────────────────────────────────────── */
+.lot-balls { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.lot-ball {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #eef2f4; color: #10202a; border: 1px solid #c9d3d8;
+  font-size: .78rem; font-weight: 900; font-variant-numeric: tabular-nums;
+}
+.lot-ball--special { background: var(--lot-accent); border-color: var(--lot-accent); color: #fff; }
+/* A Mega Ball é amarela no bilhete real; o accent2 da Mega Millions é esse amarelo e o accent é
+   azul. A bola especial segue a regra do jogo: vermelha (PB) e dourada (MM). */
+[data-game="megamillions"] .lot-ball--special { background: var(--lot-accent2); border-color: var(--lot-accent2); color: #10202a; }
+.lot-balls--result { gap: 6px; margin: 4px 0 10px; }
+.lot-balls--result .lot-ball { width: 38px; height: 38px; font-size: 1rem; }
+.lot-mult {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 7px; margin-left: 2px;
+  border-radius: 999px; background: var(--bg2); border: 1px solid var(--border2);
+  color: var(--muted); font-size: .7rem; font-weight: 800;
+}
+.lot-balls--result .lot-mult { height: 26px; font-size: .78rem; }
+
+/* ── Acerto no bilhete (2026-08-09, pedido do Eduardo depois do sorteio de 08/08) ─────────────
+   Bola acertada vira verde cheio (a especial também, com um anel a mais para se distinguir). */
+.pb-hit, [data-game] .lot-ball--special.pb-hit { background: var(--green); border-color: var(--green); color: var(--green-dk); }
+.pb-hit--special { box-shadow: 0 0 0 3px var(--green); }
+.pb-ticket-won { background: rgba(47, 229, 110, .08); border-color: rgba(47, 229, 110, .45) !important; }
+.pb-ticket-prize {
+  color: var(--green); font-weight: 900; font-size: .76rem; white-space: nowrap;
+}
+.lot-result-profit { font-size: .95rem; margin: 0 0 4px; }
+#pbResultRetryBtn { margin-top: 8px; }
+
+/* ── Bilhetes ─────────────────────────────────────────────────────────────────────────────── */
+.pb-ticket-block { background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.pb-ticket-block .serial { font-family: var(--font-family-mono); font-size: .72rem; color: var(--muted); overflow-wrap: anywhere; }
+.lot-tickets { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.lot-ticket {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  padding: 5px 6px; border: 1px solid transparent; border-radius: 8px;
+}
+.lot-ticket__n { min-width: 20px; color: var(--muted); font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lot-tickets-sum { margin: 0 0 10px; font-weight: 700; }
+.pb-pending { color: var(--muted); font-style: italic; font-size: .82rem; }
+.pb-modal-sub { color: var(--muted); font-size: .82rem; margin-bottom: 12px; }
+@media (max-width: 420px) {
+  .lot-tickets { grid-template-columns: 1fr; }
+  .lot-ball { width: 26px; height: 26px; font-size: .74rem; }
+}
+
+/* ── Participantes: lista compacta ────────────────────────────────────────────────────────── */
+.lot-count { color: var(--muted); font-weight: var(--font-weight-regular); font-size: .9rem; }
+.lot-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.lot-person {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center;
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px; padding: 8px 10px;
+}
+.lot-person--empty { display: block; }
+.lot-person__main { min-width: 0; overflow-wrap: anywhere; }
+.lot-person__name { font-weight: 800; }
+.lot-person__state { color: var(--muted); font-size: .72rem; font-weight: 700; margin-left: 2px; }
+.lot-person__money { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lot-person__cotas { color: var(--muted); font-size: .72rem; }
+.lot-person__meta { color: var(--muted); font-size: .74rem; min-width: 0; overflow-wrap: anywhere; }
+.lot-person .pb-status-pill { justify-self: end; }
 
 .pb-status-pill {
   display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
-  font-size: .76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
 }
 .pb-status-pill.verificado { background: rgba(47,229,110,.15); color: var(--green); }
 .pb-status-pill.organizador { background: rgba(0,61,165,.2); color: #7fa8ff; }
-.pb-status-pill.recorrente { background: rgba(245,158,11,.15); color: var(--gold); }
 /* Participação registrada com pagamento ainda não confirmado. Cor de atenção (não verde): o verde
    é reservado para "verificado", e usar verde aqui afirmaria pagamento que não aconteceu. */
 .pb-status-pill.pendente { background: rgba(245,158,11,.15); color: var(--gold); }
 
-.pb-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.pb-summary-item { background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; padding: 14px; text-align: center; }
-.pb-summary-item .v { font-size: 1.25rem; font-weight: 900; color: var(--gold); }
-.pb-summary-item .l { font-size: .74rem; color: var(--muted); margin-top: 2px; }
-
-.pb-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-/* `.whatsapp-btn` e `.secondary` vêm do framework (navigation.css / forms.css). A cópia local
-   tinha drifted: `.82rem`/`8px 14px` contra `13px`/`8px 13px` do canônico, e `.85rem` contra o
-   tamanho herdado do `button`. Nenhuma dessas diferenças foi decidida — é drift de token. */
-
-.pb-modal-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,.65);
-  display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+/* ── Blocos recolhíveis ───────────────────────────────────────────────────────────────────── */
+.lot-details { margin-top: 14px; border: 1px solid var(--border2); border-radius: 10px; background: var(--bg2); }
+.lot-details > summary {
+  cursor: pointer; padding: 10px 12px; font-weight: 700; list-style: revert;
+  min-height: 44px; display: list-item;
 }
-.pb-modal-overlay.open { display: flex; }
-.pb-modal {
-  background: var(--bg2); border: 1px solid var(--border);
-  border-radius: 14px; max-width: 520px; width: 100%; max-height: 85vh; overflow-y: auto;
-  padding: 22px; position: relative;
-}
-.pb-modal-close {
-  position: absolute; top: 12px; right: 12px;
-  background: var(--bg3); color: var(--text); border: 1px solid var(--border2);
-  border-radius: 50%; width: 32px; height: 32px; padding: 0; cursor: pointer; font-size: 1rem;
-}
-.pb-modal h3 { margin: 0 0 4px; color: var(--text); }
-.pb-modal-sub { color: var(--muted); font-size: .82rem; margin-bottom: 14px; }
-.pb-ticket-block { background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
-.pb-ticket-block .serial { font-family: monospace; font-size: .78rem; color: var(--muted); }
-.pb-ticket-block .qtd { font-weight: 800; color: var(--green); }
-.pb-ticket-block ul { margin: 8px 0 0; padding-left: 18px; font-size: .84rem; }
-.pb-pending { color: var(--muted); font-style: italic; font-size: .82rem; }
-
-.pb-noindex-note { font-size: .72rem; color: var(--muted); text-align: center; margin-top: 30px; }
-
-.pb-result-numbers { font-size: 1.1rem; font-weight: 900; color: var(--gold); letter-spacing: .02em; }
-#pbResultProfit { font-size: .92rem; }
-#pbResultRetryBtn { margin-top: 8px; }
+.lot-details > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 10px; }
+.lot-details[open] > summary { border-bottom: 1px solid var(--border2); }
+.lot-details > :not(summary) { margin: 10px 12px; }
+.lot-details[hidden] { display: none; }
 
 .pb-disclaimer {
   background: rgba(255, 193, 7, 0.1); border: 1px solid rgba(255, 193, 7, 0.3);
-  border-radius: 8px; padding: 12px 14px; margin-bottom: 14px;
-  font-size: .82rem; color: #ffd54f; line-height: 1.5;
+  border-radius: 8px; padding: 10px 12px;
+  font-size: .78rem; color: #ffd54f; line-height: 1.5;
 }
 .pb-disclaimer strong { color: #ffe082; }
+
+/* ── Tabelas ──────────────────────────────────────────────────────────────────────────────── */
+.pb-table-wrap { overflow-x: auto; }
+table.pb-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+table.pb-table th {
+  text-align: left; background: var(--bg3); color: var(--muted);
+  font-size: .7rem; text-transform: uppercase; letter-spacing: .03em;
+  padding: 8px 10px; border-bottom: 1px solid var(--border2);
+}
+table.pb-table td, table.pb-table tbody th { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle;
+  font-variant-numeric: tabular-nums; }
+table.pb-table tbody th { text-transform: none; letter-spacing: 0; font-size: .84rem; color: var(--text); background: none; font-weight: 700; }
+.pb-th-group { text-align: center; border-left: 2px solid var(--border2); color: var(--gold); font-weight: 900; }
+/* Simulação: 7 colunas. No celular rola na horizontal DENTRO do bloco recolhido (o nome fica
+   preso à esquerda), em vez de virar 11 linhas por pessoa como antes. */
+table.lot-sim-table { min-width: 680px; }
+table.lot-sim-table tbody th { position: sticky; left: 0; background: var(--bg2); }
+
+/* Histórico */
+table.lot-history tr.is-current td, table.lot-history tr.is-current th { background: var(--bg3); }
+.lot-history__open {
+  appearance: none; background: none; border: 0; padding: 6px 0; margin: 0;
+  color: var(--text); font: inherit; font-weight: 700; text-align: left; cursor: pointer;
+  min-height: 32px; text-decoration: underline; text-decoration-color: var(--border2); text-underline-offset: 3px;
+}
+.lot-history__open:hover { color: var(--green); }
+.lot-history__open:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
+.lot-history__open[aria-current="true"] { color: var(--green); text-decoration: none; }
+.lot-history__game { display: block; color: var(--muted); font-size: .72rem; font-weight: 500; text-decoration: none; }
+table.lot-history td, table.lot-history tbody th { padding-top: 4px; padding-bottom: 4px; }
+.lot-history__more { margin-top: 10px; }
+.lot-tickets--won { margin-bottom: 10px; }
+.lot-muted { color: var(--muted); }
+
+/* ── "Números que mais acertamos" (sugestão do Alan Rech, aprovada) ────────────────────────
+   Informativo — não altera nenhum cálculo. */
+.pb-hit-stats__title { font-size: var(--font-size-h3); color: var(--text); }
+.pb-hit-stats__table { min-width: 0; }
+.pb-hit-ball {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  font-weight: 900; font-size: .8rem; color: var(--text);
+}
+.pb-hit-ball--special { background: var(--lot-accent); border-color: var(--lot-accent); color: #fff; }
+.pb-hit-stats__special td { border-top: 1px solid var(--border2); }
+
+.pb-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.pb-noindex-note { font-size: .72rem; color: var(--muted); text-align: center; margin-top: 30px; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
 }
 
-/* Footer & Admin Link */
-.pb-footer {
-  text-align: center; padding: 16px; margin-top: 40px;
-  border-top: 1px solid var(--border); color: var(--muted);
-  font-size: .78rem;
-}
-
-.pb-admin-link {
-  color: var(--muted); text-decoration: none;
-  padding: 6px 12px; border-radius: 6px;
-  transition: color .15s, background .15s;
-  display: inline-block;
-}
-
-.pb-admin-link:hover {
-  color: var(--text); background: var(--bg3);
-}
-
-/* Admin Panel & Login Modal */
-.pb-modal {
-  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,.85); z-index: 1000;
-  display: flex; align-items: center; justify-content: center;
-}
-
-.pb-modal-content {
-  background: var(--bg2); border: 1px solid var(--border2);
-  border-radius: 16px; padding: 28px; max-width: 420px; width: 90%;
-  box-shadow: 0 20px 60px rgba(0,0,0,.6);
-}
-
-.pb-modal-content h2 { margin: 0 0 12px; font-size: 1.3rem; }
-.pb-modal-content p { color: var(--muted); margin: 0 0 16px; }
-
-.pb-form { display: flex; flex-direction: column; gap: 12px; }
-.pb-form-input {
-  background: var(--bg3); border: 1px solid var(--border2);
-  border-radius: 8px; padding: 10px 14px; color: var(--text);
-  font-size: .92rem; outline: none; transition: border-color .15s;
-}
-.pb-form-input:focus { border-color: var(--green); }
-
-.pb-btn-primary {
-  background: var(--green); color: var(--green-dk); font-weight: 900;
-  padding: 10px 16px; border-radius: 8px; border: 0;
-  cursor: pointer; transition: opacity .15s;
-}
-.pb-btn-primary:hover { opacity: .88; }
-
-.pb-btn-secondary {
-  background: var(--bg3); color: var(--text); border: 1px solid var(--border2);
-  padding: 10px 16px; border-radius: 8px; cursor: pointer;
-  transition: border-color .15s, background .15s;
-}
-.pb-btn-secondary:hover { background: var(--border2); border-color: var(--border); }
-
-.pb-error-message {
-  background: var(--danger-bg); color: var(--danger-tx);
-  border: 1px solid var(--danger-br); border-radius: 6px;
-  padding: 10px 12px; font-size: .84rem; margin-top: 8px;
-}
-
-.pb-admin-panel {
-  position: fixed; bottom: 0; right: 0; top: 0;
-  width: 100%; max-width: 600px;
-  background: var(--bg2); border-left: 1px solid var(--border2);
-  z-index: 999; display: flex; flex-direction: column;
-  box-shadow: -10px 0 40px rgba(0,0,0,.5);
-  animation: slideInRight .3s ease-out;
-  overflow-y: auto;
-}
-
-@keyframes slideInRight {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
-}
-
-.pb-admin-header {
-  display: flex; justify-content: space-between; align-items: center;
-  border-bottom: 1px solid var(--border2); padding: 16px 20px;
-  background: var(--bg3);
-  position: sticky; top: 0; z-index: 1001;
-}
-
-.pb-admin-header h2 { margin: 0; font-size: 1.1rem; }
-
-.pb-admin-close {
-  background: transparent; color: var(--text); border: 0;
-  font-size: 1.4rem; padding: 0; cursor: pointer; width: 32px; height: 32px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 6px; transition: background .15s;
-}
-.pb-admin-close:hover { background: var(--border2); }
-
-.pb-admin-tabs {
-  display: flex; border-bottom: 1px solid var(--border2);
-  background: var(--bg3); padding: 0; gap: 0;
-  overflow-x: auto;
-}
-
-.pb-admin-tab {
-  background: transparent; border: 0; border-bottom: 2px solid transparent;
-  color: var(--muted); padding: 12px 16px; cursor: pointer;
-  font-weight: 600; font-size: .84rem; white-space: nowrap;
-  transition: color .15s, border-color .15s;
-}
-.pb-admin-tab:hover { color: var(--text); }
-.pb-admin-tab.active { color: var(--green); border-bottom-color: var(--green); }
-
-.pb-admin-tab-content {
-  flex: 1; padding: 20px; overflow-y: auto;
-}
-
-.pb-admin-tab-content h3 { margin: 0 0 16px; font-size: 1rem; }
-
-.pb-admin-form {
-  display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;
-}
-
-.pb-admin-list { display: flex; flex-direction: column; gap: 10px; }
-
-@media (max-width: 768px) {
-  .pb-admin-panel { max-width: 100%; }
-  .pb-modal-content { max-width: 90vw; }
-}
-
-/* ── Acerto no bilhete (2026-08-09) ──────────────────────────────────────────
-   Pedido do Eduardo depois do sorteio de 08/08: "não marcou os bilhetes venceram em negrito".
-   Antes disto os números do bilhete eram texto corrido, sem nenhuma marcação de acerto.
-   Verde é o acento da plataforma; a bola especial usa o vermelho do Powerball para se distinguir
-   das cinco brancas, como no próprio bilhete. */
-.pb-hit {
-  color: var(--green);
-  font-weight: 900;
-}
-.pb-hit--special { color: var(--lot-accent); }
-.pb-ticket-won { background: rgba(47, 229, 110, .08); border-radius: 6px; }
-.pb-ticket-prize {
-  color: var(--green);
-  font-weight: 900;
-  font-size: .78rem;
-  white-space: nowrap;
-}
-
-/* ── "Números que mais acertamos" (2026-08-09) ───────────────────────────────
-   Sugestão do Alan Rech, aprovada pelo Eduardo. Informativo — não altera nenhum cálculo.
-   Sem biblioteca de gráfico: tabela compacta, que já é responsiva pelo .pb-table-wrap. */
-.pb-hit-stats { margin-top: 18px; }
-.pb-hit-stats__title { margin: 0 0 10px; font-size: var(--font-size-h3); font-weight: var(--font-weight-bold); color: var(--text); }
-.pb-hit-stats__table { min-width: 0; }          /* cabe sem rolagem: só 3 colunas */
-.pb-hit-ball {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 30px; height: 30px; padding: 0 6px; border-radius: 999px;
-  background: var(--bg3); border: 1px solid var(--border2);
-  font-weight: 900; font-size: .82rem; color: var(--text);
-}
-/* O Powerball é campo distinto das cinco brancas — mesma linguagem do bilhete real. */
-.pb-hit-ball--special { background: var(--lot-accent); border-color: var(--lot-accent); color: #fff; }
-.pb-hit-stats__special td { border-top: 1px solid var(--border2); }
-
-/* ══ ESTADO DAS LOTERIAS ══════════════════════════════════════════════════════════════════════
-   Painel do ciclo de vida: os dois jogos, o limiar, o pool escolhido e o caixa.
-
-   Usa os tokens compartilhados (--bg3, --border, --muted, --green, --gold) e reaproveita
-   .pb-summary-grid para o bloco de fundos — o mesmo componente que o Resumo financeiro já usa,
-   para que os dois blocos de dinheiro da página sejam visualmente o MESMO objeto e não dois
-   parecidos. As cores de jogo saem de --lot-accent (Powerball) e --lot-accent2 (Mega Millions),
-   que já existiam; nada de paleta nova.                                                       */
+/* ══ PRÓXIMOS BOLÕES ═════════════════════════════════════════════════════════════════════════
+   Os dois jogos, o limiar, o pool escolhido e o caixa. Usa os tokens compartilhados e reaproveita
+   .pb-summary-grid para o bloco de fundos — o mesmo componente do resumo, para os dois blocos de
+   dinheiro serem o MESMO objeto visual. */
+.lot-status { order: 20; }
+#lotSecHistorico { order: 30; }
 .lot-rule {
   margin: 0 0 var(--space-7); padding: var(--space-5) var(--space-7);
   background: var(--bg3); border-left: 3px solid var(--gold); border-radius: 6px;
@@ -439,13 +348,14 @@ table.pb-table tr:hover td { background: var(--bg3); }
   background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
   padding: var(--space-6); border-top: 3px solid var(--border2);
 }
-.lot-game--powerball    { border-top-color: var(--lot-accent); }
-.lot-game--megamillions { border-top-color: var(--lot-accent2); }
+/* Cores fixas por jogo: o card mostra os DOIS jogos ao mesmo tempo, então não pode herdar o
+   accent do sorteio escolhido no topo. */
+.lot-game--powerball    { border-top-color: #CE1141; }
+.lot-game--megamillions { border-top-color: #ffc72c; }
 .lot-game__name { display: flex; align-items: center; gap: var(--space-3); font-weight: var(--font-weight-bold); margin-bottom: var(--space-3); }
 .lot-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
-.lot-dot--powerball    { background: var(--lot-accent); }
-.lot-dot--megamillions { background: var(--lot-accent2); }
-/* `tabular-nums`: sem isso os dígitos mudam de largura e o valor "pula" a cada atualização. */
+.lot-dot--powerball    { background: #CE1141; }
+.lot-dot--megamillions { background: #ffc72c; }
 .lot-game__jackpot { font-size: 1.5rem; font-weight: var(--font-weight-black); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .lot-game__meta { color: var(--muted); font-size: .85rem; margin-top: var(--space-2); line-height: 1.5; }
 .lot-badge {
@@ -455,15 +365,14 @@ table.pb-table tr:hover td { background: var(--bg3); }
 }
 .lot-badge--eligible { background: var(--green); color: var(--green-dk); }
 .lot-badge--below    { background: var(--bg2); color: var(--muted); border: 1px solid var(--border2); }
-/* NÃO MEDIDO não é "não qualifica". Um jogo que não pôde ser lido não autoriza nem nega nada,
-   e pintá-lo com a mesma cor de "abaixo do limiar" apagaria justamente essa diferença. */
+/* NÃO MEDIDO não é "não qualifica". Um jogo que não pôde ser lido não autoriza nem nega nada. */
 .lot-badge--unknown  { background: var(--danger-bg); color: var(--danger-tx); border: 1px solid var(--danger-br); }
 .lot-next {
   margin-top: var(--space-7); padding: var(--space-6) var(--space-7);
   background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
 }
 .lot-next__label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
-.lot-next__value { font-size: 1.15rem; font-weight: var(--font-weight-bold); margin-top: var(--space-2); }
+.lot-next__value { font-size: 1.1rem; font-weight: var(--font-weight-bold); margin-top: var(--space-2); }
 .lot-next--none .lot-next__value { color: var(--muted); }
 .lot-funds { margin-top: var(--space-7); }
 .lot-foot { margin-top: var(--space-6); }

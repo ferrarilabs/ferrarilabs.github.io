@@ -751,6 +751,8 @@ const CHECKS = [
     why: "o lembrete ROTACIONA credencial antes de enviar: link que resolve para outra entrada mandaria a pessoa editar palpite alheio, e rotacao que encoste em palpite e mutacao silenciosa" },
   { id: "powerball-balance-unicity", group: "app", cmd: ["node", "bolao/loterias/powerball/scripts/test_current_balance_unicity.mjs"],
     why: "a tela tinha DOIS 'quanto temos' com valores diferentes — saldo exibido precisa ter uma fonte so" },
+  { id: "loterias-page", group: "app", cmd: ["node", "bolao/loterias/powerball/scripts/test_loterias_page.mjs"],
+    why: "pagina unica das loterias (2026-12-09): cada estado do sorteio em 320/390/1280px — frase do topo, nada vazando, um saldo corrente, jogos premiados = tabela oficial, 'em atualizacao' nunca vira numero, redirect do endereco antigo — com mutacoes" },
   { id: "powerball-run-31679185588", group: "app", cmd: ["python3", "bolao/loterias/powerball/scripts/test_run_31679185588_regression.py"],
     why: "regressao da run real: e-mails entregues e resultado orfao nao podem coexistir" },
   { id: "lottery-core", group: "app", cmd: ["python3", "bolao/loterias/scripts/test_lottery_core.py"],

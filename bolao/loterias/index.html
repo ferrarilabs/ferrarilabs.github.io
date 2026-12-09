@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="Bolão Powerball — acompanhamento privado de cotas e sorteio.">
+<meta name="description" content="Bolão do Ferrari — loterias americanas (Mega Millions e Powerball): cotas, bilhetes e resultado.">
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
   script-src 'self' 'unsafe-inline';
@@ -19,7 +19,7 @@
   frame-ancestors 'none';
 ">
 <link rel="icon" href="data:,">
-<title>Bolão do Ferrari — Powerball</title>
+<title>Bolão do Ferrari — Loterias</title>
 <!-- BATCH 8: o Powerball era o único dos quatro apps FORA do framework visual compartilhado — tinha
      uma cópia manual dos mesmos tokens e das mesmas regras base no seu próprio styles.css. Era essa
      duplicação, e não 25 decisões de design, a causa real de toda a divergência medida contra a
@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="../shared/css/forms.css">
 <link rel="stylesheet" href="../shared/css/responsive.css">
   <link rel="stylesheet" href="../shared/css/report.css">
-<link rel="stylesheet" href="css/styles.css?v=b5d79bd5">
+<link rel="stylesheet" href="css/styles.css?v=04abb3be">
 <script>
 // Registra Service Worker para cache-busting permanente
 if ('serviceWorker' in navigator) {
@@ -53,14 +53,17 @@ if ('serviceWorker' in navigator) {
      O CSS de .skip-link já vem do framework compartilhado. -->
 <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
 
+<!-- PÁGINA ÚNICA DAS LOTERIAS (2026-12-09). Antes vivia em /bolao/loterias/powerball/ e media
+     quase 9.000 px no celular: cada participante virava um cartão de 11 linhas de simulação de
+     imposto. Agora a ordem segue o que o participante pergunta — em que pé está o bolão, quanto
+     temos, o resultado, os bilhetes, quem está dentro — e a simulação de jackpot fica recolhida.
+     Os ids e as classes que o e-mail, os testes e o portão de saldo corrente leem (pbJackpot,
+     pbDrawCombo, .pb-summary-item, data-current-balance, .pb-hit) são os mesmos. -->
 <header class="topbar">
-  <div class="brand"><span id="pbLogo" aria-hidden="true">🎟️</span> <h1>Bolão do Ferrari</h1></div>
+  <div class="brand"><span id="pbLogo" aria-hidden="true">🎟️</span> <h1>Bolão do Ferrari <span class="lot-brand-sub">Loterias</span></h1></div>
   <!-- BATCH 6 (2026-08-07): dropdown customizado, pedido do Eduardo. Substitui o <select> nativo
-       DE VERDADE — o nativo foi REMOVIDO, não escondido atrás de uma casca visual. Esconder o
-       nativo e fingir a UI foi explicitamente vetado: o estado ficaria em dois lugares e podia
-       dessincronizar. Aqui existe uma única fonte de verdade (`currentIdx` em js/app.js) e o
-       componente é construído por buildDrawCombo() com o padrão ARIA combobox/listbox.
-       Nasce vazio: as opções vêm de DRAWS. -->
+       DE VERDADE — o nativo foi REMOVIDO, não escondido atrás de uma casca visual. Uma única fonte
+       de verdade (`currentIdx` em js/app.js); padrão ARIA combobox/listbox. Nasce vazio. -->
   <div class="bolao-switcher">
     <div class="pb-select" id="pbDrawCombo"></div>
   </div>
@@ -73,15 +76,15 @@ if ('serviceWorker' in navigator) {
   </div>
 </header>
 
-<main id="conteudo">
-  <section class="card pb-hero">
+<main id="conteudo" class="lot-main">
+  <!-- 1. EM QUE PÉ ESTÁ — o estado do sorteio escolhido numa frase, o jackpot e o relógio. -->
+  <section class="card pb-hero" aria-labelledby="lotHeadline">
+    <span class="pb-status-badge" id="pbStatusBadge">ATIVO</span>
+    <p class="lot-headline" id="lotHeadline"></p>
     <div class="pb-hero-grid">
-      <div>
-        <span class="pb-status-badge" id="pbStatusBadge">ATIVO</span>
-        <div class="pb-jackpot">
-          <!-- BATCH 5: placeholder canônico; o JS sobrescreve com fmtUsdCompact(). --><span id="pbJackpot">US$ 707M</span>
-          <small>Jackpot estimado — Sorteio <span id="pbDrawDate"></span></small>
-        </div>
+      <div class="pb-jackpot">
+        <!-- BATCH 5: placeholder canônico; o JS sobrescreve com fmtJackpot(). --><span id="pbJackpot">Atualizando jackpot…</span>
+        <small>Jackpot do sorteio de <span id="pbDrawDate"></span></small>
         <div class="pb-jackpot-options" id="pbJackpotOptions"></div>
       </div>
       <div class="pb-countdown">
@@ -91,80 +94,26 @@ if ('serviceWorker' in navigator) {
     </div>
   </section>
 
-  <!-- ESTADO DAS LOTERIAS — a regra de negócio que o participante precisa entender.
-       Alimentado por config/lottery_status.json, gerado por bolao/loterias/scripts/lottery_status.py.
-       A página NÃO recalcula elegibilidade: duas telas decidindo "tem bolão novo?" por conta
-       própria é como se cria divergência entre o que o site diz e o que o sistema faz. -->
-  <section class="card lot-status" id="lotStatus" hidden>
-    <h2 class="section-title" id="lotTitle">Próximo bolão</h2>
-    <p class="lot-rule" id="lotRule">
-      Novo bolão somente quando o jackpot anunciado ultrapassar US$ 500 milhões.
-    </p>
-    <div class="lot-games" id="lotGames"></div>
-    <div class="lot-next" id="lotNext"></div>
-    <div class="pb-summary-grid lot-funds" id="lotFunds"></div>
-    <p class="pb-pending lot-foot" id="lotFoot"></p>
-  </section>
-
-  <section class="card">
-    <h2 class="section-title">Resumo financeiro</h2>
+  <!-- 2. O DINHEIRO DESTE SORTEIO — um só "quanto temos" (data-current-balance). -->
+  <section class="card" id="lotSecResumo" aria-labelledby="lotResumoTitle">
+    <h2 class="section-title" id="lotResumoTitle">Este sorteio</h2>
     <div class="pb-summary-grid" id="pbSummary"></div>
-    <div class="pb-actions">
-      <a class="whatsapp-btn js-share-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
-        <img src="assets/whatsapp.svg" alt="" width="18" height="18"> <span>Compartilhar no WhatsApp</span>
-      </a>
-      <a class="secondary" id="pbPreviousResultsLink" href="https://www.powerball.com/previous-results" target="_blank" rel="noopener noreferrer">🕐 Sorteios anteriores (site oficial)</a>
-    </div>
   </section>
 
-  <section class="card">
-    <h2 class="section-title">Participantes</h2>
-    <p class="pb-disclaimer">⚠️ <strong>Aviso:</strong> Os valores de prêmio abaixo são meramente ilustrativos. São <strong>duas opções de recebimento independentes</strong> que o ganhador escolhe (uma OU outra, nunca as duas): <strong>Lump Sum</strong> (recebe o Cash Value oficial de uma vez só) ou <strong>Anuidade</strong> (recebe o valor cheio do jackpot em 30 parcelas anuais crescentes ao longo de 29 anos — a "Média Mensal" é só o total dividido por 30 anos ÷ 12 para dar uma noção de fluxo mensal; a primeira parcela real é menor que essa média, pois as parcelas crescem ~5% ao ano). Impostos calculados por participante conforme o estado de residência (FL e TX = sem imposto estadual, NC = 3,99% flat) + 37% federal — a taxa federal real pode variar conforme a situação fiscal individual (deduções, outros rendimentos etc.). <strong>Participante do Canadá (ON):</strong> quem não reside nos EUA tem 30% de imposto federal retido na fonte (taxa fixa, não a tabela de 37%), mais os 3,99% que a Carolina do Norte retém por o bilhete ter sido comprado lá; o Canadá não tributa prêmio de loteria. Receber exige número fiscal americano (ITIN) e a decisão sobre como pagar a parte dele será tomada se o prêmio sair. <strong>Pendente de confirmação:</strong> a regra do Canadá foi levantada em fontes públicas (IRS e guias fiscais canadenses), não com consultor fiscal; os valores da linha ON são estimativa e serão verificados com um especialista em tributação EUA–Canadá antes de qualquer saque real. <strong>Pendente de confirmação jurídica:</strong> o ticket foi comprado pela loteria da Carolina do Norte, e é possível que a NC retenha imposto estadual sobre o prêmio no momento do pagamento independente do estado de residência do ganhador — inclusive para quem mora na Flórida ou no Texas. Os valores de FL e TX abaixo assumem isenção por residência; isso está sendo verificado com advogado antes de qualquer saque real. Este site não se responsabiliza por informações incorretas ou omissões — consulte um consultor fiscal para cálculos precisos.</p>
-    <div class="pb-table-wrap">
-      <table class="pb-table">
-        <thead>
-          <tr>
-            <th rowspan="2" scope="col">Nome</th>
-            <th rowspan="2" scope="col">Valor</th>
-            <th rowspan="2" scope="col">Método</th>
-            <th rowspan="2" scope="col">Data / Hora</th>
-            <th rowspan="2" scope="col">Status</th>
-            <th colspan="3" scope="colgroup" class="pb-th-group">Opção 1 · Lump Sum (à vista)</th>
-            <th colspan="3" scope="colgroup" class="pb-th-group">Opção 2 · Anuidade (30 anos)</th>
-          </tr>
-          <tr>
-            <th scope="col">Bruto</th>
-            <th scope="col">Impostos</th>
-            <th scope="col">Líquido</th>
-            <th scope="col">Total Bruto</th>
-            <th scope="col">Total Líquido</th>
-            <th scope="col">Média Mensal Líquida</th>
-          </tr>
-        </thead>
-        <tbody id="pbParticipantsBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2 class="section-title">Tickets do bolão</h2>
-    <p class="pb-modal-sub" id="pbTicketsMeta"></p>
-    <div id="pbTicketsBody"></div>
-    <p class="pb-pending">Compra única com o fundo do bolão — todos os participantes concorrem aos mesmos tickets.</p>
-  </section>
-
-  <section class="card">
-    <h2 class="section-title">Resultado do sorteio</h2>
+  <!-- 3. RESULTADO — sobe para logo depois do hero quando o sorteio já tem números (ver
+       ordenaSecoes() no app.js). -->
+  <section class="card" id="lotSecResultado" aria-labelledby="lotResultadoTitle">
+    <h2 class="section-title" id="lotResultadoTitle">Resultado</h2>
 
     <div id="pbResultDisplay" style="display:none">
-      <p class="pb-result-numbers" id="pbResultNumbers"></p>
+      <div class="lot-balls lot-balls--result" id="pbResultNumbers" role="img"></div>
+      <p id="pbResultProfit" class="lot-result-profit"></p>
       <p class="pb-modal-sub" id="pbResultChecked"></p>
-      <p id="pbResultProfit"></p>
 
       <!-- "Números que mais acertamos" — sugestão do Alan Rech, aprovada pelo Eduardo.
            Informativo: não altera prêmio, investimento, lucro nem qualquer cálculo financeiro. -->
-      <div id="pbHitStats" class="pb-hit-stats" style="display:none">
-        <h3 class="pb-hit-stats__title">🎯 Números que mais acertamos</h3>
+      <details id="pbHitStats" class="pb-hit-stats lot-details" style="display:none">
+        <summary class="pb-hit-stats__title">🎯 Números que mais acertamos</summary>
         <div class="pb-table-wrap">
           <table class="pb-table pb-hit-stats__table">
             <caption class="sr-only">Quantos bilhetes do bolão continham cada número sorteado</caption>
@@ -178,14 +127,93 @@ if ('serviceWorker' in navigator) {
             <tbody id="pbHitStatsBody"></tbody>
           </table>
         </div>
-      </div>
+      </details>
     </div>
 
     <div id="pbResultPending">
       <p class="pb-modal-sub" id="pbResultPendingMsg">Ainda não realizado.</p>
       <button type="button" class="secondary" id="pbResultRetryBtn" style="display:none">↻ Tentar buscar novamente</button>
     </div>
-    <p class="pb-pending">Resultado e prêmio são buscados e calculados automaticamente na fonte oficial (NY Open Data) — sem digitação manual.</p>
+    <p class="pb-pending">Resultado e prêmio são conferidos automaticamente na fonte oficial — sem digitação manual.</p>
+  </section>
+
+  <!-- 4. BILHETES — todos concorrem pelo bolão inteiro. -->
+  <section class="card" id="lotSecBilhetes" aria-labelledby="lotBilhetesTitle">
+    <h2 class="section-title" id="lotBilhetesTitle">Bilhetes</h2>
+    <p class="pb-modal-sub" id="pbTicketsMeta"></p>
+    <div id="pbTicketsBody"></div>
+  </section>
+
+  <!-- 5. QUEM ESTÁ DENTRO — lista compacta; a simulação de jackpot fica recolhida. -->
+  <section class="card" id="lotSecParticipantes" aria-labelledby="lotParticipantesTitle">
+    <h2 class="section-title" id="lotParticipantesTitle">Participantes <span class="lot-count" id="lotParticipantesCount"></span></h2>
+    <ol class="lot-people" id="pbParticipantsBody"></ol>
+
+    <details class="lot-details" id="lotSimulacao">
+      <summary>Se ganharmos o jackpot: quanto cada um recebe (estimativa)</summary>
+      <p class="pb-disclaimer">⚠️ <strong>Aviso:</strong> Os valores abaixo são meramente ilustrativos. São <strong>duas opções de recebimento independentes</strong> que o ganhador escolhe (uma OU outra, nunca as duas): <strong>Lump Sum</strong> (recebe o Cash Value oficial de uma vez só) ou <strong>Anuidade</strong> (recebe o valor cheio do jackpot em 30 parcelas anuais crescentes ao longo de 29 anos — a "Média Mensal" é só o total dividido por 30 anos ÷ 12 para dar uma noção de fluxo mensal; a primeira parcela real é menor que essa média, pois as parcelas crescem ~5% ao ano). Impostos calculados por participante conforme o estado de residência (FL e TX = sem imposto estadual, NC = 3,99% flat) + 37% federal — a taxa federal real pode variar conforme a situação fiscal individual (deduções, outros rendimentos etc.). <strong>Participante do Canadá (ON):</strong> quem não reside nos EUA tem 30% de imposto federal retido na fonte (taxa fixa, não a tabela de 37%), mais os 3,99% que a Carolina do Norte retém por o bilhete ter sido comprado lá; o Canadá não tributa prêmio de loteria. Receber exige número fiscal americano (ITIN) e a decisão sobre como pagar a parte dele será tomada se o prêmio sair. <strong>Pendente de confirmação:</strong> a regra do Canadá foi levantada em fontes públicas (IRS e guias fiscais canadenses), não com consultor fiscal; os valores da linha ON são estimativa e serão verificados com um especialista em tributação EUA–Canadá antes de qualquer saque real. <strong>Pendente de confirmação jurídica:</strong> o ticket foi comprado pela loteria da Carolina do Norte, e é possível que a NC retenha imposto estadual sobre o prêmio no momento do pagamento independente do estado de residência do ganhador — inclusive para quem mora na Flórida ou no Texas. Os valores de FL e TX abaixo assumem isenção por residência; isso está sendo verificado com advogado antes de qualquer saque real. Este site não se responsabiliza por informações incorretas ou omissões — consulte um consultor fiscal para cálculos precisos.</p>
+      <div class="pb-table-wrap">
+        <table class="pb-table lot-sim-table">
+          <caption class="sr-only">Estimativa por participante se o bolão ganhar o jackpot deste sorteio</caption>
+          <thead>
+            <tr>
+              <th rowspan="2" scope="col">Nome</th>
+              <th colspan="3" scope="colgroup" class="pb-th-group">Opção 1 · Lump Sum (à vista)</th>
+              <th colspan="3" scope="colgroup" class="pb-th-group">Opção 2 · Anuidade (30 anos)</th>
+            </tr>
+            <tr>
+              <th scope="col">Bruto</th>
+              <th scope="col">Impostos</th>
+              <th scope="col">Líquido</th>
+              <th scope="col">Total Bruto</th>
+              <th scope="col">Total Líquido</th>
+              <th scope="col">Média Mensal Líquida</th>
+            </tr>
+          </thead>
+          <tbody id="lotSimBody"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- 6. PRÓXIMOS BOLÕES — alimentado por config/lottery_status.json (lottery_status.py). A página
+       NÃO recalcula elegibilidade. Jackpot sem medição confiável aparece como "atualizando",
+       nunca como número. -->
+  <section class="card lot-status" id="lotStatus" hidden>
+    <h2 class="section-title" id="lotTitle">Próximo bolão</h2>
+    <p class="lot-rule" id="lotRule">
+      Novo bolão somente quando o jackpot anunciado ultrapassar US$ 500 milhões.
+    </p>
+    <div class="lot-games" id="lotGames"></div>
+    <div class="lot-next" id="lotNext"></div>
+    <div class="pb-summary-grid lot-funds" id="lotFunds"></div>
+    <p class="pb-pending lot-foot" id="lotFoot"></p>
+  </section>
+
+  <!-- 7. HISTÓRICO — todos os sorteios do bolão; tocar numa linha abre aquele sorteio. -->
+  <section class="card" id="lotSecHistorico" aria-labelledby="lotHistoricoTitle">
+    <h2 class="section-title" id="lotHistoricoTitle">Todos os sorteios</h2>
+    <div class="pb-table-wrap">
+      <table class="pb-table lot-history">
+        <caption class="sr-only">Sorteios do bolão, do mais recente ao mais antigo</caption>
+        <thead>
+          <tr>
+            <th scope="col">Sorteio</th>
+            <th scope="col">Cotas</th>
+            <th scope="col">Jogos</th>
+            <th scope="col">Prêmio</th>
+          </tr>
+        </thead>
+        <tbody id="lotHistoryBody"></tbody>
+      </table>
+    </div>
+    <button type="button" class="secondary lot-history__more" id="lotHistoryMore" hidden>Ver todos os sorteios</button>
+    <div class="pb-actions">
+      <a class="whatsapp-btn js-share-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+        <img src="assets/whatsapp.svg" alt="" width="18" height="18"> <span>Compartilhar no WhatsApp</span>
+      </a>
+      <a class="secondary" id="pbPreviousResultsLink" href="https://www.megamillions.com/Winning-Numbers.aspx" target="_blank" rel="noopener noreferrer">🕐 Resultados no site oficial</a>
+    </div>
   </section>
 
 </main>
@@ -194,18 +222,18 @@ if ('serviceWorker' in navigator) {
   <p class="pb-noindex-note">Página privada do Bolão do Ferrari — não compartilhe este link publicamente.</p>
 </footer>
 
-<!-- `js/config.js` precisa carregar: o ponto de montagem do "Reportar problema" abaixo resolve
+<!-- `js/config.js` precisa carregar: o ponto de montagem do "Reportar problema" acima resolve
      `POWERBALL_CONFIG` por NOME, e sem este script o global nao existe -- a UI falha fechada e
-     nenhum botao aparece. Foi exatamente o que a leitura de producao da ativacao (#321) achou:
-     a flag estava `true` no arquivo, e o arquivo nunca era carregado. -->
-<script src="js/config.js?v=b5d79bd5"></script>
-<script src="powerball/js/data.js?v=b5d79bd5"></script>
-<script src="js/live_participants.js?v=b5d79bd5"></script>
+     nenhum botao aparece (achado da leitura de producao da ativacao, #321). -->
+<script src="js/config.js?v=04abb3be"></script>
+<!-- Os dados continuam na pasta deles (powerball/js/data.js), escritos pelos scripts de operação. -->
+<script src="powerball/js/data.js?v=04abb3be"></script>
+<script src="js/live_participants.js?v=04abb3be"></script>
 <!-- Formatador USD canônico compartilhado (BATCH 5) — precisa carregar ANTES de app.js. -->
 <script src="../shared/js/money.js"></script>
 <script src="../shared/js/report_safe_context.js"></script>
 <script src="../shared/js/report_ui.js"></script>
-<script src="js/app.js?v=b5d79bd5"></script>
+<script src="js/app.js?v=04abb3be"></script>
 
 </body>
 </html>
