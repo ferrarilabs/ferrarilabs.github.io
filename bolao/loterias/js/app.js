@@ -46,6 +46,13 @@
     if (n >= 1e6) return "R$ " + (Math.round(n / 1e5) / 10).toLocaleString("pt-BR") + " mi";
     return fmtMoney(n, currency);
   }
+  // Coluna "Prêmio" do histórico: cabe em 320px. Em reais, milhares viram "R$ 25,2 mil" (o valor
+  // exato fica no próprio sorteio, ao abrir a linha).
+  function fmtPremioHistorico(n, currency) {
+    if (currency === "BRL" && n >= 1e3 && n < 1e6)
+      return "R$ " + (Math.round(n / 100) / 10).toLocaleString("pt-BR") + " mil";
+    return currency === "BRL" ? fmtMoneyCompact(n, currency) : fmtMoney(n, currency);
+  }
   function moedaDoSorteio(draw) {
     var gt = GAME_TYPES[draw.gameType];
     return (gt && gt.currency) || "USD";
@@ -772,7 +779,14 @@
     document.getElementById("pbResultRetryBtn").style.display = state === "error" ? "" : "none";
   }
 
+  var NOTA_RESULTADO_PADRAO = null;
+
   function renderResult(draw, gt) {
+    var nota = document.getElementById("lotResultNote");
+    if (nota) {
+      if (NOTA_RESULTADO_PADRAO === null) NOTA_RESULTADO_PADRAO = nota.textContent;
+      nota.textContent = gt.resultNote || NOTA_RESULTADO_PADRAO;
+    }
     var display = document.getElementById("pbResultDisplay");
     var pending = document.getElementById("pbResultPending");
     var r = draw.result;
@@ -964,8 +978,8 @@
       ((d.sharedTickets && d.sharedTickets.series) || []).forEach(function (s) { jogos += s.qtd; });
       var r = d.result;
       var premio = r && r.numbers && r.numbers.length
-        ? (r.jackpotHit ? "JACKPOT" : fmtMoney(r.premiosGanhos || 0, moedaDoSorteio(d)))
-        : '<span class="lot-muted">aguardando</span>';
+        ? (r.jackpotHit ? "JACKPOT" : fmtPremioHistorico(r.premiosGanhos || 0, moedaDoSorteio(d)))
+        : '<span class="lot-muted">a sortear</span>';
       var data = String(d.drawing.drawDateLabel || "").split(" ")[0];
       var atual = i === currentIdx;
       var escondida = !historicoTodo && linhas.length >= HISTORICO_INICIAL && !atual;

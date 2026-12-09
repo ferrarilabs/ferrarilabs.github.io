@@ -217,6 +217,11 @@ async function medir(page) {
       xss: document.querySelectorAll("#pbParticipantsBody img, [data-xss]").length,
       nomeXssTexto: [...document.querySelectorAll(".lot-person__name")].some((e) => e.textContent.includes("<img")),
       mmCard: (document.querySelector(".lot-game--megamillions") || {}).textContent || "",
+      // O histórico cabe no próprio bloco (a rolagem interna existe, mas cortar a coluna Prêmio no
+      // celular é defeito: 2026-12-09, "aguardando" da Virada empurrou $35 para fora em 375px).
+      historicoCabe: (() => { const t = document.querySelector(".lot-history"); return !t || !vis(t) ||
+        t.getBoundingClientRect().width <= t.parentElement.clientWidth + 1; })(),
+      notaResultado: (document.getElementById("lotResultNote") || {}).textContent || "",
     };
   });
 }
@@ -250,6 +255,7 @@ try {
       checa(`${tag} jogos = dados`, m.jogosLi === m.jogosDados, `${m.jogosLi}/${m.jogosDados}`);
       checa(`${tag} premiados = tabela oficial`, m.premiadosNaTela === m.premiadosEsperados,
         `${m.premiadosNaTela}/${m.premiadosEsperados}`);
+      checa(`${tag} histórico cabe no bloco (coluna Prêmio inteira)`, m.historicoCabe);
       checa(`${tag} histórico tem todos os sorteios`, m.historico === m.totalSorteios, `${m.historico}/${m.totalSorteios}`);
       const comResultado = estado === "liquidado" || estado === "semPremio" || estado === "virada";
       checa(`${tag} resultado ${comResultado ? "antes" : "depois"} do resumo`,
@@ -272,6 +278,9 @@ try {
         checa(`${tag} jackpot da Virada como piso em reais`, v.jackpot === "Mais de R$ 1 bi", v.jackpot);
         checa(`${tag} horário de Brasília`, /01\/01\/2027 11:00 Brasília/.test(v.data), v.data);
         checa(`${tag} sem simulação de imposto dos EUA`, !v.sim);
+        checa(`${tag} não diz que o resultado da Virada vem automático da fonte oficial`,
+          !/sem digitação manual/.test(m.notaResultado) && /fontes públicas independentes/.test(m.notaResultado),
+          m.notaResultado);
         checa(`${tag} nunca diz que a Virada abriu pelo limiar de US$ 500 milhões`,
           !/aberto porque o jackpot/.test(v.regra) && /evento especial/.test(v.regra), v.regra);
         checa(`${tag} o saldo corrente é a cota (crédito 0)`, v.corrente.length === 1 && /\$10/.test(v.corrente[0]), v.corrente.join(" | "));

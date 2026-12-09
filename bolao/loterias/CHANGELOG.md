@@ -6,6 +6,21 @@ outros três bolões.
 
 ---
 
+## 2026-12-09 — QA da página com a Virada no ar
+
+QA ao vivo depois da abertura (#938) achou dois defeitos:
+- a nota "Resultado e prêmio são conferidos automaticamente na fonte oficial — sem digitação
+  manual" era falsa para a Virada (a Caixa bloqueia acesso dos EUA). O jogo agora pode trazer a
+  própria nota (`resultNote`); a da Mega-Sena diz que o resultado é conferido em fontes públicas
+  independentes e que o prêmio segue o rateio oficial da Caixa.
+- no celular (375px e 320px) a coluna Prêmio do histórico ficava cortada: "aguardando" da Virada
+  alargou a tabela. Agora "a sortear" (quebra em duas linhas), espaçamento lateral de 4px até 400px
+  (o seletor de `tbody th` perdia na especificidade) e prêmio em reais compacto no histórico
+  ("R$ 25,2 mil"). Dólar inalterado.
+- `test_loterias_page.mjs`: o histórico tem de caber no bloco em 320/390/1280 em todos os estados, e
+  a Virada não pode dizer "sem digitação manual".
+- cache-bust da página: `?v=fc793f8d`.
+
 ## 2026-12-09 — Mega da Virada fora da corrente de crédito (correção da abertura)
 
 A publicação automática da abertura (PR #936) reprovou no `powerball-draw-model`: o bloco da Virada
