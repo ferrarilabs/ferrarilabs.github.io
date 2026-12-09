@@ -222,6 +222,16 @@ def main():
         return 0
     aberto = abertos[-1]
 
+    # Só os jogos americanos têm fonte automática de jackpot. A Mega da Virada tem a estimativa da
+    # Caixa gravada na abertura; perguntar à powerball.com por ela daria DRAW_ID_MISMATCH (vermelho)
+    # a cada 6 horas.
+    if (aberto.get("gameType") or "powerball") not in ("powerball", "megamillions"):
+        print(f"  sorteio aberto no data.js   {aberto['id']} ({aberto.get('gameType')})")
+        print("  JOGO_SEM_FONTE_AUTOMATICA — jackpot gravado na abertura; nada a atualizar.")
+        print("  PROVIDER_CALLS = 0 | DATA_MUTATIONS = 0")
+        print("=" * 68)
+        return 0
+
     # Cada jogo tem a sua fonte. Perguntar a powerball.com por um sorteio aberto de Mega Millions
     # sairia em DRAW_ID_MISMATCH a cada 6 horas, com o prêmio real sem atualizar.
     mega = aberto.get("gameType") == "megamillions"

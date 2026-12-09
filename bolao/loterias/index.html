@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="../shared/css/forms.css">
 <link rel="stylesheet" href="../shared/css/responsive.css">
   <link rel="stylesheet" href="../shared/css/report.css">
-<link rel="stylesheet" href="css/styles.css?v=b1a4cc2d">
+<link rel="stylesheet" href="css/styles.css?v=11c036c1">
 <script>
 // Registra Service Worker para cache-busting permanente
 if ('serviceWorker' in navigator) {
@@ -85,6 +85,7 @@ if ('serviceWorker' in navigator) {
       <div class="pb-jackpot">
         <!-- BATCH 5: placeholder canônico; o JS sobrescreve com fmtJackpot(). --><span id="pbJackpot">Atualizando jackpot…</span>
         <small>Jackpot do sorteio de <span id="pbDrawDate"></span></small>
+        <small class="lot-prazo" id="lotPrazo" hidden></small>
         <div class="pb-jackpot-options" id="pbJackpotOptions"></div>
       </div>
       <div class="pb-countdown">
@@ -225,14 +226,14 @@ if ('serviceWorker' in navigator) {
 <!-- `js/config.js` precisa carregar: o ponto de montagem do "Reportar problema" acima resolve
      `POWERBALL_CONFIG` por NOME, e sem este script o global nao existe -- a UI falha fechada e
      nenhum botao aparece (achado da leitura de producao da ativacao, #321). -->
-<script src="js/config.js?v=b1a4cc2d"></script>
-<script src="js/data.js?v=b1a4cc2d"></script>
-<script src="js/live_participants.js?v=b1a4cc2d"></script>
+<script src="js/config.js?v=11c036c1"></script>
+<script src="js/data.js?v=11c036c1"></script>
+<script src="js/live_participants.js?v=11c036c1"></script>
 <!-- Formatador USD canônico compartilhado (BATCH 5) — precisa carregar ANTES de app.js. -->
 <script src="../shared/js/money.js"></script>
 <script src="../shared/js/report_safe_context.js"></script>
 <script src="../shared/js/report_ui.js"></script>
-<script src="js/app.js?v=b1a4cc2d"></script>
+<script src="js/app.js?v=11c036c1"></script>
 
 </body>
 </html>

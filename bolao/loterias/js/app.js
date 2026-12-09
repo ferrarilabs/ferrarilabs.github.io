@@ -31,6 +31,26 @@
     return window.BOLAO_MONEY.usdCompact(n);
   }
 
+  // Jogos brasileiros (Mega da Virada) têm bilhete e prêmio em REAIS; as cotas continuam em dólar.
+  // Os dois nunca se somam nesta página: não existe conversão aqui, só a que o organizador fez de
+  // verdade e registrou na compra.
+  function fmtMoney(n, currency) {
+    if (currency !== "BRL") return fmtUsd(n);
+    var temCentavos = Math.round(n * 100) % 100 !== 0;
+    return "R$ " + Number(n).toLocaleString("pt-BR", {
+      minimumFractionDigits: temCentavos ? 2 : 0, maximumFractionDigits: 2 });
+  }
+  function fmtMoneyCompact(n, currency) {
+    if (currency !== "BRL") return fmtUsdCompact(n);
+    if (n >= 1e9) return "R$ " + (Math.round(n / 1e8) / 10).toLocaleString("pt-BR") + " bi";
+    if (n >= 1e6) return "R$ " + (Math.round(n / 1e5) / 10).toLocaleString("pt-BR") + " mi";
+    return fmtMoney(n, currency);
+  }
+  function moedaDoSorteio(draw) {
+    var gt = GAME_TYPES[draw.gameType];
+    return (gt && gt.currency) || "USD";
+  }
+
   // JACKPOT AINDA NAO ANUNCIADO (2026-08-11).
   //
   // Um sorteio recem-aberto existe ANTES de a loteria anunciar o premio: o bolao abre, as
@@ -46,7 +66,9 @@
     return typeof draw.drawing.jackpot === "number" && isFinite(draw.drawing.jackpot);
   }
   function fmtJackpot(draw) {
-    return temJackpot(draw) ? fmtUsdCompact(draw.drawing.jackpot) : JACKPOT_ATUALIZANDO;
+    if (!temJackpot(draw)) return JACKPOT_ATUALIZANDO;
+    // Piso divulgado pela loteria ("mais de R$ 1 bilhão"): mostra como piso, nunca como valor exato.
+    return (draw.drawing.jackpotMinimo ? "Mais de " : "") + fmtMoneyCompact(draw.drawing.jackpot, moedaDoSorteio(draw));
   }
 
   function loadLocalOverrides() {
@@ -330,16 +352,19 @@
       // Esta linha é DERIVADA na hora de exibir; não altera nenhum valor guardado. Os montantes
       // canônicos (arrecadado, crédito, utilizado) continuam sendo os únicos que existem no
       // data.js — o que muda é a soma ficar visível em vez de ter que ser feita de cabeça.
-      var disponivel = draw.finance.totalArrecadado +
-                       draw.finance.creditoSorteioAnterior -
-                       draw.finance.valorUtilizado;
-      // Antes do resultado, ESTE é o saldo corrente: o que sobrou para comprar bilhete neste
-      // sorteio. Depois do resultado vira histórico — o dinheiro corrente passou para o
-      // livro-razão, que já contabilizou os prêmios.
-      rows.push(liquidado
+    }
+    // O "quanto temos" existe COM OU SEM crédito (2026-12-09). Antes ele morava dentro do `if`
+    // do crédito, e um sorteio aberto sem crédito — a Mega da Virada, por decisão do organizador
+    // — ficava sem nenhum saldo corrente na tela.
+    var disponivel = draw.finance.totalArrecadado +
+                     (draw.finance.creditoSorteioAnterior || 0) -
+                     draw.finance.valorUtilizado;
+    // Antes do resultado, ESTE é o saldo corrente: o que sobrou para comprar bilhete neste
+    // sorteio. Depois do resultado vira histórico — o dinheiro corrente passou para o
+    // livro-razão, que já contabilizou os prêmios.
+    rows.push(liquidado
         ? [fmtUsd(disponivel), "Sobra antes do sorteio (histórico)", false]
         : [fmtUsd(disponivel), "Disponível para tickets", true]);
-    }
     rows.push(
       [fmtUsd(draw.finance.valorUtilizado), "Valor utilizado (tickets)", false],
       // "Guardado p/ próximo sorteio" AFIRMA ser dinheiro que já está guardado, agora. Nos dois
@@ -469,6 +494,8 @@
     if (!sorted.length) {
       lista.innerHTML = '<li class="lot-person lot-person--empty pb-pending">Ninguém entrou neste sorteio ainda.</li>';
       if (sim) sim.innerHTML = "";
+      var semNinguem = document.getElementById("lotSimulacao");
+      if (semNinguem) semNinguem.hidden = true;   // simular jackpot para ninguém não diz nada
       return;
     }
 
@@ -500,7 +527,8 @@
     // Sem jackpot publicado não há base para simular — a tabela fica vazia e a seção diz por quê.
     if (!sim) return;
     var simBox = document.getElementById("lotSimulacao");
-    if (!temJackpot(draw)) {
+    // A simulação usa impostos e opções de recebimento dos EUA; não vale para a Mega-Sena.
+    if (!temJackpot(draw) || moedaDoSorteio(draw) === "BRL") {
       if (simBox) simBox.hidden = true;
       sim.innerHTML = "";
       return;
@@ -533,19 +561,26 @@
     var parsed = parseTicketNumeros(numeroStr);
     if (!parsed) return { html: '<span class="lot-ticket__raw">' + esc(numeroStr) + "</span>", prize: null };
     var mult = parsed.multiplier ? '<span class="lot-mult">' + parsed.multiplier + "X</span>" : "";
+    var temEspecial = parsed.special != null;   // Mega-Sena não tem bola especial
     if (!result || !result.numbers || !result.numbers.length) {
       return {
         html: parsed.numbers.map(function (n) { return bola(n, false, false); }).join("") +
-          bola(parsed.special, true, false) + mult,
+          (temEspecial ? bola(parsed.special, true, false) : "") + mult,
         prize: null
       };
     }
-    var pbHit = parsed.special === result.special;
+    var pbHit = temEspecial && parsed.special === result.special;
     var html = parsed.numbers.map(function (n) {
       return bola(n, false, result.numbers.indexOf(n) !== -1);
-    }).join("") + bola(parsed.special, true, pbHit) + mult;
+    }).join("") + (temEspecial ? bola(parsed.special, true, pbHit) : "") + mult;
     var mainHits = parsed.numbers.filter(function (n) { return result.numbers.indexOf(n) !== -1; }).length;
-    var prize = gt && gt.prizeTable ? gt.prizeTable(mainHits, pbHit, window.LOTTERY_TICKETS.multiplier(gt, parsed, result)) : null;
+    var prize;
+    if (gt && gt.prizeForTicket) {
+      // Rateio: sem o valor oficial por faixa ainda não há prêmio a mostrar (nunca uma estimativa).
+      prize = result.rateio ? gt.prizeForTicket(parsed, result) : null;
+    } else {
+      prize = gt && gt.prizeTable ? gt.prizeTable(mainHits, pbHit, window.LOTTERY_TICKETS.multiplier(gt, parsed, result)) : null;
+    }
     return { html: html, prize: prize && (prize.amount || prize.amount === null) ? prize : null };
   }
 
@@ -560,7 +595,8 @@
     var total = 0;
     t.series.forEach(function (s) { total += s.qtd; });
     document.getElementById("pbTicketsMeta").textContent =
-      total + " jogos · comprados por " + t.compradoPor + " em " + t.dataComprovante + " · US$" + t.valorPorTicket +
+      total + " jogos · comprados por " + t.compradoPor + " em " + t.dataComprovante + " · " +
+      (gt.currency === "BRL" ? fmtMoney(t.valorPorTicket, "BRL") : "US$" + t.valorPorTicket) +
       " por jogo" + (gt.multiplierLabel ? " (" + gt.multiplierLabel + ")" : "") +
       ". Compra única com o dinheiro do bolão: todos concorrem a todos os jogos.";
 
@@ -572,7 +608,7 @@
         var r = highlightTicketNumbers(str, draw.result, gt);
         if (r.prize) premiados++;
         var tag = r.prize
-          ? '<span class="pb-ticket-prize">' + esc(r.prize.label) + (r.prize.amount === null ? "" : " · " + fmtUsd(r.prize.amount)) + "</span>"
+          ? '<span class="pb-ticket-prize">' + esc(r.prize.label) + (r.prize.amount === null ? "" : " · " + fmtMoney(r.prize.amount, gt.currency)) + "</span>"
           : "";
         return '<li class="lot-ticket' + (r.prize ? " pb-ticket-won" : "") + '">' +
           '<span class="lot-ticket__n">' + (n < 10 ? "0" : "") + n + "</span>" +
@@ -583,7 +619,7 @@
       var valorTotal = s.valorTotal || (s.qtd * t.valorPorTicket);
       return '<div class="pb-ticket-block">' +
         '<div class="serial">Serial ' + esc(s.serial) + (s.jogos ? " · jogos " + esc(s.jogos) : "") +
-          (s.compradoEm ? " · " + esc(s.compradoEm) : "") + " · " + s.qtd + " × " + fmtUsd(valorTotal / s.qtd) + "</div>" +
+          (s.compradoEm ? " · " + esc(s.compradoEm) : "") + " · " + s.qtd + " × " + fmtMoney(valorTotal / s.qtd, gt.currency) + "</div>" +
         '<ul class="lot-tickets">' + linhas + faltam + "</ul></div>";
     }).join("");
     // Com resultado, os jogos premiados aparecem logo (é o que se procura); a lista completa fica
@@ -629,14 +665,20 @@
     var breakdown = [];
 
     tickets.forEach(function (t) {
-      var mainMatches = t.numbers.filter(function (n) { return official.numbers.indexOf(n) !== -1; }).length;
-      var specialMatch = t.special === official.special;
-      var prize = gt.prizeTable(mainMatches, specialMatch, window.LOTTERY_TICKETS.multiplier(gt, t, official));
+      var prize;
+      if (gt.prizeForTicket) {
+        prize = gt.prizeForTicket(t, official);
+        if (prize && prize.jackpot) jackpotHit = true;   // rateio: a sena tem valor conhecido
+      } else {
+        var mainMatches = t.numbers.filter(function (n) { return official.numbers.indexOf(n) !== -1; }).length;
+        var specialMatch = t.special === official.special;
+        prize = gt.prizeTable(mainMatches, specialMatch, window.LOTTERY_TICKETS.multiplier(gt, t, official));
+      }
       if (!prize) return;
       if (prize.amount === null) { jackpotHit = true; return; }
       if (prize.amount > 0) {
         total += prize.amount;
-        breakdown.push(prize.label + " (" + fmtUsd(prize.amount) + ")");
+        breakdown.push(prize.label + " (" + fmtMoney(prize.amount, gt.currency) + ")");
       }
     });
 
@@ -666,6 +708,7 @@
     // Ordem: mais acertados primeiro; empate pelo próprio número, para ser determinístico.
     whites.sort(function (a, b) { return (b.count - a.count) || (a.n - b.n); });
 
+    if (r.special == null) return { total: tickets.length, whites: whites, special: null };
     var spCount = tickets.filter(function (t) { return t.special === r.special; }).length;
     return {
       total: tickets.length,
@@ -698,7 +741,7 @@
     // O Powerball é campo DIFERENTE das cinco brancas — não entra na mesma ordenação, e usa a
     // linguagem visual própria dele.
     var sp = stats.special;
-    rows += '<tr class="pb-hit-stats__special"><td data-label="Número">' +
+    if (sp) rows += '<tr class="pb-hit-stats__special"><td data-label="Número">' +
       '<span class="pb-hit-ball pb-hit-ball--special">' + sp.n + "</span> " +
       (gt && gt.specialBallLabel ? gt.specialBallLabel : "Powerball") + "</td>" +
       '<td data-label="Bilhetes">' + sp.count + " de " + stats.total + "</td>" +
@@ -740,9 +783,10 @@
       var sortedNums = r.numbers.slice().sort(function (a, b) { return a - b; });
       var box = document.getElementById("pbResultNumbers");
       box.innerHTML = sortedNums.map(function (n) { return bola(n, false, false); }).join("") +
-        bola(r.special, true, false) +
+        (r.special != null ? bola(r.special, true, false) : "") +
         (r.multiplier && gt.multiplierLabel ? '<span class="lot-mult">' + esc(gt.multiplierLabel) + " " + r.multiplier + "x</span>" : "");
-      box.setAttribute("aria-label", "Números sorteados: " + sortedNums.join(", ") + "; " + gt.specialBallLabel + " " + r.special);
+      box.setAttribute("aria-label", "Números sorteados: " + sortedNums.join(", ") +
+        (r.special != null ? "; " + gt.specialBallLabel + " " + r.special : ""));
       document.getElementById("pbResultChecked").textContent = "Conferido automaticamente em " + r.checkedAt;
 
       renderHitStats(draw, gt);
@@ -750,6 +794,17 @@
       var profitEl = document.getElementById("pbResultProfit");
       if (r.jackpotHit) {
         profitEl.innerHTML = "🎉 <strong>JACKPOT!</strong> Ligue para o organizador imediatamente.";
+      } else if (gt.currency === "BRL") {
+        // Prêmio em reais e custo em dólar: "lucro" exigiria uma conversão que ninguém fez ainda.
+        // Mostra o prêmio na moeda dele; a conversão entra quando o organizador a registrar.
+        profitEl.innerHTML = r.premiosGanhos > 0
+          ? "Prêmios ganhos: <strong>" + fmtMoney(r.premiosGanhos, "BRL") + "</strong>" +
+            (r.breakdown && r.breakdown.length ? " (" + esc(r.breakdown.join(", ")) + ")" : "")
+          : "Nenhum prêmio nesse sorteio.";
+        // Decisão do organizador (2026-12-09): sem simulação de imposto. A Caixa retém o IR na
+        // fonte ao pagar; o que chegar líquido é dividido por cota, e cada um cuida do seu lado.
+        if (r.premiosGanhos > 0) profitEl.innerHTML += '<br><small class="lot-muted">Valores do rateio oficial, ' +
+          "antes do imposto de renda que a Caixa retém na fonte. O que recebermos líquido é dividido por cota.</small>";
       } else if (r.premiosGanhos > 0) {
         profitEl.innerHTML = "Prêmios ganhos: <strong>" + fmtUsd(r.premiosGanhos) + "</strong>" +
           (r.breakdown && r.breakdown.length ? " (" + esc(r.breakdown.join(", ")) + ")" : "") +
@@ -762,6 +817,14 @@
 
     // Sem resultado salvo ainda: se o sorteio já passou, busca automaticamente.
     var drawPassed = new Date(draw.drawing.drawDateIso).getTime() <= Date.now();
+    if (!gt.resultsApi) {
+      // Mega-Sena: a API da Caixa não responde fora do Brasil; o resultado oficial entra pelo
+      // organizador (com o rateio) e aparece aqui quando for gravado.
+      renderResultPending("waiting", drawPassed
+        ? "Sorteio realizado. O resultado oficial da Caixa aparece aqui assim que for registrado."
+        : "O resultado oficial da Caixa aparece aqui depois do sorteio.");
+      return;
+    }
     if (!drawPassed) {
       renderResultPending("waiting", "O resultado é conferido automaticamente na fonte oficial assim que o sorteio acontecer.");
       return;
@@ -863,7 +926,7 @@
     var txt, cls;
     if (r && r.numbers && r.numbers.length) {
       if (r.jackpotHit) { txt = "🎉 Acertamos o JACKPOT!"; cls = "win"; }
-      else if (r.premiosGanhos > 0) { txt = "Ganhamos " + fmtUsd(r.premiosGanhos) + " neste sorteio"; cls = "win"; }
+      else if (r.premiosGanhos > 0) { txt = "Ganhamos " + fmtMoney(r.premiosGanhos, moedaDoSorteio(draw)) + " neste sorteio"; cls = "win"; }
       else { txt = "Nenhum prêmio neste sorteio"; cls = "done"; }
     } else if (passou) {
       txt = "Sorteio realizado — conferindo o resultado"; cls = "wait";
@@ -901,7 +964,7 @@
       ((d.sharedTickets && d.sharedTickets.series) || []).forEach(function (s) { jogos += s.qtd; });
       var r = d.result;
       var premio = r && r.numbers && r.numbers.length
-        ? (r.jackpotHit ? "JACKPOT" : fmtUsd(r.premiosGanhos || 0))
+        ? (r.jackpotHit ? "JACKPOT" : fmtMoney(r.premiosGanhos || 0, moedaDoSorteio(d)))
         : '<span class="lot-muted">aguardando</span>';
       var data = String(d.drawing.drawDateLabel || "").split(" ")[0];
       var atual = i === currentIdx;
@@ -969,8 +1032,21 @@
 
     document.getElementById("pbJackpot").textContent = fmtJackpot(draw);
     document.getElementById("pbDrawDate").textContent = draw.drawing.drawDateLabel;
+    // Prazo para entrar: a pergunta mais óbvia de quem chega pelo convite. Só aparece enquanto o
+    // prazo não passou e não há bilhete comprado.
+    var prazo = document.getElementById("lotPrazo");
+    if (prazo) {
+      var temPrazo = draw.drawing.paymentDeadlineIso && draw.drawing.paymentDeadlineLabel &&
+        Date.now() <= new Date(draw.drawing.paymentDeadlineIso).getTime() &&
+        !((draw.sharedTickets && draw.sharedTickets.series) || []).length;
+      prazo.hidden = !temPrazo;
+      prazo.textContent = temPrazo ? "Prazo para entrar: " + draw.drawing.paymentDeadlineLabel + ". Sem exceções." : "";
+    }
 
-    if (!temJackpot(draw)) {
+    if (temJackpot(draw) && gt.currency === "BRL") {
+      // Mega-Sena paga de uma vez, sem anuidade nem cash value.
+      document.getElementById("pbJackpotOptions").textContent = "Prêmio estimado pela Caixa, pago de uma vez.";
+    } else if (!temJackpot(draw)) {
       // Anuidade e lump sum sao DERIVADOS do jackpot. Sem ele nao ha o que comparar, e mostrar
       // "$NaN" ou "$0" seria pior que nao mostrar.
       document.getElementById("pbJackpotOptions").textContent =
@@ -1071,10 +1147,17 @@
     var dataAtual = /^\d{4}-\d{2}-\d{2}$/.test(atual.id || "")
       ? atual.id.split("-").reverse().join("/") : (atual.id || "");
     document.getElementById("lotTitle").textContent = emAndamento ? "Bolão aberto" : "Próximo bolão";
-    document.getElementById("lotRule").textContent = emAndamento
-      ? "O bolão do sorteio de " + dataAtual + " está em andamento. Ele foi aberto porque o jackpot "
-        + "anunciado passou de US$ 500 milhões — a mesma regra vale para os próximos."
-      : doc.threshold.label;
+    // A Mega da Virada NÃO foi aberta pelo limiar: é evento especial, por decisão do organizador.
+    // Dizer "aberto porque o jackpot passou de US$ 500 milhões" sobre ela seria afirmar algo falso.
+    var drawAtual = DRAWS.filter(function (d) { return d.id === atual.id; })[0];
+    var especial = !!(drawAtual && GAME_TYPES[drawAtual.gameType] && GAME_TYPES[drawAtual.gameType].currency === "BRL");
+    document.getElementById("lotRule").textContent = !emAndamento ? doc.threshold.label
+      : especial
+        ? "O bolão da " + GAME_TYPES[drawAtual.gameType].label + " (" + dataAtual + ") está em andamento. "
+          + "É um evento especial, aberto por decisão do organizador. Os bolões americanos continuam "
+          + "abrindo só quando o jackpot anunciado passa de US$ 500 milhões."
+        : "O bolão do sorteio de " + dataAtual + " está em andamento. Ele foi aberto porque o jackpot "
+          + "anunciado passou de US$ 500 milhões — a mesma regra vale para os próximos.";
 
     var ordem = ["powerball", "megamillions"];
     var cartoes = [];
