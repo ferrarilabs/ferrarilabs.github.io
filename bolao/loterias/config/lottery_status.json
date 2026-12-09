@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T08:56:36Z",
+  "generatedAt": "2026-12-09T04:11:11Z",
   "threshold": {
     "minJackpotCents": 50000000000,
     "comparison": "strictly_greater",
@@ -10,14 +10,14 @@
     "powerball": {
       "game": "powerball",
       "label": "Powerball",
-      "advertisedAnnuityCents": 11000000000,
-      "cashValueCents": 4630000000,
-      "nextDrawDate": "2026-12-07",
-      "nextDrawAt": "2026-12-08T03:59:00Z",
+      "advertisedAnnuityCents": 12600000000,
+      "cashValueCents": 5300000000,
+      "nextDrawDate": "2026-12-09",
+      "nextDrawAt": "2026-12-10T03:59:00Z",
       "source": "https://www.powerball.com/",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-06T08:56:35Z",
-      "sourceHash": "cdb447ae9ce076f0",
+      "fetchedAt": "2026-12-09T04:11:11Z",
+      "sourceHash": "eba0136698cf5491",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
       "error": null
@@ -25,14 +25,14 @@
     "megamillions": {
       "game": "megamillions",
       "label": "Mega Millions",
-      "advertisedAnnuityCents": 78100000000,
-      "cashValueCents": 32800000000,
-      "nextDrawDate": "2026-12-08",
-      "nextDrawAt": "2026-12-09T04:00:00Z",
+      "advertisedAnnuityCents": 82000000000,
+      "cashValueCents": 34430000000,
+      "nextDrawDate": "2026-12-11",
+      "nextDrawAt": "2026-12-12T04:00:00Z",
       "source": "https://www.megamillions.com/cmspages/utilservice.asmx/GetLatestDrawData",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-06T08:56:36Z",
-      "sourceHash": "2282216512f9e63c",
+      "fetchedAt": "2026-12-09T04:11:11Z",
+      "sourceHash": "a1f2729a3d33d30f",
       "eligible": true,
       "state": "ELIGIBLE",
       "error": null
@@ -41,13 +41,13 @@
   "nextPool": {
     "game": "megamillions",
     "label": "Mega Millions",
-    "jackpotCents": 78100000000,
-    "drawDate": "2026-12-08"
+    "jackpotCents": 82000000000,
+    "drawDate": "2026-12-11"
   },
   "funds": {
-    "lastDrawWinningsCents": 1600,
-    "lastDrawId": "2026-12-05",
-    "carryoverAvailableCents": 4600,
+    "lastDrawWinningsCents": 3500,
+    "lastDrawId": "2026-12-08",
+    "carryoverAvailableCents": 3600,
     "reserves": [
       {
         "id": "ganhadores-2026-11-02",
@@ -57,28 +57,28 @@
         "cents": 3300
       }
     ],
-    "ledgerEntries": 75
+    "ledgerEntries": 80
   },
   "currentDraw": {
-    "id": "2026-12-05",
-    "game": "powerball",
+    "id": "2026-12-08",
+    "game": "megamillions",
     "lifecycleState": "SETTLED",
     "reason": "resultado oficial gravado e prêmio creditado",
     "result": {
       "numbers": [
-        3,
-        8,
-        36,
-        38,
-        44
+        29,
+        32,
+        42,
+        45,
+        57
       ],
-      "special": 7,
-      "multiplier": 2,
-      "checkedAt": "06/12/2026 08:56 ET",
-      "premiosGanhos": 16,
+      "special": 15,
+      "multiplier": 1,
+      "checkedAt": "09/12/2026 04:11 ET",
+      "premiosGanhos": 35,
       "jackpotHit": false,
       "breakdown": [
-        "2x Powerball"
+        "2x 1 + Mega Ball"
       ]
     }
   },
