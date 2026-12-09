@@ -59,7 +59,7 @@ export function buildParticipantConfirmationPayload({ participant, draw, estimat
     // comparar/usar `github.io` como se fosse produção já causou incidente neste repositório.
     // (Os headers Origin/Referer do send.mjs seguem em github.io de propósito: são a allowlist do
     // EmailJS, não link visível.)
-    siteUrl: siteUrl || "https://www.ferrarilabs.com/bolao/loterias/powerball/",
+    siteUrl: siteUrl || "https://www.ferrarilabs.com/bolao/loterias/",
     generatedAtUtc: new Date().toISOString(),
   };
 }
@@ -155,7 +155,7 @@ export function buildTicketPublicationPayload({ draw, participants, tickets, pub
     // participant: "não mostra o jackpot... não tem link pro site") — both fields already
     // existed on the OTHER two templates (confirmation, draw-result), just never threaded
     // through this one.
-    siteUrl: siteUrl || "https://www.ferrarilabs.com/bolao/loterias/powerball/",
+    siteUrl: siteUrl || "https://www.ferrarilabs.com/bolao/loterias/",
     totalShares,
     publicationVersion,
     manifest,
@@ -304,7 +304,7 @@ export function buildDrawResultPayload({ draw, participants, official, prizeTabl
       estimatedNextDrawCredit,
     },
     proofUrl: draw.sharedTickets ? draw.sharedTickets.proofUrl : null,
-    siteUrl: siteUrl || "https://www.ferrarilabs.com/bolao/loterias/powerball/",
+    siteUrl: siteUrl || "https://www.ferrarilabs.com/bolao/loterias/",
     generatedAtUtc: new Date().toISOString(),
   };
 

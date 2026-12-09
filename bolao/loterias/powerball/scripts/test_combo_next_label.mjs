@@ -86,7 +86,7 @@ async function abrir(overrides, viewport = { width: 1280, height: 900 }) {
   await page.addInitScript(([k, v]) => {
     localStorage.setItem(k, JSON.stringify(v));
   }, [LOCAL_KEY, overrides]);
-  await page.goto(`http://localhost:${PORT}/bolao/loterias/powerball/`, { waitUntil: "load" });
+  await page.goto(`http://localhost:${PORT}/bolao/loterias/`, { waitUntil: "load" });
   await page.waitForSelector("#pbDrawButton", { timeout: 8000 });
   await page.waitForFunction(() => {
     const b = document.getElementById("pbDrawButton");
@@ -186,7 +186,7 @@ await test("trocar de sorteio e voltar restaura EXATAMENTE o rótulo original", 
 // ── CONTRATO: os três pontos de render usam a MESMA derivação ───────────────────────────────
 await test("CONTRATO: todo render do rótulo passa por getEffectiveDraw", async () => {
   const { readFileSync } = await import("node:fs");
-  const src = readFileSync(join(HERE, "..", "js", "app.js"), "utf8");
+  const src = readFileSync(join(HERE, "..", "..", "js", "app.js"), "utf8");
   const chamadas = [...src.matchAll(/drawSelectorLabel\(([^)]*)\)/g)]
     .map((m) => m[1]).filter((a) => !a.includes("d, effectiveDraw"));
   assert(chamadas.length >= 3, `esperava ao menos 3 chamadas de render, achei ${chamadas.length}`);

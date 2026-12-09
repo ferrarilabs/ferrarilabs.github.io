@@ -240,7 +240,7 @@ console.log("\nAgrupamento de suporte nos tres apps ativos:");
 const APPS_ATIVOS = [
   ["CDB2026", "bolao/cdb2026/index.html"],
   ["BR2026", "bolao/br2026/index.html"],
-  ["Powerball", "bolao/loterias/powerball/index.html"],
+  ["Powerball", "bolao/loterias/index.html"],
 ];
 
 for (const [nome, arquivo] of APPS_ATIVOS) {

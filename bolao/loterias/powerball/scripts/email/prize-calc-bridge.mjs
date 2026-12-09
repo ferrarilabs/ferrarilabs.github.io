@@ -44,7 +44,7 @@ function makeDomShim() {
  */
 export function loadRealPrizeCalculator() {
   const dataSrc = fs.readFileSync(path.join(POWERBALL_DIR, "js", "data.js"), "utf8");
-  const appSrc = fs.readFileSync(path.join(POWERBALL_DIR, "js", "app.js"), "utf8");
+  const appSrc = fs.readFileSync(path.join(POWERBALL_DIR, "..", "js", "app.js"), "utf8");
 
   const sandbox = {
     window: {},

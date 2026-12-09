@@ -1,12 +1,12 @@
 {
-  "generatedAtUtc": "2026-08-28T20:55:02.331Z",
-  "commit": "459f742b",
+  "generatedAtUtc": "2026-12-09T14:14:46.688Z",
+  "commit": "96839f17",
   "referenceApp": "copa2026",
   "apps": [
     "copa2026",
     "br2026",
     "cdb2026",
-    "loterias/powerball"
+    "loterias"
   ],
   "components": [
     {
@@ -16,7 +16,7 @@
         "copa2026": ".topbar",
         "br2026": ".topbar",
         "cdb2026": ".topbar",
-        "loterias/powerball": ".topbar"
+        "loterias": ".topbar"
       },
       "note": null,
       "values": {
@@ -34,7 +34,7 @@
           "color": "rgb(238, 247, 241)",
           "height": "110.5px",
           "minHeight": "0px",
-          "gridTemplateColumns": "625.562px 179.578px 260.859px 142px"
+          "gridTemplateColumns": "548.406px 189.828px 268.766px 201px"
         },
         "br2026": {
           "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif",
@@ -50,7 +50,7 @@
           "color": "rgb(238, 247, 241)",
           "height": "110.5px",
           "minHeight": "0px",
-          "gridTemplateColumns": "438.531px 366.609px 260.859px 142px"
+          "gridTemplateColumns": "349.453px 388.781px 268.766px 201px"
         },
         "cdb2026": {
           "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif",
@@ -66,9 +66,9 @@
           "color": "rgb(238, 247, 241)",
           "height": "110.5px",
           "minHeight": "0px",
-          "gridTemplateColumns": "438.531px 366.609px 260.859px 142px"
+          "gridTemplateColumns": "349.453px 388.781px 268.766px 201px"
         },
-        "loterias/powerball": {
+        "loterias": {
           "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif",
           "fontSize": "15px",
           "fontWeight": "400",
@@ -82,7 +82,7 @@
           "color": "rgb(238, 247, 241)",
           "height": "66.5px",
           "minHeight": "0px",
-          "gridTemplateColumns": "687.906px 309.25px 0px 210.844px"
+          "gridTemplateColumns": "627.672px 325.953px 0px 254.375px"
         }
       },
       "properties": [
@@ -165,7 +165,7 @@
         "copa2026": ".brand",
         "br2026": ".brand",
         "cdb2026": ".brand",
-        "loterias/powerball": ".brand"
+        "loterias": ".brand"
       },
       "note": null,
       "values": {
@@ -217,7 +217,7 @@
           "minHeight": "auto",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": {
+        "loterias": {
           "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif",
           "fontSize": "16px",
           "fontWeight": "900",
@@ -314,7 +314,7 @@
         "copa2026": ".bolao-switcher",
         "br2026": ".bolao-switcher",
         "cdb2026": ".bolao-switcher",
-        "loterias/powerball": ".bolao-switcher"
+        "loterias": ".bolao-switcher"
       },
       "note": null,
       "values": {
@@ -366,7 +366,7 @@
           "minHeight": "auto",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": {
+        "loterias": {
           "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif",
           "fontSize": "15px",
           "fontWeight": "400",
@@ -463,7 +463,7 @@
         "copa2026": ".lang-links button",
         "br2026": ".lang-links button",
         "cdb2026": ".lang-links button",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -515,7 +515,7 @@
           "minHeight": "auto",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -597,7 +597,7 @@
         "copa2026": ".lang-links button.active",
         "br2026": ".lang-links button.active",
         "cdb2026": ".lang-links button.active",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -649,7 +649,7 @@
           "minHeight": "auto",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -731,7 +731,7 @@
         "copa2026": ".nav",
         "br2026": ".nav",
         "cdb2026": ".nav",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -783,7 +783,7 @@
           "minHeight": "auto",
           "gridTemplateColumns": "244.797px 244.797px 244.797px 244.797px 244.812px"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -865,7 +865,7 @@
         "copa2026": "[data-section=\"ranking\"]",
         "br2026": "[data-section=\"ranking\"]",
         "cdb2026": "[data-section=\"ranking\"]",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -917,7 +917,7 @@
           "minHeight": "44px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -999,7 +999,7 @@
         "copa2026": ".nav button.active",
         "br2026": ".nav button.active",
         "cdb2026": ".nav button.active",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -1021,7 +1021,7 @@
         },
         "br2026": null,
         "cdb2026": null,
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -1103,7 +1103,7 @@
         "copa2026": "main",
         "br2026": "main",
         "cdb2026": "main",
-        "loterias/powerball": "main"
+        "loterias": "main"
       },
       "note": null,
       "values": {
@@ -1119,7 +1119,7 @@
           "borderRadius": "0px",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "color": "rgb(238, 247, 241)",
-          "height": "8328.97px",
+          "height": "8381.97px",
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
@@ -1135,7 +1135,7 @@
           "borderRadius": "0px",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "color": "rgb(238, 247, 241)",
-          "height": "1597.91px",
+          "height": "1653.91px",
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
@@ -1151,11 +1151,11 @@
           "borderRadius": "0px",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "color": "rgb(238, 247, 241)",
-          "height": "4511.77px",
+          "height": "4567.77px",
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": {
+        "loterias": {
           "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif",
           "fontSize": "15px",
           "fontWeight": "400",
@@ -1167,7 +1167,7 @@
           "borderRadius": "0px",
           "backgroundColor": "rgba(0, 0, 0, 0)",
           "color": "rgb(238, 247, 241)",
-          "height": "4950.55px",
+          "height": "2921.19px",
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         }
@@ -1252,7 +1252,7 @@
         "copa2026": "[data-visual-audit=\"card-base\"]",
         "br2026": "[data-visual-audit=\"card-base\"]",
         "cdb2026": "[data-visual-audit=\"card-base\"]",
-        "loterias/powerball": "section[class=\"card\"]"
+        "loterias": "section[class=\"card\"]"
       },
       "note": "Powerball nao tem o marcador data-visual-audit; section[class=\"card\"] casa o cartao SIMPLES (class exatamente \"card\"), nunca .card.pb-hero nem .card.lot-status. A primeira versao usava .card, pegava o hero -- fundo transparente, cor propria, altura de hero -- e produzia TRES DIVERGENTES que eram artefato do seletor, nao diferenca de design. Mesma classe de erro do fixture de storeKey errado da Copa registrado no APPS acima.",
       "values": {
@@ -1268,7 +1268,7 @@
           "borderRadius": "18px",
           "backgroundColor": "rgb(13, 32, 40)",
           "color": "rgb(238, 247, 241)",
-          "height": "395.391px",
+          "height": "414.578px",
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
@@ -1284,7 +1284,7 @@
           "borderRadius": "18px",
           "backgroundColor": "rgb(13, 32, 40)",
           "color": "rgb(238, 247, 241)",
-          "height": "756.109px",
+          "height": "956.812px",
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
@@ -1300,11 +1300,11 @@
           "borderRadius": "18px",
           "backgroundColor": "rgb(13, 32, 40)",
           "color": "rgb(238, 247, 241)",
-          "height": "444.781px",
+          "height": "486.781px",
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": {
+        "loterias": {
           "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif",
           "fontSize": "15px",
           "fontWeight": "400",
@@ -1316,7 +1316,7 @@
           "borderRadius": "18px",
           "backgroundColor": "rgb(13, 32, 40)",
           "color": "rgb(238, 247, 241)",
-          "height": "346.562px",
+          "height": "166.578px",
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         }
@@ -1401,7 +1401,7 @@
         "copa2026": "h2",
         "br2026": "h2",
         "cdb2026": "h2",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": "N/A no Powerball de proposito. Nos tres apps de futebol o PRIMEIRO h2 do documento esta numa secao oculta -- getComputedStyle devolve height:auto porque o elemento nao e renderizado. O primeiro h2 do Powerball (pagina unica) esta VISIVEL, com 30px. Comparar os dois mediria VISIBILIDADE, nao token de tipografia, e o verde ou vermelho dependeria de qual secao o app abre primeiro. O heading de secao tem componente proprio (rules-heading).",
       "values": {
@@ -1453,7 +1453,7 @@
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -1535,7 +1535,7 @@
         "copa2026": "[data-visual-audit=\"rules-heading\"]",
         "br2026": "[data-visual-audit=\"rules-heading\"]",
         "cdb2026": "[data-visual-audit=\"rules-heading\"]",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -1587,7 +1587,7 @@
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -1669,7 +1669,7 @@
         "copa2026": "h2[data-i18n=\"entryTitle\"]",
         "br2026": "h2[data-i18n=\"entryTitle\"]",
         "cdb2026": "h2[data-i18n=\"entryTitle\"]",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -1721,7 +1721,7 @@
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -1803,7 +1803,7 @@
         "copa2026": "#entryName",
         "br2026": "#entryName",
         "cdb2026": "#entryName",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -1855,7 +1855,7 @@
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -1937,7 +1937,7 @@
         "copa2026": "#paymentMethod",
         "br2026": "#paymentMethod",
         "cdb2026": "#paymentMethod",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -1989,7 +1989,7 @@
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -2071,14 +2071,14 @@
         "copa2026": "[data-visual-audit=\"form-grid\"]",
         "br2026": "[data-visual-audit=\"form-grid\"]",
         "cdb2026": "[data-visual-audit=\"form-grid\"]",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
         "copa2026": null,
         "br2026": null,
         "cdb2026": null,
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -2160,14 +2160,14 @@
         "copa2026": "[data-visual-audit=\"button-primary\"]",
         "br2026": "[data-visual-audit=\"button-primary\"]",
         "cdb2026": "[data-visual-audit=\"button-primary\"]",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
         "copa2026": null,
         "br2026": null,
         "cdb2026": null,
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -2249,14 +2249,14 @@
         "copa2026": "[data-visual-audit=\"button-small\"]",
         "br2026": "[data-visual-audit=\"button-small\"]",
         "cdb2026": "[data-visual-audit=\"button-small\"]",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
         "copa2026": null,
         "br2026": null,
         "cdb2026": null,
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -2338,14 +2338,14 @@
         "copa2026": "[data-visual-audit=\"button-danger\"]",
         "br2026": "[data-visual-audit=\"button-danger\"]",
         "cdb2026": "[data-visual-audit=\"button-danger\"]",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
         "copa2026": null,
         "br2026": null,
         "cdb2026": null,
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -2427,7 +2427,7 @@
         "copa2026": "#adminLogoutBtn",
         "br2026": "#adminLogoutBtn",
         "cdb2026": "#adminLogoutBtn",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -2479,7 +2479,7 @@
           "minHeight": "auto",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -2561,7 +2561,7 @@
         "copa2026": ".rank-row",
         "br2026": ".rank-row",
         "cdb2026": ".rank-row",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -2579,7 +2579,7 @@
           "color": "rgb(238, 247, 241)",
           "height": "65px",
           "minHeight": "0px",
-          "gridTemplateColumns": "48px 882.484px 18.2031px 99.3125px"
+          "gridTemplateColumns": "48px 876.516px 18.0938px 105.391px"
         },
         "br2026": {
           "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif",
@@ -2595,7 +2595,7 @@
           "color": "rgb(238, 247, 241)",
           "height": "76.5px",
           "minHeight": "0px",
-          "gridTemplateColumns": "48px 882.484px 18.2031px 99.3125px"
+          "gridTemplateColumns": "48px 876.516px 18.0938px 105.391px"
         },
         "cdb2026": {
           "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif",
@@ -2611,9 +2611,9 @@
           "color": "rgb(238, 247, 241)",
           "height": "76.5px",
           "minHeight": "0px",
-          "gridTemplateColumns": "48px 882.484px 18.2031px 99.3125px"
+          "gridTemplateColumns": "48px 876.516px 18.0938px 105.391px"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -2695,7 +2695,7 @@
         "copa2026": ".game-card",
         "br2026": ".game-card",
         "cdb2026": ".game-card",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": "CDB2026 migrated its per-leg match cards to the same canonical .game-card as Copa/BR2026 (visual-framework-copa-canonical branch, structural DOM unification) — .confronto-card is now only the tie-group summary/aggregate wrapper, not the per-match card.",
       "values": {
@@ -2747,7 +2747,7 @@
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -2829,7 +2829,7 @@
         "copa2026": ".status-chip.done",
         "br2026": ".game-status.post",
         "cdb2026": ".game-status.post",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": "Class names differ by app (CONSISTENCY_MATRIX.md item 67: '.status-chip' vs '.game-status', kept per-app deliberately to avoid JS renaming risk) — CSS visual treatment is what's compared here, not the selector name.",
       "values": {
@@ -2881,7 +2881,7 @@
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -2963,7 +2963,7 @@
         "copa2026": ".paid-badge",
         "br2026": ".paid-badge",
         "cdb2026": ".paid-badge",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -3000,7 +3000,7 @@
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -3082,7 +3082,7 @@
         "copa2026": ".admin-toolbar",
         "br2026": ".admin-toolbar",
         "cdb2026": ".admin-toolbar",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -3134,7 +3134,7 @@
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -3216,7 +3216,7 @@
         "copa2026": ".admin-entry",
         "br2026": ".admin-row",
         "cdb2026": ".admin-row",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": "Copa renders each admin entry as a full `.card.admin-entry`; BR2026/CDB2026 use a dense `.admin-row` list — CONSISTENCY_MATRIX.md item 78, NEEDS_REVIEW, deliberately not converted (admin-only screen, list can be long) — documented divergence, not an oversight.",
       "values": {
@@ -3268,7 +3268,7 @@
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -3350,7 +3350,7 @@
         "copa2026": ".rules-table td",
         "br2026": ".rules-table td",
         "cdb2026": ".rules-table td",
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": null,
       "values": {
@@ -3402,7 +3402,7 @@
           "minHeight": "0px",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {
@@ -3484,7 +3484,7 @@
         "copa2026": ".whatsapp-btn",
         "br2026": ".whatsapp-btn",
         "cdb2026": ".whatsapp-btn",
-        "loterias/powerball": ".whatsapp-btn"
+        "loterias": ".whatsapp-btn"
       },
       "note": null,
       "values": {
@@ -3536,7 +3536,7 @@
           "minHeight": "auto",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": {
+        "loterias": {
           "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif",
           "fontSize": "13px",
           "fontWeight": "900",
@@ -3633,7 +3633,7 @@
         "copa2026": ".bolao-toast.info",
         "br2026": ".bolao-toast.info",
         "cdb2026": ".bolao-toast.info",
-        "loterias/powerball": ".bolao-toast.info"
+        "loterias": ".bolao-toast.info"
       },
       "note": null,
       "values": {
@@ -3685,7 +3685,7 @@
           "minHeight": "auto",
           "gridTemplateColumns": "none"
         },
-        "loterias/powerball": {
+        "loterias": {
           "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", Arial, sans-serif",
           "fontSize": "13px",
           "fontWeight": "600",
@@ -3782,14 +3782,14 @@
         "copa2026": null,
         "br2026": null,
         "cdb2026": null,
-        "loterias/powerball": null
+        "loterias": null
       },
       "note": "NOT_APPLICABLE nos três apps — nenhum modal customizado existe; toda confirmação usa window.confirm() nativo do navegador (confirmado por leitura de app.js e por CSS: 0 ocorrências de .modal nas três folhas de estilo), que não é um elemento da página e não é comparável via getComputedStyle().",
       "values": {
         "copa2026": null,
         "br2026": null,
         "cdb2026": null,
-        "loterias/powerball": null
+        "loterias": null
       },
       "properties": [
         {

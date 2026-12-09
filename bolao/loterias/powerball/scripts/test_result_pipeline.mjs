@@ -29,7 +29,7 @@ import vm from "node:vm";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..", "..", "..");
 const DATA_JS = join(ROOT, "bolao/loterias/powerball/js/data.js");
-const APP_JS = join(ROOT, "bolao/loterias/powerball/js/app.js");
+const APP_JS = join(ROOT, "bolao/loterias/js/app.js");
 // Pools cujo premio virou reserva de ganhadores (config/lottery_reserves.json): nao passam credito.
 const POOLS_RESERVADOS = new Set(
   (JSON.parse(readFileSync(join(ROOT, "bolao/loterias/config/lottery_reserves.json"), "utf8")).reserves || [])
@@ -128,7 +128,7 @@ test("REAL 08/08: o resultado gravado no data.js bate com o cálculo", () => {
 test("o site destaca os números acertados no bilhete", () => {
   assert(/highlightTicketNumbers/.test(app), "a função de destaque sumiu");
   assert(/pb-hit/.test(app), "a classe de acerto sumiu do render");
-  const css = readFileSync(join(ROOT, "bolao/loterias/powerball/css/styles.css"), "utf8");
+  const css = readFileSync(join(ROOT, "bolao/loterias/css/styles.css"), "utf8");
   assert(/\.pb-hit\b/.test(css), "a classe .pb-hit não tem estilo — o destaque não apareceria");
 });
 

@@ -180,6 +180,41 @@ def main():
     finally:
         S._http = original
 
+    # ═══ 7. JANELA PÓS-SORTEIO (2026-12-09) ═══════════════════════════════════════════════════
+    # Às 23:11 ET de 08/12 a API ainda anunciava US$820M para 11/12; o jackpot tinha saído e o
+    # oficial era US$50M. Logo depois do sorteio o jogo fica NÃO MEDIDO, nunca com aquele número.
+    print("\n7. janela pós-sorteio: jackpot lido logo depois do sorteio não vale")
+    import lottery_status as ST
+    from datetime import datetime as _dt
+    mmc, pbc = CFG["games"]["megamillions"], CFG["games"]["powerball"]
+    z = lambda t: _dt.fromisoformat(t)  # noqa: E731
+    checa("último sorteio MM visto às 23:11 ET de 08/12 é o de 08/12 23:00 ET",
+          ST.ultimo_sorteio(mmc, z("2026-12-09T04:11:11+00:00")) == z("2026-12-09T04:00:00+00:00"))
+    checa("23:11 ET de 08/12: MM em atualização", ST.em_atualizacao(mmc, z("2026-12-09T04:11:11+00:00")))
+    checa("01:05 ET de 09/12: MM ainda em atualização",
+          ST.em_atualizacao(mmc, z("2026-12-09T06:05:23+00:00")))
+    checa("05:00 ET de 09/12: MM já fora da janela",
+          not ST.em_atualizacao(mmc, z("2026-12-09T10:00:00+00:00")))
+    checa("a janela da MM não afeta a Powerball",
+          not ST.em_atualizacao(pbc, z("2026-12-09T04:11:11+00:00")))
+    checa("PB sábado 22:59 ET, lida 23:30 ET: em atualização (fuso de inverno)",
+          ST.em_atualizacao(pbc, z("2026-12-06T04:30:00+00:00")))
+    checa("PB no horário de verão: 22:59 EDT = 02:59 UTC",
+          ST.ultimo_sorteio(pbc, z("2026-08-13T04:00:00+00:00")) == z("2026-08-13T02:59:00+00:00"))
+    lido = {"advertisedAnnuityCents": 82000000000, "cashValueCents": 34430000000,
+            "nextDrawDate": "2026-12-11", "nextDrawAt": "2026-12-12T04:00:00Z",
+            "source": "x", "fetchedAt": "x", "sourceHash": "x"}
+    jogos = ST.mede_jogos(CFG, fetcher=lambda j: dict(lido), agora=z("2026-12-09T04:11:11+00:00"))
+    mmj = jogos["megamillions"]
+    checa("o US$820M de 08/12 vira UNKNOWN, não ELIGIBLE",
+          mmj["state"] == "UNKNOWN" and mmj["advertisedAnnuityCents"] is None
+          and not mmj["eligible"] and "JACKPOT_EM_ATUALIZACAO" in (mmj["error"] or ""), str(mmj))
+    checa("a Powerball, fora da janela dela, continua medida",
+          jogos["powerball"]["advertisedAnnuityCents"] == 82000000000)
+    depois = ST.mede_jogos(CFG, fetcher=lambda j: dict(lido), agora=z("2026-12-09T10:00:00+00:00"))
+    checa("fora da janela a leitura vale normalmente",
+          depois["megamillions"]["advertisedAnnuityCents"] == 82000000000)
+
     print("\n" + "=" * 78)
     if falhas:
         print(f"JACKPOT_IDENTITY = FALHOU ({len(falhas)})")

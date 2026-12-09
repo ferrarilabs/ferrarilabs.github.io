@@ -37,7 +37,7 @@ import { dirname, join } from "node:path";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 // Os quatro aplicativos da plataforma. Fonte da verdade deste teste.
-const EXPECTED_APPS = ["copa2026", "br2026", "cdb2026", "loterias/powerball"];
+const EXPECTED_APPS = ["copa2026", "br2026", "cdb2026", "loterias"];
 
 // Ferramentas que comparam apps entre si e, portanto, têm escopo que pode encolher em silêncio.
 const TOOLS = [
@@ -62,7 +62,7 @@ const DECLARED_EXCLUSIONS = {
   // por mutação no PR). Deixar a exclusão aqui depois da ratificação seria dívida escondida com
   // aparência de conformidade — exatamente o que este gate existe para impedir.
   "bolao/scripts/audit_structural_parity.mjs": {
-    "loterias/powerball": "A suíte compara a ESTRUTURA de navegação por abas (seções .page, nav, " +
+    "loterias": "A suíte compara a ESTRUTURA de navegação por abas (seções .page, nav, " +
       "aria-current). O Powerball é página única, sem abas e sem seções — não há estrutura " +
       "equivalente para comparar. Diferente das outras exclusões, esta NÃO é temporária: só " +
       "deixaria de valer se o Powerball ganhasse navegação por abas.",
@@ -81,7 +81,7 @@ function declaredApps(file) {
   const src = readFileSync(join(ROOT, file), "utf8");
   const arr = src.match(/const APPS\s*=\s*\[([\s\S]*?)\]/);
   if (arr) return new Set([...arr[1].matchAll(/["']([^"']+)["']/g)].map(m => m[1]));
-  // A chave pode vir com ou sem aspas — `loterias/powerball` PRECISA de aspas (tem barra), e a
+  // A chave pode vir com ou sem aspas — `loterias` PRECISA de aspas (tem barra), e a
   // primeira versão desta regex só casava chave nua. O efeito foi o guard acusar uma suíte que de
   // fato cobria os quatro apps. Falha na direção segura (acusa a menos, nunca a mais), mas
   // continuava sendo um leitor incapaz de ler exatamente o app que motivou o guard.
@@ -157,7 +157,7 @@ test("todo app que põe <h1> dentro de .brand está coberto pelo reset compartil
   }
 });
 
-// Regressão do PRÓPRIO leitor: `loterias/powerball` só existe como chave COM aspas (tem barra), e a
+// Regressão do PRÓPRIO leitor: `loterias` só existe como chave COM aspas (tem barra), e a
 // primeira versão da regex lia só chave nua — o guard acusava uma suíte que cobria os 4 apps.
 // Um leitor de escopo que não consegue ler o app que motivou o guard é pior que inútil.
 test("REGRESSÃO: o leitor entende chave com aspas, com apóstrofo e nua", () => {
@@ -167,8 +167,8 @@ test("REGRESSÃO: o leitor entende chave com aspas, com apóstrofo e nua", () =>
     return new Set([...m[1].matchAll(/^\s{2}(?:"([^"]+)"|'([^']+)'|([A-Za-z0-9_/-]+))\s*:/gm)]
       .map(x => x[1] ?? x[2] ?? x[3]));
   };
-  const got = probe('  "loterias/powerball": {},\n  \'br2026\': {},\n  copa2026: {},');
-  for (const k of ["loterias/powerball", "br2026", "copa2026"]) {
+  const got = probe('  "loterias": {},\n  \'br2026\': {},\n  copa2026: {},');
+  for (const k of ["loterias", "br2026", "copa2026"]) {
     assert(got.has(k), `o leitor de APPS não enxerga a chave ${k}`);
   }
 });

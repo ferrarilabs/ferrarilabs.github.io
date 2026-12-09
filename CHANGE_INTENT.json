@@ -1,0 +1,14 @@
+{
+  "declarations": [
+    {
+      "surface_id": "NOTIFICATION_WORKFLOWS",
+      "reason": "lottery_poll.yml publicava o estado das loterias por PR rolante (auto/data/lottery-status) e nunca fazia o merge: o PR #497 ficava esperando um humano e o site mostrava estado antigo (em 2026-12-09 exibiu a Mega Millions de 11/12 com US$820M quando o oficial ja era US$50M). Pedido do organizador: 'ele ta inventando numeros, pare de fazer isso' e seguir com as etapas do revamp. Novo job `merge` (so quando a coleta publicou) roda scripts/ci/merge_data_pr.sh, o mesmo do powerball_open_draw.yml: espera o npm run check exigido no topo do branch, aprova apenas o run de pull_request do proprio PR de dado, faz o merge e dispara o deploy.",
+      "expected_behavior_change": "Quando a coleta muda o estado ou os resultados, o PR rolante entra em main sozinho com os checks verdes e o Pages e implantado; antes ficava aberto. Nenhum cron muda, nenhum e-mail e enviado, nenhum premio e creditado; a issue de bolao elegivel continua no job `aviso`, sem dependencia do merge.",
+      "tests_required": [
+        "cron-coverage",
+        "email-send-safety",
+        "powerball-workflow-arming"
+      ]
+    }
+  ]
+}

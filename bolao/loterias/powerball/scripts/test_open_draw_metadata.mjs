@@ -24,7 +24,7 @@ import vm from "node:vm";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..", "..", "..");
 const DATA_JS = join(ROOT, "bolao/loterias/powerball/js/data.js");
-const APP_JS = join(ROOT, "bolao/loterias/powerball/js/app.js");
+const APP_JS = join(ROOT, "bolao/loterias/js/app.js");
 
 let pass = 0, fail = 0;
 const test = (n, f) => { try { f(); console.log(`  ✓ ${n}`); pass++; }

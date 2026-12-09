@@ -40,7 +40,7 @@ const APPS = {
   copa2026: { path: "/bolao/copa2026/", archived: true },
   br2026: { path: "/bolao/br2026/" },
   cdb2026: { path: "/bolao/cdb2026/" },
-  "loterias/powerball": { path: "/bolao/loterias/powerball/", singlePage: true },
+  "loterias": { path: "/bolao/loterias/", singlePage: true },
 };
 
 // 899/900/901/902 juntos de propósito: é a borda que já enganou a suíte visual.

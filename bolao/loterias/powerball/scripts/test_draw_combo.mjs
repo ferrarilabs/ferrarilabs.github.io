@@ -20,7 +20,7 @@ import { dirname, join } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const PORT = 8203;
-const PATH = "/bolao/loterias/powerball/";
+const PATH = "/bolao/loterias/";
 
 let pass = 0, fail = 0;
 async function test(name, fn) {

@@ -66,6 +66,7 @@ jobs:
       key: ${{ steps.aviso.outputs.key }}
       title: ${{ steps.aviso.outputs.title }}
       body: ${{ steps.aviso.outputs.body }}
+      publicado: ${{ steps.publica.outputs.publicado }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -108,6 +109,7 @@ jobs:
             --github-output "$GITHUB_OUTPUT"
 
       - name: Publicar o estado via PR rolante
+        id: publica
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -149,6 +151,35 @@ jobs:
             "Estado das loterias (jackpots, elegibilidade, saldo) e resultados oficiais coletados por lottery_poll.yml. PR rolante: execucoes seguintes atualizam este mesmo PR. Merge somente com \`npm run check\` verde no topo atual (ruleset main-protection); o deploy do Pages roda no push do merge." \
             bolao/loterias/config/lottery_results.jsonl \
             bolao/loterias/config/lottery_status.json
+          echo "publicado=true" >> "$GITHUB_OUTPUT"
+
+  # ─── MERGE DO PR ROLANTE (2026-12-09) ────────────────────────────────────────────────────────
+  #
+  # O PR #497 ficava aberto esperando um humano, e o site continuava mostrando o estado ANTIGO: em
+  # 09/12 a pagina exibia a Mega Millions de 11/12 com US$820M quando o oficial ja era US$50M. O
+  # mesmo merge_data_pr.sh do powerball_open_draw.yml espera o `npm run check` exigido no topo do
+  # branch (aprovando so o run de pull_request do PROPRIO PR de dado), faz o merge e dispara o
+  # deploy. Nada e afrouxado: sem os dois checks verdes no mesmo commit, nao ha merge.
+  #
+  # Job proprio porque o check leva bem mais que os 12 min da coleta.
+  merge:
+    needs: coleta
+    if: ${{ needs.coleta.outputs.publicado == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: auto/data/lottery-status
+          fetch-depth: 0
+      - name: Esperar o check, fazer o merge e disparar o deploy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          scripts/ci/merge_data_pr.sh "auto/data/lottery-status" \
+            "chore(loterias): estado do ciclo e resultados (automatico)" \
+            "Estado das loterias e resultados oficiais coletados por lottery_poll.yml."
 
   # Job separado para que `issues: write` nao seja concedido a coleta. Roda mesmo se a publicacao
   # falhar: o aviso e justamente o que nao pode depender dela.

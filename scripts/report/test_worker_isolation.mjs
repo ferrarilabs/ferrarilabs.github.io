@@ -226,7 +226,7 @@ test("a CSP dos apps nomeia a origem EXATA do Worker, sem curinga", () => {
   // o Worker de qualquer estranho a receber POST das nossas paginas -- o oposto do que a
   // allowlist de origens do proprio Worker garante na outra direcao.
   const APPS = ["bolao/br2026/index.html", "bolao/cdb2026/index.html",
-                "bolao/loterias/powerball/index.html"];
+                "bolao/loterias/index.html"];
   for (const p of APPS) {
     const csp = (readFileSync(join(RAIZ, p), "utf-8").match(/connect-src([^;]*);/) || [])[1] || "";
     ok(!/\*\.workers\.dev/.test(csp), `${p}: curinga em workers.dev`);
