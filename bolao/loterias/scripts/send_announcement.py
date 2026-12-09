@@ -85,13 +85,25 @@ _ALLOW_ENV = "BOLAO_ALLOW_REAL_SEND"
 _ALLOW_TOKEN = "I UNDERSTAND"
 _TRANSPORT = None   # testes injetam aqui; produção usa urllib
 
+# {pix} é a chave Pix (CPF do organizador). NÃO mora no repositório, que é público: vem do segredo
+# LOTERIAS_PIX_KEY só na hora do envio e nunca vai para o log.
 PAGAMENTO = """Como pagar (US$ 10 por cota):
 - Zelle: 914-406-5027
 - Venmo: @Eduardo-Ferrari
-- Cash App: $EduardoFerrari"""
+- Cash App: $EduardoFerrari
+- Pix, para quem está no Brasil: o equivalente a US$ 10 por cota em reais, pelo dólar comercial do dia e da hora do pagamento. Chave Pix (CPF): {pix}"""
+
+PRAZO_FIRME = ("O prazo é firme e não haverá exceções: depois dele eu transfiro o dinheiro para o Brasil e "
+               "compro os jogos, e essa transação não tem como ser refeita para incluir mais alguém.")
+
+LISTA = """Depois de pagar, seu nome aparece na lista do bolão: https://www.ferrarilabs.com/bolao/loterias/
+Se em algumas horas ele não aparecer, me avise pelo WhatsApp."""
 
 def _lembrete(faltam, desde):
-    quando = "amanhã, terça-feira, 29/12" if faltam == 1 else f"faltam {faltam} dias: terça-feira, 29/12/2026"
+    abertura = ("o prazo para entrar é amanhã, terça-feira, 29/12, às 23h59 (horário de Nova York)."
+                if faltam == 1 else
+                f"faltam {faltam} dias. O prazo para entrar é terça-feira, 29/12/2026, às 23h59 "
+                "(horário de Nova York).")
     return {
         "desde": desde,
         "so_quem_nao_entrou": True,
@@ -99,16 +111,16 @@ def _lembrete(faltam, desde):
                     else f"Bolão da Mega da Virada: faltam {faltam} dias para entrar (prazo 29/12)"),
         "corpo": """Oi {primeiro},
 
-Lembrete do bolão da Mega da Virada 2026: o prazo para entrar é """ + quando + """, às 23h59 (horário de Nova York).
+Lembrete do bolão da Mega da Virada 2026: """ + abertura + " " + PRAZO_FIRME + """
 
 - Sorteio: sexta-feira, 01/01/2027, às 11h de Brasília (9h em Nova York)
 - Prêmio estimado pela Caixa: mais de R$ 1 bilhão
-- Cota: US$ 10. Pode comprar mais de uma.
-- Quem já está dentro: https://www.ferrarilabs.com/bolao/loterias/
+- Cota: US$ 10. Pode comprar mais de uma; cada cota vale uma parte igual do bolão.
+- É um bolão de loteria, separado dos bolões de futebol.
 
 """ + PAGAMENTO + """
 
-Se você já pagou e seu nome ainda não aparece na lista, me avise pelo WhatsApp.
+""" + LISTA + """
 
 Abraço,
 Eduardo Ferrari""",
@@ -123,20 +135,28 @@ ONDAS = {
         "assunto": "Bolão da Mega da Virada 2026: quer participar? Pagamento até 29/12",
         "corpo": """Oi {primeiro},
 
-Vamos fazer um bolão da Mega da Virada 2026, e você está convidado.
+Vamos fazer um bolão da Mega da Virada 2026, e você está convidado. É um bolão de loteria, separado dos bolões de futebol.
 
-- Sorteio: sexta-feira, 01/01/2027, às 11h de Brasília (9h em Nova York)
+O sorteio
+- Sexta-feira, 01/01/2027, às 11h de Brasília (9h em Nova York)
 - Prêmio estimado pela Caixa: mais de R$ 1 bilhão
-- Cota: US$ 10. Pode comprar mais de uma.
-- Todo o dinheiro das cotas vira jogos da Mega-Sena (R$ 6 cada), que eu compro pelo app da Caixa. A conversão de dólar para real é a do dia da transferência Nubank US → Nubank BR, sem taxas.
-- Se ganharmos, o prêmio volta em reais, é convertido para dólar pela cotação do dia da transferência Nubank BR → Nubank US, sem taxas, e é dividido igualmente por cota.
-- Participantes, jogos e resultado: https://www.ferrarilabs.com/bolao/loterias/
 
-PRAZO: pagamento até terça-feira, 29/12/2026, às 23h59 (horário de Nova York). Depois disso transfiro o dinheiro e compro os jogos.
+A cota
+- US$ 10 por cota. Pode comprar mais de uma; cada cota vale uma parte igual do bolão.
+- Todo o dinheiro das cotas vira apostas da Mega-Sena, que eu compro pelo app da Caixa. A conversão de dólar para real é a do dia da transferência Nubank US → Nubank BR, sem taxas.
+- Antes do sorteio, todos os jogos e o comprovante ficam no site, e os números vão por e-mail.
+- Se por algum motivo a compra não puder ser feita, devolvo o valor da cota.
+
+Se ganharmos
+- Contam todos os prêmios: sena, quina e quadra.
+- O prêmio fica em reais. Se o grupo decidir converter, usamos o dólar comercial do dia (cotação PTAX do Banco Central).
+- A Caixa retém o imposto de renda na fonte, e o que recebermos é dividido igualmente por cota.
+
+PRAZO: pagamento até terça-feira, 29/12/2026, às 23h59 (horário de Nova York), contando a hora em que o pagamento chega. """ + PRAZO_FIRME + """
 
 """ + PAGAMENTO + """
 
-Os números dos jogos vão por e-mail antes do sorteio.
+""" + LISTA + """
 
 Abraço,
 Eduardo Ferrari""",
@@ -151,8 +171,10 @@ Eduardo Ferrari""",
 # sha256 do (assunto + "\n" + corpo) de cada onda APROVADA. Texto sem entrada aqui, ou com hash
 # diferente, não é enviado de verdade — só aparece no --dry-run.
 TEXTOS_APROVADOS = {
-    # aprovado pelo organizador em 2026-12-09 ("pode mandar assim, prazo 23h59 de NY")
-    "convite": "4c1459d38dc9fd05441e9d6e8ffa6579150bbefbf8595924eee8c1a3c7fa2879",
+    # aprovado em 2026-12-09 ("pode mandar assim, prazo 23h59 de NY"), com as mudanças pedidas
+    # depois: prêmio fica em reais / PTAX se convertermos, prazo firme sem exceções, e a versão "à
+    # prova de perguntas óbvias" com Pix e devolução ("pode botar meu CPF ... pode ficar")
+    "convite": "0c8ce8fcd35d79cd9e4bb258f89eff22b4f22dd675c7d5eb2b930415d032b069",
     "lembrete-15": "PENDENTE",
     "lembrete-10": "PENDENTE",
     "lembrete-5": "PENDENTE",
@@ -166,6 +188,7 @@ def hash_texto(onda):
 
 
 # ── ENDEREÇOS ──────────────────────────────────────────────────────────────────────────────────
+CPF_RE = re.compile(r"^\d{3}\.\d{3}\.\d{3}-\d{2}$")
 EMAIL_RE = re.compile(r"^[^@\s,;]+@[^@\s,;]+\.[A-Za-z]{2,}$")
 RESERVADOS = (".invalid", ".test", ".example", ".localhost")
 
@@ -367,6 +390,12 @@ def main(argv=None):
         print("\n  🛑 texto desta onda não está aprovado (TEXTOS_APROVADOS) — nada enviado")
         print("\n  ANNOUNCEMENT_STATUS = TEXT_NOT_APPROVED")
         return 5
+    pix = (os.environ.get("LOTERIAS_PIX_KEY") or "").strip()
+    if "{pix}" in onda["corpo"] and not CPF_RE.match(pix):
+        # Sem a chave o e-mail sairia com "{pix}" literal ou vazio — instrução de pagamento quebrada.
+        print("\n  🛑 chave Pix ausente ou fora do formato de CPF (segredo LOTERIAS_PIX_KEY) — nada enviado")
+        print("\n  ANNOUNCEMENT_STATUS = PIX_KEY_MISSING")
+        return 6
     permitido, motivo = real_send_allowed()
     if not permitido:
         print(f"\n  🛑 envio real não autorizado: {motivo}")
@@ -387,7 +416,7 @@ def main(argv=None):
         if trabalho is None:
             pulados += 1   # outro processo está com ele, ou já foi liquidado
             continue
-        texto = onda["corpo"].replace("{primeiro}", primeiro_nome(p["nome"]))
+        texto = onda["corpo"].replace("{primeiro}", primeiro_nome(p["nome"])).replace("{pix}", pix)
         try:
             st, _ = send_email(email, onda["assunto"], corpo_html(texto))
             sucesso = st in (200, "ok") or (isinstance(st, int) and 200 <= st < 300)

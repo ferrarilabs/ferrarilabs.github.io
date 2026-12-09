@@ -36,6 +36,10 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[3]
 CONFIG = RAIZ / "bolao" / "loterias" / "config" / "lottery_policy.json"
 LEDGER = RAIZ / "bolao" / "loterias" / "config" / "lottery_ledger.jsonl"
+# Livro SEPARADO em reais (Mega da Virada; decisão do organizador em 2026-12-09). Mesmo formato,
+# mesmas regras de append e idempotência — as funções de livro recebem o caminho — mas centavos
+# de REAL. Nada daqui soma com o livro em dólar: lottery_status e as reservas leem só LEDGER.
+LEDGER_BRL = RAIZ / "bolao" / "loterias" / "config" / "lottery_ledger_brl.jsonl"
 RESERVAS = RAIZ / "bolao" / "loterias" / "config" / "lottery_reserves.json"
 
 TIPOS = {"CONTRIBUTION", "TICKET_PURCHASE", "PRIZE_CREDIT",

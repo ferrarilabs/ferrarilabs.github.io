@@ -133,6 +133,21 @@ checa("jogo inexistente levanta JOGO_DESCONHECIDO",
       levanta(lambda: L.config_do_jogo("quina", CFG), "JOGO_DESCONHECIDO"))
 checa("specialGames não entra na lista de jogos medidos", "megasena" not in CFG["games"])
 
+print("\n7. dólar comercial (PTAX), para quando o grupo decidir converter")
+import lottery_sources as S  # noqa: E402
+api = {"value": [{"cotacaoCompra": 5.772, "cotacaoVenda": 5.7726, "dataHoraCotacao": "2026-12-08 13:05:25"}]}
+q = S.interpreta_ptax(api, "2026-12-08")
+checa("lê compra e venda do Banco Central", q["compra"] == 5.772 and q["venda"] == 5.7726, str(q))
+checa("dia sem PTAX (fim de semana/feriado) levanta, não cai para outro dia",
+      levanta(lambda: S.interpreta_ptax({"value": []}, "2026-12-06"), "PTAX_INDISPONIVEL"))
+checa("cotação absurda levanta", levanta(lambda: S.interpreta_ptax(
+    {"value": [{"cotacaoCompra": 57.7, "cotacaoVenda": 57.8}]}, "2026-12-08"), "PTAX_ABSURDA"))
+checa("compra maior que venda levanta", levanta(lambda: S.interpreta_ptax(
+    {"value": [{"cotacaoCompra": 5.9, "cotacaoVenda": 5.8}]}, "2026-12-08"), "PTAX_ABSURDA"))
+checa("URL monta a data no formato do Banco Central (MM-DD-AAAA)",
+      "'12-08-2026'" in S.PTAX_URL.format(data="12-08-2026"))
+checa("livro em reais é OUTRO arquivo", L.LEDGER_BRL != L.LEDGER and L.LEDGER_BRL.name == "lottery_ledger_brl.jsonl")
+
 print("\n" + "=" * 78)
 if falhas:
     print(f"MEGASENA_PRIZE = FALHOU ({len(falhas)})")

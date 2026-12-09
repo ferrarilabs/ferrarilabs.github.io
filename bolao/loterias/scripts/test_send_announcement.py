@@ -73,8 +73,11 @@ FONTES = [
 ]
 
 
+PIX_FALSO = "000.000.000-00"   # obviamente sintético; o real vem do segredo LOTERIAS_PIX_KEY
+
+
 def roda(argv, banco, transporte, fontes=FONTES, participantes=(["Ana Souza"], [], []),
-         agora=None, aprovar=True, permitir=True):
+         agora=None, aprovar=True, permitir=True, pix=PIX_FALSO):
     """Executa main() com tudo injetado; devolve (rc, log, chamadas_ao_provedor)."""
     chamadas = []
 
@@ -99,6 +102,11 @@ def roda(argv, banco, transporte, fontes=FONTES, participantes=(["Ana Souza"], [
     A.datetime = DT
     sys.modules["m8m9"] = banco
     env_antes = os.environ.get(A._ALLOW_ENV)
+    pix_antes = os.environ.get("LOTERIAS_PIX_KEY")
+    if pix is None:
+        os.environ.pop("LOTERIAS_PIX_KEY", None)
+    else:
+        os.environ["LOTERIAS_PIX_KEY"] = pix
     if permitir:
         os.environ[A._ALLOW_ENV] = A._ALLOW_TOKEN
     else:
@@ -116,6 +124,10 @@ def roda(argv, banco, transporte, fontes=FONTES, participantes=(["Ana Souza"], [
             os.environ.pop(A._ALLOW_ENV, None)
         else:
             os.environ[A._ALLOW_ENV] = env_antes
+        if pix_antes is None:
+            os.environ.pop("LOTERIAS_PIX_KEY", None)
+        else:
+            os.environ["LOTERIAS_PIX_KEY"] = pix_antes
     return rc, out.getvalue(), chamadas
 
 
@@ -138,6 +150,9 @@ b = BancoFalso()
 rc, log, ch = roda(["--onda", "convite", "--apply"], b, ok)
 checa("convite: 3 envios", rc == 0 and len(ch) == 3, f"rc={rc} chamadas={len(ch)}")
 checa("o log não tem endereço", "@" not in log, log[-300:])
+checa("a chave Pix entra no e-mail enviado", all(PIX_FALSO.encode() in b for b in ch))
+checa("nenhum e-mail sai com {pix} literal", not any(b"{pix}" in b for b in ch))
+checa("a chave Pix NUNCA vai para o log", PIX_FALSO not in log)
 rc2, log2, ch2 = roda(["--onda", "convite", "--apply"], b, ok)
 checa("segunda execução: ZERO chamadas ao provedor", rc2 == 0 and len(ch2) == 0, f"chamadas={len(ch2)}")
 
@@ -160,6 +175,10 @@ rc, log, ch = roda(["--onda", "convite", "--apply"], BancoFalso(), ok, aprovar=F
 checa("texto não aprovado: nada sai", rc == 5 and not ch, f"rc={rc}")
 rc, log, ch = roda(["--onda", "convite", "--apply"], BancoFalso(), ok, permitir=False)
 checa("sem BOLAO_ALLOW_REAL_SEND: nada sai", rc == 4 and not ch and "BLOCKED_UNAUTHORIZED" in log, f"rc={rc}")
+rc, log, ch = roda(["--onda", "convite", "--apply"], BancoFalso(), ok, pix=None)
+checa("sem LOTERIAS_PIX_KEY: nada sai", rc == 6 and not ch and "PIX_KEY_MISSING" in log, f"rc={rc}")
+rc, log, ch = roda(["--onda", "convite", "--apply"], BancoFalso(), ok, pix="12345")
+checa("chave fora do formato de CPF: nada sai", rc == 6 and not ch, f"rc={rc}")
 checa("dry-run não chama provedor nem grava", roda(["--onda", "convite", "--dry-run"], BancoFalso(), ok)[2] == [])
 checa("texto aprovado de verdade bate com o código", all(
     A.TEXTOS_APROVADOS.get(o) in (A.hash_texto(o), "PENDENTE") for o in A.ONDAS))

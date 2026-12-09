@@ -12,8 +12,15 @@ Decisões do organizador em 2026-12-09:
 - prazo de pagamento 29/12/2026 às 23h59 de Nova York;
 - ele transfere o dinheiro (Nubank US → Nubank BR, sem taxas) e compra pelo app da Caixa com VPN
   do Brasil;
-- o prêmio volta em reais, é convertido pela cotação do dia da transferência Nubank BR → Nubank US,
-  sem taxas, e é dividido por cota;
+- **dinheiro em reais separado:** compra, prêmio e sobra da Mega da Virada vão para um livro em
+  reais próprio (`config/lottery_ledger_brl.jsonl`, `lottery_core.LEDGER_BRL`), nunca para o livro
+  em dólar. Só vira dólar se o grupo decidir, pela PTAX de venda do dia do Banco Central
+  (`lottery_sources.ptax_do_dia`; a API responde fora do Brasil; dia sem PTAX levanta em vez de
+  usar outro dia);
+- Pix aceito para quem está no Brasil: US$10 por cota em reais, pelo dólar comercial do dia e da
+  hora do pagamento. A chave Pix (CPF do organizador) fica no segredo `LOTERIAS_PIX_KEY`, nunca no
+  repositório nem no log;
+- se a compra não puder ser feita, a cota é devolvida;
 - impostos sem simulação: a Caixa retém o IR na fonte e cada um cuida do seu lado.
 
 **Abertura:**
@@ -36,8 +43,10 @@ Agora os três pulam jogos sem fonte automática, com o status `MANUAL_RESULT` /
 - **Destinatários:** todos os participantes de todos os bolões (segredos das loterias +
   `bolao_state` de Copa, Brasileirão e Copa do Brasil), sem repetir endereço.
 - **Lembretes:** 14, 19, 24 e 28/12, só para quem ainda não entrou.
-- **Aprovação:** texto só sai se o hash bater com o aprovado. O convite foi aprovado em 2026-12-09;
-  os lembretes estão pendentes.
+- **Aprovação:** texto só sai se o hash bater com o aprovado. O convite foi aprovado em 2026-12-09,
+  na versão "à prova de perguntas óbvias": separado do futebol, todos os prêmios contam, devolução
+  se a compra falhar, prazo firme sem exceções, Pix, e onde conferir o nome. Os textos partem das
+  dúvidas reais do grupo. Os lembretes estão pendentes.
 - **Sem duplicidade:** cada (onda, pessoa) é uma obrigação durável no banco, então rodar de novo
   não reenvia.
 - **Lembrete suspenso** se algum participante do sorteio estiver sem contato, para não cobrar quem
