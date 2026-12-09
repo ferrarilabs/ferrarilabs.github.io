@@ -65,6 +65,7 @@ ESTADOS_FUTEBOL = ("main", "br2026", "cdb2026")   # main = Copa do Mundo 2026
 SORTEIO = "2027-01-01"
 PRAZO = datetime.fromisoformat("2026-12-29T23:59:00-05:00")
 SITE = "https://www.ferrarilabs.com/bolao/loterias/"
+COTACAO_URL = "https://www.google.com/finance/quote/USD-BRL"   # dólar comercial ao vivo
 
 EMAILJS_URL = "https://api.emailjs.com/api/v1.0/email/send"
 EMAILJS_KEY = "GBZFujsJBET6modve"
@@ -91,7 +92,7 @@ PAGAMENTO = """Como pagar (US$ 10 por cota):
 - Zelle: 914-406-5027
 - Venmo: @Eduardo-Ferrari
 - Cash App: $EduardoFerrari
-- Pix, para quem está no Brasil: o equivalente a US$ 10 por cota em reais, pelo dólar comercial do dia e da hora do pagamento. Chave Pix (CPF): {pix}
+- Pix, para quem está no Brasil: o equivalente a US$ 10 por cota em reais, pelo dólar comercial do dia e da hora do pagamento (cotação ao vivo: https://www.google.com/finance/quote/USD-BRL). Chave Pix (CPF): {pix}
   No comentário do Pix, escreva "Bolão Mega da Virada". Depois do Pix, mande o comprovante para emferrari@gmail.com. Isso é obrigatório: sem o comprovante eu não consigo identificar o pagamento e a cota não entra."""
 
 PRAZO_FIRME = ("O prazo é firme e não haverá exceções: depois dele eu transfiro o dinheiro para o Brasil e "
@@ -176,8 +177,8 @@ TEXTOS_APROVADOS = {
     # depois: prêmio fica em reais / PTAX se convertermos, prazo firme sem exceções, e a versão "à
     # prova de perguntas óbvias" com Pix e devolução ("pode botar meu CPF ... pode ficar") e o
     # comprovante do Pix por e-mail ("pede para as pessoas mandarem o comprovante de pix para meu email")
-    # e o comentário "Bolão Mega da Virada" no Pix
-    "convite": "64c3c8a8a8023af9cb09cdb5edcc0df80df47a2dd97888bde18d8c77762d96a2",
+    # e o comentário "Bolão Mega da Virada" no Pix, com o link da cotação ao vivo
+    "convite": "ab5ad7e9bfc9ee3d5bbb513b98052336eb75cb7936e4bfcd176a77540f4d5519",
     "lembrete-15": "PENDENTE",
     "lembrete-10": "PENDENTE",
     "lembrete-5": "PENDENTE",
@@ -305,7 +306,8 @@ def corpo_html(texto):
         linhas = [html.escape(l) for l in par.split("\n")]
         blocos.append('<p style="margin:0 0 12px;line-height:1.5">' + "<br>".join(linhas) + "</p>")
     h = "".join(blocos)
-    h = h.replace(html.escape(SITE), f'<a href="{SITE}">{SITE}</a>')
+    for url in (SITE, COTACAO_URL):
+        h = h.replace(html.escape(url), f'<a href="{url}">{url}</a>')
     return f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#1f2937">{h}</div>'
 
 
