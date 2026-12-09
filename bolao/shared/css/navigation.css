@@ -42,15 +42,25 @@
    qualquer app pode querer o h1 na marca, e a identidade do componente fica num lugar só. */
 .brand h1 { margin: 0; font: inherit; }
 
+/* PAR DE LARGURAS IGUAIS QUE NUNCA CORTA O TEXTO (2026-12-09).
+ *
+ * Era um flex com base fixa de 9.25rem (148px) por botão e `min-width: 0`: os dois cresciam por
+ * igual a partir da base, mas podiam ficar MENORES que o próprio texto. No bolão das loterias o
+ * WhatsApp diz só "WhatsApp", o par ficava com 159px e "Reportar problema" precisava de 160px — o
+ * texto encostava na borda no desktop. Em 320px os quatro apps vazavam 1-2px.
+ *
+ * Grid com colunas `1fr` dá o que o desenho pedia: as duas colunas com a largura do MAIOR botão
+ * (iguais entre si), sem nenhum menor que o próprio conteúdo. Um botão só (report desligado, o
+ * `:empty` some) ocupa a coluna sozinho. */
 .support-actions {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   align-items: stretch;
   gap: var(--space-3);
-  flex-wrap: wrap;
 }
 .support-actions > .support-action,
 .support-actions > [data-report-mount] {
-  flex: 1 1 9.25rem;
   min-width: 0;
 }
 .support-actions > [data-report-mount] { display: flex; }
