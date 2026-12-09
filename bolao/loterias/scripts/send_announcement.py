@@ -91,7 +91,8 @@ PAGAMENTO = """Como pagar (US$ 10 por cota):
 - Zelle: 914-406-5027
 - Venmo: @Eduardo-Ferrari
 - Cash App: $EduardoFerrari
-- Pix, para quem está no Brasil: o equivalente a US$ 10 por cota em reais, pelo dólar comercial do dia e da hora do pagamento. Chave Pix (CPF): {pix}"""
+- Pix, para quem está no Brasil: o equivalente a US$ 10 por cota em reais, pelo dólar comercial do dia e da hora do pagamento. Chave Pix (CPF): {pix}
+  No comentário do Pix, escreva "Bolão Mega da Virada". Depois do Pix, mande o comprovante para emferrari@gmail.com. Isso é obrigatório: sem o comprovante eu não consigo identificar o pagamento e a cota não entra."""
 
 PRAZO_FIRME = ("O prazo é firme e não haverá exceções: depois dele eu transfiro o dinheiro para o Brasil e "
                "compro os jogos, e essa transação não tem como ser refeita para incluir mais alguém.")
@@ -173,8 +174,10 @@ Eduardo Ferrari""",
 TEXTOS_APROVADOS = {
     # aprovado em 2026-12-09 ("pode mandar assim, prazo 23h59 de NY"), com as mudanças pedidas
     # depois: prêmio fica em reais / PTAX se convertermos, prazo firme sem exceções, e a versão "à
-    # prova de perguntas óbvias" com Pix e devolução ("pode botar meu CPF ... pode ficar")
-    "convite": "0c8ce8fcd35d79cd9e4bb258f89eff22b4f22dd675c7d5eb2b930415d032b069",
+    # prova de perguntas óbvias" com Pix e devolução ("pode botar meu CPF ... pode ficar") e o
+    # comprovante do Pix por e-mail ("pede para as pessoas mandarem o comprovante de pix para meu email")
+    # e o comentário "Bolão Mega da Virada" no Pix
+    "convite": "64c3c8a8a8023af9cb09cdb5edcc0df80df47a2dd97888bde18d8c77762d96a2",
     "lembrete-15": "PENDENTE",
     "lembrete-10": "PENDENTE",
     "lembrete-5": "PENDENTE",
