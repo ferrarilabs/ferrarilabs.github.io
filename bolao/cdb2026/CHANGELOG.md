@@ -11,8 +11,8 @@ que o próprio texto. Em 320px os dois vazavam 1-2px em todos os apps. No deskto
 loterias, "Reportar problema" encostava na borda.
 
 Agora o par é um grid com colunas `1fr`. Os dois botões continuam com a mesma largura, a do maior
-deles (191px no desktop, igual nos quatro apps). Abaixo de 380px eles ficam um embaixo do outro,
-cada um com a largura toda. Medido em 320, 390, 800, 901, 1024 e 1280px nos quatro apps: nenhum
+deles (191px no desktop, igual nos quatro apps). Até 380px eles continuam lado a lado,
+mas sem os ícones (o texto inteiro cabe). Empilhar deixaria o topo fixo mais alto, cobrindo a tabela do BR2026. Medido em 320, 390, 800, 901, 1024 e 1280px nos quatro apps: nenhum
 texto vaza.
 
 ## v3.160 — guarda de temporada no sync da ESPN (CDB2026 nunca recebe jogo de outra edição) — 2026-12-03 (mesclado depois da v3.159)
