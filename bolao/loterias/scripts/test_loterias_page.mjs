@@ -85,7 +85,7 @@ const ESTADOS = {
     var D = DS.filter(function (d) { return d.id === "2027-01-01"; })[0];
     if (!D) {
       // Antes do workflow publicar o bloco, monta a Virada como open_next_draw.py a grava.
-      D = { id: "2027-01-01", gameType: "megasena", status: "planejamento", previousDrawId: DS[DS.length - 1].id,
+      D = { id: "2027-01-01", gameType: "megasena", status: "planejamento", previousDrawId: null,
         drawing: { name: "Mega da Virada", jackpot: 1000000000, jackpotMinimo: true, cashValue: null,
           jackpotSource: "caixa_noticias_2026-11-03", jackpotFetchedAt: "2026-11-03T00:00:00-03:00",
           jackpotDrawId: "2027-01-01", drawDateIso: "2027-01-01T11:00:00-03:00",

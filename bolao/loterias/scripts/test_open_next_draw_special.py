@@ -59,6 +59,8 @@ with tempfile.TemporaryDirectory() as tmp:
     aberta = (raiz / "js" / "data.js").read_text(encoding="utf-8")
     bloco = aberta[aberta.index('id: "2027-01-01"'):]
     checa("a Virada abre com crédito 0", re.search(r"creditoSorteioAnterior:\s*0\b", bloco) is not None)
+    checa("a Virada fica fora da corrente de crédito (previousDrawId null)",
+          re.search(r"previousDrawId:\s*null\b", bloco) is not None)
     checa("e com procedência do jackpot", 'jackpotSource: "caixa_noticias_2026-11-03"' in bloco
           and 'jackpotDrawId: "2027-01-01"' in bloco)
     rc, out = roda(fonte, "--game", "megasena", "--draw", "2027-01-01", "--jackpot", "1")
