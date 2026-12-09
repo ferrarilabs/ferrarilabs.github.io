@@ -200,12 +200,16 @@ EMAIL_RE = re.compile(r"^[^@\s,;]+@[^@\s,;]+\.[A-Za-z]{2,}$")
 RESERVADOS = (".invalid", ".test", ".example", ".localhost")
 
 
+def dominio_reservado(dominio):
+    """Domínio reservado (RFC 2606/6761) nunca recebe: é endereço de teste, não de gente."""
+    return dominio.endswith(RESERVADOS) or dominio.startswith("example.") or ".example." in dominio
+
+
 def normaliza_email(e):
     e = (e or "").strip().rstrip(",").strip().lower()
     if not EMAIL_RE.match(e):
         return None
-    dominio = e.split("@", 1)[1]
-    if dominio.endswith(RESERVADOS) or dominio.startswith("example.") or ".example." in dominio:
+    if dominio_reservado(e.split("@", 1)[1]):
         return None
     return e
 

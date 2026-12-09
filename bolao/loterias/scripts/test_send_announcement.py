@@ -64,12 +64,12 @@ class BancoFalso:
 
 
 FONTES = [
-    ("loterias", "Ana Souza", "Ana@Exemplo.com.br"),
-    ("futebol:main", "Ana", "ana@exemplo.com.br "),        # mesma pessoa, outra fonte
-    ("futebol:br2026", "Bruno Lima", "bruno@exemplo.com.br"),
-    ("futebol:cdb2026", "Teste", "alguem@site.invalid"),   # reservado
+    ("loterias", "Ana Souza", "Ana@example.invalid"),
+    ("futebol:main", "Ana", "ana@example.invalid "),        # mesma pessoa, outra fonte
+    ("futebol:br2026", "Bruno Lima", "bruno@example.invalid"),
+    ("futebol:cdb2026", "Teste", "alguem@example.com"),      # reservado: nunca recebe
     ("futebol:cdb2026", "Sem", ""),                          # vazio
-    ("loterias", "Carla Dias", "carla@exemplo.com.br"),
+    ("loterias", "Carla Dias", "carla@example.invalid"),
 ]
 
 
@@ -90,6 +90,11 @@ def roda(argv, banco, transporte, fontes=FONTES, participantes=(["Ana Souza"], [
 
     orig = (A.contatos_loterias, A.contatos_futebol, A.participantes_do_sorteio, A._TRANSPORT,
             A.TEXTOS_APROVADOS.copy(), A.datetime)
+    # Os endereços dos fixtures usam domínios reservados (regra do repositório: nada de endereço
+    # com cara de real). Só durante o envio simulado o filtro deixa example.invalid passar; o
+    # example.com continua barrado — e a seção 1 prova o filtro de produção, sem troca nenhuma.
+    orig_res = A.dominio_reservado
+    A.dominio_reservado = lambda d: d != "example.invalid"
     A.contatos_loterias = lambda: [f for f in fontes if f[0] == "loterias"]
     A.contatos_futebol = lambda: [f for f in fontes if f[0] != "loterias"]
     A.participantes_do_sorteio = lambda: participantes
@@ -123,6 +128,7 @@ def roda(argv, banco, transporte, fontes=FONTES, participantes=(["Ana Souza"], [
     finally:
         (A.contatos_loterias, A.contatos_futebol, A.participantes_do_sorteio, A._TRANSPORT,
          tp, A.datetime) = orig
+        A.dominio_reservado = orig_res
         A.TEXTOS_APROVADOS.clear()
         A.TEXTOS_APROVADOS.update(tp)
         if env_antes is None:
@@ -145,14 +151,20 @@ ok = lambda body: (200, "ok")  # noqa: E731
 print("\nCONVITE / LEMBRETES — Mega da Virada\n")
 
 print("1. endereços")
+_res = A.dominio_reservado
+A.dominio_reservado = lambda d: d != "example.invalid"   # ver o comentário em roda()
 p = A.junta(FONTES)
-checa("dedupe por endereço e reservados fora", sorted(p) == ["ana@exemplo.com.br", "bruno@exemplo.com.br",
-                                                            "carla@exemplo.com.br"], str(sorted(p)))
-checa("a mesma pessoa guarda as duas origens", p["ana@exemplo.com.br"]["origens"] == {"loterias", "futebol:main"})
+ja_por_email = A.ja_entraram(p, [], ["Bruno@example.invalid"])
+A.dominio_reservado = _res
+checa("em produção todo domínio reservado é descartado",
+      A.normaliza_email("ana@example.invalid") is None and A.normaliza_email("x@example.com") is None)
+checa("dedupe por endereço e reservados fora", sorted(p) == ["ana@example.invalid", "bruno@example.invalid",
+                                                            "carla@example.invalid"], str(sorted(p)))
+checa("a mesma pessoa guarda as duas origens", p["ana@example.invalid"]["origens"] == {"loterias", "futebol:main"})
 checa("primeiro nome", A.primeiro_nome("ana souza") == "Ana" and A.primeiro_nome("") == "tudo bem")
 checa("já no sorteio por NOME (sem acento/caixa)",
-      A.ja_entraram(p, ["ANA SOUZA"], []) == {"ana@exemplo.com.br"})
-checa("já no sorteio por E-MAIL", A.ja_entraram(p, [], ["Bruno@exemplo.com.br"]) == {"bruno@exemplo.com.br"})
+      A.ja_entraram(p, ["ANA SOUZA"], []) == {"ana@example.invalid"})
+checa("já no sorteio por E-MAIL", ja_por_email == {"bruno@example.invalid"})
 
 print("\n2. exatamente uma vez")
 b = BancoFalso()
