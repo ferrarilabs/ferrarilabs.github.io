@@ -242,6 +242,8 @@ const UNSCHEDULED = new Map([
    "Abertura de sorteio no banco a partir de um manifesto revisado em PR. NAO e agendada de " +
    "proposito: abrir sorteio e decisao do operador (o ciclo so RECOMENDA via ELIGIBLE), e cada " +
    "execucao grava fato financeiro. Um cron aqui criaria sorteio sem ninguem decidir."],
+  ["loterias_announcement_email.yml",
+   "Convite e lembretes da Mega da Virada 2026 (pedido do organizador em 2026-12-09). Disparo MANUAL por enquanto: cada texto precisa da aprovacao dele (hash em send_announcement.py), e os lembretes agendados (14/12, 19/12, 24/12, 28/12) entram so depois dessa aprovacao."],
   ["powerball_ticket_email.yml",
    "E-mail de bilhetes publicados, disparado pelo operador depois de os bilhetes e a evidencia " +
    "publica entrarem em PR. NAO e agendado de proposito: o controle de duplicidade do envio e local " +

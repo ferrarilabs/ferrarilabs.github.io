@@ -1,0 +1,14 @@
+{
+  "declarations": [
+    {
+      "surface_id": "NOTIFICATION_WORKFLOWS",
+      "reason": "Pedido do organizador em 2026-12-09: abrir o bolao da Mega da Virada 2026 e mandar e-mail a TODOS os participantes de todos os boloes (loterias, Copa 2026, Brasileirao 2026, Copa do Brasil 2026), com lembretes para quem ainda nao entrou 15, 10, 5 e 1 dia antes do prazo (29/12/2026 23h59 NY). Workflow novo loterias_announcement_email.yml, so workflow_dispatch (sem cron por enquanto; declarado em UNSCHEDULED do cron_coverage), que roda bolao/loterias/scripts/send_announcement.py: texto so sai se o hash bater com o aprovado pelo organizador (convite aprovado em 2026-12-09; lembretes PENDENTES), cada (onda, pessoa) e uma obrigacao duravel em bolao.outbox_events (rodar de novo nao reenvia), e o log so tem contagens (endereco mascarado pelo sed). BOLAO_ALLOW_REAL_SEND so existe quando o operador marca apply.",
+      "expected_behavior_change": "Um workflow manual novo de envio. Nenhum cron, nenhum workflow existente muda. Envio real so com apply=true e texto aprovado; simulacao le contatos e conta, sem provedor e sem gravar.",
+      "tests_required": [
+        "cron-coverage",
+        "email-send-safety",
+        "powerball-workflow-arming"
+      ]
+    }
+  ]
+}

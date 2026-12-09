@@ -755,6 +755,8 @@ const CHECKS = [
     why: "pagina unica das loterias (2026-12-09): cada estado do sorteio em 320/390/1280px — frase do topo, nada vazando, um saldo corrente, jogos premiados = tabela oficial, 'em atualizacao' nunca vira numero, redirect do endereco antigo — com mutacoes" },
   { id: "powerball-run-31679185588", group: "app", cmd: ["python3", "bolao/loterias/scripts/test_run_31679185588_regression.py"],
     why: "regressao da run real: e-mails entregues e resultado orfao nao podem coexistir" },
+  { id: "loterias-announcement", group: "app", cmd: ["python3", "bolao/loterias/scripts/test_send_announcement.py"],
+    why: "convite/lembretes da Mega da Virada: exatamente uma vez por pessoa e onda, texto so com aprovacao, lembrete nao cobra quem ja pagou, log sem endereco" },
   { id: "megasena-prize", group: "app", cmd: ["python3", "bolao/loterias/scripts/test_megasena_prize.py"],
     why: "Mega da Virada: aposta de n numeros paga TODAS as faixas das combinacoes de 6 (forca bruta), valor so do rateio oficial" },
   { id: "lottery-core", group: "app", cmd: ["python3", "bolao/loterias/scripts/test_lottery_core.py"],

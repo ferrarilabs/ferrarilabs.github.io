@@ -286,6 +286,9 @@
     "bolao/loterias/scripts/test_current_balance_unicity.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "bolao/loterias/scripts/test_send_announcement.py": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "bolao/loterias/scripts/test_megasena_prize.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },

@@ -796,6 +796,10 @@
           ? "Prêmios ganhos: <strong>" + fmtMoney(r.premiosGanhos, "BRL") + "</strong>" +
             (r.breakdown && r.breakdown.length ? " (" + esc(r.breakdown.join(", ")) + ")" : "")
           : "Nenhum prêmio nesse sorteio.";
+        // Decisão do organizador (2026-12-09): sem simulação de imposto. A Caixa retém o IR na
+        // fonte ao pagar; o que chegar líquido é dividido por cota, e cada um cuida do seu lado.
+        if (r.premiosGanhos > 0) profitEl.innerHTML += '<br><small class="lot-muted">Valores do rateio oficial, ' +
+          "antes do imposto de renda que a Caixa retém na fonte. O que recebermos líquido é dividido por cota.</small>";
       } else if (r.premiosGanhos > 0) {
         profitEl.innerHTML = "Prêmios ganhos: <strong>" + fmtUsd(r.premiosGanhos) + "</strong>" +
           (r.breakdown && r.breakdown.length ? " (" + esc(r.breakdown.join(", ")) + ")" : "") +

@@ -6,6 +6,45 @@ outros três bolões.
 
 ---
 
+## 2026-12-09 — Mega da Virada: abertura, convite e lembretes (parte 2)
+
+Decisões do organizador em 2026-12-09:
+- prazo de pagamento 29/12/2026 às 23h59 de Nova York;
+- ele transfere o dinheiro (Nubank US → Nubank BR, sem taxas) e compra pelo app da Caixa com VPN
+  do Brasil;
+- o prêmio volta em reais, é convertido pela cotação do dia da transferência Nubank BR → Nubank US,
+  sem taxas, e é dividido por cota;
+- impostos sem simulação: a Caixa retém o IR na fonte e cada um cuida do seu lado.
+
+**Abertura:**
+- `open_next_draw.py` aceita `--game megasena`, com data explícita e horário de Brasília, e
+  `--jackpot-minimo`: a Caixa só divulgou "mais de R$ 1 bilhão", e a página mostra "Mais de
+  R$ 1 bi".
+- Sorteio `2027-01-01` aberto com a cota do organizador e o crédito de US$36 do sorteio de 08/12.
+- Manifesto em `operations/2027-01-01.json`. O jackpot não vai ao banco: a coluna não tem moeda.
+
+**Guardas contra falha recorrente**, porque nenhum desses caminhos tem fonte americana para a
+Mega-Sena:
+- `refresh_jackpot.py` daria DRAW_ID_MISMATCH a cada 6h;
+- `should_kick_result_email.py` acionaria o workflow de resultado;
+- `fetch_and_send_results.py` perguntaria ao NY Open Data.
+
+Agora os três pulam jogos sem fonte automática, com o status `MANUAL_RESULT` /
+`JOGO_SEM_FONTE_AUTOMATICA`, em vez de terminar em erro.
+
+**Convite e lembretes** (`send_announcement.py` + workflow manual `loterias_announcement_email.yml`):
+- **Destinatários:** todos os participantes de todos os bolões (segredos das loterias +
+  `bolao_state` de Copa, Brasileirão e Copa do Brasil), sem repetir endereço.
+- **Lembretes:** 14, 19, 24 e 28/12, só para quem ainda não entrou.
+- **Aprovação:** texto só sai se o hash bater com o aprovado. O convite foi aprovado em 2026-12-09;
+  os lembretes estão pendentes.
+- **Sem duplicidade:** cada (onda, pessoa) é uma obrigação durável no banco, então rodar de novo
+  não reenvia.
+- **Lembrete suspenso** se algum participante do sorteio estiver sem contato, para não cobrar quem
+  já pagou.
+- **Log público só com contagens.**
+- Gate novo `loterias-announcement`.
+
 ## 2026-12-09 — Mega da Virada: motor de rateio, regras oficiais e página (parte 1 do framework)
 
 Pedido do organizador: preparar o bolão para a Mega da Virada. Decisões dele: cota de US$10 paga
