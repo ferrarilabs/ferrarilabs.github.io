@@ -425,9 +425,19 @@ def secao_compra():
     print("\n5. NO_AUTO_PURCHASE — nenhum caminho gasta dinheiro, em falha nenhuma")
     proibidos = ["stripe", "checkout", "payment", "requests.post", "card_number",
                  "comprar_bilhete", "buy_ticket", "paypal", "braintree"]
-    modulos = list((RAIZ / "bolao" / "loterias" / "scripts").glob("*.py"))
-    modulos += [RAIZ / "bolao" / "loterias" / "scripts" /
-                "inspect_production_state.py"]
+    # O MOTOR das loterias: os módulos que medem jackpot, coletam, liquidam e decidem. Desde
+    # 2026-12-09 a pasta bolao/loterias/scripts/ também abriga os scripts de OPERAÇÃO (vieram de
+    # bolao/loterias/powerball/scripts/), que registram pagamentos RECEBIDOS — "payment" ali é
+    # o depósito do participante, não compra. O escopo continua o mesmo de antes da mudança de
+    # pasta: estes módulos nomeados + qualquer lottery_*.py novo, e o teste reprova se um deles
+    # sumir (escopo que encolhe em silêncio é portão que mente).
+    pasta = RAIZ / "bolao" / "loterias" / "scripts"
+    MOTOR = ["eligibility_alert.py", "lottery_core.py", "lottery_sources.py", "lottery_status.py",
+             "poll_results.py", "reconcile_opening_ledger.py", "settle_draw.py",
+             "verify_mm_matrix.py", "inspect_production_state.py"]
+    faltando = [n for n in MOTOR if not (pasta / n).exists()]
+    checa("os módulos do motor existem (o escopo não encolheu)", not faltando, str(faltando))
+    modulos = sorted({pasta / n for n in MOTOR if (pasta / n).exists()} | set(pasta.glob("lottery_*.py")))
     achados = []
     for m in modulos:
         if m.name.startswith("test_"):
