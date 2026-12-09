@@ -182,26 +182,41 @@ def main():
         print("=" * 68)
         return 1
 
-    fin = ultimo.get("finance") or {}
-    credito = int((ultimo.get("result") or {}).get("premiosGanhos") or 0) + \
-        int(fin.get("valorGuardadoProximoSorteio") or 0)
+    # ORIGEM DO CRÉDITO. O crédito dos jogos americanos é em dólar e anda só entre eles: a Mega da
+    # Virada (evento em reais) NÃO usa o crédito (decisão do organizador em 2026-12-09: "nao use o
+    # credito de $36") e também não é origem de crédito para o próximo bolão americano. Sem isto, o
+    # primeiro bolão americano depois da Virada calcularia o crédito a partir dela e os US$36
+    # guardados sumiriam do livro.
+    americanos = ("powerball", "megamillions")
+    if a.game in americanos:
+        origem = next((d for d in reversed(draws) if (d.get("gameType") or "powerball") in americanos),
+                      ultimo)
+    else:
+        origem = None
+    fin = (origem or {}).get("finance") or {}
+    credito = (int(((origem or {}).get("result") or {}).get("premiosGanhos") or 0) +
+               int(fin.get("valorGuardadoProximoSorteio") or 0)) if origem else 0
+    if origem is None:
+        print(f"\n  {a.game}: evento especial, não usa o crédito do bolão americano (fica guardado)")
     # Premio que virou reserva de ganhadores (config/lottery_reserves.json) tem dono: nao entra
     # como credito do proximo sorteio. As cotas pagas por ela entram como contribuicao.
     sys.path.insert(0, AQUI)
     import lottery_core as L  # noqa: E402
-    if any(r["sourcePoolId"] == ultimo["id"] for r in L.le_reservas()):
-        print(f"\n  {ultimo['id']} e origem de reserva de ganhadores: credito 0 (era {credito})")
+    if origem and any(r["sourcePoolId"] == origem["id"] for r in L.le_reservas()):
+        print(f"\n  {origem['id']} e origem de reserva de ganhadores: credito 0 (era {credito})")
         credito = 0
 
     print(f"\n  credito do anterior         {credito}  "
-          f"(premios {(ultimo.get('result') or {}).get('premiosGanhos')} + "
+          f"(de {(origem or {}).get('id', '—')}: premios {((origem or {}).get('result') or {}).get('premiosGanhos')} + "
           f"guardado {fin.get('valorGuardadoProximoSorteio')})")
     print(f"  participantes               0   (valido: entram progressivamente)")
     print(f"  bilhetes                    0   (valido: comprados depois)")
     print(f"  resultado                   null")
     print(f"  jackpot                     {a.jackpot if a.jackpot is not None else 'null (a informar)'}")
 
-    bloco = bloco_do_sorteio(alvo, ultimo["id"], credito, a.jackpot, a.cash, a.game, a.jackpot_minimo)
+    # previousDrawId é a ORIGEM do crédito: settle_draw.py lança o CARRYOVER a partir dele.
+    anterior_id = (origem or ultimo)["id"]
+    bloco = bloco_do_sorteio(alvo, anterior_id, credito, a.jackpot, a.cash, a.game, a.jackpot_minimo)
 
     fonte = open(DATA_JS, encoding="utf-8").read()
     # Fecha o array de sorteios. Ancora no fim do ARRAY, nao no fim do arquivo: depois dele ainda
@@ -237,7 +252,7 @@ def main():
         problemas.append("herdou bilhetes")
     if criado.get("participants"):
         problemas.append("herdou participantes")
-    if criado.get("previousDrawId") != ultimo["id"]:
+    if criado.get("previousDrawId") != anterior_id:
         problemas.append("previousDrawId errado")
     if len(depois) != len(draws) + 1:
         problemas.append("numero de sorteios inesperado")

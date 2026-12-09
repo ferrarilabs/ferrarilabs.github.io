@@ -2203,7 +2203,7 @@ window.POWERBALL_DRAWS = [
       totalArrecadado: 0,
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
-      creditoSorteioAnterior: 36,
+      creditoSorteioAnterior: 0, // a Mega da Virada não usa o crédito do bolão americano (fica guardado)
       valorUtilizado: 0,
       valorGuardadoProximoSorteio: 0,
       ajustesPendentes: 0

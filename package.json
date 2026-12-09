@@ -90,6 +90,7 @@
     "test:loterias-page": "node bolao/loterias/scripts/test_loterias_page.mjs",
     "test:powerball-run-31679185588-regression": "python3 bolao/loterias/scripts/test_run_31679185588_regression.py",
     "test:lottery-core": "python3 bolao/loterias/scripts/test_lottery_core.py",
+    "test:open-next-draw-special": "python3 bolao/loterias/scripts/test_open_next_draw_special.py",
     "test:loterias-announcement": "python3 bolao/loterias/scripts/test_send_announcement.py",
     "test:megasena-prize": "python3 bolao/loterias/scripts/test_megasena_prize.py",
     "test:lottery-adversarial-round2": "python3 bolao/loterias/scripts/test_adversarial_round2.py",
