@@ -197,6 +197,10 @@
   /* Abaixo disto nem a linha inteira basta: três colunas em ~320px deixam ~95px por botão para
    * uma palavra de 14 letras, e só o tamanho da fonte fecha a conta. */
   .nav button { font-size: 9px; padding: 8px 2px; }
+  /* Os dois botões de suporte não cabem lado a lado: em ~296px cada coluna tem 147px e
+   * "Reportar problema" (ou "Suporte WhatsApp") pede ~151px com o ícone. Um embaixo do outro,
+   * cada um com a largura toda, em vez de cortar o texto ou encolher a fonte. */
+  .support-actions { grid-auto-flow: row; }
 }
 
 /* Faixa 2 — o começo do grid de desktop. Em 901px o layout troca de 3 colunas para 6 ou 7 de
