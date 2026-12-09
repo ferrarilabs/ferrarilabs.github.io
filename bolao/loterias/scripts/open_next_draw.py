@@ -95,6 +95,10 @@ def bloco_do_sorteio(draw_id, anterior_id, credito, jackpot, cash, jogo="powerba
         prov = (f'\n      jackpotSource: "{jackpot_fonte}",'
                 f'\n      jackpotFetchedAt: "{jackpot_em}",'
                 f'\n      jackpotDrawId: "{draw_id}",')
+    # Fora da f-string de propósito: Python 3.11 (o do CI) não aceita barra invertida dentro de
+    # expressão de f-string, e o 3.12 aceita — passava aqui e quebrava lá.
+    minimo_txt = ('\n      jackpotMinimo: true, // a loteria divulgou só um piso ("mais de")'
+                  if jackpot_minimo else "")
     prazo_txt = ""
     if prazo:
         prazo_txt = (f',\n      // Prazo de pagamento decidido pelo organizador; depois dele não entra ninguém.'
@@ -110,7 +114,7 @@ def bloco_do_sorteio(draw_id, anterior_id, credito, jackpot, cash, jogo="powerba
     drawing: {{
       name: "{g['nome']}",
       // jackpot/cashValue sao publicados pela loteria; ficam null ate serem informados.
-      jackpot: {jackpot_txt},{chr(10) + "      jackpotMinimo: true, // a loteria divulgou só um piso (\"mais de\")" if jackpot_minimo else ""}{prov}
+      jackpot: {jackpot_txt},{minimo_txt}{prov}
       cashValue: {cash_txt},
       drawDateIso: "{instante.isoformat()}",
       drawDateLabel: "{label}"{prazo_txt}
