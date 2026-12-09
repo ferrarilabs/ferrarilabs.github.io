@@ -352,16 +352,19 @@
       // Esta linha é DERIVADA na hora de exibir; não altera nenhum valor guardado. Os montantes
       // canônicos (arrecadado, crédito, utilizado) continuam sendo os únicos que existem no
       // data.js — o que muda é a soma ficar visível em vez de ter que ser feita de cabeça.
-      var disponivel = draw.finance.totalArrecadado +
-                       draw.finance.creditoSorteioAnterior -
-                       draw.finance.valorUtilizado;
-      // Antes do resultado, ESTE é o saldo corrente: o que sobrou para comprar bilhete neste
-      // sorteio. Depois do resultado vira histórico — o dinheiro corrente passou para o
-      // livro-razão, que já contabilizou os prêmios.
-      rows.push(liquidado
+    }
+    // O "quanto temos" existe COM OU SEM crédito (2026-12-09). Antes ele morava dentro do `if`
+    // do crédito, e um sorteio aberto sem crédito — a Mega da Virada, por decisão do organizador
+    // — ficava sem nenhum saldo corrente na tela.
+    var disponivel = draw.finance.totalArrecadado +
+                     (draw.finance.creditoSorteioAnterior || 0) -
+                     draw.finance.valorUtilizado;
+    // Antes do resultado, ESTE é o saldo corrente: o que sobrou para comprar bilhete neste
+    // sorteio. Depois do resultado vira histórico — o dinheiro corrente passou para o
+    // livro-razão, que já contabilizou os prêmios.
+    rows.push(liquidado
         ? [fmtUsd(disponivel), "Sobra antes do sorteio (histórico)", false]
         : [fmtUsd(disponivel), "Disponível para tickets", true]);
-    }
     rows.push(
       [fmtUsd(draw.finance.valorUtilizado), "Valor utilizado (tickets)", false],
       // "Guardado p/ próximo sorteio" AFIRMA ser dinheiro que já está guardado, agora. Nos dois
@@ -491,6 +494,8 @@
     if (!sorted.length) {
       lista.innerHTML = '<li class="lot-person lot-person--empty pb-pending">Ninguém entrou neste sorteio ainda.</li>';
       if (sim) sim.innerHTML = "";
+      var semNinguem = document.getElementById("lotSimulacao");
+      if (semNinguem) semNinguem.hidden = true;   // simular jackpot para ninguém não diz nada
       return;
     }
 
@@ -1027,6 +1032,16 @@
 
     document.getElementById("pbJackpot").textContent = fmtJackpot(draw);
     document.getElementById("pbDrawDate").textContent = draw.drawing.drawDateLabel;
+    // Prazo para entrar: a pergunta mais óbvia de quem chega pelo convite. Só aparece enquanto o
+    // prazo não passou e não há bilhete comprado.
+    var prazo = document.getElementById("lotPrazo");
+    if (prazo) {
+      var temPrazo = draw.drawing.paymentDeadlineIso && draw.drawing.paymentDeadlineLabel &&
+        Date.now() <= new Date(draw.drawing.paymentDeadlineIso).getTime() &&
+        !((draw.sharedTickets && draw.sharedTickets.series) || []).length;
+      prazo.hidden = !temPrazo;
+      prazo.textContent = temPrazo ? "Prazo para entrar: " + draw.drawing.paymentDeadlineLabel + ". Sem exceções." : "";
+    }
 
     if (temJackpot(draw) && gt.currency === "BRL") {
       // Mega-Sena paga de uma vez, sem anuidade nem cash value.
@@ -1132,10 +1147,17 @@
     var dataAtual = /^\d{4}-\d{2}-\d{2}$/.test(atual.id || "")
       ? atual.id.split("-").reverse().join("/") : (atual.id || "");
     document.getElementById("lotTitle").textContent = emAndamento ? "Bolão aberto" : "Próximo bolão";
-    document.getElementById("lotRule").textContent = emAndamento
-      ? "O bolão do sorteio de " + dataAtual + " está em andamento. Ele foi aberto porque o jackpot "
-        + "anunciado passou de US$ 500 milhões — a mesma regra vale para os próximos."
-      : doc.threshold.label;
+    // A Mega da Virada NÃO foi aberta pelo limiar: é evento especial, por decisão do organizador.
+    // Dizer "aberto porque o jackpot passou de US$ 500 milhões" sobre ela seria afirmar algo falso.
+    var drawAtual = DRAWS.filter(function (d) { return d.id === atual.id; })[0];
+    var especial = !!(drawAtual && GAME_TYPES[drawAtual.gameType] && GAME_TYPES[drawAtual.gameType].currency === "BRL");
+    document.getElementById("lotRule").textContent = !emAndamento ? doc.threshold.label
+      : especial
+        ? "O bolão da " + GAME_TYPES[drawAtual.gameType].label + " (" + dataAtual + ") está em andamento. "
+          + "É um evento especial, aberto por decisão do organizador. Os bolões americanos continuam "
+          + "abrindo só quando o jackpot anunciado passa de US$ 500 milhões."
+        : "O bolão do sorteio de " + dataAtual + " está em andamento. Ele foi aberto porque o jackpot "
+          + "anunciado passou de US$ 500 milhões — a mesma regra vale para os próximos.";
 
     var ordem = ["powerball", "megamillions"];
     var cartoes = [];

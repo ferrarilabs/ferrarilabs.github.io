@@ -152,6 +152,9 @@ main.lot-main > .card { margin-top: 0; min-height: 0; } /* flex item: mesmo min-
 .pb-jackpot { font-size: clamp(1.8rem, 6vw, 2.6rem); font-weight: 900; letter-spacing: -1px; line-height: 1.1;
   font-variant-numeric: tabular-nums; }
 .pb-jackpot small { display: block; font-size: .82rem; font-weight: 500; opacity: .92; letter-spacing: 0; margin-top: 4px; }
+.lot-prazo { margin-top: 6px; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.32);
+  font-weight: 800 !important; opacity: 1 !important; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.lot-prazo[hidden] { display: none !important; }
 .pb-jackpot-options { display: flex; gap: 6px 14px; flex-wrap: wrap; margin-top: 8px; font-size: .8rem;
   font-weight: 500; letter-spacing: 0; opacity: .95; }
 .pb-jackpot-opt strong { font-weight: 900; }

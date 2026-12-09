@@ -47,7 +47,11 @@ function checa(nome, cond, detalhe = "") {
 
 // ── Estados: trechos executados no navegador DEPOIS do data.js real. Mexem só no último sorteio.
 // As datas são relativas ao relógio do navegador, para o estado não "vencer" com o tempo.
-const ULTIMO = "var D = window.POWERBALL_DRAWS[window.POWERBALL_DRAWS.length - 1];";
+// O cenário parte de um sorteio FIXO (Mega Millions de 08/12/2026) e descarta os posteriores:
+// "o último da lista" muda a cada sorteio aberto (desde 2026-12-09 é a Mega da Virada), e um teste
+// que mudasse de sentido sozinho não prova nada.
+const ULTIMO = "var DS = window.POWERBALL_DRAWS; var D = DS.filter(function (d) { return d.id === '2026-12-08'; })[0];" +
+  " DS.splice(DS.indexOf(D) + 1);";
 const NOME_XSS = '<img src=x data-xss=1>Fulano';
 const ESTADOS = {
   aberto: `${ULTIMO}
@@ -62,7 +66,7 @@ const ESTADOS = {
   realizado: `${ULTIMO}
     D.drawing.drawDateIso = new Date(Date.now() - 2 * 36e5).toISOString();
     D.result = null;`,
-  liquidado: ``,  // o último sorteio real (08/12/2026) já está liquidado, com US$35 de prêmio
+  liquidado: `${ULTIMO}`,  // o sorteio real de 08/12/2026, liquidado, com US$35 de prêmio
   // Mega da Virada liquidada: jogo de rateio, sem bola especial, prêmio em REAIS. Resultado e rateio
   // reais do concurso 2955 (Virada 2025); os bilhetes são sintéticos, escolhidos para premiar:
   // 1 aposta de 7 números com 5 acertos (2 quinas + 5 quadras) e 1 simples com 4 (1 quadra).
@@ -75,6 +79,13 @@ const ESTADOS = {
     D.result = { numbers: [9, 13, 21, 32, 33, 59], special: null, multiplier: null, checkedAt: "x",
       rateio: { "6": 181892881.09, "5": 11931.42, "4": 216.76 },
       premiosGanhos: 2 * 11931.42 + 5 * 216.76 + 216.76, jackpotHit: false, breakdown: [] };`,
+  // A Mega da Virada aberta EXATAMENTE como está no data.js (crédito 0, sem bilhete), com a cota
+  // do organizador já sincronizada pelo workflow.
+  viradaAberta: `var DS = window.POWERBALL_DRAWS; var D = DS[DS.length - 1];
+    if (D.id !== "2027-01-01" || D.gameType !== "megasena") throw new Error("Virada não é o último sorteio");
+    D.participants = [{ name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)",
+      data: "09/12/2026", hora: "12:10:00 PM", status: "organizador", state: "NC" }];
+    D.finance.totalArrecadado = 10;`,
   semPremio: `${ULTIMO}
     D.result = { numbers: [70, 69, 68, 67, 66], special: 1, multiplier: 1, checkedAt: "x",
       premiosGanhos: 0, jackpotHit: false, breakdown: [] };`,
@@ -94,10 +105,12 @@ const browser = await pw.chromium.launch();
 
 // O status tem de ser COERENTE com o estado do sorteio, como em produção: antes do resultado o
 // lottery_status.py diz OPEN/LOCKED/AWAITING_RESULT, e o saldo do livro-razão não é o corrente.
-const CICLO = { virada: "SETTLED", aberto: "OPEN", comprado: "LOCKED", realizado: "AWAITING_RESULT", liquidado: "SETTLED", semPremio: "SETTLED" };
+const CICLO = { viradaAberta: "OPEN", virada: "SETTLED", aberto: "OPEN", comprado: "LOCKED", realizado: "AWAITING_RESULT", liquidado: "SETTLED", semPremio: "SETTLED" };
 function statusPara(estado) {
   const st = JSON.parse(JSON.stringify(STATUS_FIX));
   st.currentDraw = { ...(st.currentDraw || {}), lifecycleState: CICLO[estado] };
+  // Em produção o currentDraw é o ÚLTIMO sorteio do data.js (lottery_status.monta).
+  if (estado === "viradaAberta") st.currentDraw.id = "2027-01-01";
   return JSON.stringify(st);
 }
 
@@ -196,6 +209,7 @@ const RX = {
   comprado: /^\d+ jogos comprados/,
   realizado: /^Sorteio realizado — conferindo/,
   liquidado: /^Ganhamos \$35 neste sorteio$/,
+  viradaAberta: /^Bolão aberto/,
   virada: /^Ganhamos R\$ 25\.163,4 neste sorteio$|^Ganhamos R\$ 25\.163,40 neste sorteio$/,
   semPremio: /^Nenhum prêmio neste sorteio$/,
 };
@@ -225,7 +239,26 @@ try {
         comResultado ? m.ordemResultado < m.ordemResumo : m.ordemResultado > m.ordemResumo,
         `resultado=${m.ordemResultado} resumo=${m.ordemResumo}`);
       checa(`${tag} relógio só antes do sorteio`,
-        m.relogio === (estado === "aberto" || estado === "comprado"), String(m.relogio));
+        m.relogio === (estado === "aberto" || estado === "comprado" || estado === "viradaAberta"), String(m.relogio));
+      if (estado === "viradaAberta") {
+        const v = await page.evaluate(() => ({
+          jackpot: document.getElementById("pbJackpot").textContent,
+          data: document.getElementById("pbDrawDate").textContent,
+          sim: !document.getElementById("lotSimulacao").hidden,
+          regra: document.getElementById("lotRule").textContent,
+          corrente: [...document.querySelectorAll("[data-current-balance]")].map((e) => e.textContent.replace(/\s+/g, " ").trim()),
+          prazo: document.getElementById("lotPrazo").hidden ? null : document.getElementById("lotPrazo").textContent,
+          link: document.getElementById("pbPreviousResultsLink").href,
+        }));
+        checa(`${tag} prazo para entrar visível no topo`, /29\/12\/2026, às 23h59/.test(v.prazo || ""), String(v.prazo));
+        checa(`${tag} link de resultados acessível dos EUA (não a Caixa)`, !/caixa\.gov\.br/.test(v.link), v.link);
+        checa(`${tag} jackpot da Virada como piso em reais`, v.jackpot === "Mais de R$ 1 bi", v.jackpot);
+        checa(`${tag} horário de Brasília`, /01\/01\/2027 11:00 Brasília/.test(v.data), v.data);
+        checa(`${tag} sem simulação de imposto dos EUA`, !v.sim);
+        checa(`${tag} nunca diz que a Virada abriu pelo limiar de US$ 500 milhões`,
+          !/aberto porque o jackpot/.test(v.regra) && /evento especial/.test(v.regra), v.regra);
+        checa(`${tag} o saldo corrente é a cota (crédito 0)`, v.corrente.length === 1 && /\$10/.test(v.corrente[0]), v.corrente.join(" | "));
+      }
       if (estado === "comprado" || estado === "aberto") {
         checa(`${tag} antes do sorteio a lista de jogos fica aberta`, m.jogosVisiveis === m.jogosDados,
           `${m.jogosVisiveis}/${m.jogosDados}`);

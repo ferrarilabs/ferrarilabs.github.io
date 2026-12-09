@@ -108,7 +108,9 @@ window.LOTTERY_GAME_TYPES = {
     betSizeRange: [6, 20],
     accent: "#209869",
     accent2: "#0b5d3b",
-    previousResultsUrl: "https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx",
+    // A Caixa responde 403 para quem está nos EUA (a maior parte do grupo): o link de resultados é
+    // o do g1, que publica cada concurso com o rateio.
+    previousResultsUrl: "https://g1.globo.com/loterias/mega-sena/",
     tiers: [
       { hits: 6, label: "Sena", plural: "Senas", jackpot: true },
       { hits: 5, label: "Quina", plural: "Quinas" },
@@ -2184,7 +2186,10 @@ window.POWERBALL_DRAWS = [
       jackpotMinimo: true, // a loteria divulgou só um piso ("mais de")
       cashValue: null,
       drawDateIso: "2027-01-01T11:00:00-03:00",
-      drawDateLabel: "01/01/2027 11:00 Brasília"
+      drawDateLabel: "01/01/2027 11:00 Brasília",
+      // Prazo de pagamento decidido pelo organizador (2026-12-09); depois dele não entra ninguém.
+      paymentDeadlineIso: "2026-12-29T23:59:00-05:00",
+      paymentDeadlineLabel: "terça-feira, 29/12/2026, às 23h59 (horário de Nova York)"
     },
 
     // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.

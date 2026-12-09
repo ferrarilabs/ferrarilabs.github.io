@@ -52,6 +52,21 @@ Agora os três pulam jogos sem fonte automática, com o status `MANUAL_RESULT` /
   de 29/12.
 - **Pix:** comprovante por e-mail obrigatório, comentário "Bolão Mega da Virada" e link da
   cotação ao vivo (Google Finance USD-BRL).
+
+**QA antes do envio** (pedido do organizador), com a Virada aberta como vai ao ar. Corrigido:
+- a seção "Bolão aberto" dizia que a Virada foi aberta "porque o jackpot passou de US$ 500
+  milhões" (falso). Agora diz que é evento especial, aberto por decisão do organizador;
+- sem crédito, a página ficava sem nenhum saldo corrente. "Disponível para tickets" agora existe com
+  ou sem crédito;
+- a simulação de impostos dos EUA aparecia num sorteio sem participantes;
+- o prazo para entrar não aparecia em lugar nenhum. Agora aparece no topo ("Prazo para entrar:
+  terça-feira, 29/12/2026, às 23h59 (horário de Nova York). Sem exceções."), até o prazo ou a
+  compra;
+- o link "Resultados no site oficial" ia para a Caixa, que bloqueia acesso dos EUA. Agora vai
+  para a página da Mega-Sena no g1;
+- o QA da página montava os cenários a partir do último sorteio da lista, que mudou para a
+  Virada. Os cenários agora partem do sorteio fixo de 08/12, e há um cenário novo, "Virada aberta",
+  com 283 verificações no total.
 - **Sem duplicidade:** cada (onda, pessoa) é uma obrigação durável no banco, então rodar de novo
   não reenvia.
 - **Lembrete suspenso** se algum participante do sorteio estiver sem contato, para não cobrar quem
