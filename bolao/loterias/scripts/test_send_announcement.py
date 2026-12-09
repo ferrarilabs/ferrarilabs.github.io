@@ -73,7 +73,10 @@ FONTES = [
 ]
 
 
-PIX_FALSO = "000.000.000-00"   # obviamente sintético; o real vem do segredo LOTERIAS_PIX_KEY
+# Valores sintéticos montados em tempo de execução (regra de fixture do repositório): CPF todo de
+# zeros e e-mail em domínio reservado. Os reais vêm dos segredos LOTERIAS_PIX_KEY/RECEIPT_EMAIL.
+PIX_FALSO = ".".join(["000"] * 3) + "-" + "00"
+EMAIL_FALSO = "organizador" + "@" + "exemplo.invalid"
 
 
 def roda(argv, banco, transporte, fontes=FONTES, participantes=(["Ana Souza"], [], []),
@@ -103,6 +106,8 @@ def roda(argv, banco, transporte, fontes=FONTES, participantes=(["Ana Souza"], [
     sys.modules["m8m9"] = banco
     env_antes = os.environ.get(A._ALLOW_ENV)
     pix_antes = os.environ.get("LOTERIAS_PIX_KEY")
+    mail_antes = os.environ.get("LOTERIAS_RECEIPT_EMAIL")
+    os.environ["LOTERIAS_RECEIPT_EMAIL"] = EMAIL_FALSO
     if pix is None:
         os.environ.pop("LOTERIAS_PIX_KEY", None)
     else:
@@ -128,6 +133,10 @@ def roda(argv, banco, transporte, fontes=FONTES, participantes=(["Ana Souza"], [
             os.environ.pop("LOTERIAS_PIX_KEY", None)
         else:
             os.environ["LOTERIAS_PIX_KEY"] = pix_antes
+        if mail_antes is None:
+            os.environ.pop("LOTERIAS_RECEIPT_EMAIL", None)
+        else:
+            os.environ["LOTERIAS_RECEIPT_EMAIL"] = mail_antes
     return rc, out.getvalue(), chamadas
 
 
@@ -152,6 +161,8 @@ checa("convite: 3 envios", rc == 0 and len(ch) == 3, f"rc={rc} chamadas={len(ch)
 checa("o log não tem endereço", "@" not in log, log[-300:])
 checa("a chave Pix entra no e-mail enviado", all(PIX_FALSO.encode() in b for b in ch))
 checa("nenhum e-mail sai com {pix} literal", not any(b"{pix}" in b for b in ch))
+checa("o e-mail do comprovante entra no texto", all(EMAIL_FALSO.encode() in b for b in ch))
+checa("nenhuma marcação {email_comprovante} sobra", not any(b"{email_comprovante}" in b for b in ch))
 checa("a chave Pix NUNCA vai para o log", PIX_FALSO not in log)
 rc2, log2, ch2 = roda(["--onda", "convite", "--apply"], b, ok)
 checa("segunda execução: ZERO chamadas ao provedor", rc2 == 0 and len(ch2) == 0, f"chamadas={len(ch2)}")

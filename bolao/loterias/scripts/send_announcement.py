@@ -86,14 +86,16 @@ _ALLOW_ENV = "BOLAO_ALLOW_REAL_SEND"
 _ALLOW_TOKEN = "I UNDERSTAND"
 _TRANSPORT = None   # testes injetam aqui; produção usa urllib
 
-# {pix} é a chave Pix (CPF do organizador). NÃO mora no repositório, que é público: vem do segredo
-# LOTERIAS_PIX_KEY só na hora do envio e nunca vai para o log.
+# {pix} é a chave Pix (CPF do organizador) e {email_comprovante} o e-mail dele para o comprovante.
+# NÃO moram no repositório, que é público e tem portões de dado pessoal: vêm dos segredos
+# LOTERIAS_PIX_KEY e LOTERIAS_RECEIPT_EMAIL só na hora do envio e nunca vão para o log. O hash de
+# aprovação cobre o texto COM as marcações — o texto aprovado é o mesmo.
 PAGAMENTO = """Como pagar (US$ 10 por cota):
 - Zelle: 914-406-5027
 - Venmo: @Eduardo-Ferrari
 - Cash App: $EduardoFerrari
 - Pix, para quem está no Brasil: o equivalente a US$ 10 por cota em reais, pelo dólar comercial do dia e da hora do pagamento (cotação ao vivo: https://www.google.com/finance/quote/USD-BRL). Chave Pix (CPF): {pix}
-  No comentário do Pix, escreva "Bolão Mega da Virada". Depois do Pix, mande o comprovante para emferrari@gmail.com. Isso é obrigatório: sem o comprovante eu não consigo identificar o pagamento e a cota não entra."""
+  No comentário do Pix, escreva "Bolão Mega da Virada". Depois do Pix, mande o comprovante para {email_comprovante}. Isso é obrigatório: sem o comprovante eu não consigo identificar o pagamento e a cota não entra."""
 
 PRAZO_FIRME = ("O prazo é firme e não haverá exceções: depois dele eu transfiro o dinheiro para o Brasil e "
                "compro os jogos, e essa transação não tem como ser refeita para incluir mais alguém.")
@@ -178,12 +180,12 @@ TEXTOS_APROVADOS = {
     # prova de perguntas óbvias" com Pix e devolução ("pode botar meu CPF ... pode ficar") e o
     # comprovante do Pix por e-mail ("pede para as pessoas mandarem o comprovante de pix para meu email")
     # e o comentário "Bolão Mega da Virada" no Pix, com o link da cotação ao vivo
-    "convite": "ab5ad7e9bfc9ee3d5bbb513b98052336eb75cb7936e4bfcd176a77540f4d5519",
+    "convite": "0dc1444141952f386eb021485257dfad806837a09f53d913fc873557d5e5ee4a",
     # lembretes aprovados em 2026-12-09 ("pode aprovar os lembretes e mandar quando passar")
-    "lembrete-15": "2f271a217d42f87c37e79e02a518d4fe5526ee7a27ad502ca8d4f1a9d7d9d903",
-    "lembrete-10": "f213a41e5e810543f5c4887b2eeef784acf69076570087fbde31626b3b8e076c",
-    "lembrete-5": "132b01b1316e74fe1165d6e9a97a5ed23b6360e92090792398c9de0a3af16419",
-    "lembrete-1": "961f903c15ec96ed9f1057d8554ae277be94584457dd62074cbbd6f1043c6ab9",
+    "lembrete-15": "e8aa70f010654d2129dbb27033a11d418879e22a9d419e995d43292f84c3c186",
+    "lembrete-10": "53240352a65c517590d6a334baf51310be6c51028618fb371ced84e3a5c4415c",
+    "lembrete-5": "fd2cc86be9b61c43c66bd0230e0b9ac9d1d057e0e85b47eea22a2280fd2bd152",
+    "lembrete-1": "d60e0662a4ca58996fda5f7872c48c42fa76988917916a9ccf7546df574f80ab",
 }
 
 
@@ -419,6 +421,12 @@ def main(argv=None):
         print("\n  🛑 chave Pix ausente ou fora do formato de CPF (segredo LOTERIAS_PIX_KEY) — nada enviado")
         print("\n  ANNOUNCEMENT_STATUS = PIX_KEY_MISSING")
         return 6
+    email_comprovante = (os.environ.get("LOTERIAS_RECEIPT_EMAIL") or "").strip()
+    email_comprovante = email_comprovante if EMAIL_RE.match(email_comprovante) else None
+    if "{email_comprovante}" in onda["corpo"] and not email_comprovante:
+        print("\n  🛑 e-mail do comprovante ausente ou inválido (segredo LOTERIAS_RECEIPT_EMAIL) — nada enviado")
+        print("\n  ANNOUNCEMENT_STATUS = RECEIPT_EMAIL_MISSING")
+        return 7
     permitido, motivo = real_send_allowed()
     if not permitido:
         print(f"\n  🛑 envio real não autorizado: {motivo}")
@@ -439,7 +447,8 @@ def main(argv=None):
         if trabalho is None:
             pulados += 1   # outro processo está com ele, ou já foi liquidado
             continue
-        texto = onda["corpo"].replace("{primeiro}", primeiro_nome(p["nome"])).replace("{pix}", pix)
+        texto = (onda["corpo"].replace("{primeiro}", primeiro_nome(p["nome"])).replace("{pix}", pix)
+                 .replace("{email_comprovante}", email_comprovante))
         try:
             st, _ = send_email(email, onda["assunto"], corpo_html(texto))
             sucesso = st in (200, "ok") or (isinstance(st, int) and 200 <= st < 300)

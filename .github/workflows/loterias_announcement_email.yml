@@ -68,6 +68,7 @@ jobs:
           POWERBALL_PRIVATE_CONTACTS_EXTRA_3: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_3 }}
           # Chave Pix (CPF do organizador): segredo, nunca no repositorio publico nem no log.
           LOTERIAS_PIX_KEY: ${{ secrets.LOTERIAS_PIX_KEY }}
+          LOTERIAS_RECEIPT_EMAIL: ${{ secrets.LOTERIAS_RECEIPT_EMAIL }}
           # A autorizacao de envio real existe SO quando o operador marca `apply`.
           # (ou no lembrete agendado, cujo texto ele aprovou).
           BOLAO_ALLOW_REAL_SEND: ${{ (github.event_name == 'schedule' || inputs.apply) && 'I UNDERSTAND' || '' }}

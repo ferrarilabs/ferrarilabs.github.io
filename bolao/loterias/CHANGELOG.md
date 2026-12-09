@@ -27,6 +27,10 @@ Decisões do organizador em 2026-12-09:
 - `open_next_draw.py` aceita `--game megasena`, com data explícita e horário de Brasília, e
   `--jackpot-minimo`: a Caixa só divulgou "mais de R$ 1 bilhão", e a página mostra "Mais de
   R$ 1 bi".
+- O bloco do sorteio NÃO vai nesta PR: como nas outras aberturas, a PR leva o manifesto, e o
+  workflow `powerball_open_draw.yml` grava o banco e publica o bloco (gerado por
+  `open_next_draw.py` com procedência do jackpot e prazo) junto com os participantes, a projeção e o
+  pin, numa PR automática.
 - Sorteio `2027-01-01` aberto com a cota do organizador e SEM crédito: os US$36 do sorteio de 08/12 ficam guardados para o próximo bolão americano (decisão do organizador, 2026-12-09). `open_next_draw.py` passa a tirar o crédito (e o `previousDrawId`) do último sorteio AMERICANO, para a Virada não engolir esse saldo.
 - Manifesto em `operations/2027-01-01.json`. O jackpot não vai ao banco: a coluna não tem moeda.
 

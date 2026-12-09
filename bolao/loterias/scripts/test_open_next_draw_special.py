@@ -49,16 +49,27 @@ with tempfile.TemporaryDirectory() as tmp:
         return r.returncode, r.stdout + r.stderr
 
     print("\nopen_next_draw com a Mega da Virada\n")
-    # 1. Virada já aberta no data.js real: reabrir é idempotente; o bloco dela tem crédito 0.
-    bloco = fonte[fonte.index('id: "2027-01-01"'):]
-    checa("a Virada no data.js tem crédito 0", re.search(r"creditoSorteioAnterior:\s*0\b", bloco) is not None)
+    # 1. Abre a Virada de verdade (--apply) numa CÓPIA do data.js, como o organizador abriria.
+    (raiz / "js" / "data.js").write_text(fonte, encoding="utf-8")
+    VIRADA = ["--game", "megasena", "--draw", "2027-01-01", "--jackpot", "1000000000", "--jackpot-minimo",
+              "--jackpot-fonte", "caixa_noticias_2026-11-03", "--jackpot-em", "2026-11-03T00:00:00-03:00"]
+    r = subprocess.run([sys.executable, str(raiz / "scripts" / "open_next_draw.py"), "--apply", *VIRADA],
+                       capture_output=True, text=True, timeout=60)
+    checa("abre a Virada na cópia", r.returncode == 0, (r.stdout + r.stderr)[-300:])
+    aberta = (raiz / "js" / "data.js").read_text(encoding="utf-8")
+    bloco = aberta[aberta.index('id: "2027-01-01"'):]
+    checa("a Virada abre com crédito 0", re.search(r"creditoSorteioAnterior:\s*0\b", bloco) is not None)
+    checa("e com procedência do jackpot", 'jackpotSource: "caixa_noticias_2026-11-03"' in bloco
+          and 'jackpotDrawId: "2027-01-01"' in bloco)
+    rc, out = roda(fonte, "--game", "megasena", "--draw", "2027-01-01", "--jackpot", "1")
+    checa("jackpot à mão sem procedência é recusado", rc != 0 and "procedência" in out, out[-200:])
 
     # 2. Com a Virada LIQUIDADA, o próximo Mega Millions puxa o crédito do último americano.
-    liquidada = fonte.replace(
+    liquidada = aberta.replace(
         bloco.split("result: null", 1)[0] + "result: null",
         bloco.split("result: null", 1)[0] + 'result: { numbers: [1, 2, 3, 4, 5, 6], special: null, '
         'premiosGanhos: 999, checkedAt: "x" }', 1)
-    assert liquidada != fonte
+    assert liquidada != aberta
     rc, out = roda(liquidada, "--game", "megamillions", "--draw", "2027-01-05")
     checa("dry-run do Mega Millions depois da Virada", rc == 0, out[-300:])
     m = re.search(r"creditoSorteioAnterior:\s*(\d+)", out)

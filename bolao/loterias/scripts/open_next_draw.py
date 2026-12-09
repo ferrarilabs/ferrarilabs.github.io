@@ -77,7 +77,8 @@ def carrega_draws():
     return json.loads(out.stdout)
 
 
-def bloco_do_sorteio(draw_id, anterior_id, credito, jackpot, cash, jogo="powerball", jackpot_minimo=False):
+def bloco_do_sorteio(draw_id, anterior_id, credito, jackpot, cash, jogo="powerball", jackpot_minimo=False,
+                     jackpot_fonte=None, jackpot_em=None, prazo=None):
     """Texto do novo sorteio, no MESMO estilo do arquivo (JS, chaves sem aspas)."""
     dt = date.fromisoformat(draw_id)
     g = JOGOS[jogo]
@@ -87,6 +88,17 @@ def bloco_do_sorteio(draw_id, anterior_id, credito, jackpot, cash, jogo="powerba
     label = f"{dt.strftime('%d/%m/%Y')} {instante.strftime('%H:%M')} {g.get('rotulo_fuso', 'ET')}"
     agora = datetime.now().astimezone().replace(microsecond=0).isoformat()
     jackpot_txt = str(jackpot) if jackpot is not None else "null"
+    # Procedência do jackpot informado à mão (evento especial): a mesma tríade que
+    # refresh_jackpot.py grava nos jogos americanos — fonte, quando foi publicado e de QUAL sorteio.
+    prov = ""
+    if jackpot is not None and jackpot_fonte:
+        prov = (f'\n      jackpotSource: "{jackpot_fonte}",'
+                f'\n      jackpotFetchedAt: "{jackpot_em}",'
+                f'\n      jackpotDrawId: "{draw_id}",')
+    prazo_txt = ""
+    if prazo:
+        prazo_txt = (f',\n      // Prazo de pagamento decidido pelo organizador; depois dele não entra ninguém.'
+                     f'\n      paymentDeadlineIso: "{prazo[0]}",\n      paymentDeadlineLabel: "{prazo[1]}"')
     cash_txt = str(cash) if cash is not None else "null"
     return f"""  {{
     id: "{draw_id}",
@@ -98,10 +110,10 @@ def bloco_do_sorteio(draw_id, anterior_id, credito, jackpot, cash, jogo="powerba
     drawing: {{
       name: "{g['nome']}",
       // jackpot/cashValue sao publicados pela loteria; ficam null ate serem informados.
-      jackpot: {jackpot_txt},{chr(10) + "      jackpotMinimo: true, // a loteria divulgou só um piso (\"mais de\")" if jackpot_minimo else ""}
+      jackpot: {jackpot_txt},{chr(10) + "      jackpotMinimo: true, // a loteria divulgou só um piso (\"mais de\")" if jackpot_minimo else ""}{prov}
       cashValue: {cash_txt},
       drawDateIso: "{instante.isoformat()}",
-      drawDateLabel: "{label}"
+      drawDateLabel: "{label}"{prazo_txt}
     }},
 
     // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
@@ -139,6 +151,11 @@ def main():
     p.add_argument("--cash", type=int, default=None)
     p.add_argument("--draw", default=None, help="forca uma data (YYYY-MM-DD); por padrao e derivada")
     p.add_argument("--game", default="powerball", choices=sorted(JOGOS))
+    p.add_argument("--jackpot-fonte", default=None,
+                   help="procedência do jackpot informado à mão (ex.: caixa_noticias_2026-11-03)")
+    p.add_argument("--jackpot-em", default=None, help="ISO de quando a fonte publicou o valor")
+    p.add_argument("--prazo-iso", default=None, help="prazo de pagamento (ISO)")
+    p.add_argument("--prazo-rotulo", default=None, help="prazo de pagamento por extenso, para a página")
     p.add_argument("--jackpot-minimo", action="store_true",
                    help="a loteria divulgou só um piso ('mais de R$ 1 bilhão'); a página mostra 'mais de'")
     a = p.parse_args()
@@ -146,6 +163,8 @@ def main():
         p.error("escolha --dry-run ou --apply")
     if not JOGOS[a.game]["dias"] and not a.draw:
         p.error(f"{a.game} não tem calendário fixo: informe a data com --draw")
+    if a.jackpot is not None and not JOGOS[a.game]["dias"] and not (a.jackpot_fonte and a.jackpot_em):
+        p.error("jackpot informado à mão precisa de procedência: --jackpot-fonte e --jackpot-em")
 
     draws = carrega_draws()
     if not draws:
@@ -216,7 +235,9 @@ def main():
 
     # previousDrawId é a ORIGEM do crédito: settle_draw.py lança o CARRYOVER a partir dele.
     anterior_id = (origem or ultimo)["id"]
-    bloco = bloco_do_sorteio(alvo, anterior_id, credito, a.jackpot, a.cash, a.game, a.jackpot_minimo)
+    bloco = bloco_do_sorteio(alvo, anterior_id, credito, a.jackpot, a.cash, a.game, a.jackpot_minimo,
+                             a.jackpot_fonte, a.jackpot_em,
+                             (a.prazo_iso, a.prazo_rotulo) if a.prazo_iso and a.prazo_rotulo else None)
 
     fonte = open(DATA_JS, encoding="utf-8").read()
     # Fecha o array de sorteios. Ancora no fim do ARRAY, nao no fim do arquivo: depois dele ainda

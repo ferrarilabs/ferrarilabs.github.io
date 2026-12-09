@@ -2170,53 +2170,8 @@ window.POWERBALL_DRAWS = [
       breakdown: ["2x 1 + Mega Ball"]
     },
     profit: null
-  },
-
-  {
-    id: "2027-01-01",
-    gameType: "megasena",
-    status: "planejamento",
-    createdAt: "2026-12-09T12:10:10-05:00",
-    previousDrawId: "2026-12-08",
-
-    drawing: {
-      name: "Mega da Virada",
-      // jackpot/cashValue sao publicados pela loteria; ficam null ate serem informados.
-      jackpot: 1000000000,
-      jackpotMinimo: true, // a loteria divulgou só um piso ("mais de")
-      cashValue: null,
-      drawDateIso: "2027-01-01T11:00:00-03:00",
-      drawDateLabel: "01/01/2027 11:00 Brasília",
-      // Prazo de pagamento decidido pelo organizador (2026-12-09); depois dele não entra ninguém.
-      paymentDeadlineIso: "2026-12-29T23:59:00-05:00",
-      paymentDeadlineLabel: "terça-feira, 29/12/2026, às 23h59 (horário de Nova York)"
-    },
-
-    // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
-    participants: [],
-
-    // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
-    // de ja existirem jogos.
-    sharedTickets: {
-      compradoPor: null,
-      dataComprovante: null,
-      valorPorTicket: 6,
-      series: []
-    },
-
-    finance: {
-      totalArrecadado: 0,
-      // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
-      // arbitrado aqui.
-      creditoSorteioAnterior: 0, // a Mega da Virada não usa o crédito do bolão americano (fica guardado)
-      valorUtilizado: 0,
-      valorGuardadoProximoSorteio: 0,
-      ajustesPendentes: 0
-    },
-
-    result: null,
-    profit: null
   }
+
 ];
 
 // Sorteio ativo/mais recente — é o que a página principal exibe.

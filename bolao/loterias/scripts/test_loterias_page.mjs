@@ -81,8 +81,25 @@ const ESTADOS = {
       premiosGanhos: 2 * 11931.42 + 5 * 216.76 + 216.76, jackpotHit: false, breakdown: [] };`,
   // A Mega da Virada aberta EXATAMENTE como está no data.js (crédito 0, sem bilhete), com a cota
   // do organizador já sincronizada pelo workflow.
-  viradaAberta: `var DS = window.POWERBALL_DRAWS; var D = DS[DS.length - 1];
-    if (D.id !== "2027-01-01" || D.gameType !== "megasena") throw new Error("Virada não é o último sorteio");
+  viradaAberta: `var DS = window.POWERBALL_DRAWS;
+    var D = DS.filter(function (d) { return d.id === "2027-01-01"; })[0];
+    if (!D) {
+      // Antes do workflow publicar o bloco, monta a Virada como open_next_draw.py a grava.
+      D = { id: "2027-01-01", gameType: "megasena", status: "planejamento", previousDrawId: DS[DS.length - 1].id,
+        drawing: { name: "Mega da Virada", jackpot: 1000000000, jackpotMinimo: true, cashValue: null,
+          jackpotSource: "caixa_noticias_2026-11-03", jackpotFetchedAt: "2026-11-03T00:00:00-03:00",
+          jackpotDrawId: "2027-01-01", drawDateIso: "2027-01-01T11:00:00-03:00",
+          drawDateLabel: "01/01/2027 11:00 Brasília", paymentDeadlineIso: "2026-12-29T23:59:00-05:00",
+          paymentDeadlineLabel: "terça-feira, 29/12/2026, às 23h59 (horário de Nova York)" },
+        participants: [], sharedTickets: { compradoPor: null, dataComprovante: null, valorPorTicket: 6, series: [] },
+        finance: { totalArrecadado: 0, creditoSorteioAnterior: 0, valorUtilizado: 0, valorGuardadoProximoSorteio: 0,
+          ajustesPendentes: 0 }, result: null, profit: null };
+      DS.push(D);
+    }
+    DS.splice(DS.indexOf(D) + 1);
+    // Datas relativas ao relógio: o cenário é "aberta, antes do prazo", em qualquer dia que o teste rodar.
+    D.drawing.drawDateIso = new Date(Date.now() + 10 * 864e5).toISOString();
+    D.drawing.paymentDeadlineIso = new Date(Date.now() + 5 * 864e5).toISOString();
     D.participants = [{ name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)",
       data: "09/12/2026", hora: "12:10:00 PM", status: "organizador", state: "NC" }];
     D.finance.totalArrecadado = 10;`,
