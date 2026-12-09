@@ -50,6 +50,10 @@ def pending_draws(draws, now):
             continue
         if (d.get("result") or {}).get("numbers"):
             continue
+        # Só jogos com fonte automática de resultado. A Mega da Virada (megasena) entra pelo
+        # organizador; acionar o workflow por ela só produziria execuções sem efeito.
+        if (d.get("gameType") or "powerball") not in ("powerball", "megamillions"):
+            continue
         quando = _dt((d.get("drawing") or {}).get("drawDateIso") or d.get("drawDateIso"))
         if quando and quando + GRACE <= now <= quando + JANELA:
             out.append((d.get("id"), d.get("gameType") or "powerball", quando.isoformat()))

@@ -180,7 +180,8 @@
         "Jogo de RATEIO: o valor de cada faixa e o divulgado pela Caixa por ganhador depois do sorteio (listaRateioPremio[].valorPremio na API oficial). O motor (lottery_core.premio_parimutuel) recusa faixa premiada sem esse valor.",
         "Fonte das regras: pagina oficial da Mega-Sena (https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx, copia de 2026-11-26 no Wayback: a Caixa responde 403 para IP dos EUA). Preco: R$ 6,00 desde o concurso 2886 (jul/2025, Agencia Brasil 09/07/2025); aposta de n numeros custa C(n,6) x R$ 6,00, conferido contra a tabela oficial de 7 a 20 numeros.",
         "Mega da Virada 2026: concurso 3100, apostas ate 22h de 31/12/2026 (Brasilia), sorteio 01/01/2027 11h (Caixa Noticias, 03/11/2026). Rateio da Virada: 90% sena, 5% quina, 5% quadra; o premio NAO acumula (sem sena, vai para a quina; sem quina, para a quadra).",
-        "Cota do bolao: US$10 paga em dolar como nos jogos americanos; a compra e em reais pelo app da Caixa, e a cotacao usada e a REAL do organizador, registrada na compra (decisao do organizador em 2026-12-09)."
+        "Cota do bolao: US$10 paga em dolar como nos jogos americanos; prazo de pagamento 29/12/2026 23h59 (Nova York). O organizador transfere o dinheiro Nubank US -> Nubank BR (cotacao do dia, sem taxas) e compra pelo app da Caixa (com VPN do Brasil); a cotacao usada e a REAL dele, registrada na compra (decisoes do organizador em 2026-12-09).",
+     "Premio: volta em reais e e convertido para dolar pela cotacao do dia da transferencia Nubank BR -> Nubank US, sem taxas, e dividido igualmente por cota (decisao do organizador em 2026-12-09)."
       ],
       "pariMutuel": true,
       "currency": "BRL",
@@ -219,7 +220,8 @@
       "virada2026": {
         "concurso": 3100,
         "salesCloseLocal": "2026-12-31T22:00:00-03:00",
-        "drawAtLocal": "2027-01-01T11:00:00-03:00"
+        "drawAtLocal": "2027-01-01T11:00:00-03:00",
+      "paymentDeadline": "2026-12-29T23:59:00-05:00"
       }
     }
   }

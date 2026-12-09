@@ -66,7 +66,9 @@
     return typeof draw.drawing.jackpot === "number" && isFinite(draw.drawing.jackpot);
   }
   function fmtJackpot(draw) {
-    return temJackpot(draw) ? fmtMoneyCompact(draw.drawing.jackpot, moedaDoSorteio(draw)) : JACKPOT_ATUALIZANDO;
+    if (!temJackpot(draw)) return JACKPOT_ATUALIZANDO;
+    // Piso divulgado pela loteria ("mais de R$ 1 bilhão"): mostra como piso, nunca como valor exato.
+    return (draw.drawing.jackpotMinimo ? "Mais de " : "") + fmtMoneyCompact(draw.drawing.jackpot, moedaDoSorteio(draw));
   }
 
   function loadLocalOverrides() {

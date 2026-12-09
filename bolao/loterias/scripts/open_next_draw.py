@@ -45,6 +45,10 @@ DATA_JS = os.path.join(AQUI, "..", "js", "data.js")
 JOGOS = {
     "powerball": {"dias": (0, 2, 5), "hora": (22, 59), "preco": 3, "nome": "Powerball Jackpot"},
     "megamillions": {"dias": (1, 4), "hora": (23, 0), "preco": 5, "nome": "Mega Millions Jackpot"},
+    # Mega da Virada (Caixa): sorteio anual, data SEMPRE explícita (--draw), horário de Brasília,
+    # preço em reais da aposta simples (lottery_policy.json -> specialGames.megasena, com a fonte).
+    "megasena": {"dias": (), "hora": (11, 0), "preco": 6, "nome": "Mega da Virada",
+                 "fuso": "America/Sao_Paulo", "rotulo_fuso": "Brasília"},
 }
 
 
@@ -73,13 +77,14 @@ def carrega_draws():
     return json.loads(out.stdout)
 
 
-def bloco_do_sorteio(draw_id, anterior_id, credito, jackpot, cash, jogo="powerball"):
+def bloco_do_sorteio(draw_id, anterior_id, credito, jackpot, cash, jogo="powerball", jackpot_minimo=False):
     """Texto do novo sorteio, no MESMO estilo do arquivo (JS, chaves sem aspas)."""
     dt = date.fromisoformat(draw_id)
     g = JOGOS[jogo]
     # Fuso DO DIA do sorteio: um -04:00 fixo adianta o sorteio em 1h depois que o horario de verao acaba.
-    instante = datetime(dt.year, dt.month, dt.day, *g["hora"], tzinfo=ZoneInfo("America/New_York"))
-    label = f"{dt.strftime('%d/%m/%Y')} {instante.strftime('%H:%M')} ET"
+    instante = datetime(dt.year, dt.month, dt.day, *g["hora"],
+                        tzinfo=ZoneInfo(g.get("fuso", "America/New_York")))
+    label = f"{dt.strftime('%d/%m/%Y')} {instante.strftime('%H:%M')} {g.get('rotulo_fuso', 'ET')}"
     agora = datetime.now().astimezone().replace(microsecond=0).isoformat()
     jackpot_txt = str(jackpot) if jackpot is not None else "null"
     cash_txt = str(cash) if cash is not None else "null"
@@ -93,7 +98,7 @@ def bloco_do_sorteio(draw_id, anterior_id, credito, jackpot, cash, jogo="powerba
     drawing: {{
       name: "{g['nome']}",
       // jackpot/cashValue sao publicados pela loteria; ficam null ate serem informados.
-      jackpot: {jackpot_txt},
+      jackpot: {jackpot_txt},{chr(10) + "      jackpotMinimo: true, // a loteria divulgou só um piso (\"mais de\")" if jackpot_minimo else ""}
       cashValue: {cash_txt},
       drawDateIso: "{instante.isoformat()}",
       drawDateLabel: "{label}"
@@ -134,9 +139,13 @@ def main():
     p.add_argument("--cash", type=int, default=None)
     p.add_argument("--draw", default=None, help="forca uma data (YYYY-MM-DD); por padrao e derivada")
     p.add_argument("--game", default="powerball", choices=sorted(JOGOS))
+    p.add_argument("--jackpot-minimo", action="store_true",
+                   help="a loteria divulgou só um piso ('mais de R$ 1 bilhão'); a página mostra 'mais de'")
     a = p.parse_args()
     if not (a.dry_run or a.apply):
         p.error("escolha --dry-run ou --apply")
+    if not JOGOS[a.game]["dias"] and not a.draw:
+        p.error(f"{a.game} não tem calendário fixo: informe a data com --draw")
 
     draws = carrega_draws()
     if not draws:
@@ -192,7 +201,7 @@ def main():
     print(f"  resultado                   null")
     print(f"  jackpot                     {a.jackpot if a.jackpot is not None else 'null (a informar)'}")
 
-    bloco = bloco_do_sorteio(alvo, ultimo["id"], credito, a.jackpot, a.cash, a.game)
+    bloco = bloco_do_sorteio(alvo, ultimo["id"], credito, a.jackpot, a.cash, a.game, a.jackpot_minimo)
 
     fonte = open(DATA_JS, encoding="utf-8").read()
     # Fecha o array de sorteios. Ancora no fim do ARRAY, nao no fim do arquivo: depois dele ainda

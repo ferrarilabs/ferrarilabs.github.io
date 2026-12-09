@@ -1,0 +1,12 @@
+{
+  "_o_que_e": "Manifesto de abertura do bolao da Mega da Virada 2026 (Mega-Sena, concurso 3100; sorteio 01/01/2027 11h de Brasilia), aplicado por operator_open_draw.py. Decisoes do organizador em 2026-12-09: cota de US$10 paga em dolar como nos jogos americanos; prazo de pagamento 29/12/2026 23h59 (Nova York); ele transfere o dinheiro (Nubank US -> Nubank BR, cotacao do dia, sem taxas) e compra os jogos pelo app da Caixa; o premio volta em reais e e convertido para dolar pela cotacao do dia da transferencia Nubank BR -> Nubank US, sem taxas, e dividido por cota. Credito herdado do Mega Millions de 08/12: US$36 (US$35 de premio + US$1 guardado). A reserva de 02/11 (US$33) nao paga cota. Jackpot nao vai ao banco: a coluna nao tem moeda e o valor e em reais (na pagina: 'mais de R$ 1 bilhao', estimativa da Caixa de 03/11/2026). Abre com a cota do organizador (fundo proprio). Sem referencia de pagamento: o repositorio e publico.",
+  "draw_date": "2027-01-01",
+  "contributions": [
+    {
+      "name": "Eduardo Ferrari",
+      "amount": 10,
+      "method": "Fundo próprio (organizador)",
+      "paid_at": "2026-12-09T12:10:10-05:00"
+    }
+  ]
+}
