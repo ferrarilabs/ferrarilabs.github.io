@@ -111,8 +111,8 @@ def _lembrete(faltam, desde):
     return {
         "desde": desde,
         "so_quem_nao_entrou": True,
-        "assunto": ("Último dia amanhã: bolão da Mega da Virada (prazo 29/12, 23h59 NY)" if faltam == 1
-                    else f"Bolão da Mega da Virada: faltam {faltam} dias para entrar (prazo 29/12)"),
+        "assunto": ("Último dia amanhã: bolão da Mega da Virada (prazo 29.12, 23h59 NY)" if faltam == 1
+                    else f"Bolão da Mega da Virada: faltam {faltam} dias para entrar (prazo 29.12)"),
         "corpo": """Oi {primeiro},
 
 Lembrete do bolão da Mega da Virada 2026: """ + abertura + " " + PRAZO_FIRME + """
@@ -136,7 +136,7 @@ ONDAS = {
     "convite": {
         "desde": None,
         "so_quem_nao_entrou": False,
-        "assunto": "Bolão da Mega da Virada 2026: quer participar? Pagamento até 29/12",
+        "assunto": "Bolão da Mega da Virada 2026: quer participar? Pagamento até 29.12",
         "corpo": """Oi {primeiro},
 
 Vamos fazer um bolão da Mega da Virada 2026, e você está convidado. É um bolão de loteria, separado dos bolões de futebol.
@@ -180,13 +180,27 @@ TEXTOS_APROVADOS = {
     # prova de perguntas óbvias" com Pix e devolução ("pode botar meu CPF ... pode ficar") e o
     # comprovante do Pix por e-mail ("pede para as pessoas mandarem o comprovante de pix para meu email")
     # e o comentário "Bolão Mega da Virada" no Pix, com o link da cotação ao vivo
-    "convite": "0dc1444141952f386eb021485257dfad806837a09f53d913fc873557d5e5ee4a",
+    # 2026-12-10: data do assunto "29/12" -> "29.12" em todas as ondas (o EmailJS escapa "/" e o
+    # convite chegou com "29&#x2F;12"). Pedido do organizador: "tem que ajustar essas coisas
+    # cosmeticas antes de sair qualquer coisa". Só o assunto mudou; o corpo é o mesmo aprovado.
+    "convite": "71a242e5edf4b26fb1f61016c694966997a420064c1e7ef9543b70cc203fd226",
     # lembretes aprovados em 2026-12-09 ("pode aprovar os lembretes e mandar quando passar")
-    "lembrete-15": "e8aa70f010654d2129dbb27033a11d418879e22a9d419e995d43292f84c3c186",
-    "lembrete-10": "53240352a65c517590d6a334baf51310be6c51028618fb371ced84e3a5c4415c",
-    "lembrete-5": "fd2cc86be9b61c43c66bd0230e0b9ac9d1d057e0e85b47eea22a2280fd2bd152",
-    "lembrete-1": "d60e0662a4ca58996fda5f7872c48c42fa76988917916a9ccf7546df574f80ab",
+    "lembrete-15": "fbb1ee4fb02da31582e939280da671e3aeda0dc44124c07409204d8add1d0bba",
+    "lembrete-10": "8dbcad04fb778ef3e73fa2259bdf3a6b12dbc687ef0c8febe74c5f8f03441d1a",
+    "lembrete-5": "375fb0e15581e6e30de20bdb34bd676e767892e8c56f0975a8fce9f8ced1acda",
+    "lembrete-1": "4c10e9828cd4a3707bee4002c9da816a93e1577f9c97c426a1de35dc061951c8",
 }
+
+
+# O assunto passa pelo template do EmailJS com {{chaves duplas}}, que escapa HTML no servidor: "/"
+# chegou como o texto literal "&#x2F;" no convite de 2026-12-09 ("Pagamento até 29&#x2F;12").
+# Mesmo motivo de subjectSafeDate() em email/render.mjs e _fmt_date_range_subject() no BR2026:
+# data de assunto usa ".". O corpo vai por {{{html_message}}} e não é afetado.
+ASSUNTO_ESCAPAVEL = re.compile(r"[/&<>\"'`=]")
+
+
+def assunto_seguro(assunto):
+    return not ASSUNTO_ESCAPAVEL.search(assunto)
 
 
 def hash_texto(onda):
@@ -410,6 +424,12 @@ def main(argv=None):
     print(f"  a enviar              {len(alvos)}")
     aprovado = TEXTOS_APROVADOS.get(a.onda) == hash_texto(a.onda)
     print(f"  texto aprovado        {'sim' if aprovado else 'NÃO'}  ({hash_texto(a.onda)[:12]})")
+    if not assunto_seguro(onda["assunto"]):
+        # Vale também no dry-run: o ensaio tem de mostrar o defeito, não só o envio recusar.
+        print("\n  🛑 assunto com caractere que o EmailJS escapa (/ & < > \" ' ` =) — chegaria como "
+              "&#x2F; etc. no e-mail. Nada enviado.")
+        print("\n  ANNOUNCEMENT_STATUS = SUBJECT_UNSAFE")
+        return 8
 
     if a.dry_run:
         print("\n  DRY-RUN — nenhum e-mail enviado, nenhuma linha gravada")

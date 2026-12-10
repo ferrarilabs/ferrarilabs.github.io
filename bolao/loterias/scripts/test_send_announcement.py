@@ -202,6 +202,15 @@ rc, log, ch = roda(["--onda", "convite", "--apply"], BancoFalso(), ok, pix=None)
 checa("sem LOTERIAS_PIX_KEY: nada sai", rc == 6 and not ch and "PIX_KEY_MISSING" in log, f"rc={rc}")
 rc, log, ch = roda(["--onda", "convite", "--apply"], BancoFalso(), ok, pix="12345")
 checa("chave fora do formato de CPF: nada sai", rc == 6 and not ch, f"rc={rc}")
+_assunto = A.ONDAS["convite"]["assunto"]
+A.ONDAS["convite"]["assunto"] = "Pagamento até 29/12"   # o defeito real do convite de 2026-12-09
+try:
+    rc, log, ch = roda(["--onda", "convite", "--apply"], BancoFalso(), ok)
+    checa("assunto com '/' (chegaria como &#x2F;): nada sai", rc == 8 and not ch and "SUBJECT_UNSAFE" in log, f"rc={rc}")
+    rc, log, ch = roda(["--onda", "convite", "--dry-run"], BancoFalso(), ok)
+    checa("e o dry-run também acusa", rc == 8 and "SUBJECT_UNSAFE" in log, f"rc={rc}")
+finally:
+    A.ONDAS["convite"]["assunto"] = _assunto
 checa("dry-run não chama provedor nem grava", roda(["--onda", "convite", "--dry-run"], BancoFalso(), ok)[2] == [])
 checa("texto aprovado de verdade bate com o código", all(
     A.TEXTOS_APROVADOS.get(o) in (A.hash_texto(o), "PENDENTE") for o in A.ONDAS))
@@ -237,6 +246,10 @@ checa("agendada num dia sem lembrete: nada a fazer, nenhum envio", rc == 0 and n
 rc, log, ch = roda(["--onda", "agendada", "--apply"], BancoFalso(), ok, agora=dt("2026-12-14T15:00:00+00:00"))
 checa("agendada em 14/12 manda o lembrete-15 só para quem não entrou", rc == 0 and len(ch) == 2, f"rc={rc} n={len(ch)}")
 checa("todas as ondas têm texto aprovado de verdade", all(A.TEXTOS_APROVADOS[o] == A.hash_texto(o) for o in A.ONDAS))
+checa("nenhum assunto tem caractere que o EmailJS escapa (chegaria como &#x2F;)",
+      all(A.assunto_seguro(A.ONDAS[o]["assunto"]) for o in A.ONDAS),
+      [A.ONDAS[o]["assunto"] for o in A.ONDAS if not A.assunto_seguro(A.ONDAS[o]["assunto"])])
+checa("o portão do assunto morde: '29/12' é recusado", not A.assunto_seguro("Pagamento até 29/12"))
 
 print("\n" + "=" * 78)
 if falhas:
