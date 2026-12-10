@@ -1,0 +1,80 @@
+name: Loterias — Convite e lembretes da Mega da Virada (operador)
+
+# Convite do bolão da Mega da Virada 2026 para TODOS os participantes de todos os bolões
+# (loterias, Copa 2026, Brasileirão 2026, Copa do Brasil 2026), e lembretes para quem ainda não
+# entrou. Pedidos do organizador em 2026-12-09. Toda a lógica e os portões estão em
+# bolao/loterias/scripts/send_announcement.py:
+#   - texto só sai se o hash bater com TEXTOS_APROVADOS (aprovação do organizador);
+#   - cada (onda, pessoa) é uma obrigação durável no banco: rodar de novo não reenvia;
+#   - o log tem só contagens, nenhum endereço (o log deste repositório é público).
+#
+# Sem `apply` é simulação: lê os contatos, conta e para — nenhum provedor, nenhuma linha gravada.
+# Lembretes (aprovados em 2026-12-09): o cron roda TODO dia às 15:00 UTC (10h de NY,
+# EST) e o script escolhe pela DATA se hoje tem lembrete (14, 19, 24 e 28/12); nos outros dias sai
+# em NOTHING_SCHEDULED sem ler contato nenhum. Depois do prazo (29/12 23h59 NY) nenhuma onda vale.
+# O convite é disparado à mão.
+
+on:
+  schedule:
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+    inputs:
+      onda:
+        description: "Qual envio"
+        type: choice
+        options: [convite, agendada, lembrete-15, lembrete-10, lembrete-5, lembrete-1]
+        required: true
+      apply:
+        description: "Enviar de verdade (sem isto e simulacao)"
+        type: boolean
+        default: false
+
+# Um envio por vez: duas execucoes simultaneas disputariam as mesmas obrigacoes no banco.
+concurrency:
+  group: loterias-announcement
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  enviar:
+    name: Convite / lembrete
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Testes do envio (antes de qualquer contato)
+        run: python3 bolao/loterias/scripts/test_send_announcement.py
+
+      - name: Enviar (ou simular)
+        working-directory: bolao/loterias/scripts
+        env:
+          ONDA: ${{ inputs.onda || 'agendada' }}
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          POWERBALL_PRIVATE_PARTICIPANT_DATA: ${{ secrets.POWERBALL_PRIVATE_PARTICIPANT_DATA }}
+          POWERBALL_PRIVATE_CONTACTS_EXTRA: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA }}
+          POWERBALL_PRIVATE_CONTACTS_EXTRA_2: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_2 }}
+          POWERBALL_PRIVATE_CONTACTS_EXTRA_3: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_3 }}
+          # Chave Pix (CPF do organizador): segredo, nunca no repositorio publico nem no log.
+          LOTERIAS_PIX_KEY: ${{ secrets.LOTERIAS_PIX_KEY }}
+          LOTERIAS_RECEIPT_EMAIL: ${{ secrets.LOTERIAS_RECEIPT_EMAIL }}
+          # A autorizacao de envio real existe SO quando o operador marca `apply`.
+          # (ou no lembrete agendado, cujo texto ele aprovou).
+          BOLAO_ALLOW_REAL_SEND: ${{ (github.event_name == 'schedule' || inputs.apply) && 'I UNDERSTAND' || '' }}
+        run: |
+          set -euo pipefail
+          MODO="--dry-run"
+          [ "$APPLY" = "true" ] && MODO="--apply"
+          python3 send_announcement.py --onda "$ONDA" $MODO 2>&1 \
+            | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g'

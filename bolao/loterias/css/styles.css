@@ -152,6 +152,9 @@ main.lot-main > .card { margin-top: 0; min-height: 0; } /* flex item: mesmo min-
 .pb-jackpot { font-size: clamp(1.8rem, 6vw, 2.6rem); font-weight: 900; letter-spacing: -1px; line-height: 1.1;
   font-variant-numeric: tabular-nums; }
 .pb-jackpot small { display: block; font-size: .82rem; font-weight: 500; opacity: .92; letter-spacing: 0; margin-top: 4px; }
+.lot-prazo { margin-top: 6px; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.32);
+  font-weight: 800 !important; opacity: 1 !important; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.lot-prazo[hidden] { display: none !important; }
 .pb-jackpot-options { display: flex; gap: 6px 14px; flex-wrap: wrap; margin-top: 8px; font-size: .8rem;
   font-weight: 500; letter-spacing: 0; opacity: .95; }
 .pb-jackpot-opt strong { font-weight: 900; }
@@ -209,8 +212,10 @@ main.lot-main > .card { margin-top: 0; min-height: 0; } /* flex item: mesmo min-
 .pb-hit, [data-game] .lot-ball--special.pb-hit { background: var(--green); border-color: var(--green); color: var(--green-dk); }
 .pb-hit--special { box-shadow: 0 0 0 3px var(--green); }
 .pb-ticket-won { background: rgba(47, 229, 110, .08); border-color: rgba(47, 229, 110, .45) !important; }
+/* Quebra linha: na Mega-Sena o rótulo pode ser "1 Sena + 12 Quinas + 15 Quadras · R$ …", mais
+   largo que uma coluna de celular. Nos jogos americanos ele é curto e cabe numa linha só. */
 .pb-ticket-prize {
-  color: var(--green); font-weight: 900; font-size: .76rem; white-space: nowrap;
+  color: var(--green); font-weight: 900; font-size: .76rem; overflow-wrap: anywhere;
 }
 .lot-result-profit { font-size: .95rem; margin: 0 0 4px; }
 #pbResultRetryBtn { margin-top: 8px; }
@@ -221,6 +226,7 @@ main.lot-main > .card { margin-top: 0; min-height: 0; } /* flex item: mesmo min-
 .lot-tickets { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .lot-ticket {
+  min-width: 0;
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
   padding: 5px 6px; border: 1px solid transparent; border-radius: 8px;
 }
@@ -308,6 +314,10 @@ table.lot-history tr.is-current td, table.lot-history tr.is-current th { backgro
 .lot-history__game { display: block; color: var(--muted); font-size: .72rem; font-weight: 500; text-decoration: none; }
 table.lot-history td, table.lot-history tbody th { padding-top: 4px; padding-bottom: 4px; }
 .lot-history__more { margin-top: 10px; }
+/* Celular: a tabela do histórico cabe inteira (sem cortar a coluna Prêmio) até 320px. */
+@media (max-width: 400px) {
+  table.lot-history td, table.lot-history th, table.lot-history tbody th { padding-left: 4px; padding-right: 4px; }
+}
 .lot-tickets--won { margin-bottom: 10px; }
 .lot-muted { color: var(--muted); }
 

@@ -440,6 +440,16 @@ def check_and_update_results(game_type, dry_run=False, force_resend=False):
     # NOT_READY para sempre, com o workflow verde e ninguem recebendo o resultado.
     game_type = target_draw.get("gameType") or game_type
 
+    # PORTAO 0 — JOGO COM FONTE AUTOMATICA. A Mega da Virada (megasena) nao tem fonte acessivel
+    # daqui: a API da Caixa responde 403 fora do Brasil. O resultado oficial entra pelo organizador.
+    # Sem este portao o workflow perguntaria a uma fonte americana por um sorteio brasileiro e
+    # sairia em erro (e-mail de falha) a cada execucao depois de 01/01.
+    if game_type not in GAME_TYPES:
+        print(f"ℹ️  RESULT_STATUS = MANUAL_RESULT — {game_type} nao tem fonte automatica; "
+              f"o resultado de {target_draw['id']} entra pelo organizador.")
+        print("   DATA_MUTATIONS = 0 | EMAILS_SENT = 0")
+        return False
+
     # PORTAO 1 — TEMPORAL. Antes da hora oficial + carencia, nao existe resultado legitimo.
     ocorreu, porque = draw_has_occurred(target_draw)
     if not ocorreu:

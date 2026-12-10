@@ -1,5 +1,20 @@
 # Bolão Brasileirão 2026 — CHANGELOG
 
+## Botões de suporte do topo sem texto cortado (sem bump de siteVersion) — 2026-12-09
+
+Correção no componente compartilhado (`bolao/shared/css/navigation.css` e `responsive.css`), feita
+a pedido do organizador. Vale para os quatro apps que mostram "WhatsApp" + "Reportar problema" no
+topo: br2026, cdb2026, br2027 e loterias.
+
+O par era um flex com base fixa de 148px por botão e `min-width: 0`, e cada botão podia ficar menor
+que o próprio texto. Em 320px os dois vazavam 1-2px em todos os apps. No desktop do bolão das
+loterias, "Reportar problema" encostava na borda.
+
+Agora o par é um grid com colunas `1fr`. Os dois botões continuam com a mesma largura, a do maior
+deles (191px no desktop, igual nos quatro apps). Até 380px eles continuam lado a lado,
+mas sem os ícones (o texto inteiro cabe). Empilhar deixaria o topo fixo mais alto, cobrindo a tabela do BR2026. Medido em 320, 390, 800, 901, 1024 e 1280px nos quatro apps: nenhum
+texto vaza.
+
 ## Guarda de temporada no sync da ESPN (sem bump de siteVersion) — 2026-12-03
 
 Uma auditoria de separação achou que `scripts/sync_espn.py` pedia a classificação e o scoreboard do

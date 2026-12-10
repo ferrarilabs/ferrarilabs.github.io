@@ -36,6 +36,10 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[3]
 CONFIG = RAIZ / "bolao" / "loterias" / "config" / "lottery_policy.json"
 LEDGER = RAIZ / "bolao" / "loterias" / "config" / "lottery_ledger.jsonl"
+# Livro SEPARADO em reais (Mega da Virada; decisão do organizador em 2026-12-09). Mesmo formato,
+# mesmas regras de append e idempotência — as funções de livro recebem o caminho — mas centavos
+# de REAL. Nada daqui soma com o livro em dólar: lottery_status e as reservas leem só LEDGER.
+LEDGER_BRL = RAIZ / "bolao" / "loterias" / "config" / "lottery_ledger_brl.jsonl"
 RESERVAS = RAIZ / "bolao" / "loterias" / "config" / "lottery_reserves.json"
 
 TIPOS = {"CONTRIBUTION", "TICKET_PURCHASE", "PRIZE_CREDIT",
@@ -124,6 +128,22 @@ def escolhe_proximo_pool(candidatos, cfg=None):
 
 
 # ══ MOTOR DE PRÊMIO ═════════════════════════════════════════════════════════════════════════
+def config_do_jogo(jogo, cfg=None):
+    """
+    Configuração de um jogo da política. Os jogos AMERICANOS ficam em `games` (medidos, comparados
+    com o limiar, escolhidos como próximo bolão). Eventos especiais — a Mega da Virada, aberta por
+    decisão do organizador e não pelo limiar — ficam em `specialGames`, fora de tudo isso: só o
+    motor de prêmio os enxerga.
+    """
+    cfg = cfg or carrega_config()
+    if jogo in cfg["games"]:
+        return cfg["games"][jogo]
+    especiais = cfg.get("specialGames") or {}
+    if jogo in especiais:
+        return especiais[jogo]
+    raise KeyError(f"JOGO_DESCONHECIDO: {jogo}")
+
+
 def assert_matriz_utilizavel(jogo, cfg=None):
     """
     Matriz não conferida NÃO calcula dinheiro.
@@ -134,7 +154,7 @@ def assert_matriz_utilizavel(jogo, cfg=None):
     lembrança de alguém.
     """
     cfg = cfg or carrega_config()
-    g = cfg["games"][jogo]
+    g = config_do_jogo(jogo, cfg)
     if not g.get("matrixVerified"):
         raise RuntimeError(
             f"MATRIZ_NAO_CONFERIDA: {jogo} — a tabela de prêmios ainda não foi conferida contra "
@@ -170,6 +190,8 @@ def premio_da_aposta(jogo, aposta, resultado, cfg=None):
     comprado.
     """
     g = assert_matriz_utilizavel(jogo, cfg)
+    if g.get("pariMutuel"):
+        return premio_parimutuel(jogo, g, aposta, resultado)
     acertos = len(set(aposta["numbers"]) & set(resultado["numbers"]))
     bateu_especial = int(aposta["special"]) == int(resultado["special"])
 
@@ -203,6 +225,60 @@ def premio_da_aposta(jogo, aposta, resultado, cfg=None):
             valor = int(faixa["baseCents"])
         return {"label": faixa["label"], "amountCents": valor, "jackpot": False}
     return None
+
+
+def _comb(n, k):
+    from math import comb
+    return comb(n, k) if 0 <= k <= n else 0
+
+
+def premio_parimutuel(jogo, g, aposta, resultado):
+    """
+    Jogo de rateio (Mega-Sena): o valor de cada faixa é o que a Caixa divulga POR GANHADOR depois
+    do sorteio, e não uma tabela fixa. `resultado["prizesByHits"]` traz esse rateio oficial em
+    centavos: {"6": ..., "5": ..., "4": ...}.
+
+    Aposta de n números (6 a 20) concorre com TODAS as combinações de 6 que cabem nela. Com k
+    acertos, o número de combinações com exatamente j acertos é C(k, j) · C(n − k, 6 − j). Uma
+    aposta de 7 números com a sena tem 1 sena e 6 quinas — contar só "a melhor faixa", como nos
+    jogos americanos, deixaria de pagar as 6 quinas.
+
+    Faixa premiada sem rateio oficial NÃO vira zero nem estimativa: levanta. Não se inventa valor.
+    """
+    escolha = int(g["pick"])
+    lo, hi = g["mainRange"]
+    nums = [int(n) for n in aposta["numbers"]]
+    n = len(nums)
+    if len(set(nums)) != n:
+        raise ValueError(f"APOSTA_INVALIDA: {jogo} com número repetido: {nums}")
+    if not (g["betSizeRange"][0] <= n <= g["betSizeRange"][1]):
+        raise ValueError(f"APOSTA_INVALIDA: {jogo} com {n} números (aceita {g['betSizeRange']})")
+    if any(x < lo or x > hi for x in nums):
+        raise ValueError(f"APOSTA_INVALIDA: {jogo} fora de {lo}-{hi}: {nums}")
+    sorteados = [int(x) for x in resultado["numbers"]]
+    if len(set(sorteados)) != escolha:
+        raise ValueError(f"RESULTADO_INVALIDO: {jogo} precisa de {escolha} números distintos")
+    k = len(set(nums) & set(sorteados))
+
+    rateio = resultado.get("prizesByHits") or {}
+    partes, total, jackpot = [], 0, False
+    for faixa in g["tiers"]:
+        j = int(faixa["hits"])
+        qtd = _comb(k, j) * _comb(n - k, escolha - j)
+        if not qtd:
+            continue
+        valor = rateio.get(str(j))
+        if valor is None:
+            raise ValueError(
+                f"RATEIO_AUSENTE: {jogo} {faixa['label']} premiada ({qtd}x) sem o valor oficial "
+                f"por ganhador no resultado. Não se inventa o valor.")
+        total += qtd * int(valor)
+        jackpot = jackpot or bool(faixa.get("jackpot"))
+        partes.append(f"{qtd} {faixa['label'] if qtd == 1 else faixa['plural']}")
+    if not partes:
+        return None
+    return {"label": " + ".join(partes), "amountCents": total, "jackpot": jackpot,
+            "currency": g.get("currency")}
 
 
 def premio_do_sorteio(jogo, apostas, resultado, cfg=None):

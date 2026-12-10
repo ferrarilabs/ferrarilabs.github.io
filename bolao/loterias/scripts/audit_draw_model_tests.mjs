@@ -229,10 +229,21 @@ test("toda data de sorteio cai num dia real do jogo (Powerball seg/qua/sáb, Meg
   // Substitui a antiga verificação que afirmava "2026-08-05 é quarta, logo o próximo é sábado
   // 08/08" — verdadeira e inútil: valia para um par específico de datas.
   const DIAS = { powerball: { 1: "segunda", 3: "quarta", 6: "sábado" }, megamillions: { 2: "terça", 5: "sexta" } };
+  // Mega-Sena aqui é só evento especial (Mega da Virada): a data tem de ser EXATAMENTE um
+  // drawAtLocal declarado em lottery_policy.json -> specialGames.megasena (nunca um dia "qualquer").
+  const megasena = JSON.parse(readFileSync(join(HERE, "..", "config", "lottery_policy.json"), "utf8"))
+    .specialGames.megasena;
+  const especiais = new Set(Object.values(megasena).filter((v) => v && v.drawAtLocal).map((v) => v.drawAtLocal));
   for (const d of draws) {
+    if (d.gameType === "megasena") {
+      assert.ok(especiais.has(d.drawing.drawDateIso),
+        `${d.id}: Mega-Sena com data ${d.drawing.drawDateIso} fora dos eventos declarados na política`);
+      continue;
+    }
+    assert.ok(DIAS[d.gameType || "powerball"], `${d.id}: jogo sem calendário conhecido (${d.gameType})`);
     const [y, m, day] = d.drawing.drawDateIso.slice(0, 10).split("-").map(Number);
     const wd = new Date(Date.UTC(y, m - 1, day)).getUTCDay();
-    assert.ok(DIAS[d.gameType][wd],
+    assert.ok(DIAS[d.gameType || "powerball"][wd],
       `${d.id} cai em dia sem sorteio de ${d.gameType} (weekday ${wd})`);
   }
 });
@@ -240,6 +251,16 @@ test("toda data de sorteio cai num dia real do jogo (Powerball seg/qua/sáb, Meg
 // ─── Carry-forward financeiro ───────────────────────────────────────────────────────────────
 
 console.log("\nReconciliação do carry-forward financeiro:");
+
+test("evento especial (fora dos jogos americanos) não entra na corrente de crédito", () => {
+  // Decisão do organizador (2026-12-09): a Mega da Virada não usa o crédito em dólar. Com
+  // previousDrawId, a liquidação cobraria crédito = prêmio + guardado do anterior.
+  for (const d of draws) {
+    if (["powerball", "megamillions"].includes(d.gameType || "powerball")) continue;
+    assert.equal(d.previousDrawId ?? null, null, `${d.id} (${d.gameType}) não pode ter previousDrawId`);
+    assert.equal(d.finance.creditoSorteioAnterior || 0, 0, `${d.id} (${d.gameType}) não pode ter crédito`);
+  }
+});
 
 test("creditoSorteioAnterior = saldo guardado + prêmios CONFIRMADOS do sorteio anterior", () => {
   for (const d of chained) {

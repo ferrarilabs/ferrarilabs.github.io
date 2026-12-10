@@ -6,6 +6,151 @@ outros três bolões.
 
 ---
 
+## 2026-12-09 — QA da página com a Virada no ar
+
+QA ao vivo depois da abertura (#938) achou dois defeitos:
+- a nota "Resultado e prêmio são conferidos automaticamente na fonte oficial — sem digitação
+  manual" era falsa para a Virada (a Caixa bloqueia acesso dos EUA). O jogo agora pode trazer a
+  própria nota (`resultNote`); a da Mega-Sena diz que o resultado é conferido em fontes públicas
+  independentes e que o prêmio segue o rateio oficial da Caixa.
+- no celular (375px e 320px) a coluna Prêmio do histórico ficava cortada: "aguardando" da Virada
+  alargou a tabela. Agora "a sortear" (quebra em duas linhas), espaçamento lateral de 4px até 400px
+  (o seletor de `tbody th` perdia na especificidade) e prêmio em reais compacto no histórico
+  ("R$ 25,2 mil"). Dólar inalterado.
+- `test_loterias_page.mjs`: o histórico tem de caber no bloco em 320/390/1280 em todos os estados, e
+  a Virada não pode dizer "sem digitação manual".
+- cache-bust da página: `?v=fc793f8d`.
+
+## 2026-12-09 — Mega da Virada fora da corrente de crédito (correção da abertura)
+
+A publicação automática da abertura (PR #936) reprovou no `powerball-draw-model`: o bloco da Virada
+saiu com `previousDrawId: "2026-12-08"` e crédito 0, e o portão cobrou crédito = prêmio + guardado
+do anterior (US$36). Isso contraria a decisão do organizador ("nao use o credito de $36") e faria
+`settle_draw.py` recusar (ou lançar CARRYOVER) na liquidação da Virada.
+
+- `open_next_draw.py`: evento especial sai com `previousDrawId: null` (fora da corrente). O próximo
+  jogo americano continua herdando do último americano (inalterado).
+- `audit_draw_model_tests.mjs`: novo teste "evento especial não entra na corrente de crédito"; a
+  data de um sorteio de Mega-Sena tem de ser exatamente um `drawAtLocal` declarado em
+  `lottery_policy.json` (antes o teste quebrava com `gameType` sem calendário).
+- `test_result_pipeline.mjs`, `test_open_next_draw_special.py`, `test_loterias_page.mjs`: exigem
+  `previousDrawId` nulo no evento especial. Mutações (data trocada, anterior reposto) reprovam.
+
+## 2026-12-09 — Mega da Virada: abertura, convite e lembretes (parte 2)
+
+Decisões do organizador em 2026-12-09:
+- prazo de pagamento 29/12/2026 às 23h59 de Nova York;
+- ele transfere o dinheiro (Nubank US → Nubank BR, sem taxas) e compra pelo app da Caixa com VPN
+  do Brasil;
+- **dinheiro em reais separado:** compra, prêmio e sobra da Mega da Virada vão para um livro em
+  reais próprio (`config/lottery_ledger_brl.jsonl`, `lottery_core.LEDGER_BRL`), nunca para o livro
+  em dólar. Só vira dólar se o grupo decidir, pela PTAX de venda do dia do Banco Central
+  (`lottery_sources.ptax_do_dia`; a API responde fora do Brasil; dia sem PTAX levanta em vez de
+  usar outro dia);
+- Pix aceito para quem está no Brasil: US$10 por cota em reais, pelo dólar comercial do dia e da
+  hora do pagamento. A chave Pix (CPF do organizador) fica no segredo `LOTERIAS_PIX_KEY`, nunca no
+  repositório nem no log;
+- se a compra não puder ser feita, a cota é devolvida;
+- impostos sem simulação: a Caixa retém o IR na fonte e cada um cuida do seu lado.
+
+**Abertura:**
+- `open_next_draw.py` aceita `--game megasena`, com data explícita e horário de Brasília, e
+  `--jackpot-minimo`: a Caixa só divulgou "mais de R$ 1 bilhão", e a página mostra "Mais de
+  R$ 1 bi".
+- O bloco do sorteio NÃO vai nesta PR: como nas outras aberturas, a PR leva o manifesto, e o
+  workflow `powerball_open_draw.yml` grava o banco e publica o bloco (gerado por
+  `open_next_draw.py` com procedência do jackpot e prazo) junto com os participantes, a projeção e o
+  pin, numa PR automática.
+- Sorteio `2027-01-01` aberto com a cota do organizador e SEM crédito: os US$36 do sorteio de 08/12 ficam guardados para o próximo bolão americano (decisão do organizador, 2026-12-09). `open_next_draw.py` passa a tirar o crédito (e o `previousDrawId`) do último sorteio AMERICANO, para a Virada não engolir esse saldo.
+- Manifesto em `operations/2027-01-01.json`. O jackpot não vai ao banco: a coluna não tem moeda.
+
+**Guardas contra falha recorrente**, porque nenhum desses caminhos tem fonte americana para a
+Mega-Sena:
+- `refresh_jackpot.py` daria DRAW_ID_MISMATCH a cada 6h;
+- `should_kick_result_email.py` acionaria o workflow de resultado;
+- `fetch_and_send_results.py` perguntaria ao NY Open Data.
+
+Agora os três pulam jogos sem fonte automática, com o status `MANUAL_RESULT` /
+`JOGO_SEM_FONTE_AUTOMATICA`, em vez de terminar em erro.
+
+**Convite e lembretes** (`send_announcement.py` + workflow manual `loterias_announcement_email.yml`):
+- **Destinatários:** todos os participantes de todos os bolões (segredos das loterias +
+  `bolao_state` de Copa, Brasileirão e Copa do Brasil), sem repetir endereço.
+- **Lembretes:** 14, 19, 24 e 28/12, só para quem ainda não entrou.
+- **Aprovação:** texto só sai se o hash bater com o aprovado. O convite foi aprovado em 2026-12-09,
+  na versão "à prova de perguntas óbvias": separado do futebol, todos os prêmios contam, devolução
+  se a compra falhar, prazo firme sem exceções, Pix, e onde conferir o nome. Os textos partem das
+  dúvidas reais do grupo. Os lembretes também foram aprovados em 2026-12-09.
+- **Agendamento:** os lembretes saem por cron diário às 15:00 UTC (10h de NY). O script escolhe a
+  onda pela data (14, 19, 24 e 28/12); nos outros dias sai sem ler contato. Remover o cron depois
+  de 29/12.
+- **Pix:** comprovante por e-mail obrigatório, comentário "Bolão Mega da Virada" e link da
+  cotação ao vivo (Google Finance USD-BRL).
+
+**QA antes do envio** (pedido do organizador), com a Virada aberta como vai ao ar. Corrigido:
+- a seção "Bolão aberto" dizia que a Virada foi aberta "porque o jackpot passou de US$ 500
+  milhões" (falso). Agora diz que é evento especial, aberto por decisão do organizador;
+- sem crédito, a página ficava sem nenhum saldo corrente. "Disponível para tickets" agora existe com
+  ou sem crédito;
+- a simulação de impostos dos EUA aparecia num sorteio sem participantes;
+- o prazo para entrar não aparecia em lugar nenhum. Agora aparece no topo ("Prazo para entrar:
+  terça-feira, 29/12/2026, às 23h59 (horário de Nova York). Sem exceções."), até o prazo ou a
+  compra;
+- o link "Resultados no site oficial" ia para a Caixa, que bloqueia acesso dos EUA. Agora vai
+  para a página da Mega-Sena no g1;
+- o QA da página montava os cenários a partir do último sorteio da lista, que mudou para a
+  Virada. Os cenários agora partem do sorteio fixo de 08/12, e há um cenário novo, "Virada aberta",
+  com 283 verificações no total.
+- **Sem duplicidade:** cada (onda, pessoa) é uma obrigação durável no banco, então rodar de novo
+  não reenvia.
+- **Lembrete suspenso** se algum participante do sorteio estiver sem contato, para não cobrar quem
+  já pagou.
+- **Log público só com contagens.**
+- Gate novo `loterias-announcement`.
+
+## 2026-12-09 — Mega da Virada: motor de rateio, regras oficiais e página (parte 1 do framework)
+
+Pedido do organizador: preparar o bolão para a Mega da Virada. Decisões dele: cota de US$10 paga
+em dólar como hoje, e a compra feita por ele pelo app da Caixa.
+
+**Regras oficiais** (`lottery_policy.json`, chave nova `specialGames.megasena`, com a fonte de cada
+item). Todas vêm da página da Mega-Sena da Caixa, lida por cópia no Wayback porque a Caixa responde
+403 para IP dos EUA:
+- 6 a 20 números de 1 a 60;
+- R$ 6,00 a aposta simples desde jul/2025, e C(n,6) × R$ 6,00 para n números, conferido contra a
+  tabela oficial de 7 a 20;
+- faixas sena, quina e quadra, com rateio;
+- **concurso 3100: apostas até 22h de 31/12/2026 e sorteio em 01/01/2027 às 11h (Brasília)**.
+
+A Mega-Sena fica fora de `games`. Nada mede jackpot, compara com o limiar de US$500M ou escolhe
+próximo bolão para ela, porque é um evento aberto por decisão do organizador.
+
+**Motor de prêmio** (`lottery_core.premio_parimutuel`):
+- Uma aposta de n números concorre com todas as combinações de 6 dentro dela, e a quantidade por
+  faixa é C(k,j)·C(n−k,6−j). Por exemplo, 8 números com a sena dão 1 sena, 12 quinas e 15 quadras.
+- O valor por faixa é o rateio oficial por ganhador. Faixa premiada sem rateio levanta erro, em vez
+  de virar zero ou estimativa.
+- `test_megasena_prize.py` confere a fórmula contra a força bruta em 300 apostas aleatórias.
+- Com o resultado real da Virada 2025 (concurso 2955), devolve exatamente o valor oficial da sena.
+
+**Página:**
+- Tipo de jogo `megasena` no `data.js`, e o parser aceita apostas só com números ("04-15-23-38-41-59").
+- Bilhetes e prêmios aparecem em reais. A frase do topo e o histórico usam a moeda do sorteio.
+- Sem "lucro" misturando reais e dólares.
+- A simulação de impostos dos EUA fica escondida.
+- O resultado não é buscado no navegador, porque a API da Caixa recusa fora do Brasil: ele entra
+  pelo organizador, com o rateio.
+- O QA da página ganhou o estado "Mega da Virada liquidada", com o resultado real de 2025 e
+  bilhetes sintéticos: bolas sem especial, premiados iguais à força bruta, valores em reais, nada
+  vazando em 320px.
+- Esse QA achou e corrigiu um defeito: o rótulo longo de prêmio ("2 Quinas + 5 Quadras · R$ …")
+  não quebrava linha e vazava em 320px.
+
+**Ainda falta**, nas próximas partes:
+- abrir o sorteio e publicar os bilhetes (e o e-mail de bilhetes) com aposta sem bola especial;
+- registrar o resultado oficial colado pelo organizador e mandar o e-mail de resultado;
+- decidir como o prêmio em reais volta para o caixa em dólar.
+
 ## 2026-12-09 — Sem "powerball" nos caminhos internos
 
 Continuação do pedido do organizador. Tudo o que ainda morava em `bolao/loterias/powerball/` passou

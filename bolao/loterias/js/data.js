@@ -92,6 +92,59 @@ window.LOTTERY_GAME_TYPES = {
       if (coluna === -1) throw new Error("MULTIPLICADOR_FORA_DA_MATRIZ: Mega Millions " + multiplier);
       return { label: faixa[0], amount: faixa[coluna + 1] };
     }
+  },
+  // MEGA DA VIRADA (Mega-Sena, Caixa) — evento especial, aberto por decisao do organizador e nao
+  // pelo limiar de US$500M. Jogo de RATEIO: o premio de cada faixa e o que a Caixa divulga POR
+  // GANHADOR depois do sorteio (result.rateio, em reais), nunca uma tabela fixa. Aposta de 6 a 20
+  // números de 1 a 60, sem bola especial nem multiplicador. A conta e a mesma do motor Python
+  // (lottery_core.premio_parimutuel), com prova por forca bruta em test_megasena_prize.py.
+  megasena: {
+    label: "Mega da Virada",
+    icon: "🍀",
+    specialBallLabel: null,
+    currency: "BRL",
+    pick: 6,
+    mainRange: [1, 60],
+    betSizeRange: [6, 20],
+    accent: "#209869",
+    accent2: "#0b5d3b",
+    // A Caixa responde 403 para quem está nos EUA (a maior parte do grupo): o link de resultados é
+    // o do g1, que publica cada concurso com o rateio.
+    previousResultsUrl: "https://g1.globo.com/loterias/mega-sena/",
+    // Sem fonte oficial acessível dos EUA (a Caixa bloqueia): o resultado é conferido em fontes
+    // públicas independentes antes de valer. A nota padrão ("automaticamente... sem digitação")
+    // seria falsa aqui.
+    resultNote: "O resultado é conferido em fontes públicas independentes antes de valer; o prêmio segue o rateio oficial da Caixa.",
+    tiers: [
+      { hits: 6, label: "Sena", plural: "Senas", jackpot: true },
+      { hits: 5, label: "Quina", plural: "Quinas" },
+      { hits: 4, label: "Quadra", plural: "Quadras" }
+    ],
+    // ticket: {numbers:[6..20]}; official: {numbers:[6], rateio:{"6":reais,"5":reais,"4":reais}}.
+    // Devolve {label, amount (reais), jackpot} ou null. Faixa premiada sem rateio LEVANTA.
+    prizeForTicket: function (ticket, official) {
+      var self = window.LOTTERY_GAME_TYPES.megasena;
+      function comb(n, k) {
+        if (k < 0 || k > n) return 0;
+        var r = 1;
+        for (var i = 1; i <= k; i++) r = r * (n - k + i) / i;
+        return Math.round(r);
+      }
+      var n = ticket.numbers.length;
+      var k = ticket.numbers.filter(function (x) { return official.numbers.indexOf(x) !== -1; }).length;
+      var partes = [], total = 0, jackpot = false;
+      self.tiers.forEach(function (f) {
+        var qtd = comb(k, f.hits) * comb(n - k, self.pick - f.hits);
+        if (!qtd) return;
+        var valor = official.rateio ? official.rateio[String(f.hits)] : undefined;
+        if (typeof valor !== "number") throw new Error("RATEIO_AUSENTE: Mega-Sena " + f.label);
+        total += qtd * valor;
+        if (f.jackpot) jackpot = true;
+        partes.push(qtd + " " + (qtd === 1 ? f.label : f.plural));
+      });
+      if (!partes.length) return null;
+      return { label: partes.join(" + "), amount: Math.round(total * 100) / 100, jackpot: jackpot };
+    }
   }
 };
 
@@ -99,6 +152,11 @@ window.LOTTERY_GAME_TYPES = {
 // "01-14-27-63-64 — MB 25 — 3X". Quem confere premio usa isto em vez de ter a propria regex.
 window.LOTTERY_TICKETS = {
   parse: function (str) {
+    // Mega-Sena: so os numeros, de 6 a 20, sem bola especial ("04-15-23-38-41-59").
+    var plain = String(str).match(/^\s*(\d{1,2}(?:[\s-]+\d{1,2}){5,19})\s*$/);
+    if (plain) {
+      return { numbers: plain[1].trim().split(/[\s-]+/).map(Number), code: null, special: null, multiplier: null };
+    }
     var m = String(str).match(/^([\d\s-]+?)\s*—\s*(PB|MB)\s*(\d+)(?:\s*—\s*(\d+)X)?$/);
     if (!m) return null;
     return {
@@ -2115,6 +2173,58 @@ window.POWERBALL_DRAWS = [
       jackpotHit: false,
       breakdown: ["2x 1 + Mega Ball"]
     },
+    profit: null
+  }
+,
+
+  {
+    id: "2027-01-01",
+    gameType: "megasena",
+    status: "planejamento",
+    createdAt: "2026-12-09T17:28:44-05:00",
+    previousDrawId: null,
+
+    drawing: {
+      name: "Mega da Virada",
+      // jackpot/cashValue sao publicados pela loteria; ficam null ate serem informados.
+      jackpot: 1000000000,
+      jackpotMinimo: true, // a loteria divulgou só um piso ("mais de")
+      jackpotSource: "caixa_noticias_2026-11-03",
+      jackpotFetchedAt: "2026-11-03T00:00:00-03:00",
+      jackpotDrawId: "2027-01-01",
+      cashValue: null,
+      drawDateIso: "2027-01-01T11:00:00-03:00",
+      drawDateLabel: "01/01/2027 11:00 Brasília",
+      // Prazo de pagamento decidido pelo organizador; depois dele não entra ninguém.
+      paymentDeadlineIso: "2026-12-29T23:59:00-05:00",
+      paymentDeadlineLabel: "terça-feira, 29/12/2026, às 23h59 (horário de Nova York)"
+    },
+
+    // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
+    participants: [
+      { name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "09/12/2026", hora: "12:10:10 PM", status: "organizador", state: "NC" }
+    ],
+
+    // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
+    // de ja existirem jogos.
+    sharedTickets: {
+      compradoPor: null,
+      dataComprovante: null,
+      valorPorTicket: 6,
+      series: []
+    },
+
+    finance: {
+      totalArrecadado: 10, // 1 participante(s), soma das contribuicoes no banco
+      // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
+      // arbitrado aqui.
+      creditoSorteioAnterior: 0,
+      valorUtilizado: 0,
+      valorGuardadoProximoSorteio: 0,
+      ajustesPendentes: 0
+    },
+
+    result: null,
     profit: null
   }
 ];

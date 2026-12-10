@@ -285,9 +285,25 @@ test("nenhum participante 'verificado' está sem valor ou método", () => {
 });
 
 test("cada sorteio encadeia com o anterior e o crédito bate com o resultado dele", () => {
+  // Decisão do organizador (2026-12-09): o crédito em dólar anda SÓ entre os jogos americanos. Um
+  // evento especial em reais (Mega da Virada) abre com crédito 0, e o sorteio americano seguinte
+  // herda do último AMERICANO — o mesmo que open_next_draw.py grava em previousDrawId.
+  const AMERICANOS = new Set(["powerball", "megamillions"]);
+  const americano = (d) => AMERICANOS.has(d.gameType || "powerball");
   for (let i = 1; i < DRAWS.length; i++) {
-    const prev = DRAWS[i - 1], cur = DRAWS[i];
+    const cur = DRAWS[i];
+    if (!americano(cur)) {
+      // Fora da corrente: com anterior, settle_draw lançaria/cobraria CARRYOVER do último americano.
+      eq(cur.previousDrawId ?? null, null,
+        `${cur.id} é evento especial (${cur.gameType}) e não pode ter previousDrawId`);
+      eq(cur.finance.creditoSorteioAnterior || 0, 0,
+        `${cur.id} é evento especial (${cur.gameType}) e não pode usar o crédito em dólar`);
+      continue;
+    }
     if (!cur.previousDrawId) continue;
+    let j = i - 1;
+    while (j > 0 && !americano(DRAWS[j])) j--;
+    const prev = DRAWS[j];
     eq(cur.previousDrawId, prev.id, `${cur.id} aponta para o sorteio anterior errado`);
     if (prev.result && prev.result.numbers && cur.finance) {
       // Premio + guardado de um pool reservado ficam com os ganhadores: credito 0.

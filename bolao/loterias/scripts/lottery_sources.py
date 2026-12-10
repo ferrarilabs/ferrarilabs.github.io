@@ -726,3 +726,40 @@ def reconcilia(resultado, jogo, draw_date, cfg, fetcher=None):
                 "trouxe": {"numbers": outro["numbers"], "special": outro["special"]},
             })
     return {"achados": achados, "incidentes": incidentes}
+
+
+# ══ DÓLAR COMERCIAL (PTAX) — conversão do dinheiro em reais, SÓ se o grupo decidir ════════════
+#
+# Decisão do organizador (2026-12-09): o dinheiro da Mega da Virada fica em reais, num livro
+# separado; se o grupo resolver converter, usa "a cotacao do dolar comercial do dia". A fonte é a
+# PTAX do Banco Central (API Olinda, pública, responde fora do Brasil). PTAX de VENDA: é a que se
+# usa para comprar dólar com reais. Dia sem PTAX (fim de semana, feriado) NÃO cai para outro dia
+# por conta própria: quem chama decide a data.
+PTAX_URL = ("https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/"
+            "CotacaoDolarDia(dataCotacao=@dataCotacao)?@dataCotacao='{data}'&$format=json")
+
+
+def interpreta_ptax(dados, dia):
+    """Puro. `dados` é o JSON da API; devolve {dia, compra, venda, quando}. Levanta se vazio."""
+    valores = (dados or {}).get("value") or []
+    if not valores:
+        raise ResultadoInvalido(f"PTAX_INDISPONIVEL: o Banco Central não publicou PTAX em {dia} "
+                                f"(fim de semana ou feriado?). Escolha o dia útil da conversão.")
+    v = valores[-1]   # a API devolve o fechamento como último item
+    compra, venda = float(v["cotacaoCompra"]), float(v["cotacaoVenda"])
+    if not (1.0 < compra <= venda < 20.0):
+        raise ResultadoInvalido(f"PTAX_ABSURDA: compra={compra} venda={venda} em {dia}")
+    return {"dia": dia, "compra": compra, "venda": venda, "quando": v.get("dataHoraCotacao"),
+            "fonte": "Banco Central do Brasil (PTAX)"}
+
+
+def ptax_do_dia(dia, fetcher=None):
+    """`dia` = 'AAAA-MM-DD'. Cotação PTAX do Banco Central daquele dia."""
+    a, m, d = dia.split("-")
+    url = PTAX_URL.format(data=f"{m}-{d}-{a}")
+    if fetcher is not None:
+        return interpreta_ptax(fetcher(url), dia)
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}),
+                                timeout=20) as r:
+        return interpreta_ptax(json.loads(r.read().decode("utf-8")), dia)
+
