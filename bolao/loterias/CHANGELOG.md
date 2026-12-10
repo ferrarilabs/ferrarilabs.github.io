@@ -6,6 +6,21 @@ outros três bolões.
 
 ---
 
+## 2026-12-10 — Assunto do convite/lembretes sem "/" (chegava como "&#x2F;")
+
+O convite da Mega da Virada (2026-12-09, 30 destinatários) chegou com o assunto "Pagamento até
+29&#x2F;12": o template do EmailJS passa o assunto por `{{chaves duplas}}`, que escapam HTML. Defeito
+já conhecido e tratado nos outros e-mails (`subjectSafeDate()` em `email/render.mjs`,
+`_fmt_date_range_subject()` no BR2026), mas não em `send_announcement.py`.
+
+- Assunto de todas as ondas usa "29.12". Só o assunto mudou; o corpo aprovado é o mesmo.
+  `TEXTOS_APROVADOS` atualizado (pedido do organizador: "tem que ajustar essas coisas cosmeticas antes
+  de sair qualquer coisa").
+- Portão novo: assunto com `/ & < > " ' ` =` não sai (`SUBJECT_UNSAFE`, rc 8), e o dry-run também
+  acusa. Testes: todo assunto é seguro; o assunto real do defeito ("29/12") é recusado sem chamar o
+  provedor.
+- O convite não é reenviado: a chave do outbox é por pessoa, não por texto.
+
 ## 2026-12-09 — QA da página com a Virada no ar
 
 QA ao vivo depois da abertura (#938) achou dois defeitos:
