@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T16:53:00Z",
+  "generatedAt": "2026-12-10T00:20:25Z",
   "threshold": {
     "minJackpotCents": 50000000000,
     "comparison": "strictly_greater",
@@ -16,8 +16,8 @@
       "nextDrawAt": "2026-12-10T03:59:00Z",
       "source": "https://www.powerball.com/",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-09T16:52:59Z",
-      "sourceHash": "68787908fa770af7",
+      "fetchedAt": "2026-12-10T00:20:24Z",
+      "sourceHash": "eba0136698cf5491",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
       "error": null
@@ -31,7 +31,7 @@
       "nextDrawAt": "2026-12-12T04:00:00Z",
       "source": "https://www.megamillions.com/cmspages/utilservice.asmx/GetLatestDrawData",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-09T16:53:00Z",
+      "fetchedAt": "2026-12-10T00:20:25Z",
       "sourceHash": "c9ea4f9135d1b3ee",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
@@ -55,27 +55,11 @@
     "ledgerEntries": 80
   },
   "currentDraw": {
-    "id": "2026-12-08",
-    "game": "megamillions",
-    "lifecycleState": "SETTLED",
-    "reason": "resultado oficial gravado e prêmio creditado",
-    "result": {
-      "numbers": [
-        29,
-        32,
-        42,
-        45,
-        57
-      ],
-      "special": 15,
-      "multiplier": 1,
-      "checkedAt": "09/12/2026 04:11 ET",
-      "premiosGanhos": 35,
-      "jackpotHit": false,
-      "breakdown": [
-        "2x 1 + Mega Ball"
-      ]
-    }
+    "id": "2027-01-01",
+    "game": "megasena",
+    "lifecycleState": "OPEN",
+    "reason": "recolhendo contribuições",
+    "result": null
   },
   "autoPurchase": false,
   "_doc": "Documento gerado; nao editar a mao. A UI e o e-mail leem daqui para que exista UMA resposta para 'ha bolao novo?'. Elegibilidade e ESTRITAMENTE > US$500M sobre a anuidade anunciada do PROXIMO sorteio."
