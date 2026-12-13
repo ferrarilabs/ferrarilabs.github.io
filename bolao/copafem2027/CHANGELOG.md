@@ -1,5 +1,29 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.9.0-preview — sorteio e horários oficiais da FIFA (2026-12-13)
+
+O sorteio foi em 11/12/2026 e a FIFA publicou o calendário completo (api.fifa.com, idSeason 289120;
+grupos A, D, G e H conferidos também na imprensa). Importado com `import_official.mjs` (contrato
+`copafem2027.official.v1`; segunda rodada "sem mudança"). Classificação: `TOURNAMENT_SPECIFIC` +
+`SUPABASE_MIGRATIONS`. Continua prévia: `preview: true`, banco e e-mail desligados, allowlist VAZIA.
+
+- **Grupos:** A Brasil, Nova Zelândia, Coreia do Norte, Play-off 1 · B Inglaterra, Marrocos,
+  Colômbia, Dinamarca · C Espanha, Austrália, Malawi, Argentina · D Canadá, China, Itália, Play-off 2 ·
+  E Alemanha, Play-off 3, Coreia do Sul, Noruega · F França, Islândia, Camarões, Jamaica ·
+  G Japão, México, Holanda, Argélia · H Estados Unidos, Filipinas, Irlanda, Suécia.
+  Repescagem (fev–mar/2027): Play-off 1 = Áustria/El Salvador, 2 = Venezuela/África do Sul,
+  3 = Haiti/Gana.
+- **Confrontos:** 24 jogos de grupo (B–G) trocam de par na mesma data+sede (o placeholder usava a
+  ordem padrão); `pairingTbc` sai de todos. Nenhuma entrada existe, então nenhum palpite muda de
+  sentido. Migração `20261213120000_copafem2027_draw_pairings` (+ rollback) alinha os 24 jogos no
+  banco; recusa se houver entrada ou palpite. Gate W2 aplica as correções de pareamento; PGlite C16.
+- **Horários (Brasília)** dos 64 jogos. Abertura A-1 Brasil x Nova Zelândia, 24/06/2027 16:00,
+  Maracanã; final 25/07 16:00, Maracanã.
+- **Prazo único NÃO mudou:** continua 24/06/2027 12:00 (Brasília). Pela regra copa2026 (abertura − 1h)
+  seria 15:00; adiar exige decisão do Eduardo (R3: o importador só antecipa).
+- Fixture sintética de pontuação: `groupResults` re-chaveados para os jogos novos mantendo cada
+  resultado no seu confronto (paridade JS == Python == banco sem mudar nenhum valor esperado).
+
 ## v0.8.1-preview — textos da inscrição e do comprovante aprovados (2026-12-07)
 
 Decisão do Eduardo (2026-12-07, literal): "aprovo todos os textos". Valem como aprovados os textos

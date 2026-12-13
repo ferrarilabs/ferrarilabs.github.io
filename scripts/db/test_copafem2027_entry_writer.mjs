@@ -27,7 +27,7 @@
  *
  * Uso: node scripts/db/test_copafem2027_entry_writer.mjs
  */
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -79,6 +79,15 @@ test("W2 os 64 jogos da migração são os do app (data.js)", () => {
   const simples = new Map([...s.matchAll(/\('([A-H]-[1-6]|49|5[0-6])', '([A-H][1-4]|[12][A-H])', '([A-H][1-4]|[12][A-H])'\)/g)].map((m) => [m[1], [m[2], m[3]]]));
   const estrut = new Map([...s.matchAll(/\('(5[7-9]|6[0-4])', '(\d+)', '(winner|loser)', '(\d+)', '(winner|loser)'\)/g)].map((m) => [m[1], [m[2], m[3], m[4], m[5]]]));
   assert(simples.size === 56 && estrut.size === 8, `esperava 56 + 8 jogos, achei ${simples.size} + ${estrut.size}`);
+  // Correções de pareamento posteriores (ex.: 20261213120000, sorteio oficial): cada tupla
+  // (id, antigo_a, antigo_b, novo_a, novo_b) só vale se o "antigo" for o lado vigente.
+  for (const f of readdirSync(join(RAIZ, "supabase/migrations")).filter((n) => /^\d{14}_copafem2027_.*pairings.*\.sql$/.test(n)).sort()) {
+    const c = semComentario(ler(`supabase/migrations/${f}`));
+    for (const t of c.matchAll(/\('([A-H]-[1-6])', '([A-H][1-4])', '([A-H][1-4])', '([A-H][1-4])', '([A-H][1-4])'\)/g)) {
+      assert(JSON.stringify(simples.get(t[1])) === JSON.stringify([t[2], t[3]]), `${f}: jogo ${t[1]} corrige de ${t[2]},${t[3]} mas o vigente é ${simples.get(t[1])}`);
+      simples.set(t[1], [t[4], t[5]]);
+    }
+  }
   for (const m of DATA.groupMatches) {
     assert(JSON.stringify(simples.get(m.id)) === JSON.stringify([m.a, m.b]), `jogo ${m.id}: migração ${simples.get(m.id)} ≠ data.js ${m.a},${m.b}`);
   }

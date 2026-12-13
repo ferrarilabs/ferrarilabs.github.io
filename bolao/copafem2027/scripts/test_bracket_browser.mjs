@@ -211,7 +211,9 @@ console.log("\ncopafem2027 — palpites totais no navegador (desktop)\n");
   await test("the participant's tie choice resolves the table and seeds 2A", async () => {
     await page.locator('[data-standings="A"] select[data-tie-pos="0"]').selectOption("A3");
     assert(!(await page.locator('[data-standings="A"] .tie-chooser.is-pending').count()), "still pending");
-    assert((await teamText(page, "51", "B")) === "Posição A3", `M51 B = ${await teamText(page, "51", "B")}`);
+    // A3 = a seleção sorteada (data.js); antes do sorteio o app mostrava "Posição A3".
+    const a3 = await page.evaluate(() => window.BOLAO_DATA.groups.A[2] || "Posição A3");
+    assert((await teamText(page, "51", "B")) === a3, `M51 B = ${await teamText(page, "51", "B")} (esperado ${a3})`);
   });
 
   await test("group simulator: 48/48, every group seeded (ties pre-ordered, editable), R16 complete", async () => {

@@ -20,7 +20,9 @@
  *   C9  isolamento: br2026/cdb2026/main e cdb2027/lib2027 intactos; br2027 só muda com a entrada dele;
  *   C10 paridade: as entradas da fixture oficial (scoring_fixtures.json) gravadas e LIDAS DO BANCO
  *       pontuam igual no motor JS e no audit_scoring.py, e igual ao esperado da fixture;
- *   C11 reaplicar a migração com entradas não muda nada; o rollback RECUSA com entrada;
+ *   C11 reaplicar a migração com entradas não muda nada (ou recusa por JOGO_DIVERGENTE depois do
+ *       pareamento oficial); o rollback RECUSA com entrada;
+ *   C16 20261213120000: 48 jogos de grupo = data.js; com entrada, ela e o rollback RECUSAM;
  *   C12 prazo: no instante exato recusado, um segundo antes aceito; fase do mata-mata fechada →
  *       PICK_CUTOFF_CLOSED; prazo do pool vencido → recusado;
  *   C13 num banco novo sem entrada: rollback devolve o estado anterior e a migração reaplica;
@@ -56,6 +58,8 @@ const { constroi } = await import(pathToFileURL(join(RAIZ, "scripts/staging/lib/
 
 const MIG = "supabase/migrations/20261207120000_copafem2027_entry_writer.sql";
 const RB = "supabase/rollbacks/20261207120000_copafem2027_entry_writer.rollback.sql";
+const PAREAMENTO = "supabase/migrations/20261213120000_copafem2027_draw_pairings.sql";
+const PAREAMENTO_RB = "supabase/rollbacks/20261213120000_copafem2027_draw_pairings.rollback.sql";
 // Única falha de DDL esperada (README do staging, diferença 4): corrige UM endereço real e aborta
 // num banco vazio. Qualquer outra falha reprova este teste.
 const FALHA_ESPERADA = "20260813230000_operator_approved_email_canonicalization.sql";
@@ -525,7 +529,22 @@ print(json.dumps(out))`;
 const antesRe = [await conta(db), await md5("copafem2027")];
 let re = "ok";
 try { await db.exec("set search_path to public, extensions;" + ler(MIG)); } catch (e) { re = e.message; await db.exec("rollback").catch(() => {}); }
-ok(re === "ok" && JSON.stringify([await conta(db), await md5("copafem2027")]) === JSON.stringify(antesRe), `C11 migração reaplicada com entradas: ${re}, nada mudou`);
+// Depois de 20261213120000 (confrontos do sorteio oficial), reaplicar 20261207120000 ABORTA de
+// propósito em B-1 (lado diferente do que ela grava, "nao e corrigido em silencio"): vale
+// "ok" ou essa recusa, desde que nada mude.
+ok((re === "ok" || /COPAFEM2027_JOGO_DIVERGENTE/.test(re)) && JSON.stringify([await conta(db), await md5("copafem2027")]) === JSON.stringify(antesRe), `C11 migração reaplicada com entradas: ${re}, nada mudou`);
+// C16 — confrontos do sorteio oficial: o banco tem os 48 jogos de grupo do data.js; com entrada,
+// a migração de pareamento e o rollback dela RECUSAM sem mudar nada.
+{
+  const lados = Object.fromEntries((await db.query("select provider_match_ref r, home_team a, away_team b from bolao.matches where provider_match_ref ~ '^copafem2027:[A-H]-[1-6]$'")).rows.map((x) => [x.r.slice(12), [x.a, x.b]]));
+  const dif = DATA.groupMatches.filter((m) => JSON.stringify(lados[m.id]) !== JSON.stringify([m.a, m.b])).map((m) => m.id);
+  ok(Object.keys(lados).length === 48 && dif.length === 0, `C16 48 jogos de grupo no banco = data.js (diferentes: ${dif.join(",") || "nenhum"})`);
+  for (const f of [PAREAMENTO, PAREAMENTO_RB]) {
+    let e = "aplicou";
+    try { await db.exec("set search_path to public, extensions;" + ler(f)); } catch (x) { e = x.message; await db.exec("rollback").catch(() => {}); }
+    ok(/COPAFEM2027_PAREAMENTO_RECUSADO/.test(e) && JSON.stringify([await conta(db), await md5("copafem2027")]) === JSON.stringify(antesRe), `C16 ${f.split("/").pop()} com entrada → ${e.slice(0, 70)}; nada mudou`);
+  }
+}
 let rb = "aplicou";
 try { await db.exec(ler(RB)); } catch (e) { rb = e.message; await db.exec("rollback").catch(() => {}); }
 const aindaEscreve = await um(db, "select count(*)::int n from bolao.matches where provider_match_ref like 'copafem2027:%'");

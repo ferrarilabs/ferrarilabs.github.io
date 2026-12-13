@@ -41,10 +41,13 @@ function appCopy() {
   const d = mkdtempSync(join(tmpdir(), "copafem-intake-"));
   tmps.push(d);
   mkdirSync(join(d, "js"));
-  for (const f of ["data.js", "config.js"]) copyFileSync(join(APP, "js", f), join(d, "js", f));
+  // Base = o app ANTES do sorteio (cópia congelada em fixtures/intake/predraw, de 2026-12-13):
+  // depois da importação real o data.js do app já tem grupos e horários.
+  for (const f of ["data.js", "config.js"]) copyFileSync(join(FIX, "predraw", "js", f), join(d, "js", f));
   return d;
 }
 const hashDir = d => { const h = createHash("sha256"); for (const f of readdirSync(join(d, "js")).sort()) h.update(f).update(readFileSync(join(d, "js", f))); return h.digest("hex"); };
+const APP_HASH = hashDir(APP);
 const load = (d, f, g) => { const c = { window: {} }; vm.runInNewContext(readFileSync(join(d, "js", f), "utf8"), c); return c.window[g]; };
 async function imp(root, ...args) { const lines = []; const code = await run([...args, "--app-root", root], l => lines.push(l)); return { code, out: lines.join("\n") }; }
 function srcFile(root, doc) { const p = join(root, "src.json"); writeFileSync(p, JSON.stringify(doc)); return p; }
@@ -197,8 +200,9 @@ await test("jogo ESPN já iniciado é recusado", async () => {
 });
 
 await test("o app real não foi tocado", async () => {
-  const D = load(APP, "data.js", "BOLAO_DATA");
-  assert(D.groups.B.every(x => x === null) && Object.keys(D.officialSeeds).length === 0, "data.js real mudou");
+  assert(hashDir(APP) === APP_HASH, "js/ do app real mudou durante o teste");
+  const P = load(join(FIX, "predraw"), "data.js", "BOLAO_DATA");
+  assert(P.groups.B.every(x => x === null) && Object.keys(P.officialSeeds).length === 0, "fixture predraw não é mais pré-sorteio");
 });
 
 console.log(`\n${pass} passed, ${fail} failed\n`);
