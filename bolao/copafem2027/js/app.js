@@ -71,6 +71,9 @@
   // Draw positions per group ("A1".."A4"): the team ids of every prediction (see header).
   const GROUP_SLOTS = Object.fromEntries(GROUPS.map(g => [g, DATA.groups[g].map((_, i) => g + (i + 1))]));
   const STAGES = CONFIG.stages || {};
+  // Revamp 2027 (docs/bolao/REVAMP.md): selo/prazo, frescor, versão nova, por que X pontos,
+  // desempate, prêmio, distribuição, aviso de duplicada e erros por campo. Só apresentação.
+  const UX = window.BOLAO_UX;
 
   /* ── utils ── */
   // Helpers de UI comuns aos apps 2027: bolao/shared/js/ui_util.js (window.BOLAO_UI).
@@ -591,12 +594,13 @@
     const payer = ($("#payerName")?.value || "").trim();
     const email = ($("#participantEmail")?.value || "").trim();
     const pm = $("#paymentMethod")?.value || "";
-    if (!name) return t("requiredEntryName");
-    if (!payer) return t("requiredPayerName");
+    // I1: além da mensagem, o campo — o erro aparece ao lado dele, com rolagem até lá.
+    if (!name) return { msg: t("requiredEntryName"), field: "#entryName" };
+    if (!payer) return { msg: t("requiredPayerName"), field: "#payerName" };
     // The server requires the e-mail (submit_entry); the local-only preview never did.
-    if (!email && dbOn()) return t("requiredEmail");
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return t("invalidEmail");
-    if (!pm) return t("requiredPaymentMethod");
+    if (!email && dbOn()) return { msg: t("requiredEmail"), field: "#participantEmail" };
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { msg: t("invalidEmail"), field: "#participantEmail" };
+    if (!pm) return { msg: t("requiredPaymentMethod"), field: "#paymentMethod" };
     return null;
   }
   function updateSaveButton() {
@@ -609,11 +613,13 @@
     const pending = Core.pendingMatches(DEF, seeds, picks, { mode: RULES.pickMode });
     if (!pending.length) return false;
     const id = pending[0];
-    showToast(t("missingPick", { match: "M" + id, n: pending.length }), "error");
     bracket.showRound(DEF.matches[id].round === "3P" ? "F" : DEF.matches[id].round);
-    $(`#bracketMount [data-match="${id}"] input, #bracketMount [data-match="${id}"] button`)?.focus();
+    const field = $(`#bracketMount [data-match="${id}"] input, #bracketMount [data-match="${id}"] button`);
+    showToast(t("missingPick", { match: "M" + id, n: pending.length }), "error");
+    UX.showFieldError(field, t("missingPick", { match: "M" + id, n: pending.length }), lang, $("#uxDup"));
     return true;
   }
+  let _dupConfirmed = false;
   function newEntry(fields) {
     const entry = Object.assign({
       id: generateId(),
@@ -633,19 +639,28 @@
   // late entry (decisão 2026-12-03).
   function saveEntry() {
     if (!editable()) { showToast(t("cutoffClosed"), "error"); return; }
+    UX.clearFieldErrors();
     const err = validateForm();
-    if (err) { showToast(err, "error"); return; }
+    if (err) { showToast(err.msg, "error"); UX.showFieldError($(err.field), err.msg, lang); return; }
     const pending = Fx.pendingFixtures(GROUP_IDS, groupScores);
     if (pending.length) {
+      const inp = $(`#groupStageList [data-gm="${pending[0]}"] input`);
       showToast(t("missingPick", { match: pending[0], n: pending.length }), "error");
-      $(`#groupStageList [data-gm="${pending[0]}"] input`)?.focus();
+      UX.showFieldError(inp, t("missingPick", { match: pending[0], n: pending.length }), lang, $("#uxDup"));
       return;
     }
     const pr = predict(groupScores, groupTiebreaks);
     const tieGroup = GROUPS.find(g => pr.unresolved[g]);
     if (tieGroup) {
       showToast(t("tieRequired", { group: tieGroup }), "error");
-      $(`#groupStageList [data-standings="${tieGroup}"] select`)?.focus();
+      UX.showFieldError($(`#groupStageList [data-standings="${tieGroup}"] select`), t("tieRequired", { group: tieGroup }), lang, $("#uxDup"));
+      return;
+    }
+    // J2: o e-mail já tem entrada? Avisa ANTES de criar outra (aqui não há edição: só criar ou cancelar).
+    const email = ($("#participantEmail")?.value || "").trim();
+    const mineByEmail = UX.sameEmail(liveEntries(), email);
+    if (mineByEmail.length && !_dupConfirmed) {
+      UX.askDuplicate($("#uxDup"), mineByEmail, { fee: CONFIG.entryFee, onNew: () => { _dupConfirmed = true; try { saveEntry(); } finally { _dupConfirmed = false; } } }, lang);
       return;
     }
     const seeds = pr.seeds;
@@ -737,7 +752,9 @@
         // problem and must reach whoever filled it; anything else is infrastructure.
         console.warn("[COPAFEM2027] submit_entry falhou", err);
         const refused = err.httpStatus === 400 || /PICK_CUTOFF_CLOSED/.test(err.serverMessage || "");
-        showToast(refused ? serverErrorText(err.serverMessage) : t("syncFailed"), "error");
+        const why = refused ? serverErrorText(err.serverMessage) : t("syncFailed");
+        showToast(why, "error");
+        UX.showFieldError(null, why, lang, $("#uxDup"));
         return;
       }
       if (rpc.skipped) { showToast(t("syncBlocked"), "warn"); return; }
@@ -837,7 +854,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
   function renderLatestReceipt(e, textKey) {
     const box = $("#latestReceiptBox");
     if (!box) return;
-    box.innerHTML = `<h3>${escapeHtml(t("savedTitle"))}</h3><p>${escapeHtml(t(textKey || "savedText"))}</p>
+    box.innerHTML = `<h3>${escapeHtml(t("savedTitle"))}</h3><p>${escapeHtml(t(textKey || "savedText"))} <b>${escapeHtml(UX.savedAt(Date.parse(e.updatedAt || e.createdAt) || Date.now(), lang))}</b></p>
       <p><b>${escapeHtml(t("receiptCode"))}:</b> <code>${escapeHtml(e.code)}</code></p>
       <div class="button-row"><button type="button" id="dlReceipt">${escapeHtml(t("downloadHtml"))}</button></div>`;
     box.classList.remove("hidden");
@@ -873,9 +890,13 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     const pot = paidCount * (CONFIG.entryFee || 5);
     const potEl = $("#potValue");
     if (potEl) potEl.textContent = usd(pot);
+    const prizeEl = $("#uxPrize");
+    if (prizeEl) prizeEl.innerHTML = UX.prizeHtml({ pot, paidCount, entryCount: entries.length, fee: CONFIG.entryFee, prizes: CONFIG.prizes }, lang);
     renderPodium(entries, pot);
     if (!entries.length) { box.innerHTML = `<div class="card"><p>${escapeHtml(t("noEntries"))}</p></div>`; return; }
     const ranked = rankAll(entries);
+    const tbNotes = UX.tiebreakNotes(ranked, TIEBREAK.map(f => ({ label: UX.t(lang, TB_LABEL[f]), get: sc => sc[f] })), lang);
+    const real = realOutcome();
     box.innerHTML = "";
     ranked.forEach(it => {
       const e = it.entry, sc = it.score;
@@ -883,9 +904,13 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
       const row = document.createElement("div");
       row.className = "rank-row ranking-row";
       const parts = `<span class="muted rank-parts">${escapeHtml(t("rankParts", { g: sc.fixtureTotal, k: sc.bracketTotal - sc.bonus.total }))}${sc.bonus.total ? " · " + escapeHtml(t("bonusLabel")) + " +" + sc.bonus.total : ""}</span>`;
-      const pc = Core.resolve(DEF, entrySeeds(e), e.picks || {}).podium.champion;
-      const champ = pc ? `<span class="muted">🏆 ${escapeHtml(teamFlag(pc) + " " + teamLabel(pc))}</span>` : "";
-      const tb = `<span class="muted rank-tb">${escapeHtml(t("rankTbParts", { e: sc.exact, r: sc.r16Hits }))}</span>`;
+      // E1/E2: campeã e vice do palpite com o estado de cada uma, e o máximo que a entrada ainda alcança.
+      const pp = Core.resolve(DEF, entrySeeds(e), e.picks || {}).podium;
+      const champ = `<span class="ux-picks">${UX.pickHtml(UX.t(lang, "ps_champ"), pp.champion && teamLabel(pp.champion), UX.pickState(nameOf(pp.champion), "champion", real), lang)}` +
+        ` ${UX.pickHtml(UX.t(lang, "ps_vice"), pp.runnerUp && teamLabel(pp.runnerUp), UX.pickState(nameOf(pp.runnerUp), "runnerUp", real), lang)}</span>` +
+        UX.maxHtml(sc.total, inPlay(pp, real), lang);
+      const tb = `<span class="muted rank-tb">${escapeHtml(t("rankTbParts", { e: sc.exact, r: sc.r16Hits }))}</span>` +
+        (tbNotes[e.id] ? `<span class="ux-tb" data-ux-tb>${escapeHtml(tbNotes[e.id])}</span>` : "");
       const unpaid = s.paid[e.id] ? "" : ` <span class="pill pill--muted">${escapeHtml(t("unpaidTag"))}</span>`;
       row.innerHTML = `
 <div class="rank-pos ranking-row__position">${escapeHtml(medal)}</div>
@@ -913,7 +938,8 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
         const pts = mp ? t("pointsLine", { pts: mp.pts }) + (mp.exact ? " · " + t("exactShort") : "") : r ? t("pointsZero") : "";
         return `<div class="detail-gm${mp && mp.exact ? " is-exact" : ""}"><span class="match-badge">${escapeHtml(m.id)}</span>
           <span>${escapeHtml(slotTeam(m.a) || m.a)} <b>${p ? escapeHtml(p.goalsA) + " × " + escapeHtml(p.goalsB) : "—"}</b> ${escapeHtml(slotTeam(m.b) || m.b)}</span>
-          ${r ? `<span class="muted">(${escapeHtml(t("realShort"))} ${escapeHtml(r.goalsA)} × ${escapeHtml(r.goalsB)})</span>` : ""} <span class="muted">${escapeHtml(pts)}</span></div>`;
+          ${r ? `<span class="muted">(${escapeHtml(t("realShort"))} ${escapeHtml(r.goalsA)} × ${escapeHtml(r.goalsB)})</span>` : ""} <span class="muted">${escapeHtml(pts)}</span>
+          ${mp ? UX.whyHtml(mp, { scoring: CONFIG.groupScoring, combine: GROUP_RULES.combine, teamA: slotTeam(m.a) || m.a, teamB: slotTeam(m.b) || m.b }, lang) : ""}</div>`;
       }).join("")}</div>`) +
       `<p class="muted">${escapeHtml(t("detailSeeds"))} ${GROUPS.map(g => `${g}: ${teamLabel(seeds["1" + g] || "?")} / ${teamLabel(seeds["2" + g] || "?")}`).map(escapeHtml).join(" · ")}</p>`;
     host.appendChild(gWrap);
@@ -922,6 +948,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     host.appendChild(h);
     const mount = document.createElement("div");
     host.appendChild(mount);
+    const mine = Core.resolve(DEF, seeds, e.picks || {}, { mode: RULES.pickMode });
     View.mount(mount, {
       def: DEF, seeds, picks: e.picks, mode: RULES.pickMode, readOnly: true,
       t: bracketLabels, flag: teamFlag, teamLabel, seedLabel, stackWith: { "3P": "F" }, idPrefix: "rk-" + e.id, showProgress: false,
@@ -929,7 +956,11 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
       annotate: id => {
         const mp = sc.bracket && sc.bracket.perMatch[id];
         if (!mp) return s.results[id] ? t("pointsZero") : "";
-        return t("pointsLine", { pts: mp.pts }) + (mp.exact ? " · " + t("exactShort") : "");
+        // D2: o motivo em linguagem simples (placar pela vaga; classificada pelo time).
+        const m = mine.matches[id] || {};
+        const adv = m.side === "A" ? m.teamA : m.side === "B" ? m.teamB : null;
+        const why = UX.pointsWhy(mp, { scoring: CONFIG.scoring, combine: "slot", teamA: teamLabel(m.teamA), teamB: teamLabel(m.teamB), advanceTeam: adv && teamLabel(adv) }, lang);
+        return why.lines.join(" · ");
       },
     });
   }
@@ -964,7 +995,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
       const list = DATA.groupMatches.filter(m => m.group === g);
       return `<div class="card group-card"><h3>${escapeHtml(t("groupLabel"))} ${escapeHtml(g)}</h3>
         <ul class="group-teams">${DATA.groups[g].map((tm, i) => `<li>${escapeHtml(tm ? flag(tm) + " " + tm : t("groupSlot", { group: g, n: i + 1 }))}</li>`).join("")}</ul>
-        ${list.map(m => { const r = gr[m.id]; return `<div class="game-row"><span class="match-badge">${escapeHtml(m.id)}</span> <span class="pill">${escapeHtml(formatDate(m.date))}</span> ${escapeHtml(pos(m.a))} ${r ? `<b>${escapeHtml(r.goalsA)} × ${escapeHtml(r.goalsB)}</b>` : "×"} ${escapeHtml(pos(m.b))} <span class="muted">· ${escapeHtml(venueCity(m.venue))}${m.pairingTbc ? " · " + escapeHtml(t("pairingTbc")) : ""}</span></div>`; }).join("")}
+        ${list.map(m => { const r = gr[m.id]; return `<div class="game-row"><span class="match-badge">${escapeHtml(m.id)}</span> <span class="pill">${escapeHtml(formatDate(m.date))}</span> ${escapeHtml(pos(m.a))} ${r ? `<b>${escapeHtml(r.goalsA)} × ${escapeHtml(r.goalsB)}</b>` : "×"} ${escapeHtml(pos(m.b))} <span class="muted">· ${escapeHtml(venueCity(m.venue))}${m.pairingTbc ? " · " + escapeHtml(t("pairingTbc")) : ""}</span>${distFor(m)}</div>`; }).join("")}
       </div>`;
     }).join("");
     const res = Core.resolve(DEF, officialSeeds(), state().results, { mode: "winner" });
@@ -974,8 +1005,9 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
       const score = rr && rr.goalsA != null ? ` <b>${escapeHtml(rr.goalsA)} × ${escapeHtml(rr.goalsB)}</b> ` : " × ";
       return `<div class="game-row"><span class="match-badge">M${escapeHtml(id)}</span> <span class="pill">${escapeHtml(formatDate(m.date))}${m.timeBRT ? " · " + escapeHtml(m.timeBRT) + " BRT" : ""}</span> ${escapeHtml(side(rm.teamA, "slotA"))}${score}${escapeHtml(side(rm.teamB, "slotB"))} <span class="muted">· ${escapeHtml(DATA.venues[m.venue] || "")}</span></div>`;
     }).join("")}</div>`).join("");
-    box.innerHTML = `<h3 class="section-sub">${escapeHtml(t("phaseGroup"))}</h3><div class="group-grid">${groupsHtml}</div>
-      <h3 class="section-sub">${escapeHtml(t("knockoutTitle"))}</h3>${koHtml}`;
+    const distNote = editable() ? `<p class="ux-muted ux-small" data-ux-dist-note>${escapeHtml(UX.t(lang, "dist_closed_only"))}</p>` : "";
+    box.innerHTML = `${distNote}<h3 class="section-sub">${escapeHtml(t("phaseGroup"))}</h3><div class="group-grid">${groupsHtml}</div>
+      <h3 class="section-sub">${escapeHtml(t("knockoutTitle"))}</h3><p class="ux-ko-note" data-ux-ko-note>${escapeHtml(UX.koNote("pending", lang))}</p>${koHtml}`;
   }
   function placeholderFor(sl) {
     if (sl.kind === "winner") return t("bkt.slotWinner", { match: sl.match });
@@ -1100,6 +1132,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
       const ga = Fx.parseScore($('[data-r="goalsA"]', row).value), gb = Fx.parseScore($('[data-r="goalsB"]', row).value);
       if (ga === null || gb === null) { showToast(t("invalidScore") + " " + id, "error"); return; }
       s.groupResults = Object.assign({}, s.groupResults, { [id]: { goalsA: ga, goalsB: gb } });
+      s.resultsAt = new Date().toISOString(); // G1: "Atualizado há X min" (só exibição)
       saveState(); renderAdmin(); renderRanking(); renderGames();
     }));
     $$("[data-clear-gresult]", box).forEach(btn => btn.addEventListener("click", () => {
@@ -1123,6 +1156,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
       if (ga !== gb) side = ga > gb ? "A" : "B";
       if (!side) { showToast(t("tieNeedsAdvance") + " M" + id, "error"); return; }
       s.results[id] = { goalsA: ga, goalsB: gb, advanceSide: side };
+      s.resultsAt = new Date().toISOString(); // G1: "Atualizado há X min" (só exibição)
       saveState(); renderAdmin(); renderRanking(); renderGames();
     }));
     $$("[data-paid]", box).forEach(cb => cb.addEventListener("change", () => { s.paid[cb.dataset.paid] = cb.checked; saveState(); renderRanking(); }));
@@ -1136,6 +1170,67 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
       _state = emptyState(); saveState(); onPhaseChanged(); renderAdmin();
     });
   }
+
+  /* ── revamp 2027: componentes de bolao/shared/js/pool_ux.js (só apresentação) ── */
+  const TB_LABEL = { exact: "tbl_exact", r16Hits: "tbl_r16", championHit: "tbl_champion", runnerUpHit: "tbl_runnerUp" };
+  // Nome real de um id de palpite (posição do sorteio -> seleção); null se ainda desconhecido.
+  function nameOf(id) { return id ? (isSlot(id) ? slotTeam(id) : id) : null; }
+  // Quem já está fora da briga pelo título (perdeu um jogo do mata-mata real, ou não passou dos
+  // grupos quando as 16 classificadas já são oficiais) e o pódio real, quando houver.
+  function realOutcome() {
+    const s = state(), off = officialSeeds();
+    const res = Core.resolve(DEF, off, s.results || {}, { mode: "winner" });
+    const eliminated = new Set();
+    DEF.order.forEach(id => {
+      const m = res.matches[id];
+      if (!m || !m.side || String(id) === String(DATA.thirdPlaceMatch)) return;
+      const loser = m.side === "A" ? m.teamB : m.teamA;
+      if (loser) eliminated.add(loser);
+    });
+    if (seedsComplete(off)) {
+      const q = new Set(Object.values(off));
+      Object.keys(DATA.flags || {}).forEach(tm => { if (!q.has(tm)) eliminated.add(tm); });
+    }
+    const pod = res.podium || {};
+    return { eliminated, champion: pod.champion || null, runnerUp: pod.runnerUp || null };
+  }
+  // E2: teto honesto do que ainda está em jogo para a entrada (limite superior: cada jogo sem
+  // resultado no máximo possível + bônus de pódio ainda vivos). Não é projeção.
+  function inPlay(pp, real) {
+    const s = state(), gs = CONFIG.groupScoring, sc = CONFIG.scoring, b = CONFIG.bonus;
+    const gLeft = GROUP_IDS.filter(id => !(s.groupResults || {})[id]).length * (gs.exactScore + gs.result);
+    const kLeft = DEF.order.filter(id => !((s.results || {})[id] && s.results[id].advanceSide)).length * (sc.exactScore + sc.advance);
+    let bonus = 0;
+    if (!real.champion) {
+      if (UX.pickState(nameOf(pp.champion), "champion", real) === "alive") bonus += b.champion;
+      if (UX.pickState(nameOf(pp.runnerUp), "runnerUp", real) === "alive") bonus += b.runnerUp;
+    }
+    if (!((s.results || {})[DATA.thirdPlaceMatch] || {}).advanceSide) bonus += b.third + b.fourth;
+    return gLeft + kLeft + bonus;
+  }
+  // H1: distribuição dos palpites de um jogo de grupo, só depois do fechamento.
+  function distFor(m) {
+    if (editable()) return "";
+    const picks = liveEntries().map(e => Object.assign({ name: e.entryName }, (e.groupScores || {})[m.id] || {}));
+    const d = UX.distribution(picks);
+    if (!d.n) return "";
+    return `<details class="ux-dist-wrap"><summary>${escapeHtml(UX.t(lang, "dist_btn", { n: d.n }))}</summary>${UX.distHtml(d, slotTeam(m.a) || m.a, slotTeam(m.b) || m.b, lang)}</details>`;
+  }
+  function renderUx() {
+    const box = $("#uxHowTo");
+    if (box) box.innerHTML = UX.howToHtml({ what: t("uxWhat"), fee: CONFIG.entryFee }, lang);
+    UX.mountResend($("#uxResend"), { lang, backendReady: false });
+    UX.mountStatus($("#uxStatus"), () => {
+      const s = state();
+      return { lang, cutoffMs: cutoffMs(), preview: !!CONFIG.preview, forceClosed: !editable(),
+        started: Object.keys(s.groupResults || {}).length > 0,
+        finished: !!((s.results || {})[DATA.finalMatch] || {}).advanceSide, event: UX.t(lang, "ev_opening") };
+    });
+    const freshCfg = () => { const at = Date.parse(state().resultsAt || ""); return { lang, updatedMs: Number.isFinite(at) ? at : undefined }; };
+    UX.mountFreshness($("#uxRankFresh"), freshCfg);
+    UX.mountFreshness($("#uxGamesFresh"), freshCfg);
+  }
+
 
   /* ── wiring ── */
   function onPhaseChanged() {
@@ -1155,6 +1250,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     renderRules();
     if ($("#admin.page.active")) renderAdmin();
     updateSaveButton();
+    renderUx();
   }
   function initEvents() {
     $$(".nav [data-section]").forEach(b => b.addEventListener("click", () => showSection(b.dataset.section)));
@@ -1204,6 +1300,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     mountBracket(draft ? draft.picks : {});
     renderAll();
     setInterval(() => { updateCountdown(); }, 30000);
+    UX.watchVersion({ lang: () => lang }); // G2: aviso de versão nova
     // Server mode only (database.enabled): the public projection replaces the local entries and
     // brings the server's deadline. In the preview this is a no-op (no request is made).
     if (dbOn()) loadRemoteState().then(ok => { if (ok) { onPhaseChanged(); } });

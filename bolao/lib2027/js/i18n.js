@@ -3,6 +3,7 @@
  * (bolao/shared/bracket/bracket_view.js DEFAULT_LABELS). test_engine.mjs checks key parity. */
 window.BOLAO_I18N = {
   "pt-BR": {
+    uxWhat: "Os placares da fase de grupos (inscrição fecha com a 1ª rodada); a chave do mata-mata abre depois do sorteio das oitavas, para quem já está inscrito.",
     skipToContent: "Pular para o conteúdo",
     previewBanner: "Prévia não publicada — nada aqui é registrado; os palpites ficam só neste navegador.",
     exampleBannerText: "Competição de EXEMPLO carregada (sorteios e resultados fictícios).",
@@ -178,6 +179,7 @@ window.BOLAO_I18N = {
   },
 
   "es": {
+    uxWhat: "Los marcadores de la fase de grupos (la inscripción cierra con la 1ª fecha); la llave de eliminatorias abre después del sorteo de octavos, para quien ya está inscrito.",
     skipToContent: "Saltar al contenido",
     previewBanner: "Vista previa no publicada — nada se registra; los pronósticos quedan solo en este navegador.",
     exampleBannerText: "Competición de EJEMPLO cargada (sorteos y resultados ficticios).",
@@ -353,6 +355,7 @@ window.BOLAO_I18N = {
   },
 
   "en-US": {
+    uxWhat: "The group-stage scores (entries close with matchday 1); the knockout bracket opens after the round-of-16 draw, for those already entered.",
     skipToContent: "Skip to content",
     previewBanner: "Unpublished preview — nothing here is recorded; picks stay in this browser only.",
     exampleBannerText: "EXAMPLE competition loaded (fictional draws and results).",

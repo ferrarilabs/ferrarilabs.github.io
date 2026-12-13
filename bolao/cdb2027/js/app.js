@@ -18,6 +18,10 @@
   const Core = window.BolaoBracket;
   const View = window.BolaoBracketView;
   const E = window.CDB2027Engine;
+  // Revamp 2027 (docs/bolao/REVAMP.md): selo/prazo, frescor, versão nova, por que X pontos,
+  // desempate, prêmio, campeão/vice em jogo, distribuição, assistente de edição, aviso de
+  // duplicada e erros por campo. Só apresentação: a pontuação continua toda em js/engine.js.
+  const UX = window.BOLAO_UX;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const LANGS = ["pt-BR", "es", "en-US"];
@@ -303,21 +307,33 @@
     if (editing) return null;
     const name = ($("#entryName")?.value || "").trim(), payer = ($("#payerName")?.value || "").trim();
     const email = ($("#participantEmail")?.value || "").trim(), pm = $("#paymentMethod")?.value || "";
-    if (!name) return t("requiredEntryName");
-    if (!payer) return t("requiredPayerName");
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return t("invalidEmail");
-    if (!pm) return t("requiredPaymentMethod");
+    // I1: além da mensagem, o campo — o erro aparece ao lado dele, com rolagem até lá.
+    if (!name) return { msg: t("requiredEntryName"), field: "#entryName" };
+    if (!payer) return { msg: t("requiredPayerName"), field: "#payerName" };
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { msg: t("invalidEmail"), field: "#participantEmail" };
+    if (!pm) return { msg: t("requiredPaymentMethod"), field: "#paymentMethod" };
     return null;
   }
   function saveEntry() {
+    UX.clearFieldErrors();
     const err = validateForm();
-    if (err) { showToast(err, "error"); return; }
+    if (err) { showToast(err.msg, "error"); UX.showFieldError($(err.field), err.msg, lang); return; }
     const pend = pendingTies();
     if (pend.length) {
-      showToast(t("missingPick", { n: pend.length, tie: tieLabel(pend[0].id) }), "error");
       ctrls[pend[0].block].ctl.showRound(state().ties[pend[0].id].phaseId);
-      $(`[data-panel="${CSS.escape(pend[0].block)}"] [data-tie="${CSS.escape(pend[0].id)}"] input`)?.focus();
+      const inp = $(`[data-panel="${CSS.escape(pend[0].block)}"] [data-tie="${CSS.escape(pend[0].id)}"] input`);
+      showToast(t("missingPick", { n: pend.length, tie: tieLabel(pend[0].id) }), "error");
+      UX.showFieldError(inp, t("missingPick", { n: pend.length, tie: tieLabel(pend[0].id) }), lang, $("#uxDup"));
       return;
+    }
+    // J2: o e-mail já tem entrada? Avisa ANTES de criar outra e oferece editar a existente.
+    if (!editing && !_dupConfirmed) {
+      const mine = UX.sameEmail(E.liveEntries(state()), ($("#participantEmail")?.value || "").trim());
+      if (mine.length) {
+        UX.askDuplicate($("#uxDup"), mine, { fee: CONFIG.entryFee, onEdit: loadForEdit,
+          onNew: () => { _dupConfirmed = true; try { saveEntry(); } finally { _dupConfirmed = false; } } }, lang);
+        return;
+      }
     }
     const picks = {};
     Object.values(ctrls).forEach(c => {
@@ -332,15 +348,17 @@
     if (!editing) entry.code = receiptCode(entry);
     try {
       setState(E.savePicks(state(), DATA, CONFIG, entry, picks, now()));
-    } catch (e) { showToast(errText(e), "error"); return; }
+    } catch (e) { showToast(errText(e), "error"); UX.showFieldError(null, errText(e), lang, $("#uxDup")); return; }
     try { sessionStorage.removeItem(DRAFT_KEY); } catch (_e) { /* nothing to clear */ }
     const saved = state().entries.find(x => x.id === entry.id);
     editing = saved;
     renderEntryHeader();
     renderLatestReceipt(saved);
     renderRanking();
+    renderWizard(4);
     showToast(t("savedLocal"), "success");
   }
+  let _dupConfirmed = false;
 
   /* ── comprovante (só download) ── */
   function receiptHtml(e) {
@@ -363,7 +381,7 @@
   function renderLatestReceipt(e) {
     const box = $("#latestReceiptBox");
     if (!box || !e) return;
-    box.innerHTML = `<h3>${escapeHtml(t("savedTitle"))}</h3><p>${escapeHtml(t("savedText"))}</p>
+    box.innerHTML = `<h3>${escapeHtml(t("savedTitle"))}</h3><p>${escapeHtml(t("savedText"))} <b>${escapeHtml(UX.savedAt(Date.parse(e.updatedAt || e.createdAt) || Date.now(), lang))}</b></p>
       <p><b>${escapeHtml(t("receiptCode"))}:</b> <code>${escapeHtml(e.code)}</code></p>
       <div class="button-row"><button type="button" id="dlReceipt">${escapeHtml(t("downloadHtml"))}</button></div>`;
     box.classList.remove("hidden");
@@ -393,21 +411,35 @@
     const s = state(), box = $("#rankingList");
     if (!box) return;
     const entries = E.liveEntries(s);
-    const pot = entries.filter(e => s.paid[e.id]).length * (CONFIG.entryFee || 5);
+    const paidCount = entries.filter(e => s.paid[e.id]).length;
+    const pot = paidCount * (CONFIG.entryFee || 5);
     const potEl = $("#potValue");
     if (potEl) potEl.textContent = usd(pot);
+    const prizeEl = $("#uxPrize");
+    if (prizeEl) prizeEl.innerHTML = UX.prizeHtml({ pot, paidCount, entryCount: entries.length, fee: CONFIG.entryFee, prizes: CONFIG.prizes }, lang);
     renderPodium();
     if (!entries.length) { box.innerHTML = `<div class="card"><p>${escapeHtml(t("noEntries"))}</p></div>`; return; }
     box.innerHTML = "";
-    E.rankEntries(s, DATA, CONFIG, entries).forEach(it => {
+    const ranked = E.rankEntries(s, DATA, CONFIG, entries);
+    // F1: mesma cascata do motor (rankKey): campeão -> vice -> placares exatos.
+    const tbNotes = UX.tiebreakNotes(ranked, [
+      { label: UX.t(lang, "tbl_champion"), get: sc => sc.detail.champion && sc.detail.champion.type === "exact" ? 1 : 0 },
+      { label: UX.t(lang, "tbl_runnerUp"), get: sc => sc.detail.runnerUp && sc.detail.runnerUp.type === "exact" ? 1 : 0 },
+      { label: UX.t(lang, "tbl_exact"), get: sc => sc.exact },
+    ], lang);
+    const real = realOutcome();
+    ranked.forEach(it => {
       const e = it.entry, sc = it.score;
       const medal = ["🥇", "🥈", "🥉"][it.rank - 1] || String(it.rank);
       const pod = E.predictedPodium(s, DATA, e);
+      // E1/E2: campeão e vice do palpite com o estado de cada um, e o máximo ainda possível.
+      const picksHtml = `<span class="ux-picks">${UX.pickHtml(UX.t(lang, "ps_champ"), pod.champion, UX.pickState(pod.champion, "champion", real), lang)} ${UX.pickHtml(UX.t(lang, "ps_vice"), pod.runnerUp, UX.pickState(pod.runnerUp, "runnerUp", real), lang)}</span>` +
+        UX.maxHtml(sc.total, inPlay(e, pod, real), lang) + (tbNotes[e.id] ? `<span class="ux-tb" data-ux-tb>${escapeHtml(tbNotes[e.id])}</span>` : "");
       const row = document.createElement("div");
       row.className = "rank-row ranking-row";
       row.innerHTML = `
 <div class="rank-pos ranking-row__position">${escapeHtml(medal)}</div>
-<div class="ranking-row__participant"><span class="ranking-row__name"><b>${escapeHtml(e.entryName)}</b></span><span class="ranking-row__metadata">${pod.champion ? `<span class="muted">🏆 ${escapeHtml(pod.champion)}</span> ` : ""}<span class="muted">${escapeHtml(t("exactCount", { n: sc.exact }))}</span></span></div>
+<div class="ranking-row__participant"><span class="ranking-row__name"><b>${escapeHtml(e.entryName)}</b></span><span class="ranking-row__metadata">${picksHtml} <span class="muted">${escapeHtml(t("exactCount", { n: sc.exact }))}</span></span></div>
 <div class="points ranking-row__score">${escapeHtml(sc.total)}</div>
 <button type="button" class="secondary small-btn ranking-row__actions" data-rank-toggle="${escapeHtml(e.id)}" aria-expanded="${_openDetails.has(e.id)}" aria-label="${escapeHtml(t("viewPicks"))} — ${escapeHtml(e.entryName)}">${escapeHtml(t("viewPicks"))}</button>`;
       box.appendChild(row);
@@ -440,6 +472,9 @@
           E.readLegs(tie).forEach(rl => { const d = sc.detail.legs[id + ":" + rl.leg]; if (d) { pts += d.pts; any = true; } });
           if (sc.detail.ties[id]) { pts += sc.detail.ties[id].pts; any = true; }
           if (any) parts.push(t("pointsLine", { pts }));
+          // D2: o motivo de cada perna e do classificado, em linguagem simples.
+          const why = whyTie(e, id, sc);
+          if (why.length) parts.push(why.join(" · "));
           return parts.filter(Boolean).join(" · ");
         },
       });
@@ -479,7 +514,7 @@
           const m = rl.match || {};
           const home = sideLabel(tie, rl.homeSide), away = sideLabel(tie, rl.homeSide === "A" ? "B" : "A");
           const score = m.goalsHome != null && m.goalsAway != null ? `<b>${escapeHtml(m.goalsHome)} × ${escapeHtml(m.goalsAway)}</b>` : "×";
-          return `<div class="game-row" data-leg="${rl.leg}"><span class="pill">${escapeHtml(t("leg." + rl.leg))}</span> <span class="pill">${escapeHtml(m.kickoff ? fmtDateTime(new Date(m.kickoff).getTime()) : t("tbd"))}</span> ${escapeHtml(home)} ${score} ${escapeHtml(away)}</div>`;
+          return `<div class="game-row" data-leg="${rl.leg}"><span class="pill">${escapeHtml(t("leg." + rl.leg))}</span> <span class="pill">${escapeHtml(m.kickoff ? fmtDateTime(new Date(m.kickoff).getTime()) : t("tbd"))}</span> ${escapeHtml(home)} ${score} ${escapeHtml(away)}${distFor(tie, rl, home, away)}</div>`;
         }).join("");
         const q = tie.qualifiedSide ? `<div class="qualified">✓ ${escapeHtml(t("qualified", { team: E.realTeam(s, tie, tie.qualifiedSide) }))}${tie.penalties ? " " + escapeHtml(t("onPens", { a: tie.penalties.A, b: tie.penalties.B })) : ""}</div>` : "";
         return `<div class="game-tie" data-tie="${escapeHtml(tie.id)}"><span class="match-badge">${escapeHtml(tieLabel(tie.id))}</span>${legs}${q}</div>`;
@@ -643,6 +678,110 @@
     });
   }
 
+  /* ── revamp 2027: componentes de bolao/shared/js/pool_ux.js (só apresentação) ── */
+  // Times fora da briga (perderam um confronto já decidido) e o pódio oficial, quando houver.
+  function realOutcome() {
+    const s = state(), eliminated = new Set();
+    Object.values(s.ties || {}).forEach(tie => {
+      if (tie.qualifiedSide !== "A" && tie.qualifiedSide !== "B") return;
+      const loser = E.realTeam(s, tie, tie.qualifiedSide === "A" ? "B" : "A");
+      if (loser) eliminated.add(loser);
+    });
+    const pod = E.officialPodium(s);
+    return { eliminated, champion: pod.champion, runnerUp: pod.runnerUp };
+  }
+  // E2: teto nos confrontos JÁ SORTEADOS (pernas sem placar no máximo, classificados em aberto) +
+  // bônus de campeão/vice ainda vivos. Fases não sorteadas ainda não entram: o rótulo diz isso.
+  function inPlay(e, pod, real) {
+    const s = state(), sc = CONFIG.scoring;
+    let left = 0;
+    Object.values(s.ties || {}).forEach(tie => {
+      if (!(e.picks || {})[tie.id]) return;
+      E.readLegs(tie).forEach(rl => { const m = rl.match; if (!m || m.goalsHome == null || m.goalsAway == null) left += sc.match.exact; });
+      if (tie.qualifiedSide !== "A" && tie.qualifiedSide !== "B") left += sc.tieBonus;
+    });
+    if (!real.champion) {
+      if (UX.pickState(pod.champion, "champion", real) === "alive") left += sc.bonus.champion;
+      if (UX.pickState(pod.runnerUp, "runnerUp", real) === "alive") left += sc.bonus.runnerUp;
+    }
+    return left;
+  }
+  // D2: linhas "por que X pontos" de um confronto (cada perna + classificado), a partir do detalhe
+  // que o motor já calculou. Os gols de cada lado são relidos do palpite e do placar real.
+  function whyTie(e, id, sc) {
+    const s = state(), tie = s.ties[id], pk = (e.picks || {})[id];
+    if (!tie || !pk) return [];
+    const out = [];
+    E.readLegs(tie).forEach(rl => {
+      const d = sc.detail.legs[id + ":" + rl.leg];
+      if (!d) return;
+      const pl = (pk.legs || {})[rl.leg] || {}, m = rl.match || {};
+      const home = E.realTeam(s, tie, rl.homeSide) || "", away = E.realTeam(s, tie, rl.homeSide === "A" ? "B" : "A") || "";
+      const mp = { pts: d.pts, exact: d.type === "exact", resultCorrect: d.type === "result",
+        goalsACorrect: d.type === "side" && pl.goalsHome === m.goalsHome, goalsBCorrect: d.type === "side" && pl.goalsAway === m.goalsAway };
+      const w = UX.pointsWhy(mp, { scoring: { exactScore: CONFIG.scoring.match.exact, result: CONFIG.scoring.match.result, oneTeamGoals: CONFIG.scoring.match.side },
+        combine: "exclusive", teamA: home, teamB: away }, lang);
+      out.push(t("leg." + rl.leg) + ": " + w.lines.join(", "));
+    });
+    const td = sc.detail.ties[id];
+    if (td && td.pts) out.push(UX.pointsWhy({ pts: td.pts, advanceCorrect: true }, { scoring: { advance: CONFIG.scoring.tieBonus }, advanceTeam: E.realTeam(s, tie, tie.qualifiedSide) }, lang).lines[0]);
+    return out;
+  }
+  // H1: distribuição dos palpites de uma perna, só depois do prazo da fase.
+  function distFor(tie, rl, home, away) {
+    const lc = E.phaseLifecycle(state(), DATA, CONFIG, tie.phaseId, now());
+    if (lc.state !== "PICKS_CLOSED") return "";
+    const picks = E.liveEntries(state()).map(e => {
+      const pl = (((e.picks || {})[tie.id] || {}).legs || {})[rl.leg] || {};
+      return { name: e.entryName, goalsA: pl.goalsHome, goalsB: pl.goalsAway };
+    });
+    const d = UX.distribution(picks);
+    if (!d.n) return "";
+    return `<details class="ux-dist-wrap"><summary>${escapeHtml(UX.t(lang, "dist_btn", { n: d.n }))}</summary>${UX.distHtml(d, home, away, lang)}</details>`;
+  }
+  // C3: editar por código (a prévia procura nas entradas deste navegador; com servidor, no banco).
+  function loadForEdit(entry) {
+    editing = entry;
+    const sel = $("#entrySelect"); if (sel) sel.value = entry.id;
+    renderEntryHeader();
+    mountBlocks(entry.picks || {});
+    renderWizard(3);
+    $("#blocksMount")?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  function renderWizard(step) {
+    UX.mountEditWizard($("#uxWizard"), { lang, step: step || (editing ? 3 : 1),
+      find: code => E.liveEntries(state()).find(e => String(e.code || "").toUpperCase() === code) || null, onLoad: loadForEdit });
+  }
+  // Próximo prazo em vigor (a fase aberta que fecha primeiro) e o estado geral do bolão.
+  function poolStatus() {
+    const s = state(), n = now();
+    const lcs = DATA.phases.map(p => Object.assign({ id: p.id }, E.phaseLifecycle(s, DATA, CONFIG, p.id, n)));
+    const open = lcs.filter(l => l.open).sort((a, b) => a.cutoffMs - b.cutoffMs)[0];
+    const closed = lcs.filter(l => l.state === "PICKS_CLOSED").sort((a, b) => b.cutoffMs - a.cutoffMs);
+    return { open, anyClosed: closed.length > 0, lastCutoffMs: closed.length ? closed[0].cutoffMs : NaN, finished: !!E.officialPodium(s).champion };
+  }
+  function renderUx() {
+    const how = $("#uxHowTo");
+    if (how) how.innerHTML = UX.howToHtml({ what: t("uxWhat"), fee: CONFIG.entryFee }, lang);
+    const ko = $("#uxKoNote");
+    if (ko) ko.textContent = UX.koNote("pending", lang);
+    UX.mountResend($("#uxResend"), { lang, backendReady: false });
+    renderWizard();
+    UX.mountStatus($("#uxStatus"), () => {
+      const ps = poolStatus();
+      return { lang, preview: !!CONFIG.preview, finished: ps.finished, started: ps.anyClosed,
+        cutoffMs: ps.open ? ps.open.cutoffMs : ps.lastCutoffMs,
+        event: ps.open ? UX.t(lang, "ev_first") + " · " + phaseName(ps.open.id) : "" };
+    });
+    const freshCfg = () => {
+      const log = (state().auditLog || []).filter(a => /leg|lock|result/i.test(a.action || ""));
+      const at = log.length ? Date.parse(log[log.length - 1].at) : NaN;
+      return { lang, updatedMs: Number.isFinite(at) ? at : undefined };
+    };
+    UX.mountFreshness($("#uxRankFresh"), freshCfg);
+    UX.mountFreshness($("#uxGamesFresh"), freshCfg);
+  }
+
   /* ── wiring ── */
   function renderAll() {
     applyLanguage();
@@ -661,6 +800,7 @@
     renderRanking();
     renderGames();
     renderRules();
+    renderUx();
   }
   function initEvents() {
     $$(".nav [data-section]").forEach(b => b.addEventListener("click", () => showSection(b.dataset.section)));
@@ -672,6 +812,7 @@
       editing = id ? E.liveEntries(state()).find(e => e.id === id) || null : null;
       renderEntryHeader();
       mountBlocks(editing ? editing.picks : {});
+      renderWizard(editing ? 3 : 1);
     });
     ["#entryName", "#payerName", "#paymentMethod"].forEach(s => $(s)?.addEventListener("input", saveDraft));
     $("#rankingList")?.addEventListener("click", ev => {
@@ -708,6 +849,7 @@
     initEvents();
     renderAll();
     mountBlocks(draft ? draft.picks : (editing ? editing.picks : {}));
+    UX.watchVersion({ lang: () => lang }); // G2: aviso de versão nova
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

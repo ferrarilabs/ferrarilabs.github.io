@@ -1,5 +1,29 @@
 # Bolão Copa do Brasil - 2027 — CHANGELOG
 
+## v0.4.0-preview — revamp 2027: visual e UX (2026-12-13)
+
+Revamp visual e de UX da temporada 2027 (`docs/bolao/REVAMP.md`). Classificação: `PLATFORM_SHARED`
+(novos `bolao/shared/css/season2027.css` e `bolao/shared/js/pool_ux.js`, carregados SÓ pelos quatro
+apps 2027 e pelas páginas estáticas `/bolao/` e `/bolao/anteriores/`; os apps de 2026 não os
+carregam). Só apresentação: nenhuma pontuação, regra, prazo, dado, banco ou e-mail mudou — os números
+exibidos vêm do motor do app, e o "por que X pontos" só aparece quando a soma das parcelas bate com o
+total do motor.
+
+- Visual 2027 (`<html class="s27">`): preto/branco com acento verde, alvos de toque ≥ 44 px, campos com
+  16 px (sem zoom no iPhone), contraste AA conferido pelo gate `revamp-2027-browser`.
+- Selo de status (Em breve / Aberto / Fecha em breve / Fechado / Ao vivo / Encerrado + Prévia) e prazo
+  ABSOLUTO em ET com o horário no fuso do aparelho, sempre visível no topo (A1/A2).
+- "Como funciona" em 4 passos com o que se palpita e o valor (B1); reenvio do código do comprovante
+  mostrado DESLIGADO, explicando que depende do servidor (C1 — fase 2).
+- Erros de validação aparecem ao lado do campo, com rolagem até ele e `aria-invalid` (I1); aviso de
+  e-mail que já tem entrada antes de criar outra (J2); "Salvo às HH:MM" no comprovante.
+- Prêmio ao vivo (pote, 70/20/10 em US$) (F2) e nota de desempate por linha quando há empate (F1).
+- "Por que X pontos" por perna e bônus de quem avança (D2); campeão/vice do palpite com estado
+  (vivo/eliminado/acertou) e "máximo possível" contando só confrontos já sorteados (E1/E2);
+  distribuição dos palpites por jogo depois do prazo (H1); assistente "editar pelo código" (C3);
+  "Atualizado há X min" e aviso de versão nova (G1/G2); nota da prorrogação PENDENTE (D3).
+- Cache-bust: `node bolao/scripts/cachebust.mjs write --app=cdb2027`.
+
 ## v0.3.0-preview — chave em árvore também no celular (2026-12-07)
 
 Pedido do Eduardo: "sim, bracket no celular". Classificação: `PLATFORM_SHARED` (componente

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="s27">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,30 +19,32 @@
   ">
   <link rel="icon" href="data:,">
   <title>Bolão do Ferrari — Copa do Brasil - 2027</title>
-  <link rel="stylesheet" href="../shared/css/tokens.css?v=f09da9070be9">
-  <link rel="stylesheet" href="../shared/css/reset.css?v=f09da9070be9">
-  <link rel="stylesheet" href="../shared/css/shell.css?v=f09da9070be9">
-  <link rel="stylesheet" href="../shared/css/navigation.css?v=f09da9070be9">
-  <link rel="stylesheet" href="../shared/css/components.css?v=f09da9070be9">
-  <link rel="stylesheet" href="../shared/css/forms.css?v=f09da9070be9">
-  <link rel="stylesheet" href="../shared/css/admin.css?v=f09da9070be9">
-  <link rel="stylesheet" href="../shared/css/responsive.css?v=f09da9070be9">
-  <link rel="stylesheet" href="../shared/bracket/bracket.css?v=f09da9070be9">
-  <link rel="stylesheet" href="css/styles.css?v=f09da9070be9">
-  <script src="js/config.js?v=f09da9070be9"></script>
-  <script src="js/data.js?v=f09da9070be9"></script>
-  <script src="js/i18n.js?v=f09da9070be9"></script>
-  <script src="../shared/js/money.js?v=f09da9070be9"></script>
-  <script src="../shared/js/ui_util.js?v=f09da9070be9"></script>
+  <link rel="stylesheet" href="../shared/css/tokens.css?v=66df144bd9cd">
+  <link rel="stylesheet" href="../shared/css/reset.css?v=66df144bd9cd">
+  <link rel="stylesheet" href="../shared/css/shell.css?v=66df144bd9cd">
+  <link rel="stylesheet" href="../shared/css/navigation.css?v=66df144bd9cd">
+  <link rel="stylesheet" href="../shared/css/components.css?v=66df144bd9cd">
+  <link rel="stylesheet" href="../shared/css/forms.css?v=66df144bd9cd">
+  <link rel="stylesheet" href="../shared/css/admin.css?v=66df144bd9cd">
+  <link rel="stylesheet" href="../shared/css/responsive.css?v=66df144bd9cd">
+  <link rel="stylesheet" href="../shared/bracket/bracket.css?v=66df144bd9cd">
+  <link rel="stylesheet" href="css/styles.css?v=66df144bd9cd">
+  <link rel="stylesheet" href="../shared/css/season2027.css?v=66df144bd9cd">
+  <script src="js/config.js?v=66df144bd9cd"></script>
+  <script src="js/data.js?v=66df144bd9cd"></script>
+  <script src="js/i18n.js?v=66df144bd9cd"></script>
+  <script src="../shared/js/money.js?v=66df144bd9cd"></script>
+  <script src="../shared/js/ui_util.js?v=66df144bd9cd"></script>
+  <script src="../shared/js/pool_ux.js?v=66df144bd9cd"></script>
   <!-- live_clock.js / football_live_store.js: carregados só porque o cache-bust compartilhado
        (bolao/scripts/cachebust.mjs, SHARED_FILES) exige que todo app referencie os módulos de
        runtime comuns. Bibliotecas passivas — este app não chama nenhuma função delas. -->
-  <script src="../shared/js/live_clock.js?v=f09da9070be9"></script>
-  <script src="../shared/js/football_live_store.js?v=f09da9070be9"></script>
-  <script src="../shared/bracket/bracket_core.js?v=f09da9070be9"></script>
-  <script src="../shared/bracket/bracket_view.js?v=f09da9070be9"></script>
-  <script src="js/engine.js?v=f09da9070be9"></script>
-  <script defer src="js/app.js?v=f09da9070be9"></script>
+  <script src="../shared/js/live_clock.js?v=66df144bd9cd"></script>
+  <script src="../shared/js/football_live_store.js?v=66df144bd9cd"></script>
+  <script src="../shared/bracket/bracket_core.js?v=66df144bd9cd"></script>
+  <script src="../shared/bracket/bracket_view.js?v=66df144bd9cd"></script>
+  <script src="js/engine.js?v=66df144bd9cd"></script>
+  <script defer src="js/app.js?v=66df144bd9cd"></script>
 </head>
 <body>
 <a href="#entry" class="skip-link" data-i18n="skipToContent">Pular para o conteúdo</a>
@@ -67,6 +69,9 @@
 </header>
 
 <main>
+  <!-- revamp 2027: selo de status + prazo absoluto (A1/A2), sempre visível, em todas as abas. -->
+  <div id="uxStatus" class="ux-panel ux-top" aria-live="polite"></div>
+
   <section id="heroCard" class="hero card">
     <button id="heroToggle" class="hero-toggle" type="button" aria-expanded="true" aria-controls="heroBody" aria-label="Recolher/expandir banner">▼</button>
     <div id="heroBody">
@@ -88,6 +93,9 @@
       <p id="exampleOnNote" class="preview-note" data-i18n="exampleOnNote" hidden></p>
       <button id="exampleOn" type="button" class="small-btn" data-i18n="exampleBtn">👀 Carregar confrontos de exemplo</button>
     </div>
+
+    <div id="uxHowTo"></div>
+    <div id="uxWizard"></div>
 
     <div id="entryFormCard" class="card">
       <h2 data-i18n="entryTitle">Sua entrada</h2>
@@ -133,11 +141,13 @@
     <p id="noOpenPhase" class="card muted hidden" data-i18n="noOpenPhase"></p>
     <div id="blocksMount"></div>
 
+    <div id="uxDup" aria-live="assertive"></div>
     <div class="sticky-submit">
       <button id="saveEntry" type="button" data-i18n="saveEntry">Salvar entrada</button>
     </div>
 
     <div id="latestReceiptBox" class="card receipt-ready hidden" aria-live="polite"></div>
+    <div id="uxResend"></div>
   </section>
 
   <!-- ── Ranking ── -->
@@ -153,6 +163,8 @@
         <strong id="potValue">US$ 0.00</strong>
       </div>
     </div>
+    <p id="uxRankFresh" class="ux-fresh"></p>
+    <div id="uxPrize"></div>
     <div id="rankingList"></div>
   </section>
 
@@ -161,6 +173,8 @@
     <div class="section-head">
       <h2 data-i18n="gamesTitle">Jogos e resultados</h2>
       <p class="muted" id="gamesUpdatedLabel"></p>
+      <p id="uxGamesFresh" class="ux-fresh"></p>
+      <p class="ux-ko-note" data-ux-ko-note id="uxKoNote"></p>
     </div>
     <div id="gamesList"></div>
   </section>

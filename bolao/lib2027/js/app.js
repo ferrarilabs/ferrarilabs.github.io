@@ -18,6 +18,10 @@
   const E = window.Lib2027Engine;
   const Core = window.BolaoBracket;
   const View = window.BolaoBracketView;
+  // Revamp 2027 (docs/bolao/REVAMP.md): selo/prazo, frescor, versão nova, por que X pontos,
+  // desempate, prêmio, campeão/vice em jogo, distribuição, assistente de edição, aviso de
+  // duplicada e erros por campo. Só apresentação: a pontuação continua toda em js/engine.js.
+  const UX = window.BOLAO_UX;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
@@ -172,6 +176,7 @@
   }
   function selectEntry(id) {
     editingId = id || "";
+    if (typeof renderWizard === "function") renderWizard(editingId ? 3 : 1);
     const ed = editingEntry();
     work = ed ? clone({ ties: ed.picks.ties || {}, groupMatches: ed.picks.groupMatches || {} }) : { ties: {}, groupMatches: {} };
     renderEntryHead();
@@ -483,22 +488,24 @@
     const payer = ($("#payerName")?.value || "").trim();
     const email = ($("#participantEmail")?.value || "").trim();
     const pm = $("#paymentMethod")?.value || "";
-    if (!name) return t("requiredEntryName");
-    if (!payer) return t("requiredPayerName");
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return t("invalidEmail");
-    if (!pm) return t("requiredPaymentMethod");
+    // I1: além da mensagem, o campo — o erro aparece ao lado dele, com rolagem até lá.
+    if (!name) return { msg: t("requiredEntryName"), field: "#entryName" };
+    if (!payer) return { msg: t("requiredPayerName"), field: "#payerName" };
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { msg: t("invalidEmail"), field: "#participantEmail" };
+    if (!pm) return { msg: t("requiredPaymentMethod"), field: "#paymentMethod" };
     return null;
   }
   function saveEntry() {
     const s = state(), n = now();
     const picks = currentPicks();
     const issues = E.validateOpenWindows(picks, s, DATA, CONFIG, n);
+    UX.clearFieldErrors();
     if (issues.length) {
       const first = issues[0];
       showToast(t("missingPick", { n: issues.length, id: first.id }), "error");
       const card = $(`[data-tie-card="${CSS.escape(first.id)}"] input, [data-gm-row="${CSS.escape(first.id)}"] input`);
-      if (card) card.focus();
-      else if (bracket && first.window === E.KNOCKOUT_WINDOW) bracket.showRound(ROUND_OF[E.phaseOfTie(DATA, first.id).id]);
+      if (!card && bracket && first.window === E.KNOCKOUT_WINDOW) bracket.showRound(ROUND_OF[E.phaseOfTie(DATA, first.id).id]);
+      UX.showFieldError(card, t("missingPick", { n: issues.length, id: first.id }), lang, $("#uxDup"));
       return;
     }
     let entry = editingEntry();
@@ -506,7 +513,14 @@
       const reg = E.registrationState(s, DATA, CONFIG, n);
       if (!reg.open) { showToast(t(reg.notYetOpen ? "registrationNotYetOpen" : "registrationClosed"), "error"); return; }
       const err = validateIdentity();
-      if (err) { showToast(err, "error"); return; }
+      if (err) { showToast(err.msg, "error"); UX.showFieldError($(err.field), err.msg, lang); return; }
+      // J2: o e-mail já tem entrada? Avisa ANTES de criar outra e oferece editar a existente.
+      const mine = UX.sameEmail(E.liveEntries(s), ($("#participantEmail")?.value || "").trim());
+      if (mine.length && !_dupConfirmed) {
+        UX.askDuplicate($("#uxDup"), mine, { fee: CONFIG.entryFee, onEdit: x => loadForEdit(x),
+          onNew: () => { _dupConfirmed = true; try { saveEntry(); } finally { _dupConfirmed = false; } } }, lang);
+        return;
+      }
       entry = {
         id: generateId(), entryName: $("#entryName").value.trim(), payerName: $("#payerName").value.trim(),
         participantEmail: ($("#participantEmail").value || "").trim(), paymentMethod: $("#paymentMethod").value,
@@ -525,8 +539,11 @@
     renderEntryHead();
     renderLatestReceipt(entry);
     renderRanking();
+    renderWizard(4);
     showToast(merged.ignored.length ? t("savedLocalIgnored", { n: merged.ignored.length }) : t("savedLocal"), "success");
   }
+
+  let _dupConfirmed = false;
 
   /* ── receipt (download only — never e-mailed) ── */
   function picksSummaryRows(e) {
@@ -574,7 +591,7 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
   function renderLatestReceipt(e) {
     const box = $("#latestReceiptBox");
     if (!box) return;
-    box.innerHTML = `<h3>${escapeHtml(t("savedTitle"))}</h3><p>${escapeHtml(t("savedText"))}</p>
+    box.innerHTML = `<h3>${escapeHtml(t("savedTitle"))}</h3><p>${escapeHtml(t("savedText"))} <b>${escapeHtml(UX.savedAt(Date.parse(e.updatedAt || e.createdAt) || Date.now(), lang))}</b></p>
       <p><b>${escapeHtml(t("receiptCode"))}:</b> <code>${escapeHtml(e.code)}</code></p>
       <div class="button-row"><button type="button" id="dlReceipt">${escapeHtml(t("downloadHtml"))}</button></div>`;
     box.classList.remove("hidden");
@@ -587,22 +604,35 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
     const s = state(), box = $("#rankingList");
     if (!box) return;
     const entries = E.liveEntries(s);
-    const pot = entries.filter(e => s.paid[e.id]).length * (CONFIG.entryFee || 5);
+    const paidCount = entries.filter(e => s.paid[e.id]).length;
+    const pot = paidCount * (CONFIG.entryFee || 5);
     const potEl = $("#potValue");
     if (potEl) potEl.textContent = usd(pot);
+    const prizeEl = $("#uxPrize");
+    if (prizeEl) prizeEl.innerHTML = UX.prizeHtml({ pot, paidCount, entryCount: entries.length, fee: CONFIG.entryFee, prizes: CONFIG.prizes }, lang);
     renderPodium();
     if (!entries.length) { box.innerHTML = `<div class="card"><p>${escapeHtml(t("noEntries"))}</p></div>`; return; }
     const ranked = E.rankEntries(entries, s, DATA, CONFIG);
+    // F1: mesma cascata do motor (total -> campeão -> vice -> placares exatos).
+    const tbNotes = UX.tiebreakNotes(ranked.map(it => ({ entry: it.entry, score: { total: it.total, detail: it.detail } })), [
+      { label: UX.t(lang, "tbl_champion"), get: sc => E.hitChampion(sc.detail) },
+      { label: UX.t(lang, "tbl_runnerUp"), get: sc => E.hitRunnerUp(sc.detail) },
+      { label: UX.t(lang, "tbl_exact"), get: sc => E.countExact(sc.detail) },
+    ], lang);
+    const real = realOutcome();
     box.innerHTML = "";
     ranked.forEach(it => {
       const e = it.entry;
       const pod = E.predictedPodium(e, s, DATA, CONFIG);
+      // E1/E2: campeão e vice do palpite com o estado de cada um, e o máximo ainda possível.
+      const picksHtml = `<span class="ux-picks">${UX.pickHtml(UX.t(lang, "ps_champ"), pod.champion && clubName(pod.champion), UX.pickState(pod.champion, "champion", real), lang)} ${UX.pickHtml(UX.t(lang, "ps_vice"), pod.runnerUp && clubName(pod.runnerUp), UX.pickState(pod.runnerUp, "runnerUp", real), lang)}</span>` +
+        UX.maxHtml(it.total, inPlay(e, pod, real), lang) + (tbNotes[e.id] ? `<span class="ux-tb" data-ux-tb>${escapeHtml(tbNotes[e.id])}</span>` : "");
       const medal = ["🥇", "🥈", "🥉"][it.rank - 1] || String(it.rank);
       const row = document.createElement("div");
       row.className = "rank-row ranking-row";
       row.innerHTML = `
 <div class="rank-pos ranking-row__position">${escapeHtml(medal)}</div>
-<div class="ranking-row__participant"><span class="ranking-row__name"><b>${escapeHtml(e.entryName)}</b></span><span class="ranking-row__metadata">${pod.champion ? `<span class="muted">🏆 ${escapeHtml(clubLabel(pod.champion))}</span>` : ""}<span class="muted"> · ${escapeHtml(t("exactCount", { n: E.countExact(it.detail) }))}</span></span></div>
+<div class="ranking-row__participant"><span class="ranking-row__name"><b>${escapeHtml(e.entryName)}</b></span><span class="ranking-row__metadata">${picksHtml}<span class="muted"> · ${escapeHtml(t("exactCount", { n: E.countExact(it.detail) }))}</span></span></div>
 <div class="points ranking-row__score">${escapeHtml(it.total)}</div>
 <button type="button" class="secondary small-btn ranking-row__actions" data-rank-toggle="${escapeHtml(e.id)}" aria-expanded="${_openDetails.has(e.id)}" aria-label="${escapeHtml(t("viewPicks"))} — ${escapeHtml(e.entryName)}">${escapeHtml(t("viewPicks"))}</button>`;
       box.appendChild(row);
@@ -617,6 +647,7 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
     const s = state();
     const rows = picksSummaryRows(e).map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("");
     host.innerHTML = `<table class="rules-table picks-table"><thead><tr><th>${escapeHtml(t("receiptPhase"))}</th><th>${escapeHtml(t("receiptGame"))}</th><th>${escapeHtml(t("receiptTeamA"))}</th><th>${escapeHtml(t("receiptScore"))}</th><th>${escapeHtml(t("receiptTeamB"))}</th><th>${escapeHtml(t("receiptWinner"))}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">${escapeHtml(t("noPicksYet"))}</td></tr>`}</tbody></table>
+      ${whyHtml(e, detail)}
       <div class="detail-bracket"></div>`;
     if (CONFIG.knockout.drawFixesPath && E.phaseDrawLocked(s, DATA, "oitavas")) {
       const def = Core.defineBracket(E.bracketSpec(s, DATA));
@@ -680,7 +711,7 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
           return `<span class="pill">${escapeHtml(legLabel(leg))} · ${escapeHtml(fmtDateTime(m && m.kickoff))}</span> ${legScore(m)}`;
         }).join(" ");
         const q = E.officialQualified(s, DATA, id);
-        return `<div class="game-row"><span class="match-badge">${escapeHtml(id)}</span> ${escapeHtml(side(tm.teamA, tie.sideA))} × ${escapeHtml(side(tm.teamB, tie.sideB))} ${legs}${q ? ` <span class="ok">→ ${escapeHtml(clubName(q))}</span>` : ""}</div>`;
+        return `<div class="game-row"><span class="match-badge">${escapeHtml(id)}</span> ${escapeHtml(side(tm.teamA, tie.sideA))} × ${escapeHtml(side(tm.teamB, tie.sideB))} ${legs}${q ? ` <span class="ok">→ ${escapeHtml(clubName(q))}</span>` : ""}${distForTie(p, id, tm)}</div>`;
       }).join("") + "</div>";
     });
     const letters = Object.keys(s.groups || {}).sort();
@@ -689,7 +720,7 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
       ${groupTable(g).map(r => `<tr><td>${escapeHtml(clubLabel(r.c))}</td><td>${r.p}</td><td>${r.j}</td><td>${r.sg}</td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`
       : `<div class="card"><p class="muted">${escapeHtml(t("groupsNotDrawn", { d: fmtDay(DATA.draws.groups.date) }))}</p></div>`;
     // O bolão começa na fase de grupos (2026-12-03): `html` só tem as fases do mata-mata.
-    box.innerHTML = `<h3 class="section-sub">${escapeHtml(t("stageGroups"))}</h3>${groupsHtml}
+    box.innerHTML = `<h3 class="section-sub">${escapeHtml(t("stageGroups"))}</h3>${groupsHtml}${groupDistHtml()}
       <h3 class="section-sub">${escapeHtml(t("stageKnockout"))}</h3>${html}
       <div class="card"><h3>${escapeHtml(t("qualifiedTitle"))}</h3><p class="muted">${escapeHtml(t("qualifiedHelp"))}</p><ul class="qualified-list">${DATA.qualified.map(q =>
         `<li><span class="pill">${escapeHtml(q.slot)}</span> ${q.club ? escapeHtml(clubLabel(q.club)) : `<i>${escapeHtml(t("berthOpen"))}</i>`} <span class="muted small">· ${escapeHtml(t("entryAt." + q.entry))} · ${escapeHtml(q.status)}</span></li>`).join("")}</ul></div>`;
@@ -773,7 +804,7 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
         <button type="button" class="danger small-btn" id="clearAll">${escapeHtml(t("adminClearLocal"))}</button></div>`;
     $$("[data-example]", box).forEach(b => b.addEventListener("click", () => {
       const keep = { entries: s.entries, deletedIds: s.deletedIds, paid: s.paid };
-      setState(Object.assign(E.buildExampleState(DATA, CONFIG, now(), b.dataset.example), keep));
+      setState(Object.assign(E.buildExampleState(DATA, CONFIG, now(), b.dataset.example), keep, { resultsAt: new Date(now()).toISOString() }));
       afterOperatorChange(); showToast(t("exampleLoaded"), "success");
     }));
     $("#registerDraw", box).addEventListener("click", () => {
@@ -794,6 +825,7 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
         setState(E.saveLegResult(state(), DATA, row.dataset.result, row.dataset.leg, {
           goalsA: $('[data-r="goalsA"]', row).value, goalsB: $('[data-r="goalsB"]', row).value,
           advanceSide: $('[data-r="advanceSide"]', row).value || null, status: "FINAL" }));
+        state().resultsAt = new Date(now()).toISOString(); saveState(); // G1: "Atualizado há X min" (só exibição)
         afterOperatorChange();
       } catch (err) { showToast(err.message, "error"); }
     }));
@@ -808,7 +840,7 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
       setState(E.emptyState()); editingId = ""; work = { ties: {}, groupMatches: {} }; afterOperatorChange();
     });
   }
-  function afterOperatorChange() { renderAdmin(); renderEntryHead(); renderWindows(); renderRanking(); renderGames(); updateCountdown(); }
+  function afterOperatorChange() { renderAdmin(); renderEntryHead(); renderWindows(); renderRanking(); renderGames(); updateCountdown(); renderUx(); }
 
   /* ── countdown: next cutoff of any open window ── */
   function updateCountdown() {
@@ -820,6 +852,136 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
     const ms = cuts[0].c - n, d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
     el.textContent = t("countdownFmt", { d, h, m });
     lbl.textContent = t("nextCutoff", { what: windowTitle(cuts[0].w) });
+  }
+
+  /* ── revamp 2027: componentes de bolao/shared/js/pool_ux.js (só apresentação) ── */
+  // Clubes fora da briga (perderam um confronto do mata-mata já decidido) e o pódio oficial.
+  function realOutcome() {
+    const s = state(), eliminated = new Set();
+    DATA.phases.forEach(p => {
+      if (p.format === "GROUP_ROUND" || !s.phases[p.id]) return;
+      p.tieIds.forEach(id => {
+        const q = E.officialQualified(s, DATA, id);
+        if (!q) return;
+        const tm = E.officialTieTeams(s, DATA, id), loser = q === tm.teamA ? tm.teamB : tm.teamA;
+        if (loser) eliminated.add(loser);
+      });
+    });
+    const fin = E.finalDecided(s, DATA);
+    return { eliminated, champion: fin ? fin.champion : null, runnerUp: fin ? fin.runnerUp : null };
+  }
+  // E2: teto nos jogos JÁ CADASTRADOS (sem placar = máximo) + classificados em aberto + bônus vivos.
+  function inPlay(e, pod, real) {
+    const s = state(), sc = CONFIG.scoring;
+    let left = 0;
+    DATA.phases.forEach(p => {
+      const ph = s.phases[p.id];
+      if (!ph) return;
+      if (p.format === "GROUP_ROUND") {
+        Object.keys(ph.matches || {}).forEach(mid => { const m = ph.matches[mid]; if (m.goalsHome == null || m.goalsAway == null) left += sc.match.exact; });
+        return;
+      }
+      p.tieIds.forEach(id => {
+        if (!ph.ties || !ph.ties[id]) return;
+        E.legsFor(p.format).forEach(leg => { if (!E.hasScore(E.tieLeg(ph.ties[id], leg))) left += sc.match.exact; });
+        if (!E.officialQualified(s, DATA, id)) left += sc.tieBonus;
+      });
+    });
+    if (!real.champion) {
+      if (UX.pickState(pod.champion, "champion", real) === "alive") left += sc.bonus.champion;
+      if (UX.pickState(pod.runnerUp, "runnerUp", real) === "alive") left += sc.bonus.runnerUp;
+    }
+    return left;
+  }
+  // D2: "por que X pontos" de cada jogo que já pontuou, a partir do detalhe do motor.
+  function whyHtml(e, detail) {
+    const s = state(), sc = CONFIG.scoring, rows = [];
+    const cfg = (a, b) => ({ scoring: { exactScore: sc.match.exact, result: sc.match.result, oneTeamGoals: sc.match.side }, combine: "exclusive", teamA: a, teamB: b });
+    Object.keys(detail.matches || {}).sort().forEach(key => {
+      const d = detail.matches[key], parts = key.split(":");
+      let a = "", b = "", pk = {}, real = {};
+      if (parts.length === 1) {
+        const pid = E.phaseOfGroupMatch(s, key), m = pid && s.phases[pid].matches[key];
+        if (!m) return;
+        a = clubName(m.home); b = clubName(m.away);
+        const g = (e.picks.groupMatches || {})[key] || {};
+        pk = { goalsA: g.goalsHome, goalsB: g.goalsAway }; real = { goalsA: m.goalsHome, goalsB: m.goalsAway };
+      } else {
+        const tm = E.officialTieTeams(s, DATA, parts[0]), tie = E.getTie(s, DATA, parts[0]);
+        a = clubName(tm.teamA); b = clubName(tm.teamB);
+        const tp = (e.picks.ties || {})[parts[0]] || {};
+        pk = parts[1] === "single" ? (E.singleMatchOf(tp.legs) || {}) : ((tp.legs || {})[parts[1]] || {});
+        real = E.tieLeg(tie, parts[1]) || {};
+      }
+      const mp = { pts: d.pts, exact: d.type === "exact", resultCorrect: d.type === "result",
+        goalsACorrect: d.type === "side" && pk.goalsA === real.goalsA, goalsBCorrect: d.type === "side" && pk.goalsB === real.goalsB };
+      rows.push(`<li><b>${escapeHtml(parts[0])}${parts[1] ? " · " + escapeHtml(legLabel(parts[1])) : ""}</b> ${escapeHtml(a)} × ${escapeHtml(b)}${UX.whyHtml(mp, cfg(a, b), lang)}</li>`);
+    });
+    Object.keys(detail.ties || {}).sort().forEach(id => {
+      const d = detail.ties[id];
+      if (!d.pts) return;
+      const line = UX.pointsWhy({ pts: d.pts, advanceCorrect: true }, { scoring: { advance: sc.tieBonus }, advanceTeam: clubName(E.officialQualified(s, DATA, id)) }, lang).lines[0];
+      rows.push(`<li><b>${escapeHtml(id)}</b> ${escapeHtml(line)}</li>`);
+    });
+    if (!rows.length) return "";
+    return `<div class="ux-panel" data-ux-why-list><h4>${escapeHtml(UX.t(lang, "why_title"))}</h4><ul class="ux-why">${rows.join("")}</ul></div>`;
+  }
+  // H1: distribuição dos palpites, só com a janela do jogo fechada.
+  function closedPhase(phaseId) { return E.phaseLifecycle(state(), DATA, CONFIG, phaseId, now()).state === E.LIFECYCLE.PICKS_CLOSED; }
+  function distBlock(picks, a, b) {
+    const d = UX.distribution(picks);
+    if (!d.n) return "";
+    return `<details class="ux-dist-wrap"><summary>${escapeHtml(UX.t(lang, "dist_btn", { n: d.n }))}</summary>${UX.distHtml(d, a, b, lang)}</details>`;
+  }
+  function distForTie(p, id, tm) {
+    if (!closedPhase(p.id)) return "";
+    const leg = E.legsFor(p.format)[0];
+    const picks = E.liveEntries(state()).map(e => {
+      const tp = (e.picks.ties || {})[id] || {};
+      const l = leg === "single" ? (E.singleMatchOf(tp.legs) || {}) : ((tp.legs || {})[leg] || {});
+      return { name: e.entryName, goalsA: l.goalsA, goalsB: l.goalsB };
+    });
+    return distBlock(picks, clubName(tm.teamA), clubName(tm.teamB));
+  }
+  function groupDistHtml() {
+    const s = state(), rows = [];
+    DATA.phases.filter(p => p.format === "GROUP_ROUND" && s.phases[p.id] && closedPhase(p.id)).forEach(p => {
+      Object.values(s.phases[p.id].matches || {}).sort((a, b) => a.id.localeCompare(b.id)).forEach(m => {
+        const picks = E.liveEntries(s).map(e => { const g = (e.picks.groupMatches || {})[m.id] || {}; return { name: e.entryName, goalsA: g.goalsHome, goalsB: g.goalsAway }; });
+        const blk = distBlock(picks, clubName(m.home), clubName(m.away));
+        if (blk) rows.push(`<div class="game-row"><span class="match-badge">${escapeHtml(m.id)}</span> ${escapeHtml(clubLabel(m.home))} × ${escapeHtml(clubLabel(m.away))}${blk}</div>`);
+      });
+    });
+    return rows.length ? `<div class="card" data-ux-group-dist><h3>${escapeHtml(UX.t(lang, "dist_title"))}</h3>${rows.join("")}</div>` : "";
+  }
+  // C3: editar por código (a prévia procura nas entradas deste navegador).
+  function loadForEdit(entry) {
+    selectEntry(entry.id);
+    renderWizard(3);
+    $("#windowsList")?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  function renderWizard(step) {
+    UX.mountEditWizard($("#uxWizard"), { lang, step: step || (editingId ? 3 : 1),
+      find: code => E.liveEntries(state()).find(e => String(e.code || "").toUpperCase() === code) || null, onLoad: loadForEdit });
+  }
+  function renderUx() {
+    const how = $("#uxHowTo");
+    if (how) how.innerHTML = UX.howToHtml({ what: t("uxWhat"), fee: CONFIG.entryFee }, lang);
+    const ko = $("#uxKoNote");
+    if (ko) ko.textContent = UX.koNote("pending", lang);
+    UX.mountResend($("#uxResend"), { lang, backendReady: false });
+    renderWizard();
+    UX.mountStatus($("#uxStatus"), () => {
+      const st = state(), now_ = now(), reg = E.registrationState(st, DATA, CONFIG, now_);
+      const open = E.openWindows(st, DATA, CONFIG, now_).map(w => E.windowLifecycle(st, DATA, CONFIG, w, now_).cutoffMs).sort((a, b) => a - b)[0];
+      const started = !reg.open && !reg.notYetOpen;
+      return { lang, preview: !!CONFIG.preview, finished: !!E.finalDecided(st, DATA), started,
+        cutoffMs: reg.open ? reg.closesAtMs : (started ? (open != null ? open : reg.closesAtMs) : NaN),
+        event: reg.open ? UX.t(lang, "ev_first") : "" };
+    });
+    const freshCfg = () => { const at = Date.parse(state().resultsAt || ""); return { lang, updatedMs: Number.isFinite(at) ? at : undefined }; };
+    UX.mountFreshness($("#uxRankFresh"), freshCfg);
+    UX.mountFreshness($("#uxGamesFresh"), freshCfg);
   }
 
   /* ── wiring ── */
@@ -834,6 +996,7 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
     if ($("#admin.page.active")) renderAdmin();
     const banner = $("#exampleBanner");
     if (banner) banner.classList.toggle("hidden", !state().example);
+    renderUx();
   }
   function initEvents() {
     $$(".nav [data-section]").forEach(b => b.addEventListener("click", () => showSection(b.dataset.section)));
@@ -874,6 +1037,7 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
     initEvents();
     renderAll();
     setInterval(updateCountdown, 30000);
+    UX.watchVersion({ lang: () => lang }); // G2: aviso de versão nova
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

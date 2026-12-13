@@ -1,6 +1,7 @@
 window.BR2027_I18N = {
   "pt-BR": {
     newVersionAvailable: "Nova versão disponível — recarregue ao terminar",
+    uxWhat: "Quem termina o Brasileirão no G4 (1º ao 4º, na ordem), 6 times da Sul-Americana (7º ao 12º, em qualquer ordem) e o Z4 (17º ao 20º, na ordem); vale a classificação final do campeonato.",
     // Nav
     skipToContent: "Pular para o conteúdo",
     supportWhatsApp: "Suporte WhatsApp",

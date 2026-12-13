@@ -700,6 +700,12 @@
     "bolao/shared/scripts/test_ui_util.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "bolao/shared/scripts/test_pool_ux.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/scripts/test_revamp_2027.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED"
+    },
     "bolao/shared/scripts/test_money_interop.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },

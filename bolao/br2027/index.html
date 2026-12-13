@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="s27">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,36 +17,38 @@
   ">
   <link rel="icon" href="data:,">
   <title>Bolão do Ferrari — Brasileirão - 2027</title>
-  <link rel="stylesheet" href="../shared/css/tokens.css?v=221ee525830d">
-  <link rel="stylesheet" href="../shared/css/reset.css?v=221ee525830d">
-  <link rel="stylesheet" href="../shared/css/shell.css?v=221ee525830d">
-  <link rel="stylesheet" href="../shared/css/navigation.css?v=221ee525830d">
-  <link rel="stylesheet" href="../shared/css/components.css?v=221ee525830d">
-  <link rel="stylesheet" href="../shared/css/forms.css?v=221ee525830d">
-  <link rel="stylesheet" href="../shared/css/admin.css?v=221ee525830d">
-  <link rel="stylesheet" href="../shared/css/responsive.css?v=221ee525830d">
+  <link rel="stylesheet" href="../shared/css/tokens.css?v=d42b63738b83">
+  <link rel="stylesheet" href="../shared/css/reset.css?v=d42b63738b83">
+  <link rel="stylesheet" href="../shared/css/shell.css?v=d42b63738b83">
+  <link rel="stylesheet" href="../shared/css/navigation.css?v=d42b63738b83">
+  <link rel="stylesheet" href="../shared/css/components.css?v=d42b63738b83">
+  <link rel="stylesheet" href="../shared/css/forms.css?v=d42b63738b83">
+  <link rel="stylesheet" href="../shared/css/admin.css?v=d42b63738b83">
+  <link rel="stylesheet" href="../shared/css/responsive.css?v=d42b63738b83">
   <link rel="stylesheet" href="../shared/css/report.css?v=1dcedd5a2ac1">
-  <link rel="stylesheet" href="css/styles.css?v=221ee525830d">
+  <link rel="stylesheet" href="css/styles.css?v=d42b63738b83">
+  <link rel="stylesheet" href="../shared/css/season2027.css?v=d42b63738b83">
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"
           integrity="sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS"
           crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"
           integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug"
           crossorigin="anonymous"></script>
-  <script src="js/config.js?v=221ee525830d"></script>
-  <script src="js/data.js?v=221ee525830d"></script>
-  <script src="js/i18n.js?v=221ee525830d"></script>
+  <script src="js/config.js?v=d42b63738b83"></script>
+  <script src="js/data.js?v=d42b63738b83"></script>
+  <script src="js/i18n.js?v=d42b63738b83"></script>
   <!-- Formatador USD canônico compartilhado (BATCH 5) — precisa carregar ANTES de app.js. -->
-  <script src="../shared/js/money.js?v=221ee525830d"></script>
-  <script src="../shared/js/ui_util.js?v=221ee525830d"></script>
+  <script src="../shared/js/money.js?v=d42b63738b83"></script>
+  <script src="../shared/js/ui_util.js?v=d42b63738b83"></script>
+  <script src="../shared/js/pool_ux.js?v=d42b63738b83"></script>
   <script src="../shared/js/report_safe_context.js?v=1dcedd5a2ac1"></script>
   <script src="../shared/js/report_ui.js?v=1dcedd5a2ac1"></script>
-  <script src="../shared/js/live_clock.js?v=221ee525830d"></script>
-  <script src="../shared/js/football_live_store.js?v=221ee525830d"></script>
+  <script src="../shared/js/live_clock.js?v=d42b63738b83"></script>
+  <script src="../shared/js/football_live_store.js?v=d42b63738b83"></script>
   <script src="../shared/js/football_hero_state.js?v=f1174fe571f1"></script>
   <script src="../shared/js/hero_copy.js?v=f1174fe571f1"></script>
-  <script src="../shared/js/where_to_watch.js?v=221ee525830d"></script>
-  <script defer src="js/app.js?v=221ee525830d"></script>
+  <script src="../shared/js/where_to_watch.js?v=d42b63738b83"></script>
+  <script defer src="js/app.js?v=d42b63738b83"></script>
 </head>
 <body>
 <a href="#entry" class="skip-link" data-i18n="skipToContent">Pular para o conteúdo</a>
@@ -86,6 +88,9 @@
 </header>
 
 <main>
+  <!-- revamp 2027: selo de status + prazo absoluto (A1/A2), sempre visível, em todas as abas. -->
+  <div id="uxStatus" class="ux-panel ux-top" aria-live="polite"></div>
+
   <!-- Hero -->
   <div class="hero card">
     <div class="hero-inner">
@@ -112,6 +117,8 @@
   <section id="entry" class="page">
     <div id="editModeBanner"></div>
     <div id="receiptBox" class="card hidden"></div>
+    <div id="uxResend"></div>
+    <div id="uxHowTo"></div>
     <div class="card">
       <h2 data-i18n="entryTitle">Nova entrada</h2>
       <div class="form-grid">
@@ -140,6 +147,7 @@
       <div id="paymentBox"></div>
       <div id="pickForm"></div>
     </div>
+    <div id="uxDup" aria-live="assertive"></div>
     <div class="sticky-submit">
       <button id="saveEntryBtn" type="button" data-i18n="saveEntry">Salvar entrada</button>
     </div>
@@ -159,6 +167,8 @@
         <strong id="potValue">US$ 0.00</strong>
       </div>
     </div>
+    <p id="uxRankFresh" class="ux-fresh"></p>
+    <div id="uxPrize"></div>
     <div id="rankingList"></div>
   </section>
 

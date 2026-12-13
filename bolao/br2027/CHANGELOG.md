@@ -1,5 +1,31 @@
 # Bolão Brasileirão - 2027 — CHANGELOG
 
+## v0.9 — revamp 2027: visual e UX (2026-12-13)
+
+Revamp visual e de UX da temporada 2027 (`docs/bolao/REVAMP.md`). Classificação: `PLATFORM_SHARED`
+(novos `bolao/shared/css/season2027.css` e `bolao/shared/js/pool_ux.js`, carregados SÓ pelos quatro
+apps 2027 e pelas páginas estáticas `/bolao/` e `/bolao/anteriores/`; os apps de 2026 não os
+carregam). Só apresentação: nenhuma pontuação, regra, prazo, dado, banco ou e-mail mudou — os números
+exibidos vêm do motor do app, e o "por que X pontos" só aparece quando a soma das parcelas bate com o
+total do motor.
+
+- Visual 2027 (`<html class="s27">`): preto/branco com acento verde, alvos de toque ≥ 44 px, campos com
+  16 px (sem zoom no iPhone), contraste AA conferido pelo gate `revamp-2027-browser`.
+- Selo de status (Em breve / Aberto / Fecha em breve / Fechado / Ao vivo / Encerrado + Prévia) e prazo
+  ABSOLUTO em ET com o horário no fuso do aparelho, sempre visível no topo (A1/A2).
+- "Como funciona" em 4 passos com o que se palpita e o valor (B1); reenvio do código do comprovante
+  mostrado DESLIGADO, explicando que depende do servidor (C1 — fase 2).
+- Erros de validação aparecem ao lado do campo, com rolagem até ele e `aria-invalid` (I1); aviso de
+  e-mail que já tem entrada antes de criar outra (J2); "Salvo às HH:MM" no comprovante.
+- Prêmio ao vivo (pote, 70/20/10 em US$) (F2) e nota de desempate por linha quando há empate (F1).
+- G1: "Atualizado há X min" da classificação em uso. A detecção de versão nova continua a do app
+  (#246, recarrega sozinho com formulário limpo) — o `watchVersion` do pool_ux NÃO foi ligado aqui.
+- Desempate exibido = cascata de `rankEntries()` (total → acertos SA6 → G4 exato → Z4 exato). O
+  `alert()` de validação virou erro junto do campo + toast.
+- Não se aplica: chave/"por que X pontos" por jogo (o BR é palpite de classificação), edição pelo
+  participante (é operação do organizador).
+- Cache-bust: `node bolao/scripts/cachebust.mjs write --app=br2027`.
+
 ## v0.8 — prazo comparado como o servidor (2026-12-13)
 
 Achado da auditoria de 2026-12-07. Classificação: `TOURNAMENT_SPECIFIC` (só este app; nenhuma regra,
