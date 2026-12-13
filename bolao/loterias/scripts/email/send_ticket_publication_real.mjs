@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 import { loadDrawSnapshot } from "./snapshot.mjs";
 import { eligibleRecipients } from "./validate.mjs";
 import { buildTicketPublicationPayload, manifestToCsv } from "./payload.mjs";
-import { buildTextPdf, ticketPublicationPdfBlocks } from "./pdf.mjs";
+import { buildTextPdf, ticketPublicationPdfBlocks, tituloDoJogo } from "./pdf.mjs";
 import { runPublishTickets, ticketsFromDraw } from "./publish_tickets.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -99,7 +99,7 @@ async function main() {
   const pdfPath = path.join(outDir, "tickets.pdf");
 
   fs.writeFileSync(jsonPath, JSON.stringify(shared.manifest, null, 2));
-  fs.writeFileSync(csvPath, manifestToCsv(shared.manifest));
+  fs.writeFileSync(csvPath, manifestToCsv(shared.manifest, draw.sharedTickets ? draw.sharedTickets.valorPorTicket : undefined));
 
   // Public, git-tracked copies — EmailJS's REST API has no attachment mechanism (confirmed:
   // send.mjs's request body only ever had `template_params`, never `attachments`), so a real
@@ -119,7 +119,7 @@ async function main() {
   const publicCsvPath = path.join(publicDir, "tickets.csv");
   const publicPdfPath = path.join(publicDir, "tickets.pdf");
   fs.writeFileSync(publicJsonPath, JSON.stringify(shared.manifest, null, 2));
-  fs.writeFileSync(publicCsvPath, manifestToCsv(shared.manifest));
+  fs.writeFileSync(publicCsvPath, manifestToCsv(shared.manifest, draw.sharedTickets ? draw.sharedTickets.valorPorTicket : undefined));
 
   // Publicações novas moram em bolao/loterias/tickets/ desde 2026-12-09. As anteriores continuam
   // em bolao/loterias/powerball/tickets/: os links já foram enviados e arquivo não redireciona.
@@ -138,7 +138,7 @@ async function main() {
     financialSummary: shared.financialSummary,
     tickets: shared.tickets,
     generatedAtUtc: shared.generatedAtUtc,
-  }), { title: `${draw.gameType === "megamillions" ? "Mega Millions" : "Powerball"} tickets` });
+  }), { title: `${tituloDoJogo(draw.gameType)} tickets` });
   fs.writeFileSync(pdfPath, pdfBytes);
   fs.writeFileSync(publicPdfPath, pdfBytes);
 

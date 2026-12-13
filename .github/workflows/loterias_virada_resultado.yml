@@ -1,0 +1,124 @@
+name: Loterias — Resultado e liquidação da Mega da Virada (operador)
+
+# Registra o resultado da Mega da Virada 2026 (concurso 3100) e liquida o caixa EM REAIS.
+# A Caixa bloqueia acesso dos EUA, então nada disto é automático: o operador dispara depois do
+# sorteio (01/01/2027 11h de Brasília). Toda a lógica e os portões estão em
+# bolao/loterias/scripts/megasena_virada.py:
+#   - modo `fontes`: espelho público da API da Caixa (loteriascaixa-api) CRUZADO com a matéria do
+#     g1. Só grava se as duas concordarem nas dezenas e no rateio de toda faixa que o bolão acertou;
+#   - modo `colado`: as dezenas e o rateio colados pelo organizador. Se alguma fonte responder com
+#     outro valor, recusa.
+#
+# Sem `gravar` é ensaio: busca, confere, calcula o prêmio e a liquidação (em livros descartáveis) e
+# mostra. Com `gravar`: grava o resultado no data.js, liquida nos livros (dólar entra e sai; reais
+# ficam em config/lottery_ledger_brl.jsonl) e publica por PR automática, como o resultado dos jogos
+# americanos.
+#
+# Nenhum e-mail sai daqui (o e-mail de resultado é loterias_virada_result_email.yml). Dezenas e
+# rateio são dado público do sorteio; nenhum dado pessoal entra como input.
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "fontes (espelho + g1) ou colado (dezenas e rateio do organizador)"
+        type: choice
+        options: [fontes, colado]
+        required: true
+      dezenas:
+        description: "colado: as seis dezenas (ex.: 09 13 21 32 33 59)"
+        type: string
+        default: ""
+      rateio:
+        description: "colado: reais por ganhador (ex.: 6=181892881,09;5=11931,42;4=216,76)"
+        type: string
+        default: ""
+      g1_url:
+        description: "matéria do g1 com o resultado (se o índice não achar)"
+        type: string
+        default: ""
+      gravar:
+        description: "Gravar e publicar (sem isto e ensaio)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: loterias-virada-resultado
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  resultado:
+    name: Resultado e liquidação
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Testes do registro e da liquidação (antes de qualquer escrita)
+        run: python3 bolao/loterias/scripts/test_virada_result.py
+
+      - name: Registrar o resultado (ou ensaiar)
+        working-directory: bolao/loterias/scripts
+        env:
+          MODO: ${{ inputs.modo }}
+          DEZENAS: ${{ inputs.dezenas }}
+          RATEIO: ${{ inputs.rateio }}
+          G1_URL: ${{ inputs.g1_url }}
+          GRAVAR: ${{ inputs.gravar }}
+        run: |
+          set -euo pipefail
+          ARGS=(--modo "$MODO")
+          if [ "$MODO" = "colado" ]; then ARGS+=(--dezenas "$DEZENAS" --rateio "$RATEIO"); fi
+          [ -z "$G1_URL" ] || ARGS+=(--g1-url "$G1_URL")
+          [ "$GRAVAR" = "true" ] && ARGS+=(--gravar)
+          python3 register_virada_result.py "${ARGS[@]}"
+
+      - name: Liquidar em reais (ou ensaiar)
+        working-directory: bolao/loterias/scripts
+        env:
+          GRAVAR: ${{ inputs.gravar }}
+        run: |
+          set -euo pipefail
+          if [ "$GRAVAR" = "true" ]; then
+            python3 settle_draw.py --draw 2027-01-01
+          else
+            # No ensaio o data.js não tem o resultado: mostra a compra e a divisão sem prêmio.
+            python3 settle_draw.py --draw 2027-01-01 --dry-run || echo "::warning::liquidação recusada no ensaio (veja acima)"
+          fi
+
+      - name: Publicar por PR (merge com npm run check verde)
+        if: ${{ inputs.gravar }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bolao/loterias/js/data.js bolao/loterias/config/lottery_ledger.jsonl bolao/loterias/config/lottery_ledger_brl.jsonl
+          if git diff --cached --quiet; then echo "Nada novo para publicar."; exit 0; fi
+          git commit -m "Mega da Virada: resultado do sorteio de 2027-01-01 e caixa em reais (operador)"
+          BRANCH="auto/data/virada-resultado-2027-01-01"
+          scripts/ci/publish_data_via_pr.sh "$BRANCH" \
+            "Mega da Virada: resultado do sorteio de 2027-01-01 (operador)" \
+            "Resultado do concurso 3100 gravado no data.js (duas fontes concordando ou colado pelo organizador) e caixa liquidado no livro em reais, por loterias_virada_resultado.yml. Merge automatico com \`npm run check\` verde." \
+            bolao/loterias/js/data.js \
+            bolao/loterias/config/lottery_ledger.jsonl \
+            bolao/loterias/config/lottery_ledger_brl.jsonl
+          scripts/ci/merge_data_pr.sh "$BRANCH" \
+            "Mega da Virada: resultado do sorteio de 2027-01-01 (operador)" \
+            "Resultado e caixa em reais da Mega da Virada gravados por loterias_virada_resultado.yml."

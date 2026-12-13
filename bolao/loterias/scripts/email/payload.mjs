@@ -79,8 +79,42 @@ export function observacaoDoSorteio(draw) {
   return typeof o === "string" && o.trim() ? o.trim() : null;
 }
 
+// ── MEGA DA VIRADA (Mega-Sena) ─────────────────────────────────────────────────────────────────
+// Aposta de 6 a 20 números de 1 a 60, SEM bola especial; custa C(n,6) × o preço da aposta simples
+// (R$ 6,00, lottery_policy.json -> specialGames.megasena). Os bilhetes e a compra são em REAIS; as
+// cotas continuam em dólar. As duas moedas nunca se somam: o resumo em reais vem de `financeBRL`,
+// gravado pelo organizador com a compra (reais disponíveis, valor das apostas, sobra, cotação).
+export function isMegaSena(draw) {
+  return !!draw && draw.gameType === "megasena";
+}
+export function comb(n, k) {
+  if (k < 0 || k > n) return 0;
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+  return Math.round(r);
+}
+/** Custo em CENTAVOS de reais de uma aposta de n números (C(n,6) × preço da simples). */
+export function custoApostaMegaSenaCents(n, precoSimplesReais) {
+  return comb(n, 6) * Math.round(Number(precoSimplesReais) * 100);
+}
+export function resumoReais(draw, tickets) {
+  const preco = draw.sharedTickets ? (draw.sharedTickets.valorPorTicket ?? null) : null;
+  const custoCents = preco == null ? null : tickets.reduce((s, t) => s + custoApostaMegaSenaCents(t.numbers.length, preco), 0);
+  const fb = draw.financeBRL || null;
+  return {
+    precoApostaSimples: preco,
+    custoApostas: custoCents == null ? null : custoCents / 100,
+    reaisDisponiveis: fb ? fb.reaisDisponiveis : null,
+    valorApostas: fb ? fb.valorApostas : null,
+    sobra: fb ? fb.sobra : null,
+    cotacaoUsada: fb ? (fb.cotacaoUsada ?? null) : null,
+    apostasPorTamanho: tickets.reduce((acc, t) => { acc[t.numbers.length] = (acc[t.numbers.length] || 0) + 1; return acc; }, {}),
+  };
+}
+
 export function buildTicketPublicationPayload({ draw, participants, tickets, publicationVersion, proofUrl, operatorAttestation, correctionReason, previousHash, previousTickets, ticketsPdfUrl, ticketsCsvUrl, ticketsManifestUrl, publishedAtUtc, siteUrl }) {
   const totalShares = participants.reduce((s, p) => s + (p.cotas || 0), 0);
+  const sena = isMegaSena(draw);
   const f = draw.finance;
   const totalArrecadado = f.totalArrecadado;
   const creditoSorteioAnterior = f.creditoSorteioAnterior || 0;
@@ -102,7 +136,8 @@ export function buildTicketPublicationPayload({ draw, participants, tickets, pub
   // actually always bought WITH Power Play. costPerTicket kept as a fallback
   // in case some future draw source ever does use that name.
   const costPerTicket = draw.sharedTickets ? (draw.sharedTickets.valorPorTicket ?? draw.sharedTickets.costPerTicket ?? null) : null;
-  const ticketCostTotal = costPerTicket != null ? costPerTicket * tickets.length : valorUsado;
+  const reais = sena ? resumoReais(draw, tickets) : null;
+  const ticketCostTotal = sena ? reais.custoApostas : (costPerTicket != null ? costPerTicket * tickets.length : valorUsado);
 
   const manifest = {
     poolId: draw.gameType,
@@ -115,7 +150,12 @@ export function buildTicketPublicationPayload({ draw, participants, tickets, pub
     // ticket data — the exact bug found 2026-08-10 (public file hash didn't match the hash
     // quoted in the sent email).
     publishedAtUtc: publishedAtUtc || new Date().toISOString(),
-    tickets: tickets.map((t) => ({ numbers: t.numbers.slice().sort((a, b) => a - b), special: t.special, ...(t.multiplier ? { multiplier: t.multiplier } : {}), serial: t.serial || null })),
+    // Mega-Sena: sem `special` (não existe bola especial) e com a moeda da aposta. Os jogos
+    // americanos continuam com exatamente o mesmo formato (e o mesmo hash) de antes.
+    ...(sena ? { currency: "BRL" } : {}),
+    tickets: tickets.map((t) => sena
+      ? { numbers: t.numbers.slice().sort((a, b) => a - b), serial: t.serial || null }
+      : { numbers: t.numbers.slice().sort((a, b) => a - b), special: t.special, ...(t.multiplier ? { multiplier: t.multiplier } : {}), serial: t.serial || null }),
   };
   const manifestHash = sha256Hex(stableStringify(manifest));
   manifest.sha256 = manifestHash;
@@ -141,6 +181,8 @@ export function buildTicketPublicationPayload({ draw, participants, tickets, pub
     ticketCount: tickets.length,
     costPerTicket,
     ticketCostTotal,
+    // Só na Mega-Sena: o lado em reais (bilhetes, compra e sobra). Os campos acima continuam em dólar.
+    ...(sena ? { reais } : {}),
   };
 
   const base = {
@@ -151,6 +193,7 @@ export function buildTicketPublicationPayload({ draw, participants, tickets, pub
     drawDateLabel: draw.drawing.drawDateLabel,
     drawDateIso: draw.drawing.drawDateIso,
     jackpot: draw.drawing.jackpot,
+    ...(sena ? { jackpotMinimo: !!draw.drawing.jackpotMinimo, currency: "BRL" } : {}),
     // Missing from this template until 2026-08-10 (Eduardo, reviewing the actual email as a
     // participant: "não mostra o jackpot... não tem link pro site") — both fields already
     // existed on the OTHER two templates (confirmation, draw-result), just never threaded
@@ -220,6 +263,9 @@ export function buildTicketPublicationPayload({ draw, participants, tickets, pub
 
 export function parseTicketNumeros(str) {
   // Mesmo formato de LOTTERY_TICKETS.parse (js/data.js). Mega Millions traz o multiplicador da aposta.
+  // Mega-Sena: só os números, de 6 a 20, sem bola especial ("04-15-23-38-41-59").
+  const plain = String(str).match(/^\s*(\d{1,2}(?:[\s-]+\d{1,2}){5,19})\s*$/);
+  if (plain) return { numbers: plain[1].trim().split(/[\s-]+/).map(Number), special: null };
   const m = str.match(/^([\d\s-]+?)\s*—\s*(?:PB|MB)\s*(\d+)(?:\s*—\s*(\d+)X)?$/);
   if (!m) return null;
   const t = { numbers: m[1].split("-").map(Number), special: Number(m[2]) };
@@ -328,7 +374,18 @@ export function buildDrawResultPayload({ draw, participants, official, prizeTabl
   };
 }
 
-export function manifestToCsv(manifest) {
+export function manifestToCsv(manifest, precoSimplesReais = 6) {
+  if (manifest.poolId === "megasena") {
+    // Sem bola especial; cada aposta com o tamanho e o custo em reais (C(n,6) × aposta simples).
+    const rows = [["poolId", "drawId", "publicationVersion", "ticketIndex", "numbers", "betSize", "costBRL", "serial"]];
+    manifest.tickets.forEach((t, i) => {
+      rows.push([manifest.poolId, manifest.drawId, manifest.publicationVersion, i + 1,
+        t.numbers.map((n) => String(n).padStart(2, "0")).join("-"), t.numbers.length,
+        (custoApostaMegaSenaCents(t.numbers.length, precoSimplesReais) / 100).toFixed(2), t.serial || ""]);
+    });
+    rows.push(["sha256", manifest.sha256, "", "", "", "", "", ""]);
+    return rows.map((r) => r.map(csvCell).join(",")).join("\n") + "\n";
+  }
   const comMult = manifest.tickets.some((t) => t.multiplier);
   const rows = [["poolId", "drawId", "publicationVersion", "ticketIndex", "numbers", "special", ...(comMult ? ["multiplier"] : []), "serial"]];
   manifest.tickets.forEach((t, i) => {

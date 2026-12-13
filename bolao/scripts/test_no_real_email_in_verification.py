@@ -71,6 +71,10 @@ REMETENTES = {
     "bolao/loterias/scripts/send_result_email.py":  "resultado do sorteio",
     "bolao/loterias/scripts/email/send.mjs":        "transporte do powerball",
     "bolao/loterias/scripts/send_announcement.py":  "convite e lembretes da Mega da Virada (2026-12-09)",
+    # Resultado da Mega da Virada 2026 (2026-12-13, workflow loterias_virada_result_email.yml, so
+    # workflow_dispatch): BOLAO_ALLOW_REAL_SEND fail-closed, bloqueado em processo de teste sem
+    # transporte injetado, previa so para o organizador e envio so com codigo de aprovacao.
+    "bolao/loterias/scripts/send_virada_result_email.py": "resultado da Mega da Virada (2026-12-13)",
     "bolao/br2026/scripts/send_round_email.py":               "resultado de rodada",
     "bolao/copa2026/scripts/send_result_email.py":            "resultado (Copa, arquivada)",
     "bolao/copa2026/scripts/send_bracket_correction_email.py": "correcao de chaveamento (Copa)",

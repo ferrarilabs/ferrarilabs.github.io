@@ -1,0 +1,76 @@
+name: Loterias — E-mail de resultado da Mega da Virada (operador)
+
+# E-mail de resultado da Mega da Virada 2026 (concurso 3100). Só depois de o resultado estar
+# gravado e o caixa em reais liquidado (loterias_virada_resultado.yml). Toda a lógica e os
+# portões estão em bolao/loterias/scripts/send_virada_result_email.py:
+#   - dry-run: monta o e-mail com o data.js e o livro em reais, imprime o código de aprovação e
+#     não lê contato nenhum nem chama provedor;
+#   - preview: manda UMA prévia só para o organizador (assunto "[PRÉVIA] ...");
+#   - enviar: só com o código de aprovação impresso pelo dry-run/prévia (hash do assunto + texto);
+#     todos os participantes precisam ter contato (tudo ou nada); cada destinatário é uma
+#     obrigação durável no banco (ponte m8m9), então rodar de novo não reenvia.
+#
+# Sem cron: disparo manual. A autorização de envio real (BOLAO_ALLOW_REAL_SEND) só existe nos
+# modos preview e enviar. O log tem só contagens; qualquer endereço é mascarado.
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "dry-run (nada sai), preview (só para o organizador) ou enviar (todos)"
+        type: choice
+        options: [dry-run, preview, enviar]
+        required: true
+      aprovado:
+        description: "enviar: código de aprovação impresso pelo dry-run ou pela prévia"
+        type: string
+        default: ""
+
+concurrency:
+  group: loterias-virada-result-email
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  enviar:
+    name: Resultado da Mega da Virada
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Testes do e-mail (antes de qualquer contato)
+        run: python3 bolao/loterias/scripts/test_virada_result_email.py
+
+      - name: Enviar (ou simular)
+        working-directory: bolao/loterias/scripts
+        env:
+          MODO: ${{ inputs.modo }}
+          APROVADO: ${{ inputs.aprovado }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ inputs.modo != 'dry-run' && secrets.SUPABASE_SERVICE_ROLE_KEY || '' }}
+          POWERBALL_PRIVATE_PARTICIPANT_DATA: ${{ inputs.modo == 'enviar' && secrets.POWERBALL_PRIVATE_PARTICIPANT_DATA || '' }}
+          POWERBALL_PRIVATE_CONTACTS_EXTRA: ${{ inputs.modo == 'enviar' && secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA || '' }}
+          POWERBALL_PRIVATE_CONTACTS_EXTRA_2: ${{ inputs.modo == 'enviar' && secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_2 || '' }}
+          POWERBALL_PRIVATE_CONTACTS_EXTRA_3: ${{ inputs.modo == 'enviar' && secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_3 || '' }}
+          # A autorização de envio real existe SÓ nos modos preview e enviar.
+          BOLAO_ALLOW_REAL_SEND: ${{ (inputs.modo == 'preview' || inputs.modo == 'enviar') && 'I UNDERSTAND' || '' }}
+        run: |
+          set -euo pipefail
+          case "$MODO" in
+            dry-run) ARGS=(--dry-run) ;;
+            preview) ARGS=(--preview) ;;
+            enviar)  [ -n "$APROVADO" ] || { echo "::error::enviar exige o código de aprovação"; exit 1; }
+                     ARGS=(--apply --aprovado "$APROVADO") ;;
+          esac
+          python3 send_virada_result_email.py "${ARGS[@]}" 2>&1 \
+            | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g'

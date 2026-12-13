@@ -603,8 +603,9 @@
     t.series.forEach(function (s) { total += s.qtd; });
     document.getElementById("pbTicketsMeta").textContent =
       total + " jogos · comprados por " + t.compradoPor + " em " + t.dataComprovante + " · " +
-      (gt.currency === "BRL" ? fmtMoney(t.valorPorTicket, "BRL") : "US$" + t.valorPorTicket) +
-      " por jogo" + (gt.multiplierLabel ? " (" + gt.multiplierLabel + ")" : "") +
+      (gt.currency === "BRL"
+        ? "aposta simples (6 números) " + fmtMoney(t.valorPorTicket, "BRL")
+        : "US$" + t.valorPorTicket + " por jogo") + (gt.multiplierLabel ? " (" + gt.multiplierLabel + ")" : "") +
       ". Compra única com o dinheiro do bolão: todos concorrem a todos os jogos.";
 
     var n = 0;
@@ -619,14 +620,19 @@
           : "";
         return '<li class="lot-ticket' + (r.prize ? " pb-ticket-won" : "") + '">' +
           '<span class="lot-ticket__n">' + (n < 10 ? "0" : "") + n + "</span>" +
-          '<span class="lot-balls">' + r.html + "</span>" + tag + "</li>";
+          '<span class="lot-balls">' + r.html + "</span>" + tamanhoDaAposta(str) + tag + "</li>";
       }).join("");
       var faltam = s.qtd > (s.numeros || []).length
         ? '<li class="pb-pending">+ ' + (s.qtd - (s.numeros || []).length) + " jogo(s) desse serial ainda não cadastrado(s)</li>" : "";
       var valorTotal = s.valorTotal || (s.qtd * t.valorPorTicket);
+      // Na Mega-Sena as apostas de um serial podem ter tamanhos (e preços) diferentes: mostra o total
+      // do serial, não uma média por jogo que não é o preço de nenhum deles.
+      var custo = gt.currency === "BRL"
+        ? s.qtd + (s.qtd === 1 ? " aposta" : " apostas") + " · " + fmtMoney(valorTotal, gt.currency)
+        : s.qtd + " × " + fmtMoney(valorTotal / s.qtd, gt.currency);
       return '<div class="pb-ticket-block">' +
         '<div class="serial">Serial ' + esc(s.serial) + (s.jogos ? " · jogos " + esc(s.jogos) : "") +
-          (s.compradoEm ? " · " + esc(s.compradoEm) : "") + " · " + s.qtd + " × " + fmtMoney(valorTotal / s.qtd, gt.currency) + "</div>" +
+          (s.compradoEm ? " · " + esc(s.compradoEm) : "") + " · " + custo + "</div>" +
         '<ul class="lot-tickets">' + linhas + faltam + "</ul></div>";
     }).join("");
     // Com resultado, os jogos premiados aparecem logo (é o que se procura); a lista completa fica
@@ -652,6 +658,13 @@
 
   function parseTicketNumeros(str) {
     return window.LOTTERY_TICKETS.parse(str);
+  }
+
+  // Mega-Sena: aposta com mais de 6 números ganha um rótulo ("15 números"); as simples, nada.
+  function tamanhoDaAposta(str) {
+    var t = parseTicketNumeros(str);
+    return t && t.special == null && t.numbers.length > 6
+      ? '<span class="lot-ticket__size">' + t.numbers.length + " números</span>" : "";
   }
 
   function allTickets(draw) {
@@ -801,7 +814,13 @@
         (r.multiplier && gt.multiplierLabel ? '<span class="lot-mult">' + esc(gt.multiplierLabel) + " " + r.multiplier + "x</span>" : "");
       box.setAttribute("aria-label", "Números sorteados: " + sortedNums.join(", ") +
         (r.special != null ? "; " + gt.specialBallLabel + " " + r.special : ""));
-      document.getElementById("pbResultChecked").textContent = "Conferido automaticamente em " + r.checkedAt;
+      // Mega da Virada: não há conferência automática (a Caixa bloqueia os EUA). O resultado entra
+      // com duas fontes públicas concordando ou colado pelo organizador, e a página diz qual.
+      document.getElementById("pbResultChecked").textContent = gt.resultsApi
+        ? "Conferido automaticamente em " + r.checkedAt
+        : "Registrado em " + r.checkedAt + (r.verificacao === "DUAS_FONTES"
+          ? " · conferido em duas fontes públicas independentes"
+          : r.verificacao === "COLADO_PELO_ORGANIZADOR" ? " · informado pelo organizador a partir da divulgação da Caixa" : "");
 
       renderHitStats(draw, gt);
 

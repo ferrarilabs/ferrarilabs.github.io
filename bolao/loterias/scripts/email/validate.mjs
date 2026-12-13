@@ -32,7 +32,14 @@ export function validateTicketPublication({ draw, participants, tickets, nowIso 
   if (!draw) { errors.push("DRAW_NOT_FOUND"); return { ok: false, errors }; }
   if (!draw.drawing || !draw.drawing.drawDateIso) errors.push("MISSING_DRAW_DATE");
   if (!tickets || tickets.length === 0) errors.push("NO_TICKETS");
-  if (tickets && tickets.some((t) => !t.numbers || t.numbers.length !== 5 || t.special == null)) {
+  const sena = draw.gameType === "megasena";
+  // Mega-Sena: 6 a 20 números distintos de 1 a 60 e NENHUMA bola especial. Jogos americanos:
+  // 5 números + bola especial, como sempre.
+  const ticketInvalido = sena
+    ? (t) => !t.numbers || t.numbers.length < 6 || t.numbers.length > 20 || t.special != null
+      || new Set(t.numbers).size !== t.numbers.length || t.numbers.some((n) => !Number.isInteger(n) || n < 1 || n > 60)
+    : (t) => !t.numbers || t.numbers.length !== 5 || t.special == null;
+  if (tickets && tickets.some(ticketInvalido)) {
     errors.push("INVALID_TICKET");
   }
   if (!participants || participants.length === 0) errors.push("NO_PARTICIPANTS");
@@ -51,7 +58,11 @@ export function validateTicketPublication({ draw, participants, tickets, nowIso 
   // fix + comment in payload.mjs) — this check was silently never running against
   // real draws before, since the field it looked for never existed under that name.
   const sharedCostPerTicket = draw.sharedTickets ? (draw.sharedTickets.valorPorTicket ?? draw.sharedTickets.costPerTicket ?? null) : null;
-  if (tickets && draw.sharedTickets && sharedCostPerTicket != null && draw.finance) {
+  if (sena) {
+    // Bilhete e compra em REAIS: o custo confere contra `financeBRL`, nunca contra o dólar.
+    const brl = validateMegaSenaReais({ draw, tickets: tickets || [] });
+    if (!brl.ok) errors.push(...brl.errors);
+  } else if (tickets && draw.sharedTickets && sharedCostPerTicket != null && draw.finance) {
     const costCheck = validateTicketCostTotal({ ticketCount: tickets.length, costPerTicket: sharedCostPerTicket, ticketCostTotal: draw.finance.valorUtilizado });
     if (!costCheck.ok) errors.push(...costCheck.errors);
   }
@@ -60,6 +71,39 @@ export function validateTicketPublication({ draw, participants, tickets, nowIso 
     errors,
     invalidRecipients: invalidRecipients.map((p) => p.name),
   };
+}
+
+/**
+ * Mega da Virada: a compra em reais tem de fechar ao centavo.
+ *   soma de C(n,6) × aposta simples  ==  financeBRL.valorApostas  (== soma de series[].valorTotal)
+ *   financeBRL.reaisDisponiveis − valorApostas  ==  financeBRL.sobra
+ * Sem `financeBRL` a publicação é bloqueada: o e-mail afirmaria uma compra sem o dinheiro dela.
+ */
+export function validateMegaSenaReais({ draw, tickets }) {
+  const errors = [];
+  const cents = (v) => Math.round(Number(v) * 100);
+  const preco = draw.sharedTickets ? draw.sharedTickets.valorPorTicket : null;
+  const fb = draw.financeBRL;
+  if (preco == null) errors.push("MEGASENA_PRICE_MISSING: sharedTickets.valorPorTicket (aposta simples em reais)");
+  if (!fb) errors.push("FINANCE_BRL_MISSING: financeBRL (reaisDisponiveis, valorApostas, sobra) entra com a compra");
+  if (errors.length) return { ok: false, errors };
+  const comb = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return Math.round(r); };
+  const custo = tickets.reduce((s, t) => s + comb(t.numbers.length, 6) * cents(preco), 0);
+  if (custo !== cents(fb.valorApostas)) {
+    errors.push(`MEGASENA_COST_MISMATCH: apostas custam R$ ${(custo / 100).toFixed(2)} (C(n,6) × R$ ${Number(preco).toFixed(2)}), financeBRL.valorApostas = R$ ${Number(fb.valorApostas).toFixed(2)}`);
+  }
+  const series = (draw.sharedTickets.series || []);
+  if (series.length && series.every((s) => s.valorTotal != null)) {
+    const soma = series.reduce((s, x) => s + cents(x.valorTotal), 0);
+    if (soma !== custo) errors.push(`MEGASENA_SERIES_TOTAL_MISMATCH: soma de series[].valorTotal R$ ${(soma / 100).toFixed(2)} != R$ ${(custo / 100).toFixed(2)}`);
+  }
+  if (series.some((s) => Number(s.qtd) !== (s.numeros || []).length)) {
+    errors.push("MEGASENA_SERIES_QTD_MISMATCH: qtd de um serial diferente das apostas cadastradas");
+  }
+  if (cents(fb.reaisDisponiveis) - cents(fb.valorApostas) !== cents(fb.sobra)) {
+    errors.push(`FINANCE_BRL_NOT_RECONCILED: reaisDisponiveis ${fb.reaisDisponiveis} − valorApostas ${fb.valorApostas} != sobra ${fb.sobra}`);
+  }
+  return { ok: errors.length === 0, errors };
 }
 
 /** Eligibility filter for Flow B recipients: active, cotas>0, valid email, not cancelled. */

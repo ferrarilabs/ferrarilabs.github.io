@@ -36,6 +36,22 @@ import * as policy from "../../../shared/scripts/subject_policy.mjs";
 function usd(n) {
   return canonicalUsd(n);
 }
+// Reais (Mega da Virada): "R$ 1.234,56", sempre com centavos — bilhete e compra em reais nunca
+// passam pelo formatador de dólar.
+function brl(n) {
+  if (n === null || n === undefined || n === "" || !isFinite(Number(n))) return "—";
+  return "R$ " + Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function brlJackpot(n, minimo) {
+  if (n === null || n === undefined) return "—";
+  const v = Number(n);
+  const txt = v >= 1e9 ? `${(Math.round(v / 1e8) / 10).toLocaleString("pt-BR")} ${v >= 2e9 ? "bilhões" : "bilhão"}`
+    : v >= 1e6 ? `${(Math.round(v / 1e5) / 10).toLocaleString("pt-BR")} milhões` : brl(v).slice(3);
+  return `${minimo ? "mais de " : ""}R$ ${txt}`;
+}
+function jackpotTexto(payload) {
+  return payload.currency === "BRL" ? brlJackpot(payload.jackpot, payload.jackpotMinimo) : usd(payload.jackpot);
+}
 function pct(n) {
   if (n === null || n === undefined) return "—";
   return Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + "%";
@@ -111,10 +127,14 @@ function friendlyEntryDate(dataStr, horaStr) {
 }
 
 // Nome e bola do jogo do payload. Sem `poolId` (fixtures antigas) e Powerball, o unico jogo de entao.
+// Mega da Virada (megasena): sem bola especial, cores do jogo (verde), bilhetes em reais.
 function gameOf(payload) {
+  if (payload && payload.poolId === "megasena") {
+    return { mega: false, sena: true, label: "Mega da Virada", icon: "🍀", bola: null, c1: "#209869", c2: "#0b5d3b" };
+  }
   return payload && payload.poolId === "megamillions"
-    ? { mega: true, label: "Mega Millions", icon: "🟡", bola: "Mega Ball", ballBg: "#FFC72C", ballColor: "#1a1a1a" }
-    : { mega: false, label: "Powerball", icon: "🔴", bola: "Powerball", ballBg: RED, ballColor: "#ffffff" };
+    ? { mega: true, label: "Mega Millions", icon: "🟡", bola: "Mega Ball", ballBg: "#FFC72C", ballColor: "#1a1a1a", c1: RED, c2: BLUE }
+    : { mega: false, label: "Powerball", icon: "🔴", bola: "Powerball", ballBg: RED, ballColor: "#ffffff", c1: RED, c2: BLUE };
 }
 
 function shell({ title, bodyHtml, testMode, game = gameOf() }) {
@@ -126,7 +146,7 @@ ${testMode ? `<div style="background:#fff3cd;color:#7a5b00;text-align:center;pad
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f7;padding:24px 0;">
 <tr><td align="center">
 <table role="presentation" width="100%" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e5ea;" cellpadding="0" cellspacing="0">
-<tr><td style="background:linear-gradient(135deg, ${RED}, ${BLUE});padding:20px 24px;">
+<tr><td style="background:linear-gradient(135deg, ${game.c1 || RED}, ${game.c2 || BLUE});padding:20px 24px;">
   <span style="color:#fff;font-size:20px;font-weight:bold;">${game.icon} Bolão ${game.label}</span>
 </td></tr>
 <tr><td style="padding:24px;">
@@ -147,6 +167,7 @@ ${bodyHtml}
 //   "24 · 31 · 47 · 52 · 64 | Powerball: 17 | Power Play: Sim"
 function ticketPlainLine(ticket, powerPlay, game = gameOf()) {
   const nums = ticket.numbers.slice().sort((a, b) => a - b).join(" · ");
+  if (game.sena) return ticket.numbers.length > 6 ? `${nums} | ${ticket.numbers.length} números` : nums;
   if (game.mega) {
     return `${nums} | Mega Ball: ${ticket.special}${ticket.multiplier ? ` | Multiplicador: ${ticket.multiplier}X` : ""}`;
   }
@@ -192,6 +213,16 @@ function ballCellHtml(value, { size, background, color, border }) {
 }
 function ballsRowHtml(ticket, powerPlay, game = gameOf()) {
   const nums = ticket.numbers.slice().sort((a, b) => a - b);
+  if (game.sena) {
+    // Sem bola especial. Até 20 números: linhas de no máximo 6 bolas (6 × 31px ≈ 186px), para
+    // caber ao lado do rótulo "Jogo NN" num celular de 320px sem depender de CSS que o cliente de
+    // e-mail possa ignorar. Uma aposta simples é exatamente uma linha.
+    const linhas = [];
+    for (let i = 0; i < nums.length; i += 6) linhas.push(nums.slice(i, i + 6));
+    const rows = linhas.map((l) => `<tr>${l.map((n) => ballCellHtml(String(n).padStart(2, "0"), { size: 28, background: "#f2f2f2", color: "#1a1a1a", border: "#cccccc" }) + `<td style="width:3px;min-width:3px;">&nbsp;</td>`).join("")}</tr>`).join("");
+    const tabela = `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${rows}</table>`;
+    return tabela + (nums.length > 6 ? `<div style="font-size:11px;color:#666;margin-top:4px;">Aposta de <strong>${nums.length} números</strong></div>` : "");
+  }
   const spacerCell = `<td style="width:6px;min-width:6px;">&nbsp;</td>`;
   const numCells = nums.map((n) => ballCellHtml(n, { size: BALL_SIZE, background: "#f2f2f2", color: "#1a1a1a", border: "#cccccc" }) + spacerCell).join("");
   const pbCell = ballCellHtml(ticket.special, { size: PB_BALL_SIZE, background: game.ballBg, color: game.ballColor });
@@ -299,7 +330,28 @@ export function renderTicketPublicationSubject(payload, testMode) {
 // dizendo a mesma coisa... dá impressão de bagunça, não de transparência." One table now.
 // `diferencaNaoConciliada` only renders a row when it's actually nonzero — showing "$0" every
 // time is noise; the row's ABSENCE is itself the "everything reconciles" signal.
-function financialTableHtml(f) {
+function financialTableHtml(f, game = gameOf()) {
+  if (game.sena && f.reais) {
+    // Duas moedas, dois blocos, nenhuma soma entre eles: cotas em dólar, compra em reais.
+    const r = f.reais;
+    const tamanhos = Object.entries(r.apostasPorTamanho || {}).sort((a, b) => a[0] - b[0])
+      .map(([n, q]) => `${q} de ${n} números`).join(", ");
+    return `
+<h3 style="color:${game.c2};margin:16px 0 8px;">Resumo financeiro</h3>
+<table role="presentation" width="100%" cellpadding="5" style="font-size:13px;border-collapse:collapse;">
+<tr><td style="color:#666;">Participantes ativos</td><td>${f.participantCount}</td></tr>
+<tr><td style="color:#666;">Total de cotas</td><td>${f.totalShares}</td></tr>
+<tr><td style="color:#666;">Valor por cota</td><td>${usd(f.valorPorCota)}</td></tr>
+<tr><td style="color:#666;">Total arrecadado (em dólar)</td><td>${usd(f.totalArrecadado)}</td></tr>
+<tr><td colspan="2" style="color:#666;font-size:12px;padding-top:10px;">Compra em reais${r.cotacaoUsada ? ` (cotação usada na transferência: ${esc(String(r.cotacaoUsada).replace(".", ","))})` : ""}</td></tr>
+<tr><td style="color:#666;">Reais disponíveis para a compra</td><td>${brl(r.reaisDisponiveis)}</td></tr>
+<tr><td style="color:#666;">Jogos</td><td>${f.ticketCount}${tamanhos ? ` (${esc(tamanhos)})` : ""}</td></tr>
+<tr><td style="color:#666;">Aposta simples (6 números)</td><td>${brl(r.precoApostaSimples)}</td></tr>
+<tr><td style="color:#666;">Valor das apostas</td><td>${brl(r.valorApostas)}</td></tr>
+<tr><td style="color:#666;">Sobra em reais</td><td>${brl(r.sobra)}</td></tr>
+</table>
+<p style="font-size:11px;color:#999;margin-top:4px;">O dinheiro do bolão fica em reais. Nada é convertido para dólar sem decisão do grupo.</p>`;
+  }
   return `
 <h3 style="color:${BLUE};margin:16px 0 8px;">Resumo financeiro</h3>
 <table role="presentation" width="100%" cellpadding="5" style="font-size:13px;border-collapse:collapse;">
@@ -366,13 +418,13 @@ ${payload.diff.changed.map((c) => {
     ? `\n<p style="font-size:14px;background:#fff3cd;border-radius:8px;padding:10px 14px;margin:0 0 12px;">${esc(payload.observacao)}</p>`
     : "";
   const body = `
-<h2 style="color:${RED};margin:0 0 12px;">${isCorrection ? `Correção dos bilhetes — Versão ${esc(payload.publicationVersion)}` : "Bilhetes publicados"}</h2>${observacaoHtml}
+<h2 style="color:${game.c1 || RED};margin:0 0 12px;">${isCorrection ? `Correção dos bilhetes — Versão ${esc(payload.publicationVersion)}` : "Bilhetes publicados"}</h2>${observacaoHtml}
 <p style="font-size:14px;">${isCorrection
-    ? `Uma correção foi identificada nos bilhetes do ${game.label} de ${esc(friendlyDrawDate)}.`
-    : `Os bilhetes do ${game.label} de ${esc(friendlyDrawDate)} foram registrados e publicados. Confira abaixo todas as informações usadas nesta publicação.`}</p>
-${payload.jackpot ? `<p style="font-size:15px;margin:0 0 12px;">Jackpot deste sorteio: <strong style="color:${RED};">${usd(payload.jackpot)}</strong></p>` : ""}
+    ? `Uma correção foi identificada nos bilhetes ${game.sena ? "da" : "do"} ${game.label} de ${esc(friendlyDrawDate)}.`
+    : `Os bilhetes ${game.sena ? "da" : "do"} ${game.label} de ${esc(friendlyDrawDate)} foram registrados e publicados. Confira abaixo todas as informações usadas nesta publicação.`}</p>
+${payload.jackpot ? `<p style="font-size:15px;margin:0 0 12px;">${game.sena ? "Prêmio estimado" : "Jackpot deste sorteio"}: <strong style="color:${game.c1 || RED};">${jackpotTexto(payload)}</strong></p>` : ""}
 ${diffHtml}
-<h3 style="color:${BLUE};margin:16px 0 8px;">Sua participação</h3>
+<h3 style="color:${game.c2 || BLUE};margin:16px 0 8px;">Sua participação</h3>
 <table role="presentation" width="100%" cellpadding="5" style="font-size:13px;border-collapse:collapse;">
 <tr><td style="color:#666;">Sorteio</td><td>${esc(friendlyDrawDate)}<br><span style="font-size:11px;color:#999;">${esc(payload.drawDateLabel)}</span></td></tr>
 <tr><td style="color:#666;">Nome</td><td>${esc(payload.participantName)}</td></tr>
@@ -381,23 +433,23 @@ ${diffHtml}
 <tr><td style="color:#666;">Participação</td><td>${pct(payload.individualParticipation.percentage)}</td></tr>
 <tr><td style="color:#666;">Pagamento</td><td>${esc(paymentStatusLabel(payload.individualParticipation.status))}</td></tr>
 </table>
-${financialTableHtml(f)}
+${financialTableHtml(f, game)}
 ${showInlineTickets
-  ? `<h3 style="color:${BLUE};margin:16px 0 8px;">Conjunto completo ${isCorrection ? "revisado" : "de jogos"}</h3>
+  ? `<h3 style="color:${game.c2 || BLUE};margin:16px 0 8px;">Conjunto completo ${isCorrection ? "revisado" : "de jogos"}</h3>
 <table role="presentation" width="100%" cellpadding="0" style="font-size:13px;border-collapse:collapse;">${ticketsHtml}</table>`
-  : `<h3 style="color:${BLUE};margin:16px 0 8px;">Conjunto completo ${isCorrection ? "revisado" : "de jogos"}</h3>
+  : `<h3 style="color:${game.c2 || BLUE};margin:16px 0 8px;">Conjunto completo ${isCorrection ? "revisado" : "de jogos"}</h3>
 <p style="font-size:13px;line-height:1.6;">Este sorteio teve <strong>${payload.tickets.length} jogos</strong> — a lista completa não cabe no corpo deste e-mail (limite do provedor); confira todos os números ${
     isRealUrl(payload.ticketsPdfUrl) || isRealUrl(payload.ticketsCsvUrl)
       ? `no ${[
-          isRealUrl(payload.ticketsPdfUrl) ? `<a href="${esc(payload.ticketsPdfUrl)}" style="color:${BLUE};">PDF</a>` : null,
-          isRealUrl(payload.ticketsCsvUrl) ? `<a href="${esc(payload.ticketsCsvUrl)}" style="color:${BLUE};">CSV</a>` : null,
+          isRealUrl(payload.ticketsPdfUrl) ? `<a href="${esc(payload.ticketsPdfUrl)}" style="color:${game.c2 || BLUE};">PDF</a>` : null,
+          isRealUrl(payload.ticketsCsvUrl) ? `<a href="${esc(payload.ticketsCsvUrl)}" style="color:${game.c2 || BLUE};">CSV</a>` : null,
         ].filter(Boolean).join(" ou ")}`
       : "no <strong>PDF ou CSV</strong> desta publicação"
   }, ambos gerados junto com este envio e assinados pelo mesmo código de conferência abaixo.</p>`}
-<h3 style="color:${BLUE};margin:16px 0 8px;">Comprovantes e auditoria</h3>
+<h3 style="color:${game.c2 || BLUE};margin:16px 0 8px;">Comprovantes e auditoria</h3>
 <p style="font-size:13px;line-height:1.8;">
 ${payload.proofUrl && isRealUrl(payload.proofUrl)
-    ? `<a href="${esc(payload.proofUrl)}" style="color:${BLUE};">Ver comprovantes de compra</a><br>`
+    ? `<a href="${esc(payload.proofUrl)}" style="color:${game.c2 || BLUE};">Ver comprovantes de compra</a><br>`
     : payload.proofUrl
     ? `Comprovante de compra: <em>${esc(payload.proofUrl)}</em> (endereço de exemplo, não é um link real neste teste)<br>`
     : payload.operatorAttestation
@@ -405,14 +457,14 @@ ${payload.proofUrl && isRealUrl(payload.proofUrl)
     : "Comprovante de compra: não informado nesta publicação.<br>"}
 ${isRealUrl(payload.ticketsPdfUrl) || isRealUrl(payload.ticketsCsvUrl) || isRealUrl(payload.ticketsManifestUrl)
     ? `Arquivos desta publicação: ${[
-        isRealUrl(payload.ticketsPdfUrl) ? `<a href="${esc(payload.ticketsPdfUrl)}" style="color:${BLUE};">PDF</a>` : null,
-        isRealUrl(payload.ticketsCsvUrl) ? `<a href="${esc(payload.ticketsCsvUrl)}" style="color:${BLUE};">CSV</a>` : null,
-        isRealUrl(payload.ticketsManifestUrl) ? `<a href="${esc(payload.ticketsManifestUrl)}" style="color:${BLUE};">manifesto JSON</a>` : null,
+        isRealUrl(payload.ticketsPdfUrl) ? `<a href="${esc(payload.ticketsPdfUrl)}" style="color:${game.c2 || BLUE};">PDF</a>` : null,
+        isRealUrl(payload.ticketsCsvUrl) ? `<a href="${esc(payload.ticketsCsvUrl)}" style="color:${game.c2 || BLUE};">CSV</a>` : null,
+        isRealUrl(payload.ticketsManifestUrl) ? `<a href="${esc(payload.ticketsManifestUrl)}" style="color:${game.c2 || BLUE};">manifesto JSON</a>` : null,
       ].filter(Boolean).join(" · ")} — cada um assinado pelo mesmo código de conferência abaixo.`
     : "PDF, CSV e manifesto JSON desta publicação foram gerados junto com este envio e conferidos antes de enviar — nenhum link de download foi gerado para esta publicação."}
 </p>
 ${!isCorrection ? `<p style="font-size:13px;line-height:1.5;">Próximo passo: você recebe outro e-mail assim que o sorteio de ${esc(friendlyDrawDate)} sair, com o resultado oficial e o desempenho de cada bilhete.</p>` : ""}
-<p style="font-size:14px;margin-top:16px;">${isRealUrl(payload.siteUrl) ? `<a href="${esc(payload.siteUrl)}" style="color:${BLUE};">Ver o bolão</a>` : `Site: <em>${esc(payload.siteUrl)}</em>`}</p>
+<p style="font-size:14px;margin-top:16px;">${isRealUrl(payload.siteUrl) ? `<a href="${esc(payload.siteUrl)}" style="color:${game.c2 || BLUE};">Ver o bolão</a>` : `Site: <em>${esc(payload.siteUrl)}</em>`}</p>
 <p style="font-size:11px;color:#999;margin-top:20px;">Publicado em ${friendlyDate(payload.generatedAtUtc)} · código de verificação (identifica esta versão exata dos bilhetes — muda se qualquer número mudar): <code style="background:#f5f5f5;padding:1px 3px;border-radius:3px;">${esc(payload.manifestHashShort)}</code></p>`;
   return shell({ title: `${isCorrection ? "Correção dos bilhetes" : "Bilhetes publicados"} — ${game.label}`, bodyHtml: body, testMode, game });
 }
@@ -427,7 +479,7 @@ export function renderTicketPublicationText(payload, testMode) {
     testMode ? "TESTE ADMINISTRATIVO — Esta mensagem não representa uma publicação ou envio de produção." : null,
     isCorrection ? `Correção dos bilhetes — Versão ${payload.publicationVersion}` : `Bilhetes publicados — ${game.label} ${payload.drawDateLabel} — ${payload.tickets.length} jogos`,
     ...(payload.observacao ? ["", payload.observacao] : []),
-    payload.jackpot ? `Jackpot deste sorteio: ${usd(payload.jackpot)}` : null,
+    payload.jackpot ? `${game.sena ? "Prêmio estimado" : "Jackpot deste sorteio"}: ${jackpotTexto(payload)}` : null,
     "",
   ];
   if (isCorrection && payload.diff) {
@@ -445,6 +497,21 @@ export function renderTicketPublicationText(payload, testMode) {
     "Sua participação:",
     `  ${payload.individualParticipation.shares} de ${payload.totalShares} cotas, ${usd(payload.individualParticipation.valor)}, ${pct(payload.individualParticipation.percentage)}, ${paymentStatusLabel(payload.individualParticipation.status)}`,
     "",
+    ...(game.sena && f.reais ? [
+      "Resumo financeiro:",
+      `  Participantes: ${f.participantCount}`,
+      `  Total de cotas: ${f.totalShares}`,
+      `  Valor por cota: ${usd(f.valorPorCota)}`,
+      `  Total arrecadado (em dólar): ${usd(f.totalArrecadado)}`,
+      `  Compra em reais${f.reais.cotacaoUsada ? ` (cotação usada: ${String(f.reais.cotacaoUsada).replace(".", ",")})` : ""}:`,
+      `    Reais disponíveis: ${brl(f.reais.reaisDisponiveis)}`,
+      `    Jogos: ${f.ticketCount}`,
+      `    Aposta simples (6 números): ${brl(f.reais.precoApostaSimples)}`,
+      `    Valor das apostas: ${brl(f.reais.valorApostas)}`,
+      `    Sobra em reais: ${brl(f.reais.sobra)}`,
+      "  Nada é convertido para dólar sem decisão do grupo.",
+      "",
+    ] : [
     "Resumo financeiro:",
     `  Participantes: ${f.participantCount}`,
     `  Total de cotas: ${f.totalShares}`,
@@ -459,6 +526,7 @@ export function renderTicketPublicationText(payload, testMode) {
     `  Custo por jogo: ${usd(f.costPerTicket)}`,
     ...(f.diferencaNaoConciliada !== 0 ? [`  Diferença não conciliada: ${usd(f.diferencaNaoConciliada)}`] : []),
     "",
+    ]),
     ...(showInlineTickets
       ? ["Jogos:", ...payload.tickets.map((t, i) => `  Jogo ${String(i + 1).padStart(2, "0")}: ${ticketPlainLine(t, powerPlay, game)}`)]
       : [`Este sorteio teve ${payload.tickets.length} jogos — a lista completa não cabe no corpo deste e-mail (limite do provedor).`,

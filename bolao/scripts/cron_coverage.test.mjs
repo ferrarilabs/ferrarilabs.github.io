@@ -251,6 +251,14 @@ const UNSCHEDULED = new Map([
    "Abertura de sorteio no banco a partir de um manifesto revisado em PR. NAO e agendada de " +
    "proposito: abrir sorteio e decisao do operador (o ciclo so RECOMENDA via ELIGIBLE), e cada " +
    "execucao grava fato financeiro. Um cron aqui criaria sorteio sem ninguem decidir."],
+  ["loterias_virada_resultado.yml",
+   "Resultado e caixa em reais da Mega da Virada 2026 (concurso 3100, sorteio unico em 01/01/2027). " +
+   "NAO e agendado de proposito: a Caixa bloqueia os EUA, o registro exige duas fontes publicas " +
+   "concordando ou os valores colados pelo organizador, e gravar e decisao do operador. Nao envia e-mail."],
+  ["loterias_virada_result_email.yml",
+   "E-mail de resultado da Mega da Virada 2026, disparado pelo operador depois do resultado gravado e " +
+   "do caixa liquidado. NAO e agendado de proposito: o envio exige o codigo de aprovacao do texto " +
+   "(dry-run/previa antes), e o padrao do formulario nao declara BOLAO_ALLOW_REAL_SEND."],
   ["powerball_ticket_email.yml",
    "E-mail de bilhetes publicados, disparado pelo operador depois de os bilhetes e a evidencia " +
    "publica entrarem em PR. NAO e agendado de proposito: o controle de duplicidade do envio e local " +
