@@ -48,9 +48,10 @@ houver dado real de 2027.
    `anon` sobre `bolao_state` (só `main`/`br2026`) não são estendidas.
 
 **Testes que provam:**
-- `scripts/db/test_pools_2027_separation.mjs` (CI, estático, S1–S9: listas de pools, allowlist
+- `scripts/db/test_pools_2027_separation.mjs` (CI, estático, S1–S10: listas de pools, allowlist
   vazia + mutação, contrato com pool, projeção sem fonte de PII, sem toque em objeto do cdb2026,
-  teto de literais 2026, ids 2026 nas pastas dos apps 2027, guardas presentes);
+  teto de literais 2026, ids 2026 nas pastas dos apps 2027, guardas presentes, contrato de
+  ativação da allowlist com mutações);
 - `scripts/db/test_pools_2027_separation_pglite.mjs` (local, executa a cadeia de DDL real num
   PostgreSQL 16 efêmero — PGlite — e exercita cada guarda, a ativação simulada, reaplicação e a
   imutabilidade de br2026/cdb2026/main). Inclui um teste A/B: as escritas reais de dia de jogo do
@@ -58,6 +59,8 @@ houver dado real de 2027.
   grava `bolao_state`, `ties`, `matches`, `match_results`, `entry_payment_confirmation`; e o
   palpite via `cdb_mirror_entry_picks`, que grava `predictions`) rodam com as seis guardas ligadas
   e desligadas e produzem linhas idênticas. Instruções no cabeçalho. Último resultado: 16/16.
+- `scripts/db/test_allowlist_activation_pglite.mjs` (local, PGlite: ativação documentada + reaplicação
+  das migrações 2027 depois dela; ver "Ativação do BR2027"). Último resultado: 22/22.
 - guardas "não publicado" dos apps: `copafem2027`, `lib2027`, `cdb2027` (todos estreitados igual: migração
   pode nomear o pool; `submit_entry` não pode aceitá-lo) e `br2027` (allowlist sem `br2027` ⇔
   `database.enabled:false`).
@@ -116,8 +119,55 @@ create or replace function bolao.submit_entry_allowed_pools()
 returns text[] language sql immutable set search_path = pg_catalog
 as $$ select array['br2027']::text[] $$;
 update bolao.pools set status = 'open' where slug = 'br2027' and status = 'frozen';
+-- Prova REAPLICÁVEL (auditoria de 2026-12-07): nada aqui depende do relógio, do status nem de a
+-- allowlist estar vazia — reaplicar este arquivo depois do prazo, ou com outro pool já ativo, passa.
+do $verifica$
+declare p text;
+begin
+  foreach p in array bolao.submit_entry_allowed_pools() loop
+    begin
+      perform public.submit_entry(p, 'x', 'x', '{}'::jsonb);
+      raise exception 'ATIVACAO_SEM_ESCRITOR: % aceitou entrada invalida', p;
+    exception when raise_exception then
+      -- o endereço 'x' só é recusado DEPOIS da allowlist e do escritor normalizado
+      if sqlerrm <> 'submit_entry: e-mail ausente ou com sintaxe invalida' then
+        raise exception 'ATIVACAO_SEM_ESCRITOR: % (%)', p, sqlerrm;
+      end if;
+    end;
+  end loop;
+end
+$verifica$;
 commit;
 ```
+
+**Contrato da migração de ativação** (auditoria de 2026-12-07; aplicado por
+`activationProblems()` em `scripts/db/submit_entry_allowlist_state.mjs`, prova S10 de
+`scripts/db/test_pools_2027_separation.mjs`):
+
+- o NOME diz o que ela ativa: `<timestamp>_submit_entry_activate_<pool>[_<pool>…].sql`;
+- A1: toda definição da allowlist, na cadeia inteira, é ⊆ pools ativados por migração de ativação
+  até ali; A2: a de ativação põe na allowlist os pools do próprio nome e traz a prova reaplicável
+  acima (marca `ATIVACAO_SEM_ESCRITOR`);
+- A3: depois da primeira ativação, só migração de ativação redefine a allowlist;
+- A4: nenhuma migração prova "allowlist vazia" sem tê-la redefinido vazia antes, no mesmo arquivo.
+
+**Reaplicação depois da ativação — o que de fato acontece** (executado no PGlite,
+`scripts/db/test_allowlist_activation_pglite.mjs`). A auditoria temia que a prova
+`ALLOWLIST_NAO_VAZIA` de `20261203120300` abortasse qualquer reaplicação depois da ativação. Ela
+NÃO aborta: a mesma migração redefine `bolao.submit_entry_allowed_pools()` vazia logo antes da
+prova, então a prova é sempre verdadeira (é vácua, não frágil). O efeito real de reaplicar
+`20261203120300` FORA DE ORDEM, sozinha, num banco ativado, é outro e falha FECHADO: a allowlist
+volta a `[]` (o br2027 deixa de aceitar inscrição, `competicao invalida`) e o `submit_entry` volta ao
+corpo de 12-03 (sem o ramo do copafem2027). Reaplicar as migrações 2027 EM ORDEM, com a de ativação
+no lugar dela, termina com o br2027 certo (allowlist `['br2027']`, `open`, entradas intactas, nova
+inscrição aceita). **Ressalva pré-existente, fora do escopo da allowlist:** nessa reaplicação,
+`20261207120000_copafem2027_entry_writer` recusa de propósito (`COPAFEM2027_JOGO_DIVERGENTE`, depois
+dos confrontos de `20261213120000` — C11 de `test_copafem2027_entry_pglite.mjs`) e a transação dela
+volta inteira; então o `submit_entry` fica no corpo de 12-03, sem o ramo do copafem2027 (fechado
+para ele, que ainda não está ativo). Recuperação de uma reaplicação fora de ordem: reaplicar as
+migrações de ativação (restaura o br2027 — R6); o ramo do copafem2027 só volta com uma migração NOVA
+que redefina o `submit_entry` (a de 12-07 não reaplica depois de 12-13) — decisão do organizador
+antes da ativação do copafem2027. A migração de 12-03 não foi editada (está em produção desde #847).
 
 Na mesma PR: `bolao/br2027/js/config.js` `database.enabled: true` e o teste
 `bolao/br2027/tests/test_unpublished_scaffold.mjs` substituído pelas asserções do estado publicado
@@ -200,6 +250,22 @@ update bolao.competition_edition_phases ph set cutoff_at = pl.entry_cutoff_at
  where pl.slug = 'copafem2027' and ph.competition_edition_id = pl.competition_edition_id
    and ph.slug in ('grupos', 'mata-mata') and ph.cutoff_at is null;
 update bolao.pools set status = 'open' where slug = 'copafem2027' and status = 'frozen';
+-- Prova REAPLICÁVEL — a mesma da ativação do br2027 (ver lá).
+do $verifica$
+declare p text;
+begin
+  foreach p in array bolao.submit_entry_allowed_pools() loop
+    begin
+      perform public.submit_entry(p, 'x', 'x', '{}'::jsonb);
+      raise exception 'ATIVACAO_SEM_ESCRITOR: % aceitou entrada invalida', p;
+    exception when raise_exception then
+      if sqlerrm <> 'submit_entry: e-mail ausente ou com sintaxe invalida' then
+        raise exception 'ATIVACAO_SEM_ESCRITOR: % (%)', p, sqlerrm;
+      end if;
+    end;
+  end loop;
+end
+$verifica$;
 commit;
 ```
 

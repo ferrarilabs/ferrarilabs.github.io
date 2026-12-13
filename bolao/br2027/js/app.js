@@ -474,7 +474,14 @@ function freezeSeasonCutoff(s) {
   return true;
 }
 const cutoffDate = () => new Date(state().cutoffAt || C.cutoffIso);
-const isPastCutoff = () => Date.now() > cutoffDate().getTime();
+// Mesma comparação do servidor: public.submit_entry recusa quando date_trunc('second', now()) >=
+// prazo (bolao.pools.entry_cutoff_at). A janela só está aberta enquanto o SEGUNDO INTEIRO atual é
+// anterior ao prazo: no instante exato já está FECHADA, e prazo desconhecido/ inválido (NaN) também
+// é FECHADO -- antes, `Date.now() > prazo` deixava o formulário aberto no instante exato e com prazo
+// inválido (NaN), e o participante só descobria pela recusa do servidor. Gate:
+// bolao/br2027/tests/test_cutoff_server_parity.mjs (mesma regra do W7 da Copa Feminina 2027).
+function openAt(nowMs, cut) { return Number.isFinite(cut) && Math.floor(nowMs / 1000) * 1000 < cut; }
+const isPastCutoff = () => !openAt(Date.now(), cutoffDate().getTime());
 
 // ─── UUID ───────────────────────────────────────────────────────────────────
 function uuid() {
@@ -4367,7 +4374,8 @@ function renderCountdown() {
   // Mesmo padrão da Copa (updateCountdown(), bolao/js/app.js): esconde a caixa inteira depois
   // do prazo, não deixa um "Encerrado" solto ocupando o mesmo espaço vazio da contagem
   // regressiva. Eduardo, screenshot do hero pós-prazo: "Pode esconder isso" (2026-07-16).
-  if (diff <= 0) { card?.classList.add("hidden"); return; }
+  // Mesma regra de isPastCutoff() (servidor): no instante exato, ou sem prazo válido, esconde.
+  if (isPastCutoff() || !(diff > 0)) { card?.classList.add("hidden"); return; }
   card?.classList.remove("hidden");
   const p2       = n => String(n).padStart(2, "0");
   const totalSec = Math.floor(diff / 1000);

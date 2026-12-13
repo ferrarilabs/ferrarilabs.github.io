@@ -87,6 +87,73 @@ export function unpublishedSupabaseProblems(tracked, read, poolId, re = new RegE
   return problemas;
 }
 
+// ─── CONTRATO DE ATIVAÇÃO (auditoria de 2026-12-07) ─────────────────────────────────────────
+//
+// A allowlist só pode ganhar um pool por uma MIGRAÇÃO DE ATIVAÇÃO, cujo nome diz quais pools ela
+// ativa: `<timestamp>_submit_entry_activate_<pool>[_<pool>…].sql` (texto em
+// docs/bolao/2027_DB_MIGRATIONS.md). A regra que este módulo aplica, sobre a cadeia inteira, na
+// ordem de aplicação:
+//
+//   A1  toda definição de `bolao.submit_entry_allowed_pools()` devolve um subconjunto dos pools
+//       ativados por migrações de ativação até ali (inclusive a própria) — "allowlist ⊆ ativados";
+//   A2  uma migração de ativação inclui na allowlist os pools que o nome dela ativa, define a
+//       allowlist uma vez só e traz a prova reaplicável (marca `ATIVACAO_SEM_ESCRITOR`);
+//   A3  depois da primeira ativação, só migração de ativação redefine a allowlist — uma migração
+//       comum que a redefinisse fecharia (ou reabriria) pool ativo em silêncio;
+//   A4  nenhuma migração prova "allowlist vazia" sem redefini-la vazia ANTES, no mesmo arquivo: uma
+//       prova assim aborta qualquer reaplicação depois da ativação (o risco que a auditoria apontou
+//       em 20261203120300 — que NÃO o tem, porque redefine a função vazia antes da prova).
+export const ACTIVATION_FILE = /^\d{14}_submit_entry_activate_([a-z0-9]+(?:_[a-z0-9]+)*)\.sql$/;
+const DEF_ALLOWLIST = /create\s+or\s+replace\s+function\s+"?bolao"?\."?submit_entry_allowed_pools"?\s*\([\s\S]*?\bas\s+(\$[a-z0-9_]*\$)([\s\S]*?)\1/gi;
+const PROVA_VAZIA = /(?:cardinality|array_length)\s*\(\s*bolao\.submit_entry_allowed_pools\s*\(\s*\)[^)]*\)\s*(?:<>|!=|>)\s*0/gi;
+
+/** [{ file, sql }] de todas as migrações, na ordem de aplicação. */
+export function migrationSources() {
+  return migrationFiles().map((f) => ({ file: f, sql: readFileSync(join(DIR, f), "utf8") }));
+}
+
+/** Problemas do contrato de ativação (vazio = ok). `sources` = [{ file, sql }] na ordem. */
+export function activationProblems(sources = migrationSources()) {
+  const problemas = [];
+  const ativados = new Set();
+  let houveAtivacao = false;
+  for (const { file, sql } of sources) {
+    const limpo = semComentario(sql);
+    const ativacao = ACTIVATION_FILE.exec(file);
+    const defs = [...limpo.matchAll(DEF_ALLOWLIST)].map((m) => {
+      const a = m[2].match(/array\s*\[([^\]]*)\]/i);
+      return { idx: m.index, pools: a ? literais(a[1]) : null };
+    });
+    if (ativacao) {
+      const nomeados = ativacao[1].split("_");
+      nomeados.forEach((p) => ativados.add(p));
+      if (defs.length !== 1) problemas.push(`${file}: migração de ativação precisa definir a allowlist exatamente uma vez (achei ${defs.length})`);
+      for (const p of nomeados) if (defs[0] && !(defs[0].pools || []).includes(p)) problemas.push(`${file}: ativa ${p} pelo nome, mas não o põe na allowlist`);
+      if (!/ATIVACAO_SEM_ESCRITOR/.test(limpo)) problemas.push(`${file}: migração de ativação sem a prova reaplicável (ATIVACAO_SEM_ESCRITOR)`);
+      houveAtivacao = true;
+    } else if (defs.length && houveAtivacao) {
+      problemas.push(`${file}: redefine a allowlist depois de uma ativação sem ser migração de ativação (fecharia/reabriria pool ativo em silêncio)`);
+    }
+    for (const d of defs) {
+      if (d.pools === null) { problemas.push(`${file}: allowlist sem literal array[...] legível`); continue; }
+      const fora = d.pools.filter((p) => !ativados.has(p));
+      if (fora.length) problemas.push(`${file}: allowlist com pool(s) sem migração de ativação: ${fora.join(",")}`);
+    }
+    for (const m of limpo.matchAll(PROVA_VAZIA)) {
+      const antes = defs.filter((d) => d.idx < m.index);
+      if (!antes.length || antes[antes.length - 1].pools?.length !== 0) {
+        problemas.push(`${file}: prova "allowlist vazia" sem redefini-la vazia antes no mesmo arquivo — abortaria a reaplicação depois da ativação`);
+      }
+    }
+  }
+  return problemas;
+}
+
+/** Pools ativados por migração de ativação na cadeia. */
+export function activatedPools(sources = migrationSources()) {
+  return [...new Set(sources.flatMap(({ file }) => (ACTIVATION_FILE.exec(file)?.[1].split("_") ?? [])))];
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
-  console.log(JSON.stringify({ allowedPools: allowedPools(), writerPools: writerPools() }));
+  console.log(JSON.stringify({ allowedPools: allowedPools(), writerPools: writerPools(), activatedPools: activatedPools(), activationProblems: activationProblems() }));
 }

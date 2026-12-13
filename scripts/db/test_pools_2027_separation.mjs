@@ -21,7 +21,12 @@
  *   S7  literais de pool 2026 nas migrações 2027: teto por arquivo, só pode encolher;
  *   S8  nas pastas dos apps 2027, nenhum literal de pool 2026 em contexto de id de pool
  *       (stateId, pool_id, POOL_ID, poolId, id=eq.);
- *   S9  as guardas G1–G5 e a credencial com escopo de pool existem.
+ *   S9  as guardas G1–G5 e a credencial com escopo de pool existem;
+ *   S10 contrato de ativação da allowlist (auditoria de 2026-12-07): allowlist ⊆ pools ativados por
+ *       migração `<ts>_submit_entry_activate_<pool>.sql`; só ela redefine a allowlist depois da
+ *       primeira ativação; nenhuma prova "allowlist vazia" que abortaria a reaplicação depois da
+ *       ativação; a ativação DOCUMENTADA passa, e cada violação reprova (mutação). Execução real da
+ *       reaplicação: test_allowlist_activation_pglite.mjs.
  *
  * Uso: node scripts/db/test_pools_2027_separation.mjs
  */
@@ -31,6 +36,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   allowedPools, writerPools, latestFunctionBody, unpublishedSupabaseProblems,
+  activationProblems, migrationSources,
 } from "./submit_entry_allowlist_state.mjs";
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -184,6 +190,34 @@ test("S9 guardas G1–G5 e credencial com escopo de pool presentes", () => {
   assert(/unique\s+index[\s\S]*?\(pool_id,\s*token_hash\)/i.test(a), "token não é único por pool");
   assert(/create\s+trigger\s+pool_entry_access_scope_guard/i.test(a), "guarda de escopo da credencial ausente");
   assert(!/grant\s+[a-z, ]+\s+on\s+table\s+bolao\.pool_entry_access/i.test(a), "credencial ganhou GRANT");
+});
+
+test("S10 contrato de ativação: allowlist ⊆ ativados, reaplicável, e cada violação reprova (mutação)", () => {
+  const fontes = migrationSources();
+  const hoje = activationProblems(fontes);
+  assert(hoje.length === 0, hoje.join(" | "));
+  // a ativação DOCUMENTADA, como o arquivo que ela será, satisfaz o contrato
+  const md = ler("docs/bolao/2027_DB_MIGRATIONS.md");
+  const sec = md.split(/^## /m).find((x) => /^Ativação do BR2027/.test(x));
+  const act = sec && /```sql\n([\s\S]*?)```/.exec(sec)?.[1];
+  assert(act, "bloco SQL da ativação do br2027 ausente do documento");
+  const ts = fontes.map((f) => f.file.slice(0, 14)).sort().pop();
+  const prox = (n) => (BigInt(ts) + BigInt(n)).toString();
+  const ACT = { file: `${prox(1)}_submit_entry_activate_br2027.sql`, sql: act };
+  const comAtivacao = activationProblems([...fontes, ACT]);
+  assert(comAtivacao.length === 0, `ativação documentada reprovaria: ${comAtivacao.join(" | ")}`);
+  const abre = "create or replace function bolao.submit_entry_allowed_pools() returns text[] language sql immutable as $$ select array['br2027']::text[] $$;";
+  const mutacoes = [
+    [[{ file: `${prox(1)}_qualquer.sql`, sql: abre }], /sem migração de ativação: br2027/],
+    [[{ ...ACT, sql: act.replace("array['br2027']", "array['br2027','cdb2027']") }], /sem migração de ativação: cdb2027/],
+    [[ACT, { file: `${prox(2)}_qualquer.sql`, sql: abre.replace("array['br2027']", "array[]") }], /depois de uma ativação/],
+    [[{ file: `${prox(1)}_prova.sql`, sql: "do $v$ begin if cardinality(bolao.submit_entry_allowed_pools()) <> 0 then raise exception 'x'; end if; end $v$;" }], /prova "allowlist vazia"/],
+    [[{ ...ACT, sql: act.replace(/ATIVACAO_SEM_ESCRITOR/g, "X") }], /sem a prova reaplicável/],
+  ];
+  for (const [extra, re] of mutacoes) {
+    const p = activationProblems([...fontes, ...extra]);
+    assert(p.some((x) => re.test(x)), `mutação não reprovou (${re}): ${p.join(" | ") || "nenhum problema"}`);
+  }
 });
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
