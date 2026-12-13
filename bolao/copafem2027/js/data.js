@@ -1,8 +1,10 @@
 /*
  * Copa do Mundo Feminina - 2027 (FIFA Women's World Cup Brazil 2027) — tournament data.
  *
- * STATUS (2026-12-02): final draw NOT done yet — it happens 11 Dec 2026, 13:30 BRT, MAM Rio.
- * Everything below that depends on the draw is a PLACEHOLDER and is marked as such.
+ * STATUS (2026-12-13): final draw DONE (11 Dec 2026, MAM Rio). `groups`, every group pairing and
+ * every kickoff time (BRT) come from FIFA's official calendar (api.fifa.com, idSeason 289120),
+ * imported with import_official.mjs. Still open: the 3 inter-confederation play-off winners
+ * (Feb–Mar 2027, "Play-off 1..3") and the 16 real qualifiers (8 Jul 2027).
  *
  * HOW TO FILL AFTER THE DRAW (11 Dec 2026)
  *   AUTOMATED: `node bolao/copafem2027/scripts/import_official.mjs --source official <fifa.json>`
@@ -44,7 +46,7 @@
  *     https://global.espn.com/football/story/_/id/48983407/everything-need-know-2027-womens-world-cup-format-qualified-more
  */
 window.BOLAO_DATA = {
-  updatedLabel: "Dados de 07/12/2026 — 29 de 32 classificadas; sorteio dos grupos em 11/12/2026. Grupos e horários a confirmar.",
+  updatedLabel: "Dados de 13/12/2026 — grupos do sorteio (11/12) e horários oficiais da FIFA; 3 vagas da repescagem definidas em fev–mar/2027.",
 
   format: {
     teams: 32, groups: 8, perGroup: 4,
@@ -67,23 +69,24 @@ window.BOLAO_DATA = {
     REC: "Arena Pernambuco, Recife",
   },
 
-  // Draw positions. PLACEHOLDER until 11 Dec 2026 — only Brazil (A1) is fixed by FIFA.
+  // Draw positions — FIFA Final Draw, 11 Dec 2026 (official calendar). "Play-off N" = winner of
+  // inter-confederation play-off path N (1 AUT/SLV, 2 VEN/RSA, 3 HAI/GHA), known Feb–Mar 2027.
   groups: {
-    A: ["Brazil", null, null, null],
-    B: [null, null, null, null],
-    C: [null, null, null, null],
-    D: [null, null, null, null],
-    E: [null, null, null, null],
-    F: [null, null, null, null],
-    G: [null, null, null, null],
-    H: [null, null, null, null],
+    A: ["Brazil", "New Zealand", "North Korea", "Play-off 1"],
+    B: ["England", "Morocco", "Colombia", "Denmark"],
+    C: ["Spain", "Australia", "Malawi", "Argentina"],
+    D: ["Canada", "China", "Italy", "Play-off 2"],
+    E: ["Germany", "Play-off 3", "South Korea", "Norway"],
+    F: ["France", "Iceland", "Cameroon", "Jamaica"],
+    G: ["Japan", "Mexico", "Netherlands", "Algeria"],
+    H: ["United States", "Philippines", "Republic of Ireland", "Sweden"],
   },
 
   // Qualified: 29 of 32 (FIFA, 5 Dec 2026, after the UEFA play-offs). The 3 inter-confederation
   // play-off spots stay open until Feb–Mar 2027 (Austria, El Salvador, Haiti, Ghana, South Africa,
   // Venezuela; path draw 10 Dec 2026) — they enter the draw as "Play-off 1..3".
   qualified: [
-    { team: "Brazil", conf: "CONMEBOL", note: "host" },
+    { team: "Brazil", conf: "CONMEBOL" },
     { team: "Argentina", conf: "CONMEBOL" },
     { team: "Colombia", conf: "CONMEBOL" },
     { team: "Denmark", conf: "UEFA" },
@@ -143,66 +146,66 @@ window.BOLAO_DATA = {
     "Malawi": 55, "Papua New Guinea": 50,
   },
 
-  // Group stage: dates and venues per FIFA's official match schedule PDF (version of 19 Nov 2026). Positions
-  // (a/b) follow FIFA's standard 4-team order (MD1 1v2 3v4, MD2 1v3 4v2, MD3 4v1 2v3) and are
-  // CONFIRMED only for Group A (Brazil = A1 at Maracanã 24/6, São Paulo 29/6, Brasília 4/7).
-  // Elsewhere `pairingTbc: true` = which pairing plays at which venue is not published yet.
+  // Group stage: dates and venues per FIFA's official match schedule PDF (version of 19 Nov 2026);
+  // pairing (a/b, home first) and timeBRT per FIFA's post-draw calendar (2026-12-13). In 24 matches
+  // (groups B–G) the pairing at each date+venue differs from the standard order the placeholder
+  // used; supabase/migrations/20261213120000_copafem2027_draw_pairings.sql aligns the database.
   groupMatches: [
-    { id: "A-1", group: "A", md: 1, date: "2027-06-24", venue: "RIO", a: "A1", b: "A2", timeBRT: "" },
-    { id: "A-2", group: "A", md: 1, date: "2027-06-25", venue: "SSA", a: "A3", b: "A4", timeBRT: "" },
-    { id: "A-3", group: "A", md: 2, date: "2027-06-29", venue: "SAO", a: "A1", b: "A3", timeBRT: "" },
-    { id: "A-4", group: "A", md: 2, date: "2027-06-29", venue: "REC", a: "A4", b: "A2", timeBRT: "" },
-    { id: "A-5", group: "A", md: 3, date: "2027-07-04", venue: "BSB", a: "A4", b: "A1", timeBRT: "" },
-    { id: "A-6", group: "A", md: 3, date: "2027-07-04", venue: "SSA", a: "A2", b: "A3", timeBRT: "" },
+    { id: "A-1", group: "A", md: 1, date: "2027-06-24", venue: "RIO", a: "A1", b: "A2", timeBRT: "16:00" },
+    { id: "A-2", group: "A", md: 1, date: "2027-06-25", venue: "SSA", a: "A3", b: "A4", timeBRT: "20:00" },
+    { id: "A-3", group: "A", md: 2, date: "2027-06-29", venue: "SAO", a: "A1", b: "A3", timeBRT: "20:00" },
+    { id: "A-4", group: "A", md: 2, date: "2027-06-29", venue: "REC", a: "A4", b: "A2", timeBRT: "13:00" },
+    { id: "A-5", group: "A", md: 3, date: "2027-07-04", venue: "BSB", a: "A4", b: "A1", timeBRT: "19:00" },
+    { id: "A-6", group: "A", md: 3, date: "2027-07-04", venue: "SSA", a: "A2", b: "A3", timeBRT: "19:00" },
 
-    { id: "B-1", group: "B", md: 1, date: "2027-06-25", venue: "BSB", a: "B1", b: "B2", timeBRT: "", pairingTbc: true },
-    { id: "B-2", group: "B", md: 1, date: "2027-06-25", venue: "SAO", a: "B3", b: "B4", timeBRT: "", pairingTbc: true },
-    { id: "B-3", group: "B", md: 2, date: "2027-06-30", venue: "BHZ", a: "B1", b: "B3", timeBRT: "", pairingTbc: true },
-    { id: "B-4", group: "B", md: 2, date: "2027-06-30", venue: "POA", a: "B4", b: "B2", timeBRT: "", pairingTbc: true },
-    { id: "B-5", group: "B", md: 3, date: "2027-07-05", venue: "REC", a: "B4", b: "B1", timeBRT: "", pairingTbc: true },
-    { id: "B-6", group: "B", md: 3, date: "2027-07-05", venue: "RIO", a: "B2", b: "B3", timeBRT: "", pairingTbc: true },
+    { id: "B-1", group: "B", md: 1, date: "2027-06-25", venue: "BSB", a: "B3", b: "B4", timeBRT: "13:00" },
+    { id: "B-2", group: "B", md: 1, date: "2027-06-25", venue: "SAO", a: "B1", b: "B2", timeBRT: "16:00" },
+    { id: "B-3", group: "B", md: 2, date: "2027-06-30", venue: "BHZ", a: "B1", b: "B3", timeBRT: "18:00" },
+    { id: "B-4", group: "B", md: 2, date: "2027-06-30", venue: "POA", a: "B4", b: "B2", timeBRT: "15:00" },
+    { id: "B-5", group: "B", md: 3, date: "2027-07-05", venue: "REC", a: "B2", b: "B3", timeBRT: "16:00" },
+    { id: "B-6", group: "B", md: 3, date: "2027-07-05", venue: "RIO", a: "B4", b: "B1", timeBRT: "16:00" },
 
-    { id: "C-1", group: "C", md: 1, date: "2027-06-26", venue: "BHZ", a: "C1", b: "C2", timeBRT: "", pairingTbc: true },
-    { id: "C-2", group: "C", md: 1, date: "2027-06-26", venue: "POA", a: "C3", b: "C4", timeBRT: "", pairingTbc: true },
-    { id: "C-3", group: "C", md: 2, date: "2027-06-30", venue: "RIO", a: "C1", b: "C3", timeBRT: "", pairingTbc: true },
-    { id: "C-4", group: "C", md: 2, date: "2027-07-01", venue: "BSB", a: "C4", b: "C2", timeBRT: "", pairingTbc: true },
-    { id: "C-5", group: "C", md: 3, date: "2027-07-05", venue: "BHZ", a: "C4", b: "C1", timeBRT: "", pairingTbc: true },
-    { id: "C-6", group: "C", md: 3, date: "2027-07-05", venue: "POA", a: "C2", b: "C3", timeBRT: "", pairingTbc: true },
+    { id: "C-1", group: "C", md: 1, date: "2027-06-26", venue: "BHZ", a: "C1", b: "C2", timeBRT: "15:00" },
+    { id: "C-2", group: "C", md: 1, date: "2027-06-26", venue: "POA", a: "C3", b: "C4", timeBRT: "18:00" },
+    { id: "C-3", group: "C", md: 2, date: "2027-06-30", venue: "RIO", a: "C4", b: "C2", timeBRT: "21:00" },
+    { id: "C-4", group: "C", md: 2, date: "2027-07-01", venue: "BSB", a: "C1", b: "C3", timeBRT: "14:00" },
+    { id: "C-5", group: "C", md: 3, date: "2027-07-05", venue: "BHZ", a: "C4", b: "C1", timeBRT: "19:00" },
+    { id: "C-6", group: "C", md: 3, date: "2027-07-05", venue: "POA", a: "C2", b: "C3", timeBRT: "19:00" },
 
-    { id: "D-1", group: "D", md: 1, date: "2027-06-26", venue: "FOR", a: "D1", b: "D2", timeBRT: "", pairingTbc: true },
-    { id: "D-2", group: "D", md: 1, date: "2027-06-26", venue: "RIO", a: "D3", b: "D4", timeBRT: "", pairingTbc: true },
-    { id: "D-3", group: "D", md: 2, date: "2027-07-01", venue: "REC", a: "D1", b: "D3", timeBRT: "", pairingTbc: true },
-    { id: "D-4", group: "D", md: 2, date: "2027-07-01", venue: "SAO", a: "D4", b: "D2", timeBRT: "", pairingTbc: true },
-    { id: "D-5", group: "D", md: 3, date: "2027-07-06", venue: "FOR", a: "D4", b: "D1", timeBRT: "", pairingTbc: true },
-    { id: "D-6", group: "D", md: 3, date: "2027-07-06", venue: "BSB", a: "D2", b: "D3", timeBRT: "", pairingTbc: true },
+    { id: "D-1", group: "D", md: 1, date: "2027-06-26", venue: "FOR", a: "D3", b: "D4", timeBRT: "12:30" },
+    { id: "D-2", group: "D", md: 1, date: "2027-06-26", venue: "RIO", a: "D1", b: "D2", timeBRT: "21:00" },
+    { id: "D-3", group: "D", md: 2, date: "2027-07-01", venue: "REC", a: "D4", b: "D2", timeBRT: "20:00" },
+    { id: "D-4", group: "D", md: 2, date: "2027-07-01", venue: "SAO", a: "D1", b: "D3", timeBRT: "17:00" },
+    { id: "D-5", group: "D", md: 3, date: "2027-07-06", venue: "FOR", a: "D4", b: "D1", timeBRT: "20:00" },
+    { id: "D-6", group: "D", md: 3, date: "2027-07-06", venue: "BSB", a: "D2", b: "D3", timeBRT: "20:00" },
 
-    { id: "E-1", group: "E", md: 1, date: "2027-06-27", venue: "REC", a: "E1", b: "E2", timeBRT: "", pairingTbc: true },
-    { id: "E-2", group: "E", md: 1, date: "2027-06-27", venue: "BSB", a: "E3", b: "E4", timeBRT: "", pairingTbc: true },
-    { id: "E-3", group: "E", md: 2, date: "2027-07-02", venue: "FOR", a: "E1", b: "E3", timeBRT: "", pairingTbc: true },
-    { id: "E-4", group: "E", md: 2, date: "2027-07-02", venue: "SSA", a: "E4", b: "E2", timeBRT: "", pairingTbc: true },
-    { id: "E-5", group: "E", md: 3, date: "2027-07-07", venue: "REC", a: "E4", b: "E1", timeBRT: "", pairingTbc: true },
-    { id: "E-6", group: "E", md: 3, date: "2027-07-07", venue: "BHZ", a: "E2", b: "E3", timeBRT: "", pairingTbc: true },
+    { id: "E-1", group: "E", md: 1, date: "2027-06-27", venue: "REC", a: "E1", b: "E2", timeBRT: "12:30" },
+    { id: "E-2", group: "E", md: 1, date: "2027-06-27", venue: "BSB", a: "E3", b: "E4", timeBRT: "21:00" },
+    { id: "E-3", group: "E", md: 2, date: "2027-07-02", venue: "FOR", a: "E1", b: "E3", timeBRT: "16:00" },
+    { id: "E-4", group: "E", md: 2, date: "2027-07-02", venue: "SSA", a: "E4", b: "E2", timeBRT: "19:00" },
+    { id: "E-5", group: "E", md: 3, date: "2027-07-07", venue: "REC", a: "E2", b: "E3", timeBRT: "14:00" },
+    { id: "E-6", group: "E", md: 3, date: "2027-07-07", venue: "BHZ", a: "E4", b: "E1", timeBRT: "14:00" },
 
-    { id: "F-1", group: "F", md: 1, date: "2027-06-27", venue: "SSA", a: "F1", b: "F2", timeBRT: "", pairingTbc: true },
-    { id: "F-2", group: "F", md: 1, date: "2027-06-27", venue: "SAO", a: "F3", b: "F4", timeBRT: "", pairingTbc: true },
-    { id: "F-3", group: "F", md: 2, date: "2027-07-02", venue: "BHZ", a: "F1", b: "F3", timeBRT: "", pairingTbc: true },
-    { id: "F-4", group: "F", md: 2, date: "2027-07-03", venue: "POA", a: "F4", b: "F2", timeBRT: "", pairingTbc: true },
-    { id: "F-5", group: "F", md: 3, date: "2027-07-07", venue: "SSA", a: "F4", b: "F1", timeBRT: "", pairingTbc: true },
-    { id: "F-6", group: "F", md: 3, date: "2027-07-07", venue: "RIO", a: "F2", b: "F3", timeBRT: "", pairingTbc: true },
+    { id: "F-1", group: "F", md: 1, date: "2027-06-27", venue: "SSA", a: "F1", b: "F2", timeBRT: "15:30" },
+    { id: "F-2", group: "F", md: 1, date: "2027-06-27", venue: "SAO", a: "F3", b: "F4", timeBRT: "18:00" },
+    { id: "F-3", group: "F", md: 2, date: "2027-07-02", venue: "BHZ", a: "F4", b: "F2", timeBRT: "13:00" },
+    { id: "F-4", group: "F", md: 2, date: "2027-07-03", venue: "POA", a: "F1", b: "F3", timeBRT: "16:00" },
+    { id: "F-5", group: "F", md: 3, date: "2027-07-07", venue: "SSA", a: "F2", b: "F3", timeBRT: "17:00" },
+    { id: "F-6", group: "F", md: 3, date: "2027-07-07", venue: "RIO", a: "F4", b: "F1", timeBRT: "17:00" },
 
-    { id: "G-1", group: "G", md: 1, date: "2027-06-28", venue: "FOR", a: "G1", b: "G2", timeBRT: "", pairingTbc: true },
-    { id: "G-2", group: "G", md: 1, date: "2027-06-28", venue: "BHZ", a: "G3", b: "G4", timeBRT: "", pairingTbc: true },
-    { id: "G-3", group: "G", md: 2, date: "2027-07-03", venue: "REC", a: "G1", b: "G3", timeBRT: "", pairingTbc: true },
-    { id: "G-4", group: "G", md: 2, date: "2027-07-03", venue: "RIO", a: "G4", b: "G2", timeBRT: "", pairingTbc: true },
-    { id: "G-5", group: "G", md: 3, date: "2027-07-08", venue: "FOR", a: "G4", b: "G1", timeBRT: "", pairingTbc: true },
-    { id: "G-6", group: "G", md: 3, date: "2027-07-08", venue: "SAO", a: "G2", b: "G3", timeBRT: "", pairingTbc: true },
+    { id: "G-1", group: "G", md: 1, date: "2027-06-28", venue: "FOR", a: "G3", b: "G4", timeBRT: "15:00" },
+    { id: "G-2", group: "G", md: 1, date: "2027-06-28", venue: "BHZ", a: "G1", b: "G2", timeBRT: "18:00" },
+    { id: "G-3", group: "G", md: 2, date: "2027-07-03", venue: "REC", a: "G4", b: "G2", timeBRT: "13:00" },
+    { id: "G-4", group: "G", md: 2, date: "2027-07-03", venue: "RIO", a: "G1", b: "G3", timeBRT: "20:00" },
+    { id: "G-5", group: "G", md: 3, date: "2027-07-08", venue: "FOR", a: "G2", b: "G3", timeBRT: "16:00" },
+    { id: "G-6", group: "G", md: 3, date: "2027-07-08", venue: "SAO", a: "G4", b: "G1", timeBRT: "16:00" },
 
-    { id: "H-1", group: "H", md: 1, date: "2027-06-28", venue: "POA", a: "H1", b: "H2", timeBRT: "", pairingTbc: true },
-    { id: "H-2", group: "H", md: 1, date: "2027-06-29", venue: "SSA", a: "H3", b: "H4", timeBRT: "", pairingTbc: true },
-    { id: "H-3", group: "H", md: 2, date: "2027-07-04", venue: "FOR", a: "H1", b: "H3", timeBRT: "", pairingTbc: true },
-    { id: "H-4", group: "H", md: 2, date: "2027-07-04", venue: "SAO", a: "H4", b: "H2", timeBRT: "", pairingTbc: true },
-    { id: "H-5", group: "H", md: 3, date: "2027-07-08", venue: "BSB", a: "H4", b: "H1", timeBRT: "", pairingTbc: true },
-    { id: "H-6", group: "H", md: 3, date: "2027-07-08", venue: "POA", a: "H2", b: "H3", timeBRT: "", pairingTbc: true },
+    { id: "H-1", group: "H", md: 1, date: "2027-06-28", venue: "POA", a: "H1", b: "H2", timeBRT: "21:00" },
+    { id: "H-2", group: "H", md: 1, date: "2027-06-29", venue: "SSA", a: "H3", b: "H4", timeBRT: "16:00" },
+    { id: "H-3", group: "H", md: 2, date: "2027-07-04", venue: "FOR", a: "H4", b: "H2", timeBRT: "13:00" },
+    { id: "H-4", group: "H", md: 2, date: "2027-07-04", venue: "SAO", a: "H1", b: "H3", timeBRT: "16:00" },
+    { id: "H-5", group: "H", md: 3, date: "2027-07-08", venue: "BSB", a: "H4", b: "H1", timeBRT: "21:00" },
+    { id: "H-6", group: "H", md: 3, date: "2027-07-08", venue: "POA", a: "H2", b: "H3", timeBRT: "21:00" },
   ],
 
   // Knockout: FIFA match numbers 49–64. Pairings, dates and venues per the published schedule;
@@ -213,22 +216,22 @@ window.BOLAO_DATA = {
     { id: "3P", label: "3º lugar" }, { id: "F", label: "Final" },
   ],
   knockoutMatches: [
-    { id: "49", round: "R16", a: "1A", b: "2B", date: "2027-07-10", venue: "FOR", timeBRT: "" },
-    { id: "50", round: "R16", a: "1C", b: "2D", date: "2027-07-10", venue: "REC", timeBRT: "" },
-    { id: "51", round: "R16", a: "1B", b: "2A", date: "2027-07-11", venue: "BHZ", timeBRT: "" },
-    { id: "52", round: "R16", a: "1D", b: "2C", date: "2027-07-11", venue: "SAO", timeBRT: "" },
-    { id: "53", round: "R16", a: "1E", b: "2F", date: "2027-07-12", venue: "POA", timeBRT: "" },
-    { id: "54", round: "R16", a: "1G", b: "2H", date: "2027-07-12", venue: "SSA", timeBRT: "" },
-    { id: "55", round: "R16", a: "1F", b: "2E", date: "2027-07-13", venue: "FOR", timeBRT: "" },
-    { id: "56", round: "R16", a: "1H", b: "2G", date: "2027-07-13", venue: "BSB", timeBRT: "" },
-    { id: "57", round: "QF", a: "Winner Match 49", b: "Winner Match 50", date: "2027-07-16", venue: "BHZ", timeBRT: "" },
-    { id: "58", round: "QF", a: "Winner Match 53", b: "Winner Match 54", date: "2027-07-16", venue: "RIO", timeBRT: "" },
-    { id: "59", round: "QF", a: "Winner Match 51", b: "Winner Match 52", date: "2027-07-17", venue: "FOR", timeBRT: "" },
-    { id: "60", round: "QF", a: "Winner Match 55", b: "Winner Match 56", date: "2027-07-17", venue: "SAO", timeBRT: "" },
-    { id: "61", round: "SF", a: "Winner Match 57", b: "Winner Match 58", date: "2027-07-20", venue: "SAO", timeBRT: "" },
-    { id: "62", round: "SF", a: "Winner Match 59", b: "Winner Match 60", date: "2027-07-21", venue: "RIO", timeBRT: "" },
-    { id: "63", round: "3P", a: "Loser Match 61", b: "Loser Match 62", date: "2027-07-24", venue: "SAO", timeBRT: "" },
-    { id: "64", round: "F", a: "Winner Match 61", b: "Winner Match 62", date: "2027-07-25", venue: "RIO", timeBRT: "" },
+    { id: "49", round: "R16", a: "1A", b: "2B", date: "2027-07-10", venue: "FOR", timeBRT: "20:00" },
+    { id: "50", round: "R16", a: "1C", b: "2D", date: "2027-07-10", venue: "REC", timeBRT: "16:00" },
+    { id: "51", round: "R16", a: "1B", b: "2A", date: "2027-07-11", venue: "BHZ", timeBRT: "13:00" },
+    { id: "52", round: "R16", a: "1D", b: "2C", date: "2027-07-11", venue: "SAO", timeBRT: "17:00" },
+    { id: "53", round: "R16", a: "1E", b: "2F", date: "2027-07-12", venue: "POA", timeBRT: "16:00" },
+    { id: "54", round: "R16", a: "1G", b: "2H", date: "2027-07-12", venue: "SSA", timeBRT: "20:00" },
+    { id: "55", round: "R16", a: "1F", b: "2E", date: "2027-07-13", venue: "FOR", timeBRT: "14:00" },
+    { id: "56", round: "R16", a: "1H", b: "2G", date: "2027-07-13", venue: "BSB", timeBRT: "18:00" },
+    { id: "57", round: "QF", a: "Winner Match 49", b: "Winner Match 50", date: "2027-07-16", venue: "BHZ", timeBRT: "20:00" },
+    { id: "58", round: "QF", a: "Winner Match 53", b: "Winner Match 54", date: "2027-07-16", venue: "RIO", timeBRT: "16:00" },
+    { id: "59", round: "QF", a: "Winner Match 51", b: "Winner Match 52", date: "2027-07-17", venue: "FOR", timeBRT: "17:00" },
+    { id: "60", round: "QF", a: "Winner Match 55", b: "Winner Match 56", date: "2027-07-17", venue: "SAO", timeBRT: "13:00" },
+    { id: "61", round: "SF", a: "Winner Match 57", b: "Winner Match 58", date: "2027-07-20", venue: "SAO", timeBRT: "16:00" },
+    { id: "62", round: "SF", a: "Winner Match 59", b: "Winner Match 60", date: "2027-07-21", venue: "RIO", timeBRT: "16:00" },
+    { id: "63", round: "3P", a: "Loser Match 61", b: "Loser Match 62", date: "2027-07-24", venue: "SAO", timeBRT: "16:00" },
+    { id: "64", round: "F", a: "Winner Match 61", b: "Winner Match 62", date: "2027-07-25", venue: "RIO", timeBRT: "16:00" },
   ],
   openingMatch: "A-1",
   finalMatch: "64",
