@@ -1,0 +1,14 @@
+{
+  "declarations": [
+    {
+      "surface_id": "NOTIFICATION_WORKFLOWS",
+      "reason": "Mega da Virada 2026, parte 3 (pedido do organizador): dois workflows NOVOS, so de disparo manual e sem cron. loterias_virada_resultado.yml registra o resultado do concurso 3100 (duas fontes publicas concordando ou valores colados pelo organizador) e liquida o caixa em reais; nao envia e-mail nenhum. loterias_virada_result_email.yml envia o e-mail de resultado da Virada: dry-run nao le contato nem chama provedor; preview vai so para o organizador; enviar exige o codigo de aprovacao, caixa liquidado e todos os contatos, com exatamente-uma-vez pela ponte m8m9. BOLAO_ALLOW_REAL_SEND so existe nos modos preview/enviar. Nenhum workflow existente muda.",
+      "expected_behavior_change": "Nenhum envio automatico novo: nenhum cron foi criado nem alterado. Dois novos botoes de disparo manual no Actions. Os workflows existentes (incluindo powerball_ticket_email.yml, que passa a aceitar bilhetes da Mega-Sena pelo script) ficam byte a byte iguais.",
+      "tests_required": [
+        "cron-coverage",
+        "email-send-safety",
+        "powerball-workflow-arming"
+      ]
+    }
+  ]
+}

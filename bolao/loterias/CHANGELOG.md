@@ -6,6 +6,44 @@ outros três bolões.
 
 ---
 
+## 2026-12-13 — Mega da Virada, parte 3: bilhetes, resultado, caixa em reais e e-mail de resultado
+
+Tudo pronto ANTES da compra (prazo 29/12; sorteio 01/01/2027 11h de Brasília, concurso 3100).
+Nenhum e-mail foi enviado e nenhum workflow foi disparado.
+
+- **Bilhetes (página e e-mail)**: aposta da Mega-Sena tem 6 a 20 números de 1 a 60 e nenhuma bola
+  especial. `email/payload.mjs` lê a aposta sem "— PB/MB"; o manifesto da Virada não tem `special` e
+  traz `currency: "BRL"`; o CSV tem `betSize` e `costBRL` (C(n,6) × R$ 6,00). `validate.mjs` confere
+  a compra em reais contra `financeBRL` (valor das apostas = soma de C(n,6) × aposta simples = soma
+  dos seriais; disponível − apostas = sobra, ao centavo) e bloqueia sem `financeBRL`. `render.mjs` e
+  `pdf.mjs`: "Mega da Virada" em verde, bolas em linhas de no máximo 6 (cabe em 320px), "Aposta de N
+  números", compra em reais separada das cotas em dólar, prêmio "mais de R$ 1 bilhão". Powerball e
+  Mega Millions: manifesto, hash e CSV iguais aos de antes (teste).
+  Página: rótulo "N números" nas apostas com mais de 6; o serial mostra "N apostas · R$ total" (não
+  uma média por jogo); "aposta simples (6 números) R$ 6"; resultado da Virada diz "Registrado em … ·
+  conferido em duas fontes públicas independentes" (ou "informado pelo organizador"), nunca
+  "automaticamente". Teste novo da página: Virada comprada com apostas de 6, 7, 15 e 20 números em
+  320/390/1280, sem vazamento.
+- **Resultado** (`scripts/register_virada_result.py`, `scripts/megasena_virada.py`): grava só com o
+  espelho público da API da Caixa e a matéria do g1 concordando nas dezenas e no rateio das faixas
+  premiadas, ou com os valores colados pelo organizador (e recusa se uma fonte disser outra coisa).
+  Recusa antes do sorteio, sem bilhetes, com motores de prêmio divergentes (Python × `prizeForTicket`
+  da página) ou com resultado já diferente gravado. Ensaio por padrão; `--gravar` escreve só o
+  `result: null` da Virada e relê o data.js. Workflow manual `loterias_virada_resultado.yml`.
+  O portão 0 de `fetch_and_send_results.py`/`should_kick_result_email.py` não muda.
+- **Caixa em reais** (`settle_draw.py` → `liquida_virada`): a Virada fica fora da corrente de crédito
+  em dólar (recusa `previousDrawId` ou crédito anterior). No livro em dólar a arrecadação entra e sai
+  inteira para reais (saldo zero); `config/lottery_ledger_brl.jsonl` recebe os reais disponíveis, a
+  compra, o prêmio bruto do rateio oficial e o IR retido se informado. Divisão por cota em centavos,
+  com o resto separado. Nada é convertido para dólar (`--simular-ptax` só mostra).
+- **E-mail de resultado** (`scripts/send_virada_result_email.py`, workflow manual
+  `loterias_virada_result_email.yml`): `--dry-run` (prévia em arquivo, nenhum contato), `--preview`
+  (só para o organizador) e `--apply --aprovado <código>` (exige caixa liquidado e todos os contatos;
+  exatamente uma vez pela ponte m8m9).
+- Testes novos: `test_virada_ticket_email.mjs`, `test_virada_result.py`,
+  `test_virada_result_email.py` (registrados no `verify.mjs`).
+- cache-bust da página: `?v=f845c67f`.
+
 ## 2026-12-10 — Assunto do convite/lembretes sem "/" (chegava como "&#x2F;")
 
 O convite da Mega da Virada (2026-12-09, 30 destinatários) chegou com o assunto "Pagamento até

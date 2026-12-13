@@ -14,7 +14,7 @@ import { buildTicketPublicationPayload, manifestToCsv, parseTicketNumeros } from
 import { renderTicketPublicationSubject, renderTicketPublicationHtml, renderTicketPublicationText } from "./render.mjs";
 import { enqueueEmailJob, recordEmailResult, idempotencyKeyForPublication } from "./outbox.mjs";
 import { sendEmailJob } from "./send.mjs";
-import { buildTextPdf, ticketPublicationPdfBlocks } from "./pdf.mjs";
+import { buildTextPdf, ticketPublicationPdfBlocks, tituloDoJogo } from "./pdf.mjs";
 
 const EMAILJS = {
   publicKey: "GBZFujsJBET6modve",
@@ -129,7 +129,7 @@ export async function runPublishTickets({ drawId, publicationVersion, testMode, 
     if (testMode) break; // only one representative test send in test mode
   }
 
-  const csv = manifestToCsv(shared.manifest);
+  const csv = manifestToCsv(shared.manifest, draw.sharedTickets ? draw.sharedTickets.valorPorTicket : undefined);
   const pdf = buildTextPdf(ticketPublicationPdfBlocks({
     gameType: draw.gameType,
     drawId: draw.id,
@@ -140,7 +140,7 @@ export async function runPublishTickets({ drawId, publicationVersion, testMode, 
     financialSummary: shared.financialSummary,
     tickets: shared.tickets,
     generatedAtUtc: shared.generatedAtUtc,
-  }), { title: `${draw.gameType === "megamillions" ? "Mega Millions" : "Powerball"} tickets` });
+  }), { title: `${tituloDoJogo(draw.gameType)} tickets` });
 
   return { ok: true, shared, results, csv, pdf, manifest: shared.manifest };
 }

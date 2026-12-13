@@ -78,7 +78,23 @@ const ESTADOS = {
         "09-13-21-32-33-01-02", "09-13-21-32-40-41", "01-02-03-04-05-06"] }] };
     D.result = { numbers: [9, 13, 21, 32, 33, 59], special: null, multiplier: null, checkedAt: "x",
       rateio: { "6": 181892881.09, "5": 11931.42, "4": 216.76 },
-      premiosGanhos: 2 * 11931.42 + 5 * 216.76 + 216.76, jackpotHit: false, breakdown: [] };`,
+      premiosGanhos: 2 * 11931.42 + 5 * 216.76 + 216.76, jackpotHit: false, breakdown: [],
+      concurso: 3100, verificacao: "DUAS_FONTES", fontes: ["loteriascaixa-api", "g1"] };`,
+  // Mega da Virada COMPRADA, antes do sorteio: apostas de 6, 7, 15 e 20 números (sintéticas), como a
+  // parte 3 publica. 20 bolas têm de quebrar linha em 320px sem vazar, e nenhuma é "especial".
+  viradaComprada: `var DS = window.POWERBALL_DRAWS;
+    var D = DS.filter(function (d) { return d.id === "2027-01-01"; })[0];
+    DS.splice(DS.indexOf(D) + 1);
+    D.drawing.drawDateIso = new Date(Date.now() + 2 * 864e5).toISOString();
+    D.drawing.paymentDeadlineIso = new Date(Date.now() - 864e5).toISOString();
+    D.participants = [{ name: "Participante Sintetico", cotas: 1, valor: 10, metodo: "Zelle",
+      data: "20/12/2026", hora: "1:00:00 PM", status: "verificado", state: "NC" }];
+    D.finance.totalArrecadado = 10;
+    D.sharedTickets = { compradoPor: "Organizador", dataComprovante: "30/12/2026", valorPorTicket: 6,
+      series: [{ serial: "SYNTH-VIRADA-2", qtd: 4, jogos: "1–4", valorTotal: 6 + 42 + 30030 + 232560, numeros: [
+        "04-15-23-38-41-59", "01-02-03-04-05-06-07", "01-05-09-13-17-21-25-29-33-37-41-45-49-53-57",
+        "02-05-08-11-14-17-20-23-26-29-32-35-38-41-44-47-50-53-56-59"] }] };
+    D.result = null;`,
   // A Mega da Virada aberta EXATAMENTE como está no data.js (crédito 0, sem bilhete), com a cota
   // do organizador já sincronizada pelo workflow.
   viradaAberta: `var DS = window.POWERBALL_DRAWS;
@@ -122,12 +138,12 @@ const browser = await pw.chromium.launch();
 
 // O status tem de ser COERENTE com o estado do sorteio, como em produção: antes do resultado o
 // lottery_status.py diz OPEN/LOCKED/AWAITING_RESULT, e o saldo do livro-razão não é o corrente.
-const CICLO = { viradaAberta: "OPEN", virada: "SETTLED", aberto: "OPEN", comprado: "LOCKED", realizado: "AWAITING_RESULT", liquidado: "SETTLED", semPremio: "SETTLED" };
+const CICLO = { viradaComprada: "LOCKED", viradaAberta: "OPEN", virada: "SETTLED", aberto: "OPEN", comprado: "LOCKED", realizado: "AWAITING_RESULT", liquidado: "SETTLED", semPremio: "SETTLED" };
 function statusPara(estado) {
   const st = JSON.parse(JSON.stringify(STATUS_FIX));
   st.currentDraw = { ...(st.currentDraw || {}), lifecycleState: CICLO[estado] };
   // Em produção o currentDraw é o ÚLTIMO sorteio do data.js (lottery_status.monta).
-  if (estado === "viradaAberta") st.currentDraw.id = "2027-01-01";
+  if (estado === "viradaAberta" || estado === "viradaComprada") st.currentDraw.id = "2027-01-01";
   return JSON.stringify(st);
 }
 
@@ -232,6 +248,7 @@ const RX = {
   realizado: /^Sorteio realizado — conferindo/,
   liquidado: /^Ganhamos \$35 neste sorteio$/,
   viradaAberta: /^Bolão aberto/,
+  viradaComprada: /^4 jogos comprados/,
   virada: /^Ganhamos R\$ 25\.163,4 neste sorteio$|^Ganhamos R\$ 25\.163,40 neste sorteio$/,
   semPremio: /^Nenhum prêmio neste sorteio$/,
 };
@@ -262,7 +279,7 @@ try {
         comResultado ? m.ordemResultado < m.ordemResumo : m.ordemResultado > m.ordemResumo,
         `resultado=${m.ordemResultado} resumo=${m.ordemResumo}`);
       checa(`${tag} relógio só antes do sorteio`,
-        m.relogio === (estado === "aberto" || estado === "comprado" || estado === "viradaAberta"), String(m.relogio));
+        m.relogio === (estado === "aberto" || estado === "comprado" || estado === "viradaAberta" || estado === "viradaComprada"), String(m.relogio));
       if (estado === "viradaAberta") {
         const v = await page.evaluate(() => ({
           jackpot: document.getElementById("pbJackpot").textContent,
@@ -285,6 +302,23 @@ try {
           !/aberto porque o jackpot/.test(v.regra) && /evento especial/.test(v.regra), v.regra);
         checa(`${tag} o saldo corrente é a cota (crédito 0)`, v.corrente.length === 1 && /\$10/.test(v.corrente[0]), v.corrente.join(" | "));
       }
+      if (estado === "viradaComprada") {
+        const v = await page.evaluate(() => ({
+          especiais: document.querySelectorAll("#pbTicketsBody .lot-ball--special").length,
+          bolas: [...document.querySelectorAll("#pbTicketsBody .lot-ticket")].map((li) => li.querySelectorAll(".lot-ball").length),
+          tamanhos: [...document.querySelectorAll("#pbTicketsBody .lot-ticket__size")].map((e) => e.textContent),
+          serial: (document.querySelector("#pbTicketsBody .serial") || {}).textContent || "",
+          meta: document.getElementById("pbTicketsMeta").textContent,
+          dolar: /\$\d/.test(document.getElementById("pbTicketsBody").textContent.replace(/R\$/g, "")),
+        }));
+        checa(`${tag} apostas de 6, 7, 15 e 20 números com todas as bolas`, v.bolas.join(",") === "6,7,15,20", v.bolas.join(","));
+        checa(`${tag} nenhuma bola especial`, v.especiais === 0, String(v.especiais));
+        checa(`${tag} rótulo de tamanho só nas apostas com mais de 6`, v.tamanhos.join("|") === "7 números|15 números|20 números", v.tamanhos.join("|"));
+        checa(`${tag} serial com total em reais, não média por jogo`, /4 apostas · R\$ 262\.638/.test(v.serial), v.serial);
+        checa(`${tag} preço da aposta simples em reais`, /aposta simples \(6 números\) R\$ 6/.test(v.meta), v.meta);
+        checa(`${tag} bilhetes sem valor em dólar`, !v.dolar);
+        checa(`${tag} antes do sorteio a lista de jogos fica aberta`, m.jogosVisiveis === m.jogosDados, `${m.jogosVisiveis}/${m.jogosDados}`);
+      }
       if (estado === "comprado" || estado === "aberto") {
         checa(`${tag} antes do sorteio a lista de jogos fica aberta`, m.jogosVisiveis === m.jogosDados,
           `${m.jogosVisiveis}/${m.jogosDados}`);
@@ -296,7 +330,10 @@ try {
           premioTexto: document.getElementById("pbResultProfit").textContent,
           sim: !document.getElementById("lotSimulacao").hidden,
           dolarNoBilhete: /\$\d/.test(document.getElementById("pbTicketsBody").textContent.replace(/R\$/g, "")),
+          conferido: document.getElementById("pbResultChecked").textContent,
         }));
+        checa(`${tag} resultado da Virada não se diz 'automático' e mostra as duas fontes`,
+          !/automaticamente/.test(v.conferido) && /duas fontes públicas/.test(v.conferido), v.conferido);
         checa(`${tag} sem bola especial em bilhete nem resultado`, v.especiais === 0, String(v.especiais));
         checa(`${tag} prêmio em reais, sem 'lucro' misturando moedas`, !v.lucro && /R\$/.test(v.premioTexto), v.premioTexto);
         checa(`${tag} simulação de impostos dos EUA escondida`, !v.sim);

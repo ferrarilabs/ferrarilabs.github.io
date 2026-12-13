@@ -131,6 +131,11 @@ def liquida(draw, anterior, jogo=None, ledger=None, verificar_ao_vivo=True):
     Toda gravação passa por `append_ledger`, que é idempotente por chave e serializada por trava.
     """
     jogo = jogo or draw.get("gameType") or "powerball"
+    if jogo == "megasena" or draw.get("gameType") == "megasena":
+        # Mega da Virada: fora da corrente de crédito em dólar, bilhete e prêmio em REAIS. As pernas
+        # abaixo (crédito do anterior, US$ por bilhete, resultado com bola especial) não se aplicam
+        # e gravariam reais no livro em dólar. A liquidação dela mora em megasena_virada.py.
+        raise RuntimeError("MEGASENA_USA_LIQUIDACAO_PROPRIA: use liquida_virada (megasena_virada.py)")
     pool = draw["id"]
     rel = {"pool": pool, "gravados": [], "ja_existiam": [], "providerCalls": 0}
 
@@ -260,6 +265,9 @@ def main():
     ap.add_argument("--offline", action="store_true",
                     help="não confere o resultado contra a fonte oficial")
     ap.add_argument("--dry-run", action="store_true", help="calcula e mostra, não grava")
+    ap.add_argument("--ledger-brl", help="Mega da Virada: livro em reais (padrão: config/lottery_ledger_brl.jsonl)")
+    ap.add_argument("--simular-ptax", metavar="AAAA-MM-DD",
+                    help="Mega da Virada: só MOSTRA o saldo em dólar pela PTAX venda do dia; não grava")
     args = ap.parse_args()
 
     draws = carrega_draws(args.data_js)
@@ -274,6 +282,9 @@ def main():
             print("nenhum sorteio com resultado gravado")
             return 0
     anterior = next((d for d in draws if d["id"] == draw.get("previousDrawId")), None)
+
+    if draw.get("gameType") == "megasena":
+        return main_virada(draw, args)
 
     ledger = args.ledger
     temporario = None
@@ -333,6 +344,70 @@ def main():
         Path(temporario.name).unlink(missing_ok=True)
         Path(temporario.name + ".lock").unlink(missing_ok=True)
     return 0
+
+
+def _copia_descartavel(real):
+    """Livro descartável com o conteúdo do real (mesmo motivo do dry-run do livro em dólar)."""
+    t = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False, encoding="utf-8")
+    real = Path(real)
+    t.write(real.read_text(encoding="utf-8") if real.exists() else "")
+    t.close()
+    return t.name
+
+
+def main_virada(draw, args):
+    """Mega da Virada: liquida nos dois livros (dólar entra e sai; reais ficam) e mostra a divisão."""
+    import megasena_virada as V
+    usd_real = args.ledger or L.LEDGER
+    brl_real = getattr(args, "ledger_brl", None) or L.LEDGER_BRL
+    usd = _copia_descartavel(usd_real) if args.dry_run else usd_real
+    brl = _copia_descartavel(brl_real) if args.dry_run else brl_real
+    print(f"LIQUIDAÇÃO — Mega da Virada {draw['id']} (livro em REAIS)"
+          f"{'  (DRY-RUN, nada é gravado nos livros reais)' if args.dry_run else ''}\n")
+    try:
+        try:
+            rel = V.liquida_virada(draw, usd, brl)
+        except V.ResultadoRecusado as e:
+            print(f"  🛑 {e}")
+            print("\n  SETTLE_STATUS = REFUSED")
+            return 3
+        f = rel["financeBRL"]
+        print(f"  cotas (dólar)        {V.usd(rel['cotasUsdCents'])}  -> convertidas para reais")
+        print(f"  reais disponíveis    {V.brl(f['disponivelCents'])}  (cotação usada {f['cotacao']})")
+        print(f"  apostas              {V.brl(f['apostasCents'])}")
+        print(f"  sobra da compra      {V.brl(f['sobraCents'])}")
+        if rel.get("premio"):
+            print(f"  prêmio bruto         {V.brl(rel['premio']['totalCents'])}  (rateio oficial, antes do IR)")
+            if f["irRetidoCents"]:
+                print(f"  IR retido (Caixa)   -{V.brl(f['irRetidoCents'])}")
+        else:
+            print("  prêmio               (sem resultado gravado ainda)")
+        print(f"\n  GRAVADOS AGORA  ({len(rel['gravados'])})")
+        for g in rel["gravados"]:
+            print(f"    + [{g['livro']}] {g['type']:<20} {g['amountCents'] / 100:>14,.2f}   {g['key']}")
+        print(f"  JÁ EXISTIAM     ({len(rel['ja_existiam'])})  — reprocessar gravou zero")
+        for g in rel["ja_existiam"]:
+            print(f"    = [{g['livro']}] {g['type']:<20} {g['amountCents'] / 100:>14,.2f}   {g['key']}")
+        saldo = V.saldo_brl(draw["id"], brl)
+        div = V.divisao_por_cota(saldo, draw.get("participants") or [])
+        print("\n" + "=" * 78)
+        print(f"  SALDO EM REAIS DA VIRADA        {V.brl(saldo)}")
+        print(f"  cotas                           {div['cotas']}")
+        print(f"  por cota                        {V.brl(div['porCotaCents'])}")
+        print(f"  centavos que sobram da divisão  {div['restoCents']}  (decisão do organizador)")
+        print("  Nada foi convertido para dólar. Conversão só por decisão do grupo (PTAX venda do dia).")
+        if getattr(args, "simular_ptax", None):
+            s = V.simula_ptax(saldo, args.simular_ptax)
+            print(f"  SIMULAÇÃO (não grava): PTAX venda {s['venda']} em {s['dia']} -> {V.usd(s['usdCents'])}")
+        print(f"  PROVIDER_CALLS                  {rel['providerCalls']}")
+        print("=" * 78)
+        print("\n  SETTLE_STATUS = " + ("DRY_RUN_OK" if args.dry_run else "SETTLED"))
+        return 0
+    finally:
+        if args.dry_run:
+            for p in (usd, brl):
+                Path(p).unlink(missing_ok=True)
+                Path(p + ".lock").unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

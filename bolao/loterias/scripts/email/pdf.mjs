@@ -133,6 +133,10 @@ export function buildTextPdf(blocks, { title } = {}) {
  * place both the real-send script and the fixture/test path build this content,
  * so the two never drift into two different layouts.
  */
+export function tituloDoJogo(gameType) {
+  return gameType === "megamillions" ? "Mega Millions" : gameType === "megasena" ? "Mega da Virada" : "Powerball";
+}
+
 export function ticketPublicationPdfBlocks({ gameType, drawId, publicationVersion, isCorrection, drawDateLabel, manifestHash, financialSummary, tickets, generatedAtUtc }) {
   const usd = (n) => (n == null ? String.fromCharCode(0x97) : `US$ ${Number(n).toFixed(2)}`);
   const FIN_LABELS = {
@@ -157,20 +161,32 @@ export function ticketPublicationPdfBlocks({ gameType, drawId, publicationVersio
   const SKIP_IF_ZERO = new Set(["diferencaNaoConciliada"]);
 
   const mega = gameType === "megamillions";
+  const sena = gameType === "megasena";
   const blocks = [
-    { text: `Bolão ${mega ? "Mega Millions" : "Powerball"} ${EM_DASH} ${isCorrection ? "Correção de bilhetes" : "Bilhetes publicados"}`, style: "title" },
+    { text: `Bolão ${tituloDoJogo(gameType)} ${EM_DASH} ${isCorrection ? "Correção de bilhetes" : "Bilhetes publicados"}`, style: "title" },
     { text: `Sorteio: ${drawDateLabel || drawId}   ${EM_DASH}   Publicação v${publicationVersion}`, style: "meta" },
     { text: "", style: "rule" },
     { text: "Resumo financeiro", style: "h2" },
   ];
   Object.entries(financialSummary || {}).forEach(([k, v]) => {
     if (!(k in FIN_LABELS)) return;
+    // Mega-Sena: o custo dos jogos é em reais (bloco próprio abaixo); aqui só o lado em dólar.
+    if (sena && ["valorUsado", "saldoReservado", "costPerTicket", "ticketCount"].includes(k)) return;
     if (k === "ticketCostTotal") return;
     if (SKIP_IF_ZERO.has(k) && !v) return;
     const label = FIN_LABELS[k];
     const value = MONEY_KEYS.has(k) ? usd(v) : String(v);
     blocks.push({ text: `${label.padEnd(30, ".")} ${value}`, style: "mono" });
   });
+  if (sena && financialSummary && financialSummary.reais) {
+    const r = financialSummary.reais;
+    const brl = (n) => (n == null ? String.fromCharCode(0x97) : `R$ ${Number(n).toFixed(2).replace(".", ",")}`);
+    blocks.push({ text: "Compra em reais", style: "h3" });
+    [["Reais disponíveis", brl(r.reaisDisponiveis)], ["Cotação usada", r.cotacaoUsada == null ? String.fromCharCode(0x97) : String(r.cotacaoUsada).replace(".", ",")],
+      ["Quantidade de jogos", String((tickets || []).length)], ["Aposta simples (6 números)", brl(r.precoApostaSimples)],
+      ["Valor das apostas", brl(r.valorApostas)], ["Sobra em reais", brl(r.sobra)]]
+      .forEach(([l, v]) => blocks.push({ text: `${l.padEnd(30, ".")} ${v}`, style: "mono" }));
+  }
   blocks.push({ text: "", style: "rule" });
   blocks.push({ text: `Jogos (${(tickets || []).length})`, style: "h2" });
 
@@ -183,10 +199,17 @@ export function ticketPublicationPdfBlocks({ gameType, drawId, publicationVersio
     if (t.serial !== currentSerial) {
       currentSerial = t.serial;
       blocks.push({ text: `Série ${currentSerial || "(sem serial)"}`, style: "h3" });
-      blocks.push({ text: `  #    Números                 ${mega ? "MB  Mult" : "PB"}`, style: "monoHeader" });
+      blocks.push({ text: sena ? "  #    Números (Mega-Sena: sem bola especial)" : `  #    Números                 ${mega ? "MB  Mult" : "PB"}`, style: "monoHeader" });
     }
     n += 1;
     const numbers = t.numbers.map((v) => String(v).padStart(2, "0")).join("-");
+    if (sena) {
+      // Até 20 números (59 caracteres): quebra em linhas de 10 para caber na página.
+      const partes = [];
+      for (let i = 0; i < t.numbers.length; i += 10) partes.push(t.numbers.slice(i, i + 10).map((v) => String(v).padStart(2, "0")).join("-"));
+      partes.forEach((p, i) => blocks.push({ text: `  ${i === 0 ? String(n).padStart(3, "0") : "   "}  ${p}${i === partes.length - 1 && t.numbers.length > 6 ? `  (${t.numbers.length} números)` : ""}`, style: "mono" }));
+      return;
+    }
     const pb = String(t.special).padStart(2, "0");
     const mult = mega && t.multiplier ? `  ${t.multiplier}X` : "";
     blocks.push({ text: `  ${String(n).padStart(3, "0")}  ${numbers.padEnd(24, " ")} ${pb}${mult}`, style: "mono" });
