@@ -1,5 +1,24 @@
 # Bolão Brasileirão - 2027 — CHANGELOG
 
+## v0.8 — prazo comparado como o servidor (2026-12-13)
+
+Achado da auditoria de 2026-12-07. Classificação: `TOURNAMENT_SPECIFIC` (só este app; nenhuma regra,
+pontuação, texto ou visual novo). `isPastCutoff()` era `Date.now() > prazo`; o servidor
+(`public.submit_entry`) recusa quando `date_trunc('second', now()) >= entry_cutoff_at`. No instante
+exato do prazo o app ainda mostrava o formulário aberto, e com prazo inválido (`NaN`) ficava aberto
+para sempre (`x > NaN` é falso), enquanto o servidor trata prazo ausente como FECHADO.
+
+- Nova `openAt(nowMs, cut)` (a mesma do copafem2027): aberto só enquanto o SEGUNDO INTEIRO atual é
+  anterior ao prazo; prazo não finito = fechado. `isPastCutoff = () => !openAt(Date.now(), prazo)`.
+  Afeta formulário, botão "Palpites", "Ver palpites" e seção inicial — todos já liam `isPastCutoff()`.
+- `renderCountdown()` esconde o contador pela mesma regra (antes, com prazo `NaN`, mostrava `NaN`).
+- Gate novo `bolao/br2027/tests/test_cutoff_server_parity.mjs` (equivalente ao W7 do copafem2027):
+  executa as linhas reais do app com relógio fixo nas bordas (−1001 ms … +999 ms, prazo fora do
+  segundo inteiro, sem prazo) e compara com a regra do servidor. Falha contra o app v0.7.
+- Propagação: copafem2027 já tinha a regra (W7); cdb2027/lib2027 não têm prazo de servidor ainda;
+  os apps 2026 estão arquivados e não foram tocados.
+- `siteVersion` v0.8; cache-bust regravado (`cachebust.mjs write --app=br2027`).
+
 ## Pré-envio dos vencedores: trilha de palpites + autoaudit (2026-12-06) — depende da PR do banco
 
 Pedido do Eduardo depois da auditoria da final do CDB2026, que não conseguiu provar que nenhum

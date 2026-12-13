@@ -982,6 +982,10 @@
       "classification": "INTENTIONALLY_STANDALONE_WITH_REASON",
       "reason": "Executa a cadeia de DDL real num PostgreSQL efemero (PGlite) e exercita as guardas de separacao dos pools 2027. Exige @electric-sql/pglite, que NAO e dependencia do repositorio de proposito (CI hermetico, sem pacote novo); sem PGLITE_DIR sai com SKIP explicito. O par estatico test_pools_2027_separation.mjs roda no CI. Resultado da execucao registrado no PR da migracao."
     },
+    "scripts/db/test_allowlist_activation_pglite.mjs": {
+      "classification": "INTENTIONALLY_STANDALONE_WITH_REASON",
+      "reason": "Executa a cadeia de DDL real num PostgreSQL efemero (PGlite) com a migracao de ativacao DOCUMENTADA do br2027 (arquivo virtual, nunca em producao) e prova a reaplicacao: ativacao reaplicavel, as migracoes 2027 reaplicadas em ordem sem recusa da allowlist, 20261203120300 sozinha fora de ordem falha fechado (nao aborta), e a prova da ativacao/o contrato estatico pegam allowlist aberta sem ativacao (auditoria 2026-12-07). Exige @electric-sql/pglite, que NAO e dependencia do repositorio de proposito (CI hermetico); sem PGLITE_DIR sai com SKIP explicito. O par estatico (S10 de test_pools_2027_separation.mjs) roda no CI. Resultado registrado no PR."
+    },
     "scripts/db/test_security_definer_exposure.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
@@ -1149,6 +1153,10 @@
     },
     "bolao/br2027/tests/test_unpublished_scaffold.mjs": {
       "classification": "REGISTERED_AND_EXECUTED"
+    },
+    "bolao/br2027/tests/test_cutoff_server_parity.mjs": {
+      "classification": "REGISTERED_AND_EXECUTED",
+      "coverage": "Prazo do BR2027 comparado como o servidor (achado da auditoria de 2026-12-07; equivalente ao W7 do copafem2027): public.submit_entry recusa quando date_trunc('second', now()) >= entry_cutoff_at. Executa cutoffDate/openAt/isPastCutoff REAIS do app.js com relogio fixo nas bordas (-1001 ms, -1 ms, 0, +1 ms, +999 ms, prazo fora do segundo inteiro, NaN) e prova: no instante exato e sem prazo = FECHADO; contador do hero esconde pela mesma regra. Demonstrado falhando contra o app.js v0.7 (Date.now() > prazo)."
     },
     "bolao/br2027/tests/test_import_official.py": {
       "classification": "REGISTERED_AND_EXECUTED"
