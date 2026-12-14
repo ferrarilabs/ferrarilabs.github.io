@@ -20,6 +20,7 @@
 
   var S = {
     "pt-BR": {
+      uxWhat: "O placar de cada jogo (ida e volta, quando houver) e quem passa em cada confronto, uma fase de cada vez: cada fase fecha 1 hora antes do primeiro jogo dela.",
       skipToContent: "Pular para o conteúdo",
       previewBanner: "Prévia não publicada — nada aqui é registrado; os palpites ficam só neste navegador.",
       footerPreview: "Prévia v0.1 — Copa do Brasil - 2027",
@@ -106,6 +107,7 @@
       "bkt.progress": "{done}/{total} confrontos escolhidos",
     },
     "es": {
+      uxWhat: "El marcador de cada partido (ida y vuelta, cuando haya) y quién pasa en cada llave, una fase a la vez: cada fase cierra 1 hora antes de su primer partido.",
       skipToContent: "Saltar al contenido",
       previewBanner: "Vista previa no publicada — nada se registra; los pronósticos quedan solo en este navegador.",
       footerPreview: "Vista previa v0.1 — Copa do Brasil - 2027",
@@ -192,6 +194,7 @@
       "bkt.progress": "{done}/{total} cruces elegidos",
     },
     "en-US": {
+      uxWhat: "The score of each match (both legs, when there are two) and who advances in each tie, one round at a time: each round closes 1 hour before its first match.",
       skipToContent: "Skip to content",
       previewBanner: "Unpublished preview — nothing here is recorded; picks stay in this browser only.",
       footerPreview: "Preview v0.1 — Copa do Brasil - 2027",

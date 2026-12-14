@@ -90,6 +90,9 @@ const BROWSER_SHARD_B = [
   "copafem-bracket-browser",
   // Copa do Brasil - 2027 (app nao publicado): curto, sem rotas mockadas (o app nao faz rede).
   "cdb2027-bracket-browser",
+  // Revamp 2027 (docs/bolao/REVAMP.md). Vai no shard B porque o A tinha 16 e o B 15; ~1 min (hub e
+  // anteriores em 5 larguras, quatro apps em 2, um fluxo e tres cargas de I1, sem rotas de dado).
+  "revamp-2027-browser",
 ];
 
 /** Arquivos que ESTA execucao gera. Sao evidencia efemera, nunca conteudo do repositorio. */

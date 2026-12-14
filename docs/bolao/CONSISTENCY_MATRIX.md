@@ -2758,3 +2758,17 @@ e depois, nos três consumidores).
 Achado fora do escopo (não alterado): o topbar fixo (`.topbar`, `position: sticky`) ocupa ~195px de
 844px no celular (idiomas + 5 abas em duas linhas); numa chave alta isso reduz a área útil. Por isso
 as pílulas da chave NÃO são fixas (somariam mais ~50px fixos).
+
+## Nota manual — revamp 2027 (hub, anteriores e apps 2027, 2026-12-13)
+
+Detalhe em `docs/bolao/REVAMP.md`. Visual da temporada 2027 em `bolao/shared/css/season2027.css`
+(carregado depois de `styles.css`, regras do app sob `<html class="s27">`) e componentes de UX em
+`bolao/shared/js/pool_ux.js`. Os apps de 2026 NÃO carregam nenhum dos dois (gate `pool-ux-2027`).
+
+| Área | copa2026 / br2026 / cdb2026 (2026) | br2027 v0.9 / cdb2027 v0.4 / lib2027 v0.5 / copafem2027 v0.10 | Status |
+|---|---|---|---|
+| paleta e botões | tokens do golden master | preto/branco com acento verde, botão primário claro, alvos >= 44px, campos 16px | `INTENTIONALLY_DIFFERENT` (identidade da temporada 2027; os 2026 estão arquivados e congelados) |
+| selo de status + prazo absoluto | contagem regressiva do hero | selo (Em breve/Aberto/Fecha em breve/Fechado/Ao vivo/Encerrado + Prévia) e prazo ET + fuso do aparelho, em `#uxStatus` | `INTENTIONALLY_DIFFERENT` (2026 congelados); a contagem regressiva do hero continua nos 2027 |
+| erro de validação | toast / `alert()` | erro ao lado do campo (`.ux-error`, `aria-invalid`) + toast | `INTENTIONALLY_DIFFERENT` (2026 congelados) |
+| aviso de versão nova | br: recarrega sozinho (#246) | cdb/lib/copafem: faixa "Toque para atualizar"; br2027 mantém o mecanismo do #246 | br2027 = br2026 de propósito (mesmo contrato de convergência) |
+| hub `/bolao/` e `/bolao/anteriores/` | — | mesma folha `season2027.css`, sem JavaScript, CSP `style-src 'self'` | — |

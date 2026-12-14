@@ -26,6 +26,7 @@ Comece por `bolao/CLAUDE.md` (regras permanentes e o comando canônico `npm run 
 | [CONSISTENCY_MATRIX.md](CONSISTENCY_MATRIX.md) | Divergências entre apps, área por área |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico consolidado (o atual de cada app é `bolao/<app>/CHANGELOG.md`) |
 | [2027_PLAN.md](2027_PLAN.md) | Temporada 2027: decisões, cronograma, banco |
+| [REVAMP.md](REVAMP.md) | Revamp 2027: hub, anteriores e apps 2027 — P0 feitos, fase 2 e decisões pendentes |
 | [RULES_2027.md](RULES_2027.md) | Regras dos quatro apps 2027 num lugar só (o código vale sobre o doc) |
 | [ROADMAP.md](ROADMAP.md), [BUGS_AND_FEEDBACK.md](BUGS_AND_FEEDBACK.md), [REQUIREMENTS.md](REQUIREMENTS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | Docs da Copa v4.0 (históricos) |
 

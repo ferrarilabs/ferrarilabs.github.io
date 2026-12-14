@@ -11,6 +11,9 @@ const $$   = sel => [...document.querySelectorAll(sel)];
 // Escape HTML: bolao/shared/js/ui_util.js (comum aos apps 2027). showToast/downloadBlob deste app
 // continuam locais de propósito — têm fade-out/duração e charset/revogação diferentes das cópias.
 const esc  = s => window.BOLAO_UI.escapeHtml(s);
+// Revamp 2027 (docs/bolao/REVAMP.md): selo/prazo, prêmio, desempate, aviso de duplicada e erros
+// por campo. Só apresentação: a pontuação continua em scoreEntry()/rankEntries().
+const UX   = window.BOLAO_UX;
 // CSV/formula injection: a cell starting with =, +, -, @ (or tab/CR) can be read as a formula by
 // Excel/Sheets when the exported file is opened — prefix with an apostrophe so it's always
 // literal text. Real risk: entryName/payerName are free text fully controlled by whoever submits
@@ -603,6 +606,7 @@ function validatePicks(g4, sa6, z4) {
 }
 
 // ─── Save entry ──────────────────────────────────────────────────────────────
+let _dupConfirmed = false;
 async function saveEntry() {
   if (isPastCutoff()) { showToast(t("closed"), "warn"); return; }
   const entryName    = $("entryName")?.value.trim() || "";
@@ -610,14 +614,31 @@ async function saveEntry() {
   const email        = $("participantEmail")?.value.trim() || "";
   const paymentMethod = $("paymentMethod")?.value || "";
 
-  if (!entryName) { alert(t("errorEntryName")); return; }
-  if (!payerName) { alert(t("requiredPayerName")); return; }
-  if (!email || !email.includes("@")) { alert(t("errorEmail")); return; }
-  if (!paymentMethod) { alert(t("requiredPaymentMethod")); return; }
+  // I1: o erro aparece AO LADO do campo (com rolagem até ele), não num alert() genérico.
+  UX.clearFieldErrors();
+  const fieldErr = (id, key) => { showToast(t(key), "error"); UX.showFieldError($(id), t(key), _lang); };
+  if (!entryName) { fieldErr("entryName", "errorEntryName"); return; }
+  if (!payerName) { fieldErr("payerName", "requiredPayerName"); return; }
+  if (!email || !email.includes("@")) { fieldErr("participantEmail", "errorEmail"); return; }
+  if (!paymentMethod) { fieldErr("paymentMethod", "requiredPaymentMethod"); return; }
 
   const { g4, sa6, z4 } = getPickValues();
   const errors = validatePicks(g4, sa6, z4);
-  if (errors.length) { alert(errors.join("\n")); return; }
+  if (errors.length) {
+    showToast(errors[0], "error");
+    const firstEmpty = [...document.querySelectorAll("#pickForm .pick-select")].find(el => !el.value);
+    UX.showFieldError(firstEmpty || null, errors.join(" · "), _lang, $("uxDup"));
+    return;
+  }
+  // J2: o endereço já tem entrada? Avisa antes de criar outra (editar é operação do organizador).
+  if (!_editingEntry && !_dupConfirmed) {
+    const del = new Set(state().deletedIds || []);
+    const mine = UX.sameEmail((state().entries || []).filter(e => !del.has(e.id)), email);
+    if (mine.length) {
+      UX.askDuplicate($("uxDup"), mine, { fee: C.entryFee, onNew: () => { _dupConfirmed = true; saveEntry().finally(() => { _dupConfirmed = false; }); } }, _lang);
+      return;
+    }
+  }
 
   const btn = $("saveEntryBtn");
   if (btn) { btn.disabled = true; btn.textContent = t("saving"); }
@@ -663,6 +684,7 @@ async function saveEntry() {
       const validacao = err.httpStatus === 400;
       console.warn("[BR2027] submit_entry falhou", err);
       showToast(validacao ? t("entryRejected") : t("syncFailed"), "warn", 9000);
+      UX.showFieldError(null, validacao ? t("entryRejected") : t("syncFailed"), _lang, $("uxDup"));
       if (btn) { btn.disabled = false; btn.textContent = t("saveEntry"); }
       return;
     }
@@ -1394,8 +1416,10 @@ async function refreshStandingsOnly() {
  * ao vivo capturava a baseline com `_standings` vazio, e as setas de movimento ficavam mudas no
  * primeiro minuto de qualquer jogo -- achado real de 2026-07-17.
  */
+let _standingsAt = 0;   // G1 (revamp 2027): quando a classificação em uso chegou -- só exibição
 function applyStandings(standings) {
   _standings    = standings;
+  _standingsAt  = Date.now();
   _matchProbs   = {};
   _ratingsCache = null;
   _teamLogos    = Object.fromEntries(standings.map(t => [t.name, t.logo]).filter(([, v]) => v));
@@ -3631,6 +3655,8 @@ function renderRanking() {
   const potEl = $("potValue");
   // BATCH 5: era `$65` (dólar nu, sem centavos) — agora o formato canônico `US$ 65.00`.
   if (potEl) potEl.textContent = window.BOLAO_MONEY.usd(paidCount * (C.entryFee || 5));
+  const prizeEl = $("uxPrize");
+  if (prizeEl) prizeEl.innerHTML = UX.prizeHtml({ pot: paidCount * (C.entryFee || 5), paidCount, entryCount: entries.length, fee: C.entryFee, prizes: C.prizes }, _lang);
 
   if (!entries.length) { box.innerHTML = `<p class="muted">${esc(t("noEntries"))}</p>`; return; }
 
@@ -3661,6 +3687,12 @@ function renderRanking() {
   const scored = rankEntries(eligible, g4cur, z4cur, sa6cur);
   const unpaidScored = rankEntries(unpaid, g4cur, z4cur, sa6cur);
   const alloc = prizeAllocation(scored, paidCount * (C.entryFee || 5), C.prizes);
+  // F1: mesma cascata de rankEntries() (total -> acertos SA6 -> G4 exato -> Z4 exato).
+  const tbNotes = UX.tiebreakNotes(scored.map(x => ({ entry: x.e, score: x })), [
+    { label: UX.t(_lang, "tbl_sa6"), get: x => countSA6Hits(x.detail) },
+    { label: UX.t(_lang, "tbl_g4"), get: x => countG4Exact(x.e, g4cur) },
+    { label: UX.t(_lang, "tbl_z4"), get: x => countZ4Exact(x.e, z4cur) },
+  ], _lang);
   renderPodiumBanner(isFinal, scored, alloc, drawPending ? pendingDrawGroups(inUseRows) : null);
 
   // Ranking movement is a separate, additive calculation — see calculateRankingMovement() above.
@@ -3716,6 +3748,12 @@ function renderRanking() {
       <div class="points ranking-row__score">${item.total}</div>
       ${viewBtn.replace('class="secondary small-btn"', 'class="secondary small-btn ranking-row__actions"')}`;
     box.appendChild(row);
+    // Nota de desempate numa linha própria: a linha do ranking continua em uma linha só.
+    if (!item.unpaid && tbNotes[item.e.id]) {
+      const tb = document.createElement("p");
+      tb.className = "ux-tb"; tb.dataset.uxTb = ""; tb.textContent = tbNotes[item.e.id];
+      box.appendChild(tb);
+    }
     if (canViewPicks) {
       const detail = document.createElement("div");
       detail.className = `card picks-detail${_openRankDetails.has(item.e.id) ? "" : " hidden"}`;
@@ -4318,7 +4356,7 @@ function renderReceiptBox(entry) {
   box.classList.remove("hidden");
   box.innerHTML = `
     <h3>${esc(t("receiptTitle"))}</h3>
-    <p>${esc(t("receiptCodeLabel"))}: <code class="receipt-code">${esc(code)}</code></p>
+    <p>${esc(t("receiptCodeLabel"))}: <code class="receipt-code">${esc(code)}</code> · <b>${esc(UX.savedAt(Date.parse(entry.updatedAt || entry.createdAt) || Date.now(), _lang))}</b></p>
     <p class="muted" style="font-size:12px">${esc(t("receiptSaveHint"))}</p>
     <div class="receipt-actions">
       <button type="button" data-receipt-action="open">${esc(t("openReceipt"))}</button>
@@ -4523,8 +4561,21 @@ function renderEditModeBanner() {
     renderAll();
   });
 }
+// A1/A2 + B1 + C1: selo e prazo absoluto, "como funciona" e reenvio do código (sem backend: honesto).
+function renderUx() {
+  const how = $("uxHowTo");
+  if (how) how.innerHTML = UX.howToHtml({ what: t("uxWhat"), fee: C.entryFee }, _lang);
+  UX.mountResend($("uxResend"), { lang: _lang, backendReady: false });
+  UX.mountFreshness($("uxRankFresh"), () => ({ lang: _lang, updatedMs: _standingsAt || undefined }));
+  UX.mountStatus($("uxStatus"), () => {
+    const cut = cutoffDate().getTime(), s = state();
+    return { lang: _lang, preview: !!C.preview, cutoffMs: cut, forceClosed: isPastCutoff(), started: isPastCutoff(),
+      finished: !!(s.results && s.results.locked), event: UX.t(_lang, "ev_first") };
+  });
+}
 function renderAll() {
   applyI18n();
+  renderUx();
   if (!pickFormIsDirty()) renderPickForm();
   renderEditModeBanner();
   renderRanking();

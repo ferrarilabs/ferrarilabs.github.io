@@ -19,7 +19,7 @@ virou só uma verificação manual. O deploy do Pages roda no push do merge. Ver
 comparando o `?v=` ao vivo com o do repositório.
 
 - Main site: `www.ferrarilabs.com` — plus `/financial-crimes/`, `/small-business/` and `/small-business/pt/`
-- Bolão root: `www.ferrarilabs.com/bolao/` — hub (since 2026-12-06): "Bolões 2027" cards ("Em breve", no link until each 2027 pool is published) + link to `/bolao/anteriores/`, the archive of the finished 2026 pools (champion, podium, link to each frozen app). The three 2026 apps show a "Bolão encerrado" banner linking to both.
+- Bolão root: `www.ferrarilabs.com/bolao/` — hub (since 2026-12-06): "Bolões 2027" cards ("Em breve", no link until each 2027 pool is published) + link to `/bolao/anteriores/`, the archive of the finished 2026 pools (champion, podium, link to each frozen app). The three 2026 apps show a "Bolão encerrado" banner linking to both. Since the 2027 revamp (2026-12-13, `docs/bolao/REVAMP.md`) the hub, the archive and the four 2027 apps share `bolao/shared/css/season2027.css` + `bolao/shared/js/pool_ux.js` (the 2026 apps never load them).
 - Copa do Mundo 2026: `www.ferrarilabs.com/bolao/copa2026/` (moved here 2026-07-19, v4.159 — see "Copa do Mundo 2026 archive" below)
 - Brasileirão 2026: `www.ferrarilabs.com/bolao/br2026/` (closed 2026-12, archived)
 - Copa do Brasil 2026: `www.ferrarilabs.com/bolao/cdb2026/` (published 2026-07-19; final 2026-12-06; archived)

@@ -3,6 +3,7 @@
  * component (bolao/shared/bracket/bracket_view.js DEFAULT_LABELS). */
 window.BOLAO_I18N = {
   "pt-BR": {
+    uxWhat: "O placar de cada um dos 48 jogos da fase de grupos e quem avança em cada jogo do mata-mata, tudo de uma vez, até o prazo único.",
     skipToContent: "Pular para o conteúdo",
     previewBanner: "Prévia não publicada — nada aqui é registrado; os palpites ficam só neste navegador.",
     footerPreview: "Prévia v0.4 — Copa do Mundo Feminina - 2027",
@@ -203,6 +204,7 @@ window.BOLAO_I18N = {
   },
 
   "es": {
+    uxWhat: "El marcador de cada uno de los 48 partidos de la fase de grupos y quién avanza en cada partido de eliminatorias, todo de una vez, hasta el plazo único.",
     skipToContent: "Saltar al contenido",
     previewBanner: "Vista previa no publicada — nada se registra; los pronósticos quedan solo en este navegador.",
     footerPreview: "Vista previa v0.4 — Copa Mundial Femenina - 2027",
@@ -403,6 +405,7 @@ window.BOLAO_I18N = {
   },
 
   "en-US": {
+    uxWhat: "The score of each of the 48 group-stage matches and who advances in every knockout match, all at once, by the single deadline.",
     skipToContent: "Skip to content",
     previewBanner: "Unpublished preview — nothing is recorded; picks stay in this browser only.",
     footerPreview: "Preview v0.4 — Women's World Cup - 2027",

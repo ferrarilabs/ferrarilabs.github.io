@@ -100,7 +100,13 @@ const APP_SHARED_FILES = {
   cdb2026: ["../shared/js/where_to_watch.js"],
   // br2027 (não publicado) carrega o mesmo where_to_watch.js; sem esta linha a tag dele não
   // mudaria quando o arquivo compartilhado mudasse (achado da auditoria de separação, 2026-12-03).
-  br2027: ["../shared/js/where_to_watch.js", "../shared/js/ui_util.js"],
+  br2027: [
+    "../shared/js/where_to_watch.js",
+    "../shared/js/ui_util.js",
+    // revamp 2027 (docs/bolao/REVAMP.md): sistema visual e componentes de UX comuns aos apps 2027.
+    "../shared/css/season2027.css",
+    "../shared/js/pool_ux.js",
+  ],
   // Copa do Mundo Feminina - 2027 — NÃO PUBLICADO e fora de `APPS` de propósito (o default e o
   // sync_version.yml continuam cobrindo só os três apps no ar). Só é exercido por
   // `cachebust.mjs write --app=copafem2027`. O componente de bracket compartilhado entra aqui,
@@ -112,6 +118,9 @@ const APP_SHARED_FILES = {
     "../shared/bracket/fixture_core.js",
     // helpers de UI comuns aos apps 2027 (escapeHtml/toast/download/data curta).
     "../shared/js/ui_util.js",
+    // revamp 2027 (docs/bolao/REVAMP.md): sistema visual e componentes de UX comuns aos apps 2027.
+    "../shared/css/season2027.css",
+    "../shared/js/pool_ux.js",
   ],
   // Libertadores - 2027 — NÃO PUBLICADO e fora de `APPS` pelo mesmo motivo do copafem2027 (só é
   // exercido por `cachebust.mjs write --app=lib2027`). Além do bracket compartilhado, o motor puro
@@ -124,6 +133,9 @@ const APP_SHARED_FILES = {
     "js/engine.js",
     // helpers de UI comuns aos apps 2027 (escapeHtml/toast/download/data curta).
     "../shared/js/ui_util.js",
+    // revamp 2027 (docs/bolao/REVAMP.md): sistema visual e componentes de UX comuns aos apps 2027.
+    "../shared/css/season2027.css",
+    "../shared/js/pool_ux.js",
   ],
   // Copa do Brasil - 2027 — NÃO PUBLICADO e fora de `APPS` pelo mesmo motivo do copafem2027 (só
   // `cachebust.mjs write --app=cdb2027`). Além do bracket compartilhado, o motor puro do app
@@ -136,6 +148,9 @@ const APP_SHARED_FILES = {
     "js/engine.js",
     // helpers de UI comuns aos apps 2027 (escapeHtml/toast/download/data curta).
     "../shared/js/ui_util.js",
+    // revamp 2027 (docs/bolao/REVAMP.md): sistema visual e componentes de UX comuns aos apps 2027.
+    "../shared/css/season2027.css",
+    "../shared/js/pool_ux.js",
   ],
 };
 
