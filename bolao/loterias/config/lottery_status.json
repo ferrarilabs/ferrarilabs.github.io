@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T17:29:27Z",
+  "generatedAt": "2026-12-15T06:59:41Z",
   "threshold": {
     "minJackpotCents": 50000000000,
     "comparison": "strictly_greater",
@@ -10,17 +10,12 @@
     "powerball": {
       "game": "powerball",
       "label": "Powerball",
-      "advertisedAnnuityCents": 2900000000,
-      "cashValueCents": 1240000000,
-      "nextDrawDate": "2026-12-14",
-      "nextDrawAt": "2026-12-15T03:59:00Z",
-      "source": "https://www.powerball.com/",
-      "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-13T17:29:27Z",
-      "sourceHash": "9bbdbb5d39ed06c0",
+      "advertisedAnnuityCents": null,
+      "cashValueCents": null,
+      "nextDrawDate": null,
       "eligible": false,
-      "state": "BELOW_THRESHOLD",
-      "error": null
+      "state": "UNKNOWN",
+      "error": "ResultadoInvalido: JACKPOT_EM_ATUALIZACAO: sorteio de 2026-12-15T03:59:00+00:00 há menos de 6h; a fonte ainda pode anunciar o jackpot de antes do sorteio"
     },
     "megamillions": {
       "game": "megamillions",
@@ -31,7 +26,7 @@
       "nextDrawAt": "2026-12-16T04:00:00Z",
       "source": "https://www.megamillions.com/cmspages/utilservice.asmx/GetLatestDrawData",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-13T17:29:27Z",
+      "fetchedAt": "2026-12-15T06:59:41Z",
       "sourceHash": "2401d7e6f6fac403",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
