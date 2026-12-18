@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T16:00:38Z",
+  "generatedAt": "2026-12-18T00:58:10Z",
   "threshold": {
     "minJackpotCents": 50000000000,
     "comparison": "strictly_greater",
@@ -14,10 +14,10 @@
       "cashValueCents": 2570000000,
       "nextDrawDate": "2026-12-19",
       "nextDrawAt": "2026-12-20T03:59:00Z",
-      "source": "https://www.powerball.com/",
-      "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-17T16:00:38Z",
-      "sourceHash": "d9e38f221ba8a4c3",
+      "source": "https://nclottery.com/powerball",
+      "verificationState": "SECONDARY_ONLY",
+      "fetchedAt": "2026-12-18T00:58:10Z",
+      "sourceHash": "1e00315db24f4f10",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
       "error": null
@@ -31,7 +31,7 @@
       "nextDrawAt": "2026-12-19T04:00:00Z",
       "source": "https://www.megamillions.com/cmspages/utilservice.asmx/GetLatestDrawData",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-17T16:00:38Z",
+      "fetchedAt": "2026-12-18T00:58:10Z",
       "sourceHash": "ec7328aa5fe9cd44",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
