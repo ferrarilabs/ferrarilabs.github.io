@@ -237,6 +237,11 @@
     const m = /^([12])([A-H])$/.exec(key);
     return m ? t(m[1] === "1" ? "seedFirst" : "seedSecond", { group: m[2] }) : key;
   }
+  // D1: forma curta da semente dentro do caminho ("Quem passar entre 1º A e 2º B").
+  function seedShort(key) {
+    const m = /^([12])([A-H])$/.exec(key);
+    return m ? t(m[1] === "1" ? "seedFirstShort" : "seedSecondShort") + " " + m[2] : key;
+  }
   function slotTeam(slot) {
     const g = slot[0], i = Number(slot[1]) - 1;
     return (DATA.groups[g] || [])[i] || null;
@@ -477,6 +482,7 @@
       flag: teamFlag,
       teamLabel,
       seedLabel,
+      seedShort,
       matchMeta: id => { const m = KO_BY_ID[id]; return m ? `${formatDate(m.date)} · ${venueCity(m.venue)}` : ""; },
       stackWith: { "3P": "F" },
       idPrefix: "entry-bkt",
@@ -529,6 +535,12 @@
     const gb = diff < -6 ? 2 : diff < 0 ? 1 : diff < 6 ? (diff === 0 ? 1 : 0) : 0;
     return [ga, gb];
   }
+  // G5: marca "Simulação" sobre placares preenchidos pelo simulador, até salvar ou recomeçar.
+  const simOn = { groups: false, ko: false };
+  function paintSim() {
+    UX.simNote($("#uxSimGroups"), simOn.groups, lang);
+    UX.simNote($("#uxSimKo"), simOn.ko, lang);
+  }
   function simulateGroups(crazy) {
     if (!editable()) return;
     const done = GROUP_IDS.length - Fx.pendingFixtures(GROUP_IDS, groupScores).length;
@@ -549,6 +561,7 @@
     renderGroupStage();
     syncBracketSeeds();
     saveDraft();
+    simOn.groups = true; paintSim();
   }
   function simulate(crazy) {
     if (!bracket || !editable()) return;
@@ -568,6 +581,7 @@
     bracket.setPicks(picks);
     updateProgress();
     saveDraft();
+    simOn.ko = true; paintSim();
   }
 
   /* ── draft (sessionStorage, 2h — copa2026 pattern) ── */
@@ -682,6 +696,7 @@
   }
   function resetFormAfterSave(entry, textKey, toast) {
     groupScores = {}; groupTiebreaks = {};
+    simOn.groups = simOn.ko = false; paintSim();
     try { sessionStorage.removeItem(DRAFT_KEY); } catch (_e) { /* nothing to clear */ }
     renderGroupStage();
     bracket.setSeeds({});
@@ -951,7 +966,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     const mine = Core.resolve(DEF, seeds, e.picks || {}, { mode: RULES.pickMode });
     View.mount(mount, {
       def: DEF, seeds, picks: e.picks, mode: RULES.pickMode, readOnly: true,
-      t: bracketLabels, flag: teamFlag, teamLabel, seedLabel, stackWith: { "3P": "F" }, idPrefix: "rk-" + e.id, showProgress: false,
+      t: bracketLabels, flag: teamFlag, teamLabel, seedLabel, seedShort, stackWith: { "3P": "F" }, idPrefix: "rk-" + e.id, showProgress: false,
       matchMeta: id => { const m = KO_BY_ID[id]; return m ? formatDate(m.date) : ""; },
       annotate: id => {
         const mp = sc.bracket && sc.bracket.perMatch[id];
@@ -1001,21 +1016,33 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
     const res = Core.resolve(DEF, officialSeeds(), state().results, { mode: "winner" });
     const koHtml = DEF.rounds.map(r => `<div class="card"><h3>${escapeHtml(t("bkt.round." + r.id))}</h3>${r.matches.map(id => {
       const m = KO_BY_ID[id], rm = res.matches[id], rr = state().results[id];
-      const side = (tm, sl) => tm ? `${flag(tm)} ${tm}` : placeholderFor(DEF.matches[id][sl]);
+      const side = (tm, sl) => tm ? `${flag(tm)} ${tm}` : placeholderFor(DEF.matches[id][sl], res);
       const score = rr && rr.goalsA != null ? ` <b>${escapeHtml(rr.goalsA)} × ${escapeHtml(rr.goalsB)}</b> ` : " × ";
       return `<div class="game-row"><span class="match-badge">M${escapeHtml(id)}</span> <span class="pill">${escapeHtml(formatDate(m.date))}${m.timeBRT ? " · " + escapeHtml(m.timeBRT) + " BRT" : ""}</span> ${escapeHtml(side(rm.teamA, "slotA"))}${score}${escapeHtml(side(rm.teamB, "slotB"))} <span class="muted">· ${escapeHtml(DATA.venues[m.venue] || "")}</span></div>`;
     }).join("")}</div>`).join("");
     const distNote = editable() ? `<p class="ux-muted ux-small" data-ux-dist-note>${escapeHtml(UX.t(lang, "dist_closed_only"))}</p>` : "";
     box.innerHTML = `${distNote}<h3 class="section-sub">${escapeHtml(t("phaseGroup"))}</h3><div class="group-grid">${groupsHtml}</div>
-      <h3 class="section-sub">${escapeHtml(t("knockoutTitle"))}</h3><p class="ux-ko-note" data-ux-ko-note>${escapeHtml(UX.koNote("pending", lang))}</p>${koHtml}`;
+      <h3 class="section-sub">${escapeHtml(t("knockoutTitle"))}</h3><p class="ux-ko-note" data-ux-ko-note>${escapeHtml(UX.koNote("90", lang))}</p>${koHtml}`;
   }
-  function placeholderFor(sl) {
-    if (sl.kind === "winner") return t("bkt.slotWinner", { match: sl.match });
-    if (sl.kind === "loser") return t("bkt.slotLoser", { match: sl.match });
-    return seedLabel(sl.key);
+  // D1: mesmo caminho em linguagem natural do bracket (bracket_view.js placeholder()).
+  function placeholderFor(sl, res) {
+    if (sl.kind !== "winner" && sl.kind !== "loser") return seedLabel(sl.key);
+    const win = sl.kind === "winner", src = DEF.matches[sl.match], rs = res && res.matches[sl.match];
+    const nm = (k) => rs && rs["team" + k] ? rs["team" + k] : (src["slot" + k].kind === "seed" ? seedShort(src["slot" + k].key) : null);
+    const a = nm("A"), b = nm("B");
+    if (a && b) return t(win ? "bkt.pathWinner" : "bkt.pathLoser", { a, b });
+    return t(win ? "bkt.pathWinnerRound" : "bkt.pathLoserRound", { title: t("bkt.matchTitle", { match: sl.match }), round: t("bkt.round." + src.round) });
   }
 
   /* ── rules ── */
+  // D4 (revamp fase 2): exemplos do mata-mata pontuados pelo PRÓPRIO motor (Core.scoreMatch com as
+  // regras do app); placar dos 90 minutos (decisão de 2026-12-18). Mudou a regra, a tabela muda junto.
+  function koExamplesCard() {
+    const ctx = { pickTeams: { teamA: "A", teamB: "B" }, realTeams: { teamA: "A", teamB: "B" } };
+    const rows = UX.koExamples({ extraTime: true, scoring: CONFIG.scoring, combine: "slot",
+      score: (pick, real) => Core.scoreMatch(pick, real, RULES, ctx) }, lang);
+    return `<div class="card" id="rulesExamples">${UX.examplesHtml(rows, lang, { lead: UX.koNote("90", lang), inCard: true })}</div>`;
+  }
   function renderRules() {
     const box = $("#rulesContent");
     if (!box) return;
@@ -1036,6 +1063,7 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
         <tr><td>${escapeHtml(t("scoreThird"))}</td><td>+${b.third}</td></tr>
         <tr><td>${escapeHtml(t("scoreFourth"))}</td><td>+${b.fourth}</td></tr>
       </tbody></table><p class="footer-note">${escapeHtml(t("rulesGoalsNote"))}</p></div>
+      ${koExamplesCard()}
       <div class="card"><h3>${escapeHtml(t("rulesMainTitle"))}</h3><ul class="rules-list">
         <li>${escapeHtml(t("rulesEntryFee", { fee: CONFIG.entryFee }))}</li>
         <li>${escapeHtml(t("rulesPrize", { a: pct(pz.first), b: pct(pz.second), c: pct(pz.third) }))}</li>
@@ -1068,9 +1096,11 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
   function renderPaymentBox() {
     const box = $("#paymentBox");
     if (!box) return;
-    box.innerHTML = `<p class="muted">${escapeHtml(t("paymentNotOpen"))}</p>` +
-      Object.entries(CONFIG.paymentMethods).map(([k, v]) => `<span class="pill">${escapeHtml(k)}: ${escapeHtml(v)}</span>`).join(" ") +
+    // J3 (revamp fase 2): como pagar com botão de copiar. Handles = CONFIG.paymentMethods; Pix sem
+    // chave pública (CONFIG.PIX vazio) mostra "peça ao organizador".
+    box.innerHTML = UX.payHtml({ methods: CONFIG.paymentMethods, links: CONFIG.paymentLinks, pix: CONFIG.PIX, intro: t("paymentNotOpen") }, lang) +
       `<p class="muted">${escapeHtml(t("whatsappSame", { name: CONFIG.whatsappGroupName || "" }))}</p>`;
+    UX.bindCopy(box, () => lang);
   }
 
   /* ── admin (LOCAL PREVIEW: nothing leaves this browser) ── */
@@ -1219,7 +1249,15 @@ ${table(th("receiptGame") + th("receiptTeamA") + th("receiptScore") + th("receip
   function renderUx() {
     const box = $("#uxHowTo");
     if (box) box.innerHTML = UX.howToHtml({ what: t("uxWhat"), fee: CONFIG.entryFee }, lang);
-    UX.mountResend($("#uxResend"), { lang, backendReady: false });
+    // C1 (fase 2): ligado só com o banco ligado (prévia: desligado, explicando por quê). O servidor
+    // reenvia só para o e-mail já cadastrado e responde igual exista ou não a entrada.
+    const rsOn = dbOn() && !!DB.url && !!DB.anonKey;
+    UX.mountResend($("#uxResend"), { lang, backendReady: rsOn,
+      onResend: rsOn ? UX.resendViaRpc({ url: DB.url, anonKey: DB.anonKey, poolId: DB.stateId || "copafem2027", lang: () => lang }) : null });
+    // C3 (decisão de 2026-12-18): no copafem2027 só o organizador corrige entrada salva.
+    const c3 = $("#uxC3Note");
+    if (c3) c3.innerHTML = UX.ownerEditHtml(lang);
+    paintSim();
     UX.mountStatus($("#uxStatus"), () => {
       const s = state();
       return { lang, cutoffMs: cutoffMs(), preview: !!CONFIG.preview, forceClosed: !editable(),

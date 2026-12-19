@@ -64,6 +64,18 @@
       ko_note: "Placar = {basis}. Pênaltis nunca entram no placar: só decidem quem passa.",
       ko_basis_pending: "90 min (se a prorrogação conta ainda depende do regulamento 2027)",
       ko_basis_et: "90 min + prorrogação", ko_basis_90: "90 min",
+      ko_note_90: "Vale o placar dos 90 minutos (tempo normal com acréscimos). Prorrogação e pênaltis não entram no placar: só decidem quem passa.",
+      ex_title: "Exemplos de pontuação no mata-mata", ex_pick: "Seu palpite", ex_real: "Placar em 90 min", ex_pts: "Pontos",
+      ex_why: "Por quê", ex_after: "{a}×{b} na prorrogação", ex_pens: "{team} nos pênaltis", ex_adv: "{team} passa",
+      ex_note: "Os pontos de cada linha saem do mesmo cálculo que pontua o ranking.",
+      ex_ta: "Time A", ex_tb: "Time B", ex_pen: "{a}×{b}, {team} nos pênaltis",
+      pay_title: "Como pagar", pay_copy: "Copiar", pay_copied: "Copiado: {v}", pay_copy_fail: "Não deu para copiar. Selecione e copie: {v}",
+      pay_open: "Abrir {m}", pay_pix_none: "Chave Pix: peça ao organizador (ela não fica publicada no site).",
+      c3_owner: "Precisa corrigir um palpite já salvo? Fale com o organizador: neste bolão, as correções são feitas só por ele.",
+      sim_note: "Placares preenchidos pela simulação. Confira e ajuste antes de salvar: eles só valem depois que você salva.",
+      rs_ok: "Pedido recebido. Se este e-mail tiver entrada neste bolão, o comprovante vai para o endereço cadastrado. Confira a caixa de entrada e o spam daqui a alguns minutos.",
+      rs_bad: "Digite um e-mail válido.", rs_fail: "Não deu para pedir o reenvio agora. Tente de novo mais tarde ou fale com o organizador.",
+      rs_busy: "Enviando pedido…",
       sim_tag: "Simulação"
     },
     "es": {
@@ -110,6 +122,18 @@
       ko_note: "Marcador = {basis}. Los penales nunca entran en el marcador: solo deciden quién pasa.",
       ko_basis_pending: "90 min (si cuenta la prórroga aún depende del reglamento 2027)",
       ko_basis_et: "90 min + prórroga", ko_basis_90: "90 min",
+      ko_note_90: "Vale el marcador de los 90 minutos (tiempo reglamentario con descuento). La prórroga y los penales no entran en el marcador: solo deciden quién pasa.",
+      ex_title: "Ejemplos de puntuación en eliminatorias", ex_pick: "Tu pronóstico", ex_real: "Marcador a los 90 min", ex_pts: "Puntos",
+      ex_why: "Por qué", ex_after: "{a}×{b} en la prórroga", ex_pens: "{team} en los penales", ex_adv: "{team} pasa",
+      ex_note: "Los puntos de cada fila salen del mismo cálculo que puntúa el ranking.",
+      ex_ta: "Equipo A", ex_tb: "Equipo B", ex_pen: "{a}×{b}, {team} en los penales",
+      pay_title: "Cómo pagar", pay_copy: "Copiar", pay_copied: "Copiado: {v}", pay_copy_fail: "No se pudo copiar. Selecciona y copia: {v}",
+      pay_open: "Abrir {m}", pay_pix_none: "Clave Pix: pídela al organizador (no se publica en el sitio).",
+      c3_owner: "¿Necesitas corregir un pronóstico ya guardado? Habla con el organizador: en este bolão, las correcciones las hace solo él.",
+      sim_note: "Marcadores completados por la simulación. Revísalos y ajústalos antes de guardar: solo valen después de guardar.",
+      rs_ok: "Pedido recibido. Si este correo tiene entrada en este bolão, el comprobante va a la dirección registrada. Revisa la bandeja de entrada y el spam en unos minutos.",
+      rs_bad: "Escribe un correo válido.", rs_fail: "No se pudo pedir el reenvío ahora. Inténtalo más tarde o habla con el organizador.",
+      rs_busy: "Enviando pedido…",
       sim_tag: "Simulación"
     },
     "en-US": {
@@ -156,6 +180,18 @@
       ko_note: "Score = {basis}. Penalties never count in the score: they only decide who advances.",
       ko_basis_pending: "90 min (whether extra time counts still depends on the 2027 rules)",
       ko_basis_et: "90 min + extra time", ko_basis_90: "90 min",
+      ko_note_90: "The 90-minute score counts (regular time plus stoppage time). Extra time and penalties do not count in the score: they only decide who advances.",
+      ex_title: "Knockout scoring examples", ex_pick: "Your pick", ex_real: "Score at 90 min", ex_pts: "Points",
+      ex_why: "Why", ex_after: "{a}×{b} after extra time", ex_pens: "{team} on penalties", ex_adv: "{team} advances",
+      ex_note: "Each row's points come from the same calculation that scores the ranking.",
+      ex_ta: "Team A", ex_tb: "Team B", ex_pen: "{a}×{b}, {team} on penalties",
+      pay_title: "How to pay", pay_copy: "Copy", pay_copied: "Copied: {v}", pay_copy_fail: "Could not copy. Select and copy: {v}",
+      pay_open: "Open {m}", pay_pix_none: "Pix key: ask the organizer (it is not published on the site).",
+      c3_owner: "Need to fix a pick you already saved? Talk to the organizer: in this pool, only the organizer makes corrections.",
+      sim_note: "Scores filled in by the simulation. Check and adjust them before saving: they only count once you save.",
+      rs_ok: "Request received. If this e-mail has an entry in this pool, the receipt goes to the address on file. Check your inbox and spam folder in a few minutes.",
+      rs_bad: "Type a valid e-mail.", rs_fail: "Could not request the resend right now. Try again later or talk to the organizer.",
+      rs_busy: "Sending request…",
       sim_tag: "Simulation"
     }
   };
@@ -566,10 +602,151 @@
   }
 
   /* ── D3: nota de placar no mata-mata ────────────────────────────────── */
-  // basis: "pending" (regulamento 2027 não saiu) | "et" (90 + prorrogação) | "90".
+  // basis: "90" (decisão do organizador de 2026-12-18 para 2027: só os 90 minutos, com acréscimos;
+  // prorrogação e pênaltis não contam) | "et" (90 + prorrogação) | "pending" (sem decisão).
   function koNote(basis, lang) {
-    var k = basis === "et" ? "ko_basis_et" : basis === "90" ? "ko_basis_90" : "ko_basis_pending";
+    if (basis === "90") return t(lang, "ko_note_90");
+    var k = basis === "et" ? "ko_basis_et" : "ko_basis_pending";
     return t(lang, "ko_note", { basis: t(lang, k) });
+  }
+
+  /* ── D4: tabela de exemplos nas regras ──────────────────────────────── */
+  // rows: [{pick, real, after?, mp, c}] — `mp` é a saída do MOTOR do app para aquele palpite ×
+  // resultado (nunca calculada aqui) e `c` o mesmo contexto de pointsWhy. A coluna "Por quê" vem de
+  // pointsWhy: se as linhas não somarem o `pts` do motor, mostra só o total (como no D2). Assim a
+  // tabela não tem como divergir da pontuação de verdade.
+  function examplesHtml(rows, lang, o) {
+    o = o || {};
+    var body = (rows || []).map(function (r) {
+      var w = pointsWhy(r.mp, r.c, lang);
+      var real = esc(r.real) + (r.after ? '<span class="ux-ex__after">' + esc(r.after) + "</span>" : "");
+      var lab = function (k) { return ' data-l="' + esc(t(lang, k)) + '"'; };
+      return "<tr data-ux-ex-pts=\"" + esc(r.mp ? r.mp.pts : "") + "\"><td" + lab("ex_pick") + ">" + esc(r.pick) + "</td><td" + lab("ex_real") + ">" + real +
+        "</td><td" + lab("ex_pts") + "><b>" + esc(r.mp ? r.mp.pts : 0) + "</b></td><td>" + w.lines.map(esc).join("<br>") + "</td></tr>";
+    }).join("");
+    return '<div class="' + (o.inCard ? "" : "ux-panel ") + 'ux-ex" data-ux-examples="' + (rows || []).length + '"><h3>' + esc(o.title || t(lang, "ex_title")) + "</h3>" +
+      (o.lead ? '<p class="ux-small">' + esc(o.lead) + "</p>" : "") +
+      '<div class="ux-ex__wrap"><table class="ux-ex__table"><thead><tr><th scope="col">' + esc(t(lang, "ex_pick")) + '</th><th scope="col">' + esc(t(lang, "ex_real")) +
+      '</th><th scope="col">' + esc(t(lang, "ex_pts")) + '</th><th scope="col">' + esc(t(lang, "ex_why")) + "</th></tr></thead><tbody>" + body + "</tbody></table></div>" +
+      '<p class="ux-muted ux-small">' + esc(t(lang, "ex_note")) + "</p></div>";
+  }
+
+  // Casos fixos de um jogo de mata-mata (A × B). `real` é o placar dos 90 minutos; `after` é o
+  // que aconteceu depois (prorrogação ou pênaltis), que NÃO entra no placar (decisão de 2026-12-18).
+  var KO_CASES = [
+    { pick: { a: 2, b: 1 }, real: { a: 2, b: 1, adv: "A" } },
+    { pick: { a: 1, b: 0 }, real: { a: 3, b: 1, adv: "A" } },
+    { pick: { a: 1, b: 1, adv: "A" }, real: { a: 1, b: 1, adv: "A", after: { a: 2, b: 1 } } },
+    { pick: { a: 2, b: 1 }, real: { a: 1, b: 1, adv: "A", after: { a: 2, b: 1 } } },
+    { pick: { a: 0, b: 2 }, real: { a: 1, b: 1, adv: "A" } }
+  ];
+  // o: {score(pick, real) -> mp do MOTOR do app (pick/real = {goalsA, goalsB, advanceSide}),
+  //     scoring, combine, extraTime (true: o torneio tem prorrogação; false: empate vai direto aos
+  //     pênaltis)}. Devolve as linhas de examplesHtml.
+  function koExamples(o, lang) {
+    o = o || {};
+    var TA = t(lang, "ex_ta"), TB = t(lang, "ex_tb"), nm = function (s) { return s === "A" ? TA : TB; };
+    return KO_CASES.map(function (k) {
+      var p = k.pick, r = k.real;
+      var pick = { goalsA: p.a, goalsB: p.b, advanceSide: p.adv || (p.a > p.b ? "A" : p.a < p.b ? "B" : null) };
+      var real = { goalsA: r.a, goalsB: r.b, advanceSide: r.adv };
+      var after = "";
+      if (r.a === r.b) after = r.after && o.extraTime ? t(lang, "ex_after", { a: r.after.a, b: r.after.b }) + " · " + t(lang, "ex_adv", { team: nm(r.adv) })
+                                                   : t(lang, "ex_pens", { team: nm(r.adv) });
+      return {
+        pick: p.a === p.b ? t(lang, "ex_pen", { a: p.a, b: p.b, team: nm(p.adv) }) : p.a + "×" + p.b,
+        real: r.a + "×" + r.b, after: after,
+        mp: o.score(pick, real),
+        c: { scoring: o.scoring, combine: o.combine, teamA: TA, teamB: TB, advanceTeam: nm(r.adv) }
+      };
+    });
+  }
+
+  /* ── J3: como pagar, com botão de copiar ────────────────────────────── */
+  // o: {methods:{Nome: handle}, links:{Nome: url}, pix: chave (string; vazia = sem chave pública),
+  //     intro: texto opcional (ex.: "pagamento ainda não abriu")}. Os handles vêm do js/config.js do
+  //     app; nada é inventado aqui. Pix sem chave: a linha diz para pedir ao organizador (honesto).
+  function payHtml(o, lang) {
+    o = o || {};
+    var methods = o.methods || {}, links = o.links || {};
+    var row = function (name, handle, link) {
+      return '<li class="ux-pay__row" data-ux-pay="' + esc(name) + '"><span class="ux-pay__name">' + esc(name) + '</span><code class="ux-pay__handle">' + esc(handle) + "</code>" +
+        '<span class="ux-pay__acts"><button type="button" class="secondary ux-pay__copy" data-ux-copy="' + esc(handle) + '" aria-label="' + esc(t(lang, "pay_copy") + " " + name + ": " + handle) + '">' + esc(t(lang, "pay_copy")) + "</button>" +
+        (link ? '<a class="ux-pay__link" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + esc(t(lang, "pay_open", { m: name })) + "</a>" : "") + "</span></li>";
+    };
+    var rows = Object.keys(methods).filter(function (k) { return methods[k]; }).map(function (k) { return row(k, methods[k], links[k]); });
+    var pix = String(o.pix == null ? "" : o.pix).trim();
+    rows.push(pix ? row("Pix", pix, "") :
+      '<li class="ux-pay__row ux-pay__row--note" data-ux-pay="Pix"><span class="ux-pay__name">Pix</span><span class="ux-pay__none">' + esc(t(lang, "pay_pix_none")) + "</span></li>");
+    return '<div class="ux-panel ux-pay" data-ux-pay-box><h3>' + esc(t(lang, "pay_title")) + "</h3>" + (o.intro ? '<p class="ux-muted ux-small">' + esc(o.intro) + "</p>" : "") +
+      '<ul class="ux-pay__list">' + rows.join("") + '</ul><p class="ux-pay__status ux-small" aria-live="polite" data-ux-pay-status></p></div>';
+  }
+  function copyText(v) {
+    var nav = root.navigator;
+    if (nav && nav.clipboard && nav.clipboard.writeText) return nav.clipboard.writeText(v).then(function () { return true; }, function () { return legacyCopy(v); });
+    return Promise.resolve(legacyCopy(v));
+  }
+  function legacyCopy(v) {
+    var doc = root.document;
+    if (!doc || !doc.execCommand) return false;
+    var ta = doc.createElement("textarea");
+    ta.value = v; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    doc.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = doc.execCommand("copy"); } catch (_e) { ok = false; } // navegador sem execCommand: cai na mensagem "selecione e copie"
+    ta.remove();
+    return ok;
+  }
+  // Liga os botões "Copiar" de `host` (delegação: sobrevive a re-render do conteúdo).
+  function bindCopy(host, lang) {
+    if (!host || host._uxCopy) return;
+    host._uxCopy = true;
+    host.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest && ev.target.closest("[data-ux-copy]");
+      if (!b) return;
+      var v = b.getAttribute("data-ux-copy"), st = host.querySelector("[data-ux-pay-status]");
+      var L = typeof lang === "function" ? lang() : lang;
+      copyText(v).then(function (ok) { if (st) st.textContent = t(L, ok ? "pay_copied" : "pay_copy_fail", { v: v }); });
+    });
+  }
+
+  /* ── C3: edição só pelo organizador (apps sem assistente de código) ─── */
+  function ownerEditHtml(lang) {
+    return '<div class="ux-panel ux-panel--note" data-ux-owner-edit><p class="ux-small">' + esc(t(lang, "c3_owner")) + "</p></div>";
+  }
+
+  /* ── G5: marca de placar simulado ───────────────────────────────────── */
+  // Faixa ligada pelo app depois de "Simular" e desligada ao salvar/limpar. Não muda palpite nenhum.
+  function simNote(host, on, lang) {
+    if (!host) return;
+    host.hidden = !on;
+    host.className = "ux-sim";
+    host.setAttribute("data-ux-sim", on ? "on" : "off");
+    host.innerHTML = on ? '<span class="ux-sim__tag">' + esc(t(lang, "sim_tag")) + "</span><span>" + esc(t(lang, "sim_note")) + "</span>" : "";
+  }
+
+  /* ── C1: pedido de reenvio ao servidor ──────────────────────────────── */
+  // Chama a RPC `request_receipt_resend` (supabase/migrations/20261218120000_*) com a chave
+  // PÚBLICA do app. A resposta é a MESMA exista ou não entrada para o e-mail — a tela também mostra
+  // sempre a mesma frase. O servidor envia só para o endereço já cadastrado; o e-mail digitado é
+  // só a chave de busca. Só é usada quando o app tem `database.enabled` (prévias: desligado).
+  function resendViaRpc(o) {
+    o = o || {};
+    return function (email, statusEl) {
+      var L = typeof o.lang === "function" ? o.lang() : o.lang;
+      var say = function (k) { if (statusEl) statusEl.textContent = t(L, k); };
+      var e = String(email || "").trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || e.length > 254) { say("rs_bad"); return Promise.resolve(false); }
+      var fetchImpl = o.fetch || root.fetch;
+      if (typeof fetchImpl !== "function" || !o.url || !o.anonKey || !o.poolId) { say("rs_fail"); return Promise.resolve(false); }
+      say("rs_busy");
+      return Promise.resolve(fetchImpl(String(o.url).replace(/\/+$/, "") + "/rest/v1/rpc/request_receipt_resend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: o.anonKey, Authorization: "Bearer " + o.anonKey },
+        body: JSON.stringify({ p_pool_id: o.poolId, p_email: e })
+      })).then(function (r) { var ok = !!(r && r.ok); say(ok ? "rs_ok" : "rs_fail"); return ok; },
+                function () { say("rs_fail"); return false; }); // rede/CSP: mensagem honesta, nada quebra
+    };
   }
 
   root.BOLAO_UX = {
@@ -587,6 +764,8 @@
     showFieldError: showFieldError, clearFieldErrors: clearFieldErrors,
     wizardHtml: wizardHtml, mountEditWizard: mountEditWizard, savedAt: savedAt,
     mountResend: mountResend, howToHtml: howToHtml, koNote: koNote,
+    examplesHtml: examplesHtml, koExamples: koExamples, KO_CASES: KO_CASES, payHtml: payHtml, bindCopy: bindCopy, copyText: copyText,
+    ownerEditHtml: ownerEditHtml, simNote: simNote, resendViaRpc: resendViaRpc,
     STRINGS: STR
   };
 })(typeof window !== "undefined" ? window : globalThis);

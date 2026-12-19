@@ -3888,6 +3888,16 @@ function renderParticipants() {
 // ─── Render: payment ─────────────────────────────────────────────────────────
 // Mesma estrutura de card (ícone + nome + handle) da Copa (bolao/js/app.js renderPayment()) —
 // ver DESIGN_SYSTEM.md "Pagamento".
+// J3 (revamp fase 2): cada card ganha "Copiar" (handle de C.paymentMethods — nada inventado) e há
+// um card do Pix: sem chave pública (C.PIX vazio), ele diz para pedir a chave ao organizador.
+function copyBtn(method, handle) {
+  return `<button type="button" class="secondary ux-pay__copy" data-ux-copy="${esc(handle)}" aria-label="${esc(UX.t(_lang, "pay_copy") + " " + method + ": " + handle)}">${esc(UX.t(_lang, "pay_copy"))}</button>`;
+}
+function pixCardBody() {
+  const key = String(C.PIX || "").trim();
+  return key ? `<span>${esc(key)}</span><div class="ux-pay__acts">${copyBtn("Pix", key)}</div>`
+             : `<span class="muted">${esc(UX.t(_lang, "pay_pix_none"))}</span>`;
+}
 function renderPayment() {
   const box = $("paymentMethods");
   if (!box) return;
@@ -3900,9 +3910,13 @@ function renderPayment() {
       ? `<img src="${esc(C.zelle.qrImage)}" alt="QR Zelle" class="pay-qr">` : "";
     return `<div class="card pay-card">
       <div class="pay-icon">${payIcon(method)}</div>
-      <div><strong>${esc(method)}</strong><br><span>${handleHtml}</span>${qr}</div>
+      <div><strong>${esc(method)}</strong><br><span>${handleHtml}</span><div class="ux-pay__acts">${copyBtn(method, handle)}</div>${qr}</div>
     </div>`;
-  }).join("");
+  }).join("") + `<div class="card pay-card" data-ux-pay="Pix">
+      <div class="pay-icon">${payIcon("PIX")}</div>
+      <div><strong>Pix</strong><br>${pixCardBody()}</div>
+    </div>`;
+  UX.bindCopy($("payment"), () => _lang);
 }
 
 // Prévia do método de pagamento dentro do formulário de entrada (mostra handle/QR assim que o
@@ -3914,14 +3928,22 @@ function renderPaymentBox() {
   const box = $("paymentBox");
   if (!box) return;
   if (!method) { box.innerHTML = ""; return; }
-  const handle = esc(C.paymentMethods[method] || "");
+  if (method === "PIX") {
+    box.innerHTML = `<div class="pay-card"><div class="pay-icon">${payIcon("PIX")}</div><div><b>Pix</b><br>${pixCardBody()}</div></div><p class="ux-pay__status ux-small" aria-live="polite" data-ux-pay-status></p>`;
+    UX.bindCopy(box, () => _lang);
+    return;
+  }
+  const rawHandle = C.paymentMethods[method] || "";
+  const handle = esc(rawHandle);
   const link = C.paymentLinks?.[method] || "";
   const qr = method === "Zelle" && C.zelle?.qrImage
     ? `<img src="${esc(C.zelle.qrImage)}" alt="QR Zelle" class="pay-qr">` : "";
   box.innerHTML = `<div class="pay-card">
     <div class="pay-icon">${payIcon(method)}</div>
     <div><b>${esc(method)}</b><br><span class="muted">${handle}</span>
-    ${link ? `<br><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(t("paymentOpenLink"))}</a>` : ""}${qr}</div></div>`;
+    ${rawHandle ? `<div class="ux-pay__acts">${copyBtn(method, rawHandle)}</div>` : ""}
+    ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(t("paymentOpenLink"))}</a>` : ""}${qr}</div></div><p class="ux-pay__status ux-small" aria-live="polite" data-ux-pay-status></p>`;
+  UX.bindCopy(box, () => _lang);
 }
 
 // ─── Render: rules ───────────────────────────────────────────────────────────
@@ -4565,7 +4587,13 @@ function renderEditModeBanner() {
 function renderUx() {
   const how = $("uxHowTo");
   if (how) how.innerHTML = UX.howToHtml({ what: t("uxWhat"), fee: C.entryFee }, _lang);
-  UX.mountResend($("uxResend"), { lang: _lang, backendReady: false });
+  // C1 (fase 2): o pedido de reenvio só liga com o banco ligado (prévia: desligado, explicando por quê).
+  const DBC = C.database || {}, rsOn = DBC.enabled === true && !!DBC.url && !!DBC.anonKey;
+  UX.mountResend($("uxResend"), { lang: _lang, backendReady: rsOn,
+    onResend: rsOn ? UX.resendViaRpc({ url: DBC.url, anonKey: DBC.anonKey, poolId: "br2027", lang: () => _lang }) : null });
+  // C3 (decisão de 2026-12-18): no br2027 só o organizador corrige entrada salva.
+  const c3 = $("uxC3Note");
+  if (c3) c3.innerHTML = UX.ownerEditHtml(_lang);
   UX.mountFreshness($("uxRankFresh"), () => ({ lang: _lang, updatedMs: _standingsAt || undefined }));
   UX.mountStatus($("uxStatus"), () => {
     const cut = cutoffDate().getTime(), s = state();

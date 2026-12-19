@@ -7,7 +7,7 @@
 // INERTE: sem banco, sem e-mail, sem cliente Supabase/EmailJS na página (CSP connect-src 'self'),
 // sem link no seletor de bolões. Os palpites ficam só no localStorage deste navegador.
 window.CDB2027_CONFIG = {
-  siteVersion: "v0.4.0-preview",
+  siteVersion: "v0.5.0-preview",
   preview: true,
   appName: "Bolão do Ferrari",
   subtitle: "Copa do Brasil - 2027",
@@ -47,7 +47,11 @@ window.CDB2027_CONFIG = {
   // pênaltis (sem prorrogação). REC 2027 não publicado -> PENDENTE (decisão do Eduardo). O motor
   // pontua o placar GRAVADO pelo operador (pênaltis nunca entram); se o REC 2027 trouxer
   // prorrogação, falta decidir se o placar do bolão é o de 90 ou de 120 minutos.
-  finalRule: { extraTime: "PENDENTE", penaltiesAfterDraw: true, source: "REC 2026 Art. 22 I (2027 DESCONHECIDO)" },
+  // DECIDIDO pelo Eduardo em 2026-12-18 (todos os bolões 2027 de mata-mata): vale SÓ o placar dos 90
+  // minutos (tempo normal com acréscimos); prorrogação e pênaltis não entram no placar, só decidem
+  // quem passa. `extraTime` continua PENDENTE porque descreve o REGULAMENTO (se a final terá
+  // prorrogação), não o bolão. O motor é neutro: pontua o placar gravado — o operador grava o dos 90.
+  finalRule: { extraTime: "PENDENTE", scoreBasis: "90min", penaltiesAfterDraw: true, source: "REC 2026 Art. 22 I (2027 DESCONHECIDO)" },
   // Quando um SORTEIO decidir uma posição, o bolão segue a classificação OFICIAL do organizador
   // (CBF). Decisão do Eduardo, 2026-12-03 (docs/bolao/2027_PLAN.md §0, PR #844).
   drawDecidedPositionRule: "OFFICIAL_CLASSIFICATION",
@@ -58,6 +62,12 @@ window.CDB2027_CONFIG = {
     Zelle: "914-406-5027",
     Venmo: "Eduardo-Ferrari"
   },
+
+  // PIX (decisão do organizador, 2026-12-18: meios = Zelle, Venmo, CashApp e Pix). NÃO existe chave
+  // Pix pública: a chave das loterias é um CPF guardado como segredo e NUNCA entra neste repositório.
+  // Vazio = a linha do Pix em "Como pagar" diz para pedir a chave ao organizador. Para publicar uma
+  // chave, use só uma chave ALEATÓRIA (EVP) fornecida pelo organizador — nunca CPF/telefone/e-mail.
+  PIX: "",
 
   emailjs: { enabled: false },
   database: { enabled: false, provider: "none" },

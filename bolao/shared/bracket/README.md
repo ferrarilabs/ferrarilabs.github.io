@@ -123,6 +123,7 @@ const ctl = BolaoBracketView.mount(container, {
   t: (key, vars) => string|undefined,   // labels; keys listed in BolaoBracketView.DEFAULT_LABELS
   teamLabel: team => team, flag: team => "🇧🇷",
   seedLabel: key => "1º do Grupo A",
+  seedShort: key => "1º A",                  // seed text inside path labels (optional)
   matchMeta: id => "10 jul · Fortaleza",
   annotate: (id, resolved) => "+15 pts",     // extra line, e.g. read-only ranking view
   stackWith: { "3P": "F" },                  // render 3rd place under the Final column
@@ -133,6 +134,11 @@ ctl.getPicks(); ctl.setPicks(p); ctl.setSeeds(s);   // setSeeds reconciles + ann
 ctl.setReadOnly(true); ctl.relabel(); ctl.showRound("QF"); ctl.resolve(); ctl.destroy();
 ```
 
+* **Path before the team exists (D1, 2026-12-18):** an unknown side shows the path in natural
+  language, never the raw slot: `pathWinner`/`pathLoser` ("Quem passar entre Brasil e Japão",
+  teams of the source match already known in this bracket, or its seeds via `seedShort`), else
+  `pathWinnerRound`/`pathLoserRound` ("Quem passar no jogo M57 (Quartas)"). The full text is also
+  the side's `title`; the name wraps to two lines.
 * **Desktop** (> breakpoint): one column per round, connector lines between sibling matches.
 * **Mobile** (<= breakpoint), **tree view — default since v1.1 (2026-12-07)**: the same tree, with
   its connectors, inside the component's own horizontal scroller (the page never scrolls

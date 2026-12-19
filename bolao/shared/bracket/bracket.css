@@ -60,6 +60,8 @@
 .bkt-pick:disabled { cursor: default; opacity: 1; }
 .bkt-pick__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bkt-team.is-tbd .bkt-pick { color: var(--muted); font-weight: var(--font-weight-regular); font-style: italic; border-style: dashed; }
+/* D1 (revamp fase 2): o caminho em linguagem natural quebra em até 2 linhas em vez de virar "…". */
+.bkt-team.is-tbd .bkt-pick__name { white-space: normal; font-size: 12.5px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: left; }
 .bkt-team.is-winner .bkt-pick { border-color: var(--green); background: rgba(47, 229, 110, .12); color: var(--green); }
 .bkt-team.is-winner .bkt-pick::after { content: "✓"; margin-left: auto; font-weight: var(--font-weight-black); }
 .bkt-team.is-loser .bkt-pick { opacity: .6; }

@@ -19,32 +19,32 @@
   ">
   <link rel="icon" href="data:,">
   <title>Bolão do Ferrari — Copa do Mundo Feminina - 2027</title>
-  <link rel="stylesheet" href="../shared/css/tokens.css?v=abea7e60e9a6">
-  <link rel="stylesheet" href="../shared/css/reset.css?v=abea7e60e9a6">
-  <link rel="stylesheet" href="../shared/css/shell.css?v=abea7e60e9a6">
-  <link rel="stylesheet" href="../shared/css/navigation.css?v=abea7e60e9a6">
-  <link rel="stylesheet" href="../shared/css/components.css?v=abea7e60e9a6">
-  <link rel="stylesheet" href="../shared/css/forms.css?v=abea7e60e9a6">
-  <link rel="stylesheet" href="../shared/css/admin.css?v=abea7e60e9a6">
-  <link rel="stylesheet" href="../shared/css/responsive.css?v=abea7e60e9a6">
-  <link rel="stylesheet" href="../shared/bracket/bracket.css?v=abea7e60e9a6">
-  <link rel="stylesheet" href="css/styles.css?v=abea7e60e9a6">
-  <link rel="stylesheet" href="../shared/css/season2027.css?v=abea7e60e9a6">
-  <script src="js/config.js?v=abea7e60e9a6"></script>
-  <script src="js/data.js?v=abea7e60e9a6"></script>
-  <script src="js/i18n.js?v=abea7e60e9a6"></script>
-  <script src="../shared/js/money.js?v=abea7e60e9a6"></script>
-  <script src="../shared/js/ui_util.js?v=abea7e60e9a6"></script>
-  <script src="../shared/js/pool_ux.js?v=abea7e60e9a6"></script>
+  <link rel="stylesheet" href="../shared/css/tokens.css?v=0743515ebec3">
+  <link rel="stylesheet" href="../shared/css/reset.css?v=0743515ebec3">
+  <link rel="stylesheet" href="../shared/css/shell.css?v=0743515ebec3">
+  <link rel="stylesheet" href="../shared/css/navigation.css?v=0743515ebec3">
+  <link rel="stylesheet" href="../shared/css/components.css?v=0743515ebec3">
+  <link rel="stylesheet" href="../shared/css/forms.css?v=0743515ebec3">
+  <link rel="stylesheet" href="../shared/css/admin.css?v=0743515ebec3">
+  <link rel="stylesheet" href="../shared/css/responsive.css?v=0743515ebec3">
+  <link rel="stylesheet" href="../shared/bracket/bracket.css?v=0743515ebec3">
+  <link rel="stylesheet" href="css/styles.css?v=0743515ebec3">
+  <link rel="stylesheet" href="../shared/css/season2027.css?v=0743515ebec3">
+  <script src="js/config.js?v=0743515ebec3"></script>
+  <script src="js/data.js?v=0743515ebec3"></script>
+  <script src="js/i18n.js?v=0743515ebec3"></script>
+  <script src="../shared/js/money.js?v=0743515ebec3"></script>
+  <script src="../shared/js/ui_util.js?v=0743515ebec3"></script>
+  <script src="../shared/js/pool_ux.js?v=0743515ebec3"></script>
   <!-- live_clock.js / football_live_store.js: carregados só porque o cache-bust compartilhado
        (bolao/scripts/cachebust.mjs, SHARED_FILES) exige que todo app referencie os módulos de
        runtime comuns. São bibliotecas passivas — este app não chama nenhuma função delas. -->
-  <script src="../shared/js/live_clock.js?v=abea7e60e9a6"></script>
-  <script src="../shared/js/football_live_store.js?v=abea7e60e9a6"></script>
-  <script src="../shared/bracket/bracket_core.js?v=abea7e60e9a6"></script>
-  <script src="../shared/bracket/bracket_view.js?v=abea7e60e9a6"></script>
-  <script src="../shared/bracket/fixture_core.js?v=abea7e60e9a6"></script>
-  <script defer src="js/app.js?v=abea7e60e9a6"></script>
+  <script src="../shared/js/live_clock.js?v=0743515ebec3"></script>
+  <script src="../shared/js/football_live_store.js?v=0743515ebec3"></script>
+  <script src="../shared/bracket/bracket_core.js?v=0743515ebec3"></script>
+  <script src="../shared/bracket/bracket_view.js?v=0743515ebec3"></script>
+  <script src="../shared/bracket/fixture_core.js?v=0743515ebec3"></script>
+  <script defer src="js/app.js?v=0743515ebec3"></script>
 </head>
 <body>
 <a href="#entry" class="skip-link" data-i18n="skipToContent">Pular para o conteúdo</a>
@@ -116,6 +116,7 @@
             <option>CashApp</option>
             <option>Zelle</option>
             <option>Venmo</option>
+            <option>PIX</option>
           </select>
         </label>
       </div>
@@ -131,6 +132,7 @@
           <button id="groupSmartPick" type="button" data-i18n="simulateSmart">⚡ Simular automático</button>
           <button id="groupRandomPick" type="button" class="secondary" data-i18n="simulateRandom">🎲 Simular maluco</button>
         </div>
+        <div id="uxSimGroups" hidden></div>
         <div class="progress">
           <strong id="groupProgressText">0/48</strong>
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="groupStageTitle">
@@ -152,6 +154,7 @@
           <button id="smartPick" type="button" data-i18n="simulateSmart">⚡ Simular automático</button>
           <button id="randomPick" type="button" class="secondary" data-i18n="simulateRandom">🎲 Simular maluco</button>
         </div>
+        <div id="uxSimKo" hidden></div>
       </div>
 
       <div id="entryProgressCard" class="card progress">
@@ -172,6 +175,7 @@
 
     <div id="latestReceiptBox" class="card receipt-ready hidden" aria-live="polite"></div>
     <div id="uxResend"></div>
+    <div id="uxC3Note"></div>
   </section>
 
   <!-- ── Ranking ── -->

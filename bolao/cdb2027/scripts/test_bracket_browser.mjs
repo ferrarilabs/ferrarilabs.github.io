@@ -141,7 +141,8 @@ console.log("\ncdb2027 — chave no navegador (desktop)\n");
     const xs = await blk(page, "inicial").locator(".bkt-col").evaluateAll(cs => cs.map(c => Math.round(c.getBoundingClientRect().left)));
     assert(xs.length === 3 && xs[0] < xs[1] && xs[1] < xs[2], `columns ${xs}`);
     assert(await blk(page, "fase-5").locator(".bkt-match").count() === 2, "fase-5 ties");
-    assert((await teamName(page, "inicial", "f2-1", "A")) === "Vencedor de f1-1", `placeholder: ${await teamName(page, "inicial", "f2-1", "A")}`);
+    // D1 (revamp fase 2): o caminho em linguagem natural, não o id do confronto.
+    assert((await teamName(page, "inicial", "f2-1", "A")) === "Quem passar entre Exemplo 1 e Exemplo 2", `placeholder: ${await teamName(page, "inicial", "f2-1", "A")}`);
     assert(await page.locator('#phaseStatus [data-state="PICKS_OPEN"]').count() === 4, "4 open phases");
   });
 

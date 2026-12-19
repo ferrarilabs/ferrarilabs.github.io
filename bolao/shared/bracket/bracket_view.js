@@ -30,6 +30,8 @@
     "round.R16": "Oitavas", "round.QF": "Quartas", "round.SF": "Semifinais",
     "round.3P": "3º lugar", "round.F": "Final",
     slotWinner: "Vencedor M{match}", slotLoser: "Perdedor M{match}", slotSeed: "{key}",
+    pathWinner: "Quem passar entre {a} e {b}", pathLoser: "Quem perder entre {a} e {b}",
+    pathWinnerRound: "Quem passar no jogo {title} ({round})", pathLoserRound: "Quem perder o jogo {title} ({round})",
     matchTitle: "Jogo {match}",
     goalsFor: "Gols de {team} (jogo {match})",
     pickAdvance: "{team} avança (jogo {match})",
@@ -84,6 +86,7 @@
    *   teamLabel,           // (team) -> display name (default: identity)
    *   flag,                // (team) -> emoji/text prefix (default: "")
    *   seedLabel,           // (seedKey) -> placeholder text for an unknown seeded side
+   *   seedShort,           // (seedKey) -> short seed text used inside path labels ("1º A")
    *   matchMeta,           // (matchId) -> short meta line ("10 jul · Fortaleza")
    *   annotate,            // (matchId, resolvedMatch) -> extra line (e.g. points), read-only views
    *   stackWith,           // {roundId: hostRoundId}  e.g. {"3P": "F"}
@@ -286,13 +289,30 @@
     /* ── render ── */
     function update() {
       var res = Core.resolve(def, seeds, picks, { mode: o.mode });
+      lastRes = res;
       progress.textContent = L("progress", { done: res.progress.done, total: res.progress.total });
       Object.keys(cards).forEach(function (id) { paintCard(id, res.matches[id]); });
     }
+    // D1 (revamp fase 2): antes de o time existir, o lado mostra o CAMINHO em linguagem natural —
+    // "Quem passar entre Brasil e Japão" (times do jogo de origem já conhecidos neste bracket),
+    // "Quem passar entre 1º A e 2º B" (jogo de origem entre sementes) ou, mais
+    // fundo, "Quem passar no jogo M57 (Quartas)". Nunca "Vencedor M49" cru.
+    var lastRes = null;
+    function seedText(sl) { return o.seedLabel ? o.seedLabel(sl.key) : L("slotSeed", { key: sl.key }); }
     function placeholder(sl) {
-      if (sl.kind === "winner") return L("slotWinner", { match: sl.match });
-      if (sl.kind === "loser") return L("slotLoser", { match: sl.match });
-      return o.seedLabel ? o.seedLabel(sl.key) : L("slotSeed", { key: sl.key });
+      if (sl.kind !== "winner" && sl.kind !== "loser") return seedText(sl);
+      var win = sl.kind === "winner", src = def.matches[sl.match];
+      var rs = lastRes && lastRes.matches ? lastRes.matches[sl.match] : null;
+      var side = function (k) {
+        var team = rs && rs["team" + k];
+        if (team) return teamName(team);
+        var ss = src && src["slot" + k];
+        return ss && ss.kind === "seed" ? (o.seedShort ? o.seedShort(ss.key) : seedText(ss)) : null;
+      };
+      var a = side("A"), b = side("B");
+      if (a && b) return L(win ? "pathWinner" : "pathLoser", { a: a, b: b, match: sl.match });
+      return L(win ? "pathWinnerRound" : "pathLoserRound", {
+        title: L("matchTitle", { match: sl.match }), round: src ? L("round." + src.round) : "", match: sl.match });
     }
     function paintCard(id, rm) {
       var c = cards[id], m = def.matches[id], p = picks[id] || null;
@@ -304,6 +324,7 @@
         s.flag.textContent = team ? flagOf(team) : "";
         s.name.textContent = team ? teamName(team) : placeholder(m["slot" + side]);
         s.row.classList.toggle("is-tbd", !team);
+        if (team) s.name.removeAttribute("title"); else s.name.setAttribute("title", s.name.textContent);
         var chosen = !!(rm.side === side);
         s.btn.setAttribute("aria-pressed", chosen ? "true" : "false");
         s.row.classList.toggle("is-winner", chosen);

@@ -16,6 +16,16 @@ Todos os quatro apps estão **não publicados**. Mudar uma constante de pontuaç
 - Quando um **sorteio** do organizador decide uma posição, o bolão segue a classificação oficial.
 - Prazo: o horário oficial só **antecipa** o prazo, nunca adia (lição R3).
 
+## Mata-mata: placar dos 90 minutos (decisão de 2026-12-18; cdb2027, lib2027, copafem2027)
+
+Só conta o placar dos **90 minutos** (tempo normal com acréscimos). Prorrogação e pênaltis **não
+entram no placar**: só decidem quem passa (`advanceSide` / classificado). Os motores pontuam o placar
+GRAVADO, então o operador grava o dos 90; o leitor ESPN do lib2027 (`espnEventToLeg`) usa os dois
+primeiros tempos de jogo que foi à prorrogação e, sem esse detalhe, não devolve placar. Constantes:
+`finalRule.scoreBasis` (cdb2027), `rules.singleMatchScoreBasis` (lib2027), `rules.knockoutScoreBasis`
+(copafem2027), todas `"90min"` e travadas pelo `audit_scoring.py` de cada app. Exemplos gerados pelo
+motor: aba Regras de cada app (D4, `docs/bolao/REVAMP.md`).
+
 ## Mata-mata: as quatro decisões de 2026-12-06 (cdb2027, lib2027, copafem2027)
 
 Decididas ao vivo depois da final do CDB2026, valem para todos os bolões de mata-mata:
@@ -39,7 +49,7 @@ Implementação: cdb2027 e lib2027 no próprio `js/engine.js` (`tieBonus`); copa
   confronto. Bônus: campeão 30, vice 20 (não há 3º lugar). Regras de pontuação = CDB2026.
 - Palpites fase a fase; prazo de cada fase = 1º jogo da fase − 1h. Inscrição tardia enquanto houver
   fase aberta; o roster congela no sorteio das quartas (PENDENTE de confirmação).
-- **PENDENTE**: prorrogação × pênaltis na final única (`finalRule.extraTime`; o REC 2027 não saiu).
+- **PENDENTE** (regulamento, não o bolão): se a final única terá prorrogação (`finalRule.extraTime`; o REC 2027 não saiu). O placar do bolão é o dos 90 minutos de qualquer forma.
 
 ### Libertadores - 2027 (`bolao/lib2027/`)
 
@@ -49,7 +59,7 @@ Implementação: cdb2027 e lib2027 no próprio `js/engine.js` (`tieBonus`); copa
   do sorteio das oitavas.
 - Desempate entre participantes: total → campeão → vice → placares exatos; persistindo, divide.
 - Desligado (proposta sem aprovação): bônus por classificados de grupo (`groupQualifier`).
-- **PENDENTE**: qual placar vale na final única (`singleMatchScoreBasis`). Pênaltis nunca entram no placar.
+- Final única: vale o placar dos 90 minutos (`singleMatchScoreBasis: "90min"`, 2026-12-18). Prorrogação e pênaltis nunca entram no placar.
 
 ### Copa do Mundo Feminina - 2027 (`bolao/copafem2027/`)
 

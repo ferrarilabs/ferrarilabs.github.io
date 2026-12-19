@@ -315,6 +315,35 @@ test("ESPN: REAL event matched by provider id, never by position (neutral final:
   assert(D.provider.espnLeague === "conmebol.libertadores", "slug");
 });
 
+test("ESPN: only the 90-minute score counts (owner decision 2026-12-18) — extra time never leaks into the score", () => {
+  const base = JSON.parse(readFileSync(join(AQUI, "fixtures", "espn_libertadores_final_2026.json"), "utf8"));
+  const mk = (typeName, period, aScore, bScore, aLines, bLines, shoot) => {
+    const ev = JSON.parse(JSON.stringify(base));
+    ev.status = ev.competitions[0].status = { type: { name: typeName, state: period === 3 ? "in" : "post", completed: period !== 3 }, period };
+    const [c0, c1] = ev.competitions[0].competitors; // c0 = id 2029, c1 = id 8
+    c0.score = String(aScore); c1.score = String(bScore);
+    if (aLines) c0.linescores = aLines.map(v => ({ value: v }));
+    if (bLines) c1.linescores = bLines.map(v => ({ value: v }));
+    if (shoot) { c0.shootoutScore = shoot[0]; c1.shootoutScore = shoot[1]; }
+    return ev;
+  };
+  // 1×1 nos 90, 2×1 na prorrogação: o `score` da ESPN diz 2×1 — o bolão usa 1×1.
+  const aet = mk("STATUS_FINAL_AET", 4, 2, 1, [1, 0, 1, 0], [0, 1, 0, 0]);
+  eq(E.espnEventToLeg(aet, "2029", "8"), { goalsA: 1, goalsB: 1, status: "FINAL", home: "A", penaltiesA: null, penaltiesB: null, past90: true }, "AET -> 90-min score");
+  // pênaltis depois de 0×0 na prorrogação: o placar continua o dos 90.
+  const pen = mk("STATUS_FINAL_PEN", 5, 1, 1, [0, 1, 0, 0], [1, 0, 0, 0], [4, 3]);
+  const lp = E.espnEventToLeg(pen, "2029", "8");
+  eq([lp.goalsA, lp.goalsB, lp.penaltiesA, lp.penaltiesB, lp.past90], [1, 1, 4, 3, true], "PEN -> 90-min score + shootout");
+  // foi à prorrogação e a ESPN não mandou o detalhe por tempo: placar null (fail closed), nunca o de 120.
+  const blind = mk("STATUS_FINAL_AET", 4, 2, 1, null, null);
+  eq([E.espnEventToLeg(blind, "2029", "8").goalsA, E.espnEventToLeg(blind, "2029", "8").goalsB], [null, null], "AET without linescores -> null");
+  // ao vivo na prorrogação (período 3): só os dois primeiros tempos.
+  const live = mk("STATUS_FIRST_HALF_EXTRA_TIME", 3, 2, 2, [1, 1, 0], [0, 2, 0]);
+  eq([E.espnEventToLeg(live, "2029", "8").goalsA, E.espnEventToLeg(live, "2029", "8").goalsB], [2, 2], "live ET -> 90-min score");
+  // jogo decidido nos 90: inalterado (sem a marca past90).
+  eq(E.espnEventToLeg(base, "8", "2029"), { goalsA: 0, goalsB: 1, status: "FINAL", home: "B", penaltiesA: null, penaltiesB: null }, "regular time unchanged");
+});
+
 test("club catalogue: ESPN ids, pt-BR names, no duplicate names, every qualified slot points to a known club", () => {
   const names = Object.values(D.clubs).map(c => c.name);
   eq(new Set(names).size, names.length, "duplicate display names");

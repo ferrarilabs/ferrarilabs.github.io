@@ -1,5 +1,18 @@
 # Bolão Copa do Brasil - 2027 — CHANGELOG
 
+## v0.5.0-preview — revamp 2027 fase 2 (2026-12-18)
+
+Decisões do organizador de 2026-12-18 (`docs/bolao/REVAMP.md`, "Fase 2"). Classificação: `PLATFORM_SHARED` restrito à temporada 2027 (`pool_ux.js`, `season2027.css`, `bracket_view.js`/`bracket.css`, carregados só pelos apps 2027).
+
+- **D3 placar dos 90 minutos (decisão):** vale só o placar dos 90 minutos (tempo normal com acréscimos), inclusive na final; prorrogação e pênaltis não entram no placar, só decidem quem avança. Regras e nota do mata-mata viraram definitivas; `CONFIG.finalRule.scoreBasis: "90min"` registra a decisão e o `audit_scoring.py` a trava. `finalRule.extraTime` continua PENDENTE (é sobre o regulamento, não o bolão). **Motor inalterado:** `matchPoints` já pontuava o placar gravado pelo operador; nenhum fixture/paridade mudou de expectativa.
+- **D4 exemplos:** tabela "Exemplos de pontuação no mata-mata" nas Regras, pontuada pelo próprio `E.matchPoints` + bônus de quem avança do config (sem prorrogação nos exemplos: no regulamento 2026 o empate vai direto aos pênaltis).
+- **D1 caminho:** antes de o time existir, a chave e os jogos mostram "Quem passar entre X e Y" (ou "Quem passar no confronto f2-1 (2ª Fase)") em vez de "Vencedor de f1-1".
+- **C3:** mantém o assistente por código.
+- **C1 reenvio do comprovante:** o formulário agora pede o reenvio ao servidor (RPC `request_receipt_resend`, migração `20261218120000`) — mas só liga com `database.enabled: true`; na prévia continua DESLIGADO, explicando por quê. A resposta na tela é sempre a mesma (não revela se o e-mail tem entrada) e o servidor envia só para o endereço já cadastrado. Nenhum texto de e-mail novo.
+- **J3 como pagar:** "Copiar" em cada meio (handles do próprio `js/config.js`, nada inventado) e a linha do Pix. Não há chave Pix pública: o novo campo `PIX` fica vazio e a linha diz para pedir a chave ao organizador. Para publicar uma, só chave ALEATÓRIA fornecida pelo organizador. PIX entrou como opção de meio de pagamento (o servidor já aceitava `pix`).
+- G5 (marca de simulação): não se aplica — o app não tem simulador.
+- Cache-bust: `node bolao/scripts/cachebust.mjs write --app=cdb2027`.
+
 ## v0.4.0-preview — revamp 2027: visual e UX (2026-12-13)
 
 Revamp visual e de UX da temporada 2027 (`docs/bolao/REVAMP.md`). Classificação: `PLATFORM_SHARED`

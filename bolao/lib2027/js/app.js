@@ -164,11 +164,12 @@
         <label><span>${escapeHtml(t("entryName"))}</span><input id="entryName" type="text" autocomplete="off" placeholder="Eduardo #1" maxlength="80"></label>
         <label><span>${escapeHtml(t("payerName"))}</span><input id="payerName" type="text" autocomplete="name" placeholder="Eduardo" maxlength="80"></label>
         <label><span>${escapeHtml(t("emailLabel"))}</span><input id="participantEmail" type="email" autocomplete="email" placeholder="nome@example.com"></label>
-        <label><span>${escapeHtml(t("paymentMethod"))}</span><select id="paymentMethod"><option value="">${escapeHtml(t("selectOption"))}</option>${Object.keys(CONFIG.paymentMethods).map(k => `<option>${escapeHtml(k)}</option>`).join("")}</select></label>
+        <label><span>${escapeHtml(t("paymentMethod"))}</span><select id="paymentMethod"><option value="">${escapeHtml(t("selectOption"))}</option>${Object.keys(CONFIG.paymentMethods).concat(["PIX"]).map(k => `<option>${escapeHtml(k)}</option>`).join("")}</select></label>
       </div>
       ${ed ? `<p class="editing-note">${escapeHtml(t("editingEntry", { name: ed.entryName }))}</p>` : ""}
       ${!ed && !reg.open && !reg.notYetOpen ? `<p class="preview-note" role="note">${escapeHtml(t("registrationClosedNote"))}</p>` : ""}
-      <div class="payment-box">${escapeHtml(t("paymentNotOpen"))} ${Object.entries(CONFIG.paymentMethods).map(([k, v]) => `<span class="pill">${escapeHtml(k)}: ${escapeHtml(v)}</span>`).join(" ")}</div>`;
+      <div class="payment-box">${UX.payHtml({ methods: CONFIG.paymentMethods, links: CONFIG.paymentLinks, pix: CONFIG.PIX, intro: t("paymentNotOpen") }, lang)}</div>`;
+    UX.bindCopy(box, () => lang); // J3 (revamp fase 2): botão de copiar de cada meio de pagamento
     $("#entrySelect", box).addEventListener("change", ev => selectEntry(ev.target.value));
     const d = loadDraft();
     if (d && !ed) ["entryName", "payerName", "paymentMethod"].forEach(k => { const el = $("#" + k, box); if (el && d[k]) el.value = d[k]; });
@@ -299,6 +300,31 @@
       pk[inp.dataset.side === "H" ? "goalsHome" : "goalsAway"] = E.parseGoal(inp.value);
       updateProgress(); saveDraft();
     });
+  }
+
+  // D1 (revamp fase 2): lado de confronto futuro em linguagem natural — "Quem passar entre A e B" quando
+  // o confronto de origem já tem os dois clubes; senão "Quem passar no confronto X (fase)".
+  function pathLabel(ref) {
+    if (!ref || !ref.tie) return "?";
+    const win = ref.kind !== "loser", s = state(), tm = E.officialTieTeams(s, DATA, ref.tie) || {};
+    if (tm.teamA && tm.teamB) return t(win ? "bkt.pathWinner" : "bkt.pathLoser", { a: clubName(tm.teamA), b: clubName(tm.teamB) });
+    const ph = (DATA.phases || []).find(p => (p.tieIds || []).indexOf(ref.tie) >= 0);
+    return t(win ? "bkt.pathWinnerRound" : "bkt.pathLoserRound", { title: ref.tie, round: ph ? t("phase." + ph.id) : "" });
+  }
+  // D4 (revamp fase 2): exemplos pontuados pelo PRÓPRIO motor (E.matchPoints + o bônus de quem
+  // avança do config); placar dos 90 minutos (decisão de 2026-12-18). Mudou a regra, a tabela muda junto.
+  function koExamplesCard() {
+    const sc = CONFIG.scoring;
+    const rows = UX.koExamples({ extraTime: true, combine: "exclusive",
+      scoring: { exactScore: sc.match.exact, result: sc.match.result, oneTeamGoals: sc.match.side, advance: sc.tieBonus },
+      score: (pick, real) => {
+        const d = E.matchPoints(pick, real, sc.match);
+        const pSide = pick.goalsA !== pick.goalsB ? (pick.goalsA > pick.goalsB ? "A" : "B") : pick.advanceSide;
+        const advOk = pSide === real.advanceSide;
+        return { pts: d.pts + (advOk ? sc.tieBonus : 0), exact: d.type === "exact", resultCorrect: d.type === "result",
+          goalsACorrect: d.type === "side" && pick.goalsA === real.goalsA, goalsBCorrect: d.type === "side" && pick.goalsB === real.goalsB, advanceCorrect: advOk };
+      } }, lang);
+    return `<div class="card" id="rulesExamples">${UX.examplesHtml(rows, lang, { lead: UX.koNote("90", lang), inCard: true })}</div>`;
   }
 
   /* ── knockout bracket window ── */
@@ -459,7 +485,9 @@
     }
     renderWindows();
     saveDraft();
+    simulated = true; UX.simNote($("#uxSim"), true, lang); // G5: marca até salvar
   }
+  let simulated = false;
   function countOpenItems() {
     const s = state();
     return E.openWindows(s, DATA, CONFIG, now()).reduce((n, w) => n + (w === E.KNOCKOUT_WINDOW ? koIds().length
@@ -540,6 +568,7 @@
     renderLatestReceipt(entry);
     renderRanking();
     renderWizard(4);
+    simulated = false; UX.simNote($("#uxSim"), false, lang);
     showToast(merged.ignored.length ? t("savedLocalIgnored", { n: merged.ignored.length }) : t("savedLocal"), "success");
   }
 
@@ -705,7 +734,7 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
       if (!ph) { html += `<p class="muted">${escapeHtml(t("lc.WAITING_FOR_OFFICIAL_DRAW"))}</p></div>`; return; }
       html += p.tieIds.map(id => {
         const tie = ph.ties[id], tm = E.officialTieTeams(s, DATA, id);
-        const side = (team, ref) => team ? clubLabel(team) : ref ? t("winnerOf", { tie: E.parseRef(ref).tie }) : "?";
+        const side = (team, ref) => team ? clubLabel(team) : ref ? pathLabel(E.parseRef(ref)) : "?";
         const legs = E.legsFor(p.format).map(leg => {
           const m = E.tieLeg(tie, leg);
           return `<span class="pill">${escapeHtml(legLabel(leg))} · ${escapeHtml(fmtDateTime(m && m.kickoff))}</span> ${legScore(m)}`;
@@ -751,14 +780,15 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
         <li>${escapeHtml(t("rulesWindows"))}</li>
         <li>${escapeHtml(t("rulesBracket"))}</li>
         <li>${escapeHtml(t("rulesSlot"))}</li>
+        <li>${escapeHtml(t("rulesScoreBasis"))}</li>
         <li>${escapeHtml(t("rulesPenalties"))}</li>
         <li>${escapeHtml(t("rulesStandingsTie"))}</li>
         <li>${escapeHtml(t("rulesDrawRule"))}</li>
         <li>${escapeHtml(t("rulesRegistration"))}</li>
         <li>${escapeHtml(t("rulesInformal"))}</li>
       </ul></div>
+      ${koExamplesCard()}
       <div class="card pending-approval" role="note"><h3>${escapeHtml(t("rulesOpenTitle"))}</h3><ul class="rules-list">
-        <li>${escapeHtml(t("rulesOpenFinal"))}</li>
         <li>${escapeHtml(t("rulesOpenBracketPath"))}</li><li>${escapeHtml(t("rulesOpenGroupBonus"))}</li>
       </ul><p class="footer-note">${escapeHtml(CONFIG.transparency.disclaimer)}</p></div>`;
   }
@@ -968,8 +998,12 @@ ${pod.champion ? `<p>🏆 ${escapeHtml(clubName(pod.champion))} · 🥈 ${escape
     const how = $("#uxHowTo");
     if (how) how.innerHTML = UX.howToHtml({ what: t("uxWhat"), fee: CONFIG.entryFee }, lang);
     const ko = $("#uxKoNote");
-    if (ko) ko.textContent = UX.koNote("pending", lang);
-    UX.mountResend($("#uxResend"), { lang, backendReady: false });
+    if (ko) ko.textContent = UX.koNote("90", lang);
+    // C1 (fase 2): o pedido de reenvio só liga com o banco ligado (prévia: desligado, explicando por quê).
+    const DBC = CONFIG.database || {}, rsOn = DBC.enabled === true && DBC.provider === "supabase" && !!DBC.url && !!DBC.anonKey;
+    UX.mountResend($("#uxResend"), { lang, backendReady: rsOn,
+      onResend: rsOn ? UX.resendViaRpc({ url: DBC.url, anonKey: DBC.anonKey, poolId: "lib2027", lang: () => lang }) : null });
+    UX.simNote($("#uxSim"), simulated, lang);
     renderWizard();
     UX.mountStatus($("#uxStatus"), () => {
       const st = state(), now_ = now(), reg = E.registrationState(st, DATA, CONFIG, now_);
