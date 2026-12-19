@@ -1,5 +1,15 @@
 # Bolão Brasileirão - 2027 — CHANGELOG
 
+## v0.10 — revamp 2027 fase 2 (2026-12-18)
+
+Decisões do organizador de 2026-12-18 (`docs/bolao/REVAMP.md`, "Fase 2"). Classificação: `PLATFORM_SHARED` restrito à temporada 2027 (`pool_ux.js`, `season2027.css`, `bracket_view.js`/`bracket.css`, carregados só pelos apps 2027).
+
+- **C3 edição:** só o organizador corrige entrada salva; o formulário mostra uma nota curta dizendo isso (sem fluxo de edição pelo participante).
+- **C1 reenvio do comprovante:** o formulário agora pede o reenvio ao servidor (RPC `request_receipt_resend`, migração `20261218120000`) — mas só liga com `database.enabled: true`; na prévia continua DESLIGADO, explicando por quê. A resposta na tela é sempre a mesma (não revela se o e-mail tem entrada) e o servidor envia só para o endereço já cadastrado. Nenhum texto de e-mail novo.
+- **J3 como pagar:** "Copiar" em cada meio (handles do próprio `js/config.js`, nada inventado) e a linha do Pix. Não há chave Pix pública: o novo campo `PIX` fica vazio e a linha diz para pedir a chave ao organizador. Para publicar uma, só chave ALEATÓRIA fornecida pelo organizador. PIX entrou como opção de meio de pagamento (o servidor já aceitava `pix`).
+- Pontuação, regras e prazos: **intocados** (o br2027 não tem mata-mata). `audit_scoring.py` passa.
+- Cache-bust: `node bolao/scripts/cachebust.mjs write --app=br2027`.
+
 ## v0.9 — revamp 2027: visual e UX (2026-12-13)
 
 Revamp visual e de UX da temporada 2027 (`docs/bolao/REVAMP.md`). Classificação: `PLATFORM_SHARED`

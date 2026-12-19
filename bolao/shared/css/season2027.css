@@ -281,8 +281,45 @@ html.s27 .ux-update button, .ux-update button { background: var(--s27-ink-dk); c
 
 .ux-ko-note { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
 
+/* D4 (fase 2): exemplos de pontuação nas regras, gerados pelo motor de cada app. */
+.ux-ex__wrap { overflow-x: auto; margin: 6px 0 8px; }
+.ux-ex__table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ux-ex__table th, .ux-ex__table td { text-align: left; vertical-align: top; padding: 8px 8px; border-bottom: 1px solid var(--s27-hair); }
+.ux-ex__table th { color: var(--muted); font-weight: 500; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.ux-ex__table td:nth-child(3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ux-ex__after { display: block; color: var(--muted); font-size: 12px; }
+@media (max-width: 479px) {
+  .ux-ex__table thead { display: none; }
+  .ux-ex__table, .ux-ex__table tbody, .ux-ex__table tr, .ux-ex__table td { display: block; width: 100%; }
+  .ux-ex__table tr { border-bottom: 1px solid var(--s27-hair); padding: 8px 0; }
+  .ux-ex__table td { border: 0; padding: 2px 0; }
+  .ux-ex__table td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-size: 12px; }
+}
+
+/* J3 (fase 2): como pagar, com botão de copiar. */
+.ux-pay__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ux-pay__row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 6px 12px;
+  border-top: 1px solid var(--s27-hair); padding-top: 8px; }
+.ux-pay__name { font-weight: 600; }
+.ux-pay__handle { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; overflow-wrap: anywhere; color: var(--text); }
+.ux-pay__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ux-pay__link { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); }
+.ux-pay__none { grid-column: 2 / -1; color: var(--muted); font-size: 14px; }
+.ux-pay__status { margin: 8px 0 0; min-height: 1em; }
+/* br2027: o handle-link do card de pagamento vira alvo de toque de 44 px (J3, fase 2). */
+html.s27 .pay-card a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 479px) {
+  .ux-pay__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .ux-pay__name { grid-column: 1 / -1; }
+  .ux-pay__none { grid-column: 1 / -1; }
+}
+
 .ux-sim { border: 1px dashed var(--s27-amber); }
-.ux-sim-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+/* G5 (fase 2): faixa "Simulação" sobre os placares preenchidos pelo simulador, até salvar/limpar. */
+div.ux-sim { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; border-radius: 8px; padding: 10px 12px;
+  margin: 10px 0; font-size: 14px; background: #1a1405; }
+div.ux-sim[hidden] { display: none; }
+.ux-sim__tag, .ux-sim-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
   color: #1a1405; background: var(--s27-amber); border-radius: 3px; padding: 1px 6px; }
 
 /* ── Shell dos apps 2027 (só com <html class="s27">) ──────────────────── */

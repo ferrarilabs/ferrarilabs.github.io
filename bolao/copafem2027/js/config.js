@@ -1,5 +1,5 @@
 window.BOLAO_CONFIG = {
-  siteVersion: "v0.10.0-preview",
+  siteVersion: "v0.11.0-preview",
   // NÃO PUBLICADO. `preview: true` mostra a faixa "Prévia — nada é registrado" e mantém o app
   // 100% local: sem banco, sem e-mail, sem link no seletor de bolões nem no site.
   preview: true,
@@ -55,6 +55,11 @@ window.BOLAO_CONFIG = {
     // (os 5 pontos iam pelo lado). Motor: bolao/shared/bracket/bracket_core.js scoreMatch().
     advanceRule: "teamAdvance",
     pickMode: "score",
+    // Placar que vale no mata-mata — DECIDIDO pelo Eduardo em 2026-12-18: SÓ os 90 minutos (tempo
+    // normal com acréscimos); prorrogação e pênaltis não entram no placar, só decidem quem passa
+    // (`advanceSide`). Até aqui o texto das regras dizia "90 minutos + prorrogação" (herança da
+    // Copa 2026); o motor é neutro e pontua o placar gravado — o operador grava o dos 90.
+    knockoutScoreBasis: "90min",
     // Como combinar exato/resultado/gols na fase de grupos: "copa2026" (somado, ver acima) —
     // bolao/shared/bracket/fixture_core.js. "exclusive" seria a regra do CDB2026; não se aplica.
     groupCombine: "copa2026",
@@ -110,6 +115,11 @@ window.BOLAO_CONFIG = {
     Zelle: "914-406-5027",
     Venmo: "Eduardo-Ferrari"
   },
+  // PIX (decisão do organizador, 2026-12-18: meios = Zelle, Venmo, CashApp e Pix). NÃO existe chave
+  // Pix pública: a chave das loterias é um CPF guardado como segredo e NUNCA entra neste repositório.
+  // Vazio = a linha do Pix em "Como pagar" diz para pedir a chave ao organizador. Para publicar uma
+  // chave, use só uma chave ALEATÓRIA (EVP) fornecida pelo organizador — nunca CPF/telefone/e-mail.
+  PIX: "",
   whatsappGroupName: "Bolão do Ferrari",
 
   // Persistência DESLIGADA (prévia). Desde a v0.6 o app TEM o caminho do servidor — o mesmo do

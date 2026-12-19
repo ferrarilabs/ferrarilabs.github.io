@@ -154,7 +154,8 @@ console.log("\ncopafem2027 — palpites totais no navegador (desktop)\n");
 
   await test("before any group pick: R16 shows group placeholders, controls disabled", async () => {
     assert((await teamText(page, "49", "A")) === "1º do Grupo A", `got ${await teamText(page, "49", "A")}`);
-    assert((await teamText(page, "57", "A")) === "Vencedora M49", "QF placeholder");
+    // D1 (revamp fase 2): caminho em linguagem natural antes de o time existir.
+    assert((await teamText(page, "57", "A")) === "Quem passar entre 1º A e 2º B", `QF placeholder: ${await teamText(page, "57", "A")}`);
     assert(await card(page, "49").locator(".bkt-pick").first().isDisabled(), "button should be disabled");
   });
   await shot(page, "desktop-empty");

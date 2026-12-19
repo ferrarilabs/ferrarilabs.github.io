@@ -858,15 +858,39 @@
    * Casa por id ESPN do PAR de clubes; o placar é traduzido por id, nunca por posição/homeAway
    * (lição R14: na final de 2026 a ESPN marcou o Palmeiras como "home" num campo neutro).
    */
+  // PLACAR DOS 90 MINUTOS (decisão do Eduardo, 2026-12-18; CONFIG.rules.singleMatchScoreBasis).
+  // O `score` da ESPN de um jogo que foi à prorrogação INCLUI os gols da prorrogação (é o placar de
+  // 120 min). Então: jogo que passou dos 90 (status AET/PEN/prorrogação, ou período > 2) usa a soma
+  // dos DOIS primeiros tempos de `linescores`; sem esse detalhe, os gols voltam `null` — o operador
+  // grava à mão o placar dos 90. Nunca devolver o de 120 como se fosse o dos 90.
+  function espnPast90(ev) {
+    var all = [ev && ev.status, ev && ev.competitions && ev.competitions[0] && ev.competitions[0].status];
+    return all.some(function (st) {
+      if (!st) return false;
+      var name = String((st.type && st.type.name) || "") + " " + String((st.type && (st.type.detail || st.type.shortDetail)) || "");
+      return /AET|_PEN\b|PEN$|EXTRA|SHOOTOUT|\bET\b|prorroga/i.test(name) || Number(st.period) > 2;
+    });
+  }
+  function espnRegulationGoals(c) {
+    var ls = c && c.linescores;
+    if (!Array.isArray(ls) || ls.length < 2) return null;
+    var h1 = parseGoal(ls[0] && (ls[0].value != null ? ls[0].value : ls[0].displayValue));
+    var h2 = parseGoal(ls[1] && (ls[1].value != null ? ls[1].value : ls[1].displayValue));
+    return h1 === null || h2 === null ? null : h1 + h2;
+  }
   function espnEventToLeg(ev, teamA, teamB) {
     if (!teamA || !teamB) return null;
     var by = espnById(ev), ids = Object.keys(by);
     if (ids.length !== 2 || !by[teamA] || !by[teamB]) return null;
     var a = by[teamA], b = by[teamB];
-    var ga = parseGoal(a.score), gb = parseGoal(b.score);
+    var past90 = espnPast90(ev);
+    var ga = past90 ? espnRegulationGoals(a) : parseGoal(a.score);
+    var gb = past90 ? espnRegulationGoals(b) : parseGoal(b.score);
+    if (ga === null || gb === null) { ga = null; gb = null; }
     var out = { goalsA: ga, goalsB: gb, status: espnStatus(ev), home: a.homeAway === "home" ? "A" : b.homeAway === "home" ? "B" : null,
                 penaltiesA: a.shootoutScore != null ? Number(a.shootoutScore) : null,
                 penaltiesB: b.shootoutScore != null ? Number(b.shootoutScore) : null };
+    if (past90) out.past90 = true;
     return out;
   }
   function espnEventToGroupMatch(ev, match) {

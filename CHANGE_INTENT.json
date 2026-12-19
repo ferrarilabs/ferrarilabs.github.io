@@ -1,0 +1,17 @@
+{
+  "declarations": [
+    {
+      "surface_id": "SCORING_CONSTANTS",
+      "reason": "Decisao do organizador de 2026-12-18 (revamp 2027 fase 2, D3): no mata-mata 2027 so conta o placar dos 90 minutos (tempo normal com acrescimos); prorrogacao e penaltis nao entram no placar. Registrado como constante declarativa: lib2027 rules.singleMatchScoreBasis passa de PENDENTE para \"90min\"; copafem2027 ganha rules.knockoutScoreBasis \"90min\" (cdb2027 finalRule.scoreBasis \"90min\", fora do fingerprint). Nenhum valor de pontos, premio, taxa ou prazo muda.",
+      "expected_behavior_change": "Nenhuma mudanca de pontuacao: os motores pontuam o placar gravado e nao leem essas chaves; elas documentam a base do placar e sao travadas pelos audit_scoring.py (que agora exigem \"90min\"). Texto de regras e nota do mata-mata passam a afirmar a regra dos 90 minutos.",
+      "tests_required": [
+        "scoring-cdb2027",
+        "scoring-lib",
+        "scoring-copafem",
+        "cdb2027-scoring-parity",
+        "lib-scoring-parity",
+        "copafem-scoring-parity"
+      ]
+    }
+  ]
+}

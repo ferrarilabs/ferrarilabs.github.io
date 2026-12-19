@@ -4,7 +4,7 @@
 // Regras (pontuação, prêmio, taxa, prazo) = as do BR2026, PENDENTES DE APROVAÇÃO DO EDUARDO.
 // Plano completo: docs/bolao/2027_PLAN.md. Ligar qualquer chave abaixo exige PR próprio aprovado.
 window.BR2027_CONFIG = {
-  siteVersion: "v0.9",
+  siteVersion: "v0.10",
 
   /**
    * Reportar problema (Issue #321). DESLIGADO ate a provisao de producao estar completa.
@@ -60,6 +60,11 @@ window.BR2027_CONFIG = {
     Zelle: "",
     Venmo: "https://venmo.com/u/Eduardo-Ferrari"
   },
+  // PIX (decisão do organizador, 2026-12-18: meios = Zelle, Venmo, CashApp e Pix). NÃO existe chave
+  // Pix pública: a chave das loterias é um CPF guardado como segredo e NUNCA entra neste repositório.
+  // Vazio = a linha do Pix em "Como pagar" diz para pedir a chave ao organizador. Para publicar uma
+  // chave, use só uma chave ALEATÓRIA (EVP) fornecida pelo organizador — nunca CPF/telefone/e-mail.
+  PIX: "",
   // Mesmo grupo da Copa do Mundo (bolao/js/config.js) — reaproveitado, não é um grupo novo.
   whatsappGroup: {
     name: "Bolão do Ferrari",

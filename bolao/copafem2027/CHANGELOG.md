@@ -1,5 +1,18 @@
 # Bolão Copa do Mundo Feminina - 2027 — CHANGELOG
 
+## v0.11.0-preview — revamp 2027 fase 2 (2026-12-18)
+
+Decisões do organizador de 2026-12-18 (`docs/bolao/REVAMP.md`, "Fase 2"). Classificação: `PLATFORM_SHARED` restrito à temporada 2027 (`pool_ux.js`, `season2027.css`, `bracket_view.js`/`bracket.css`, carregados só pelos apps 2027).
+
+- **D3 placar dos 90 minutos (decisão) — TEXTO DE REGRA CORRIGIDO:** as Regras diziam "Placar válido: 90 minutos + prorrogação" (herança da Copa 2026). Agora: só os 90 minutos (tempo normal com acréscimos); prorrogação e pênaltis só decidem quem passa. Novo `CONFIG.rules.knockoutScoreBasis: "90min"`, travado pelo `audit_scoring.py`. **Motor inalterado** (`bracket_core.scoreMatch` pontua o placar gravado); nenhum fixture/paridade mudou de expectativa. Notas de empate do bracket: "passa na prorrogação ou nos pênaltis".
+- **D4 exemplos:** tabela nas Regras pontuada pelo próprio `Core.scoreMatch` com as regras do app (`teamAdvance`), incluindo "1×1 nos 90, 2×1 na prorrogação" (vale 1×1).
+- **D1 caminho:** "Quem passar entre 1º A e 2º B", "Quem perder o jogo M61 (Semifinais)" no lugar de "Vencedora M49" (bracket e lista de jogos).
+- **G5:** faixa "Simulação" depois dos simuladores de grupos e do mata-mata, até salvar.
+- **C3 edição:** só o organizador corrige entrada salva; nota curta no formulário.
+- **C1 reenvio do comprovante:** o formulário agora pede o reenvio ao servidor (RPC `request_receipt_resend`, migração `20261218120000`) — mas só liga com `database.enabled: true`; na prévia continua DESLIGADO, explicando por quê. A resposta na tela é sempre a mesma (não revela se o e-mail tem entrada) e o servidor envia só para o endereço já cadastrado. Nenhum texto de e-mail novo.
+- **J3 como pagar:** "Copiar" em cada meio (handles do próprio `js/config.js`, nada inventado) e a linha do Pix. Não há chave Pix pública: o novo campo `PIX` fica vazio e a linha diz para pedir a chave ao organizador. Para publicar uma, só chave ALEATÓRIA fornecida pelo organizador. PIX entrou como opção de meio de pagamento (o servidor já aceitava `pix`).
+- Cache-bust: `node bolao/scripts/cachebust.mjs write --app=copafem2027`.
+
 ## v0.10.0-preview — revamp 2027: visual e UX (2026-12-13)
 
 Revamp visual e de UX da temporada 2027 (`docs/bolao/REVAMP.md`). Classificação: `PLATFORM_SHARED`

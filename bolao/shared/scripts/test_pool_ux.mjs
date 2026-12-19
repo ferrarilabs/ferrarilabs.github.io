@@ -184,6 +184,60 @@ await test("pendente não afirma que a prorrogação conta", () => {
   assert(/prorrogação/.test(UX.koNote("et", "pt-BR")), "et");
 });
 
+await test("2027 decidido (2026-12-18): só os 90 minutos; prorrogação e pênaltis fora do placar", () => {
+  ["pt-BR", "es", "en-US"].forEach(l => assert(/90/.test(UX.koNote("90", l)), l));
+  const s = UX.koNote("90", "pt-BR");
+  assert(/90 minutos/.test(s) && /Prorrogação e pênaltis não entram no placar/.test(s) && !/depende do regulamento/.test(s), s);
+});
+
+console.log("D4 — exemplos de pontuação (fase 2)");
+await test("a pontuação vem do motor; se as linhas não somam, só o total (não inventa)", () => {
+  const seen = [];
+  const rows = UX.koExamples({ extraTime: true, combine: "exclusive", scoring: { exactScore: 10, result: 5, oneTeamGoals: 1, advance: 5 },
+    score: (p, r) => { seen.push([p, r]); return { pts: 99, exact: p.goalsA === r.goalsA && p.goalsB === r.goalsB }; } }, "pt-BR");
+  eq(rows.length, UX.KO_CASES.length, "uma linha por caso");
+  eq(seen.length, UX.KO_CASES.length, "o motor foi chamado para cada caso");
+  // caso 3: 1×1 nos 90 e 2×1 na prorrogação — o "real" que o motor recebe é 1×1
+  eq([seen[2][1].goalsA, seen[2][1].goalsB, seen[2][1].advanceSide], [1, 1, "A"], "placar dos 90");
+  assert(/2×1 na prorrogação/.test(rows[2].after), rows[2].after);
+  const html = UX.examplesHtml(rows, "pt-BR");
+  assert(/99 pontos neste jogo/.test(html) && !/10: placar exato/.test(html), "soma divergente => só o total");
+  const ok = UX.examplesHtml([{ pick: "2×1", real: "2×1", mp: { pts: 15, exact: true, advanceCorrect: true },
+    c: { scoring: { exactScore: 10, advance: 5 }, combine: "exclusive", advanceTeam: "Time A" } }], "pt-BR");
+  assert(/10: placar exato/.test(ok) && /\+5: acertou que Time A se classificou/.test(ok) && /data-ux-ex-pts="15"/.test(ok), ok);
+  const noEt = UX.koExamples({ extraTime: false, score: () => ({ pts: 0 }) }, "pt-BR");
+  assert(!/prorrogação/.test(noEt[2].after) && /pênaltis/.test(noEt[2].after), "sem prorrogação no torneio: pênaltis");
+});
+
+console.log("J3 — como pagar (fase 2)");
+await test("copiar cada handle do config; Pix vazio diz para pedir ao organizador", () => {
+  const h = UX.payHtml({ methods: { CashApp: "$fixture", Zelle: "000-000-0000", Venmo: "" }, links: { CashApp: "https://example.invalid/x" }, pix: "" }, "pt-BR");
+  assert(/data-ux-copy="\$fixture"/.test(h) && /data-ux-copy="000-000-0000"/.test(h), "copiar");
+  assert(!/data-ux-pay="Venmo"/.test(h), "handle vazio não vira linha");
+  assert(/data-ux-pay="Pix"/.test(h) && /peça ao organizador/.test(h) && (h.match(/data-ux-copy=/g) || []).length === 2, "Pix sem chave");
+  const k = UX.payHtml({ methods: {}, pix: "00000000-0000-4000-8000-000000000000" }, "pt-BR");
+  assert(/data-ux-copy="00000000-0000-4000-8000-000000000000"/.test(k), "Pix com chave aleatória");
+});
+
+console.log("C1 — pedido de reenvio (fase 2)");
+await test("mesma mensagem com ou sem entrada; e-mail inválido não chama o servidor; falha honesta", async () => {
+  const calls = [];
+  const st = { textContent: "" };
+  const mk = (resp) => UX.resendViaRpc({ url: "https://example.invalid/", anonKey: "k", poolId: "copafem2027", lang: "pt-BR",
+    fetch: (u, o) => { calls.push([u, JSON.parse(o.body)]); return resp instanceof Error ? Promise.reject(resp) : Promise.resolve(resp); } });
+  await mk({ ok: true })("Ana@Example.invalid ", st);
+  const msgA = st.textContent;
+  await mk({ ok: true })("ninguem@example.invalid", st);
+  eq(st.textContent, msgA, "resposta idêntica");
+  assert(/Se este e-mail tiver entrada/.test(msgA), msgA);
+  eq(calls[0], ["https://example.invalid/rest/v1/rpc/request_receipt_resend", { p_pool_id: "copafem2027", p_email: "Ana@Example.invalid" }], "contrato");
+  const n = calls.length;
+  await mk({ ok: true })("sem-arroba", st);
+  eq(calls.length, n, "inválido não chama"); assert(/e-mail válido/.test(st.textContent), st.textContent);
+  await mk({ ok: false })("a@example.invalid", st); assert(/Não deu/.test(st.textContent), "http != 2xx");
+  await mk(new Error("rede"))("a@example.invalid", st); assert(/Não deu/.test(st.textContent), "rede");
+});
+
 console.log("i18n");
 await test("toda chave nos três idiomas", () => {
   const S = UX.STRINGS, base = Object.keys(S["pt-BR"]);

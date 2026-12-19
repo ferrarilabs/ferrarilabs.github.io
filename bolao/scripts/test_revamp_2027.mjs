@@ -218,7 +218,8 @@ console.log("fluxos (copafem2027, 375 px)");
     await shot(page, "copafem2027-ranking-375");
     await page.click('.nav [data-section="games"]');
     const d = await page.evaluate(() => ({ n: document.querySelectorAll(".ux-dist-wrap").length, ko: document.querySelector("[data-ux-ko-note]")?.textContent || "" }));
-    assert(d.n === 48, `distribuição em ${d.n} jogos`); assert(/Pênaltis nunca/.test(d.ko), "nota do mata-mata");
+    assert(d.n === 48, `distribuição em ${d.n} jogos`);
+    assert(/90 minutos/.test(d.ko) && /Prorrogação e pênaltis não entram no placar/.test(d.ko), `nota do mata-mata: ${d.ko}`);
     assert(await overflowX(page) <= 0, "transborda");
   });
   await test("G2: quando o ?v= da página muda, aparece 'Nova versão disponível'", async () => {
@@ -253,6 +254,103 @@ for (const app of [{ id: "br2027", save: "#saveEntryBtn" }, { id: "cdb2027", sav
     console.log(`      (selo: ${status})`);
     assert(/open|closing/.test(status), `a prévia devia abrir com o exemplo; selo ${status}`);
     assert(r.text.length > 3 && (r.invalid || r.host === "dup"), JSON.stringify(r));
+    assert(!errors.length, `erro: ${errors[0]}`);
+    await ctx.close();
+  });
+}
+
+// ─── 4. revamp fase 2 (2026-12-18) ─────────────────────────────────────────────────────────────
+console.log("revamp fase 2 (J3, C3, C1, D3/D4, D1, G5)");
+for (const id of ["copafem2027", "cdb2027", "lib2027", "br2027"]) {
+  for (const w of [375, 1280]) {
+    await test(`${id} ${w}px: J3 como pagar com Copiar (handles do config) e Pix honesto; C1 desligado na prévia`, async () => {
+      const { ctx, page, errors } = await open(`/bolao/${id}/`, w, { wait: "#uxStatus .ux-badge" });
+      if (id === "br2027") await page.evaluate(() => document.querySelector('[data-section="payment"]').click());
+      const r = await page.evaluate(() => {
+        const host = document.querySelector("[data-ux-pay-box]") || document.querySelector("#payment");
+        const cfg = window.BOLAO_CONFIG || window.CDB2027_CONFIG || window.BR2027_CONFIG;
+        return { copies: [...host.querySelectorAll("[data-ux-copy]")].map(b => b.dataset.uxCopy),
+          handles: Object.values(cfg.paymentMethods), pix: cfg.PIX, pixText: host.querySelector('[data-ux-pay="Pix"]')?.textContent || "",
+          resend: document.querySelector("[data-ux-resend]")?.dataset.uxResend };
+      });
+      assert(JSON.stringify(r.copies) === JSON.stringify(r.handles), `copiar ${JSON.stringify(r.copies)} != config ${JSON.stringify(r.handles)}`);
+      assert(r.pix === "" && /peça ao organizador/.test(r.pixText), `Pix ${JSON.stringify(r)}`);
+      assert(r.resend === "off", "reenvio devia seguir desligado na prévia");
+      const scope = id === "br2027" ? "#payment" : "[data-ux-pay-box]";
+      const small = await smallTargets(page, scope); assert(!small.length, `alvo < 44: ${small[0]}`);
+      const low = await lowContrast(page, scope); assert(!low.length, `contraste: ${low[0]}`);
+      assert(await overflowX(page) <= 0, `transborda ${await overflowX(page)}px`);
+      // Copiar: o handle vai para a área de transferência e a tela confirma.
+      await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.locator(`${scope} [data-ux-copy]`).first().click();
+      await page.waitForFunction(s => /Copiado|copiar/.test(document.querySelector(`${s} [data-ux-pay-status]`)?.textContent || ""), scope);
+      assert(!errors.length, `erro: ${errors[0]}`);
+      await ctx.close();
+    });
+  }
+}
+for (const id of ["br2027", "copafem2027"]) {
+  await test(`${id}: C3 edição só pelo organizador (nota, sem assistente de código)`, async () => {
+    const { ctx, page } = await open(`/bolao/${id}/`, 375, { wait: "#uxStatus .ux-badge" });
+    const r = await page.evaluate(() => ({ note: document.querySelector("[data-ux-owner-edit]")?.textContent || "", wizard: !!document.querySelector("[data-ux-wizard]") }));
+    assert(/organizador/.test(r.note) && !r.wizard, JSON.stringify(r));
+    await ctx.close();
+  });
+}
+for (const id of ["cdb2027", "lib2027"]) {
+  await test(`${id}: C3 mantém o assistente por código`, async () => {
+    const { ctx, page } = await open(`/bolao/${id}/`, 375, { wait: "#uxStatus .ux-badge" });
+    assert(await page.evaluate(() => !!document.querySelector("[data-ux-wizard]") && !document.querySelector("[data-ux-owner-edit]")), "assistente");
+    await ctx.close();
+  });
+}
+// D4: os pontos de cada exemplo vêm do motor do app; a linha "1×1 nos 90, 2×1 na prorrogação" vale
+// como 1×1 (decisão de 2026-12-18). Valores esperados = regras de cada app.
+const EXPECT_EX = { copafem2027: ["15", "5", "15", "6", "0"], cdb2027: ["15", "10", "15", "6", "0"], lib2027: ["15", "10", "15", "6", "0"] };
+for (const [id, want] of Object.entries(EXPECT_EX)) {
+  for (const w of [375, 1280]) {
+    await test(`${id} ${w}px: D3/D4 regras com nota dos 90 minutos e tabela de exemplos do motor`, async () => {
+      const { ctx, page, errors } = await open(`/bolao/${id}/`, w, { wait: "#uxStatus .ux-badge" });
+      await page.evaluate(() => document.querySelector('[data-section="rules"]').click());
+      const r = await page.evaluate(() => ({
+        pts: [...document.querySelectorAll("#rulesExamples [data-ux-ex-pts]")].map(tr => tr.dataset.uxExPts),
+        why: [...document.querySelectorAll("#rulesExamples tbody tr td:last-child")].map(td => td.textContent),
+        text: document.querySelector("#rules")?.textContent || "" }));
+      assert(JSON.stringify(r.pts) === JSON.stringify(want), `pontos ${JSON.stringify(r.pts)} != ${JSON.stringify(want)}`);
+      assert(r.why.every(t => !/pontos neste jogo/.test(t)), `explicação caiu para só o total: ${JSON.stringify(r.why)}`);
+      assert(/90 minutos/.test(r.text) && !/PENDENTE \(regulamento 2027 não publicado; em 2026/.test(r.text) && !/90 min ou com prorrogação/.test(r.text) && !/90 minutos \+ prorrogação/.test(r.text), "texto de regra antigo");
+      assert(await overflowX(page) <= 0, `transborda ${await overflowX(page)}px`);
+      const low = await lowContrast(page, "#rulesExamples"); assert(!low.length, `contraste: ${low[0]}`);
+      assert(!errors.length, `erro: ${errors[0]}`);
+      await ctx.close();
+    });
+  }
+}
+await test("copafem2027: D1 caminho em linguagem natural antes de o time existir (nunca 'Vencedora M49')", async () => {
+  const { ctx, page } = await open("/bolao/copafem2027/", 1280, { wait: "#bracketMount .bkt-match" });
+  const names = await page.evaluate(() => [...document.querySelectorAll("#bracketMount .is-tbd .bkt-pick__name")].map(e => e.textContent));
+  assert(names.some(n => /^Quem passar entre 1º A e 2º B$/.test(n)), `QF: ${names.slice(16, 20)}`);
+  assert(names.some(n => /^Quem perder o jogo M61 \(Semifinais\)$/.test(n)), "3º lugar");
+  assert(!names.some(n => /Vencedora M|Perdedora M/.test(n)), `slot cru: ${names.find(n => /M\d/.test(n))}`);
+  await ctx.close();
+});
+await test("cdb2027: D1 jogos mostram 'Quem passar entre X e Y' em vez do id do confronto", async () => {
+  const { ctx, page } = await open("/bolao/cdb2027/", 375, { wait: "#uxStatus .ux-badge" });
+  await EXAMPLE.cdb2027(page);
+  await page.evaluate(() => document.querySelector('[data-section="games"]').click());
+  const txt = await page.textContent("#gamesList");
+  assert(/Quem passar entre Exemplo 1 e Exemplo 2/.test(txt) && !/Vencedor de f\d/.test(txt), "caminho");
+  await ctx.close();
+});
+for (const [id, btn, host] of [["copafem2027", "#groupSmartPick", "#uxSimGroups"], ["lib2027", "#smartPick", "#uxSim"]]) {
+  await test(`${id}: G5 marca "Simulação" depois do simulador`, async () => {
+    const { ctx, page, errors } = await open(`/bolao/${id}/`, 375, { wait: "#uxStatus .ux-badge" });
+    if (id === "lib2027") await EXAMPLE.lib2027(page);
+    assert(await page.evaluate(h => document.querySelector(h)?.hidden !== false, host), "marca visível antes de simular");
+    await page.evaluate(b => document.querySelector(b).click(), btn);
+    const r = await page.evaluate(h => ({ hidden: document.querySelector(h)?.hidden, text: document.querySelector(h)?.textContent || "" }), host);
+    assert(r.hidden === false && /Simulação/.test(r.text), JSON.stringify(r));
+    const low = await lowContrast(page, host); assert(!low.length, `contraste: ${low[0]}`);
     assert(!errors.length, `erro: ${errors[0]}`);
     await ctx.close();
   });

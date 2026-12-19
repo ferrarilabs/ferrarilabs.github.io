@@ -1,5 +1,5 @@
 window.BOLAO_CONFIG = {
-  siteVersion: "v0.5.0-preview",
+  siteVersion: "v0.6.0-preview",
   // NÃO PUBLICADO. `preview: true` mostra a faixa "Prévia — nada é registrado" e mantém o app
   // 100% local: sem banco, sem e-mail, sem link no seletor de bolões nem no site.
   preview: true,
@@ -40,10 +40,12 @@ window.BOLAO_CONFIG = {
     // Desempate entre participantes = CDB2026 (rankEntriesBy): total → acertou campeão → acertou
     // vice → nº de placares exatos. Persistindo, a posição é dividida.
     rankTiebreak: ["total", "champion", "runnerUp", "exactCount"],
-    // Placar que vale na FINAL (jogo único). PENDENTE: o regulamento 2027 não saiu. Em 2026 a
-    // final tinha prorrogação e depois pênaltis; o CDB2026 foi direto aos pênaltis. O operador
-    // registra o placar conforme a regra que o Eduardo decidir; o motor é neutro.
-    singleMatchScoreBasis: "PENDENTE",
+    // Placar que vale na FINAL (jogo único) — DECIDIDO pelo Eduardo em 2026-12-18 (todos os bolões
+    // 2027 de mata-mata): SÓ os 90 minutos (tempo normal com acréscimos). Prorrogação e pênaltis não
+    // entram no placar; só decidem `advanceSide`. Em 2026 a final teve prorrogação e depois pênaltis.
+    // O motor é neutro: o operador grava o placar dos 90 minutos (o leitor ESPN, espnEventToLeg,
+    // não devolve placar de jogo que foi à prorrogação sem o detalhe por tempo — ver engine.js).
+    singleMatchScoreBasis: "90min",
     // Pênaltis NUNCA entram no placar (regra de 2026): só decidem `advanceSide` quando o agregado
     // (ou o jogo único) empata.
     penaltiesInScore: false,
@@ -91,6 +93,12 @@ window.BOLAO_CONFIG = {
     Zelle: "914-406-5027",
     Venmo: "Eduardo-Ferrari"
   },
+
+  // PIX (decisão do organizador, 2026-12-18: meios = Zelle, Venmo, CashApp e Pix). NÃO existe chave
+  // Pix pública: a chave das loterias é um CPF guardado como segredo e NUNCA entra neste repositório.
+  // Vazio = a linha do Pix em "Como pagar" diz para pedir a chave ao organizador. Para publicar uma
+  // chave, use só uma chave ALEATÓRIA (EVP) fornecida pelo organizador — nunca CPF/telefone/e-mail.
+  PIX: "",
 
   // Persistência DESLIGADA. O app não carrega o cliente Supabase nem o EmailJS (ver index.html
   // e o CSP), então nenhum destes flags pode ser ligado sem um PR que acrescente os scripts.

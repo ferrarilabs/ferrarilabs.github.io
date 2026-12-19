@@ -305,6 +305,7 @@ def main():
     check(re.search(r'database:\s*\{\s*enabled:\s*false', src) is not None, "database must be disabled")
     check(re.search(r'emailjs:\s*\{\s*enabled:\s*false', src) is not None, "emailjs must be disabled")
     check(re.search(r'extraTime:\s*"PENDENTE"', src) is not None, "finalRule.extraTime must stay PENDENTE until Eduardo decides")
+    check(re.search(r'scoreBasis:\s*"90min"', src) is not None, "finalRule.scoreBasis must be 90min (Eduardo, 2026-12-18: only the 90-minute score counts)")
 
     # 2. structure
     check([(p[0], p[1], p[2]) for p in phases] == EXPECTED_PHASES, f"data.js phases {phases} != {EXPECTED_PHASES}")

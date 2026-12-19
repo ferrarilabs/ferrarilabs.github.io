@@ -430,6 +430,8 @@ def check_rules_flags():
     src = (APP / "js" / "config.js").read_text(encoding="utf-8")
     if not re.search(r'advanceRule:\s*"teamAdvance"', src):
         return False, 'rules.advanceRule must be "teamAdvance" (owner decision 2026-12-06: score by slot, +5 by team)'
+    if not re.search(r'knockoutScoreBasis:\s*"90min"', src):
+        return False, 'rules.knockoutScoreBasis must be "90min" (owner decision 2026-12-18: only the 90-minute score counts)'
     if not re.search(r'payoutTieRule:\s*"sumPositions"', src):
         return False, 'rules.payoutTieRule must be "sumPositions" (owner decision, Dec 2026)'
     if not re.search(r'groupCombine:\s*"copa2026"', src):

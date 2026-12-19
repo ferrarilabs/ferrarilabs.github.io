@@ -395,8 +395,8 @@ def check_rule_flags():
         problems.append("groupQualifier must stay enabled:false (no 2026 precedent — needs Eduardo)")
     if not re.search(r'payoutTieRule:\s*"sumPositions"', src):
         problems.append('payoutTieRule must be "sumPositions" (Dec 2026 decision)')
-    if not re.search(r'singleMatchScoreBasis:\s*"PENDENTE"', src):
-        problems.append("singleMatchScoreBasis must stay PENDENTE until Eduardo decides")
+    if not re.search(r'singleMatchScoreBasis:\s*"90min"', src):
+        problems.append("singleMatchScoreBasis must be 90min (Eduardo, 2026-12-18: only the 90-minute score counts)")
     if not re.search(r"penaltiesInScore:\s*false", src):
         problems.append("penalties never count in the score (2026 rule)")
     if not re.search(r"database:\s*\{\s*enabled:\s*false", src) or not re.search(r"emailjs:\s*\{\s*enabled:\s*false", src):
