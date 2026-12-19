@@ -1,30 +1,10 @@
 {
   "declarations": [
     {
-      "surface_id": "SCORING_CONSTANTS",
-      "reason": "Decisao do organizador de 2026-12-18 (revamp 2027 fase 2, D3): no mata-mata 2027 so conta o placar dos 90 minutos (tempo normal com acrescimos); prorrogacao e penaltis nao entram no placar. Registrado como constante declarativa: lib2027 rules.singleMatchScoreBasis passa de PENDENTE para \"90min\"; copafem2027 ganha rules.knockoutScoreBasis \"90min\" (cdb2027 finalRule.scoreBasis \"90min\", fora do fingerprint). Nenhum valor de pontos, premio, taxa ou prazo muda.",
-      "expected_behavior_change": "Nenhuma mudanca de pontuacao: os motores pontuam o placar gravado e nao leem essas chaves; elas documentam a base do placar e sao travadas pelos audit_scoring.py (que agora exigem \"90min\"). Texto de regras e nota do mata-mata passam a afirmar a regra dos 90 minutos.",
-      "tests_required": [
-        "scoring-cdb2027",
-        "scoring-lib",
-        "scoring-copafem",
-        "cdb2027-scoring-parity",
-        "lib-scoring-parity",
-        "copafem-scoring-parity"
-      ]
-    },
-    {
-      "surface_id": "SUPABASE_MIGRATIONS",
-      "lifecycle": "one_shot",
-      "reason": "Decisao do organizador (2026-12-18): o participante pode pedir o reenvio do proprio comprovante nos pools 2027. Migracao NOVA 20261218120000_pool2027_receipt_resend_request.sql cria a RPC anon public.request_receipt_resend (resposta sempre {ok:true}; enfileira em bolao.outbox_events so {pool, entryId} para o e-mail REGISTRADO da entrada; limites por entrada, por hash do e-mail e por hash do IP), o resolvedor so service_role public.op_pool2027_receipt_resend_recipient, o log bolao.receipt_resend_requests (so hashes, RLS forcada, sem GRANT) e a allowlist bolao.receipt_resend_allowed_pools() VAZIA, provada dentro da propria migracao. Nenhuma funcao existente e redefinida; nada de 2026 e tocado.",
-      "expected_behavior_change": "Nenhuma mudanca observavel em producao enquanto a allowlist estiver vazia: a RPC nova recusa todo pool com 'request_receipt_resend: competicao invalida' antes de qualquer escrita, e nenhum e-mail e enfileirado nem enviado. A ativacao e uma migracao separada por pool, junto com o consumidor de entrega (texto em docs/bolao/2027_DB_MIGRATIONS.md).",
-      "tests_required": [
-        "receipt-resend-request",
-        "migration-idempotency",
-        "secdef-exposure",
-        "function-creation-discipline",
-        "pools-2027-separation"
-      ]
+      "surface_id": "NOTIFICATION_WORKFLOWS",
+      "reason": "Lembretes da Mega da Virada 2026 (textos aprovados em 2026-12-09): o cron do GitHub atrasou ~20h e o lembrete de 14/12 nao saiu (rodada adiantada das 05h24Z ficou fora da janela; a das 15:00Z de 14/12 so rodou em 15/12 e achou NOTHING_SCHEDULED). Pedido do organizador em 2026-12-18: corrigir. O cron passa a rodar 3x/dia (15, 18, 21 UTC) e o script manda a onda vigente do horario marcado ate 24h depois.",
+      "expected_behavior_change": "Uma rodada atrasada ate 24h ainda envia o lembrete devido, so para quem ainda nao entrou e ainda nao recebeu essa onda (chave por onda+e-mail na outbox: rodadas repetidas nao duplicam). Textos, destinatarios elegiveis, prazo e o workflow de envio do BR2026 nao mudam. O lembrete-15 perdido NAO e reenviado.",
+      "tests_required": ["loterias-announcement"]
     }
   ]
 }

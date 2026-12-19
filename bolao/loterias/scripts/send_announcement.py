@@ -53,7 +53,7 @@ import re
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -362,19 +362,30 @@ def janela_ok(onda, agora):
     return True, None
 
 
+# Quanto tempo depois do horário marcado (`desde`) a onda ainda vale para a rodada agendada.
+# O cron do GitHub chega a atrasar ~20h (14/12/2026: a rodada das 10h só rodou no dia 15 e o
+# lembrete-15 não saiu). Com 24h de tolerância e várias rodadas por dia, uma rodada atrasada ainda
+# manda o lembrete devido; o texto ("faltam N dias") fica, no máximo, um dia adiantado. Não duplica:
+# cada (onda, e-mail) tem chave própria na outbox e quem já recebeu é pulado.
+TOLERANCIA_AGENDADA = timedelta(hours=24)
+
+
 def onda_do_dia(agora):
-    """Onda de lembrete agendada para o dia (ET) de `agora`, ou None. Puro."""
-    dia = agora.astimezone(PRAZO.tzinfo).date()
+    """Onda de lembrete vigente em `agora` (desde <= agora < desde + 24h), ou None. Puro."""
+    vigente, inicio = None, None
     for nome, o in ONDAS.items():
-        if o["desde"] and datetime.fromisoformat(o["desde"]).date() == dia:
-            return nome
-    return None
+        if not o["desde"]:
+            continue
+        desde = datetime.fromisoformat(o["desde"])
+        if desde <= agora < desde + TOLERANCIA_AGENDADA and (inicio is None or desde > inicio):
+            vigente, inicio = nome, desde
+    return vigente
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--onda", required=True, choices=sorted(ONDAS) + ["agendada"],
-                    help="'agendada' = o lembrete do dia de hoje (ET), usado pelo cron do workflow")
+                    help="'agendada' = o lembrete vigente (até 24h depois do horário marcado), usado pelo cron do workflow")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--dry-run", action="store_true")
     g.add_argument("--apply", action="store_true")

@@ -9,14 +9,16 @@ name: Loterias — Convite e lembretes da Mega da Virada (operador)
 #   - o log tem só contagens, nenhum endereço (o log deste repositório é público).
 #
 # Sem `apply` é simulação: lê os contatos, conta e para — nenhum provedor, nenhuma linha gravada.
-# Lembretes (aprovados em 2026-12-09): o cron roda TODO dia às 15:00 UTC (10h de NY,
-# EST) e o script escolhe pela DATA se hoje tem lembrete (14, 19, 24 e 28/12); nos outros dias sai
+# Lembretes (aprovados em 2026-12-09): o cron roda TODO dia às 15, 18 e 21 UTC (10h, 13h e 16h de
+# NY) e o script manda a onda vigente: do horário marcado (14, 19, 24 e 28/12, 10h NY) até 24h
+# depois, porque o cron do GitHub chegou a atrasar ~20h e o lembrete de 14/12 não saiu. Rodadas
+# repetidas não duplicam (chave por onda+e-mail na outbox); fora das janelas sai
 # em NOTHING_SCHEDULED sem ler contato nenhum. Depois do prazo (29/12 23h59 NY) nenhuma onda vale.
 # O convite é disparado à mão.
 
 on:
   schedule:
-    - cron: '0 15 * * *'
+    - cron: '0 15,18,21 * * *'
   workflow_dispatch:
     inputs:
       onda:
