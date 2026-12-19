@@ -236,15 +236,23 @@ if lembretes:
 print("\n5. agendamento (cron diário; o script escolhe a onda pela data)")
 dt = lambda t: datetime.fromisoformat(t)  # noqa: E731
 checa("14/12 10h ET = lembrete-15", A.onda_do_dia(dt("2026-12-14T15:00:00+00:00")) == "lembrete-15")
-checa("19/12 = lembrete-10, 24/12 = lembrete-5, 28/12 = lembrete-1",
-      [A.onda_do_dia(dt(f"2026-12-{d}T15:00:00+00:00")) for d in (19, 24, 28)]
-      == ["lembrete-10", "lembrete-5", "lembrete-1"])
-checa("dia sem lembrete = None", A.onda_do_dia(dt("2026-12-15T15:00:00+00:00")) is None)
+checa("19, 24 e 28/12 = lembrete-10, -5, -1",
+      [A.onda_do_dia(dt(f"2026-12-{d}T15:00:00+00:00")) for d in (19, 24, 28)] == ["lembrete-10", "lembrete-5", "lembrete-1"])
+checa("antes das 10h ET do dia = None (não adianta)", A.onda_do_dia(dt("2026-12-14T05:24:00+00:00")) is None)
+checa("cron atrasado ~20h (15/12 11h47Z) ainda manda o lembrete-15", A.onda_do_dia(dt("2026-12-15T11:47:00+00:00")) == "lembrete-15")
+checa("passadas 24h = None (texto 'faltam N dias' não sai velho)", A.onda_do_dia(dt("2026-12-15T15:00:00+00:00")) is None)
+checa("atrasado de 28/12 ainda vale até 29/12 10h ET", A.onda_do_dia(dt("2026-12-29T14:59:00+00:00")) == "lembrete-1")
 checa("mesmo dia/mês em 2027 = None (não volta a disparar)", A.onda_do_dia(dt("2027-12-14T15:00:00+00:00")) is None)
-rc, log, ch = roda(["--onda", "agendada", "--apply"], BancoFalso(), ok, agora=dt("2026-12-15T15:00:00+00:00"))
+rc, log, ch = roda(["--onda", "agendada", "--apply"], BancoFalso(), ok, agora=dt("2026-12-16T15:00:00+00:00"))
 checa("agendada num dia sem lembrete: nada a fazer, nenhum envio", rc == 0 and not ch and "NOTHING_SCHEDULED" in log)
 rc, log, ch = roda(["--onda", "agendada", "--apply"], BancoFalso(), ok, agora=dt("2026-12-14T15:00:00+00:00"))
 checa("agendada em 14/12 manda o lembrete-15 só para quem não entrou", rc == 0 and len(ch) == 2, f"rc={rc} n={len(ch)}")
+banco_ag = BancoFalso()
+rc1, _, ch1 = roda(["--onda", "agendada", "--apply"], banco_ag, ok, agora=dt("2026-12-19T15:00:00+00:00"))
+rc2, _, ch2 = roda(["--onda", "agendada", "--apply"], banco_ag, ok, agora=dt("2026-12-19T23:00:00+00:00"))
+rc3, _, ch3 = roda(["--onda", "agendada", "--apply"], banco_ag, ok, agora=dt("2026-12-20T11:00:00+00:00"))
+checa("várias rodadas agendadas no mesmo período: o lembrete sai UMA vez por pessoa",
+      rc1 == rc2 == rc3 == 0 and len(ch1) == 2 and not ch2 and not ch3, f"{len(ch1)}/{len(ch2)}/{len(ch3)}")
 checa("todas as ondas têm texto aprovado de verdade", all(A.TEXTOS_APROVADOS[o] == A.hash_texto(o) for o in A.ONDAS))
 checa("nenhum assunto tem caractere que o EmailJS escapa (chegaria como &#x2F;)",
       all(A.assunto_seguro(A.ONDAS[o]["assunto"]) for o in A.ONDAS),
