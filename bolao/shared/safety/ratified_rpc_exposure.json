@@ -67,6 +67,18 @@
       "declaredCapabilities": ["READS_ENTRY", "READS_POOL_STATE"],
       "ratifiedBy": "Eduardo Ferrari",
       "ratificationEvidence": "Pedido do organizador em 2026-12-06 depois da auditoria da final do CDB2026 ('arrume isso para os proximos boloes para termos mais confianca'), com exposicao publica do historico por fase depois do prazo pedida explicitamente na tarefa. Definicao em 20261206120000_pools_2027_pick_audit_trail.sql (revoga PUBLIC, concede so os tres papeis). Comportamento provado por scripts/db/test_pick_audit_trail_pglite.mjs. A migracao so entra com o 'pode' do organizador no merge."
+    },
+    {
+      "signature": "public.request_receipt_resend(p_pool_id text, p_email text)",
+      "key": "public.request_receipt_resend/2",
+      "allowedRoles": ["anon", "authenticated", "service_role"],
+      "classification": "EXPECTED_CLIENT_RPC",
+      "reason": "Pedido publico de reenvio do comprovante de um pool 2027 (br2027, cdb2027, lib2027, copafem2027). O e-mail digitado e so CHAVE DE BUSCA: casa com o e-mail REGISTRADO (bolao.participants, lower/trim) das entradas nao removidas daquele pool e enfileira em bolao.outbox_events so {pool, entryId} -- nenhum endereco viaja no payload e o destino e sempre o registrado (resolvido no servidor por op_pool2027_receipt_resend_recipient, so service_role). Resposta SEMPRE {\"ok\": true} (existe / nao existe / barrado por limite) -- nao revela existencia. Limites por entrada (1/24h, 3/7d), por hash do e-mail (3/h) e por hash do IP (10/h). Log so com hashes. Allowlist bolao.receipt_resend_allowed_pools() VAZIA na migracao de criacao; pool 2026 recusado mesmo se listado.",
+      "expectedCaller": "apps 2027 (bolao/*2027/js/app.js, botao 'reenviar comprovante', PR de UI separada); hoje so scripts/db/test_receipt_resend_pglite.mjs",
+      "expectedRuntime": "navegador do participante, com a anon key publica",
+      "declaredCapabilities": ["CONTROLS_NOTIFICATION", "READS_NOTIFICATION", "READS_PARTICIPANT_IDENTITY"],
+      "ratifiedBy": "Eduardo Ferrari",
+      "ratificationEvidence": "Decisao do organizador em 2026-12-18: o proprio participante pode pedir o reenvio do comprovante, que vai SO para o e-mail ja registrado da entrada, sem revelar se o e-mail existe e com limite por entrada e por solicitante. Definicao em 20261218120000_pool2027_receipt_resend_request.sql (revoga PUBLIC, concede so os tres papeis; prova dentro da migracao que a allowlist vazia recusa todo pool). Comportamento provado por scripts/db/test_receipt_resend_pglite.mjs. A migracao so entra com o 'pode' do organizador no merge."
     }
   ],
 

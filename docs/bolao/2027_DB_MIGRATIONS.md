@@ -274,6 +274,98 @@ Na mesma PR: `bolao/copafem2027/js/config.js` `preview: false`, `database.enable
 `connect-src` para o Supabase/EmailJS e a tag do `@emailjs/browser`, e o
 `scripts/test_unpublished_guard.mjs` substituído pelas asserções do estado publicado (nunca apagado).
 
+## Reenvio de comprovante (`20261218120000_pool2027_receipt_resend_request`) — construído, DESLIGADO
+
+Decisão do organizador (2026-12-18): o participante pode pedir o reenvio do próprio comprovante.
+Hoje o comprovante sai do navegador (EmailJS) para o endereço digitado na inscrição, e o navegador
+nunca recebe e-mail de volta. O reenvio, então, é do SERVIDOR: o navegador só pede.
+
+- **RPC (anon):** `POST /rest/v1/rpc/request_receipt_resend {"p_pool_id":"br2027","p_email":"…"}`
+  → `{"ok": true}` SEMPRE que o pool está ativo e o e-mail tem sintaxe válida — e-mail registrado,
+  não registrado ou pedido barrado por limite dão a MESMA resposta. Erros (não revelam existência):
+  `request_receipt_resend: competicao invalida` (pool fora da allowlist, fora da lista 2027 ou de
+  edição < 2027) e `request_receipt_resend: e-mail ausente ou com sintaxe invalida`.
+- **Destino = e-mail REGISTRADO.** O digitado é só chave de busca (`lower(trim())`) contra
+  `bolao.participants.email` das `pool_entries` NÃO removidas daquele pool; nunca é gravado. A fila
+  (`bolao.outbox_events`, `event_type = 'pool2027.receipt_resend'`) recebe só
+  `{"pool": "<slug>", "entryId": "<uuid>"}`, chave `pool2027.receipt_resend:<slug>:<entryId>:d<dia UTC>`,
+  `on conflict do nothing`.
+- **Limites** (`bolao.receipt_resend_limits()`, o único lugar; mudar = migração nova):
+
+  | chave | valor | o quê |
+  |---|---|---|
+  | `entry_min_interval_hours` | 24 | por entrada: 1 reenvio enfileirado a cada 24h |
+  | `entry_week_cap` | 3 | por entrada: no máximo 3 em 7 dias |
+  | `email_per_hour` | 3 | pedidos/hora por hash do e-mail normalizado (todos os pools) |
+  | `network_per_hour` | 10 | pedidos/hora por hash do IP (`cf-connecting-ip`, senão 1º de `x-forwarded-for`); sem cabeçalho = balde compartilhado `none` |
+  | `max_entries_per_request` | 10 | entradas enfileiradas por pedido |
+
+  Todo pedido conta nos baldes do solicitante (inclusive o que não acha nada e o barrado).
+- **Log:** `bolao.receipt_resend_requests` — sha256 do e-mail normalizado e do IP, origem do IP,
+  resultado (`queued`/`no_match`/`throttled_requester`/`throttled_entry`), quantas casaram, ids
+  enfileirados, horário. Sem e-mail nem IP crus. RLS forçada, zero políticas, sem GRANT a cliente.
+- **Resolvedor do consumidor (só service_role):**
+  `public.op_pool2027_receipt_resend_recipient(p_outbox_event_id uuid)` →
+  `(allowed, recipient, pool, entry_id, entry_name, reason)`. Só devolve o endereço REGISTRADO
+  (`bolao.participants.email`, aparado) para evento `pool2027.receipt_resend`, canal `email`,
+  `pending`/`in_flight`, payload exatamente `{pool, entryId}`, pool 2027 AINDA na allowlist,
+  entrada desse pool não removida, participante não redigido e `bolao_entry_private` (se houver)
+  com o mesmo e-mail. Senão `allowed = false`, `recipient = NULL` e `reason` ∈
+  `EVENTO_INEXISTENTE`, `TIPO_ERRADO`, `EVENTO_LIQUIDADO`, `PAYLOAD_INVALIDO`, `POOL_NAO_ATIVO`,
+  `ENTRADA_INDISPONIVEL`, `EMAIL_DIVERGENTE`.
+- **Fora do escopo desta migração:** o consumidor de entrega. Ele (PR própria, junto com a
+  ativação) faz `claim_outbox_event(p_event_type => 'pool2027.receipt_resend')` → resolvedor →
+  renderiza o comprovante EXISTENTE do app → `reserve_delivery` → `settle_outbox_event`
+  (`permanent_failure` quando `allowed = false`). Nenhum texto de e-mail novo.
+- **Ressalvas conhecidas:** o tempo de resposta difere um pouco entre casou/não casou (há INSERT
+  na fila); o hash do e-mail é sha256 sem segredo (quem tem o log e um palpite confirma o palpite —
+  o log não tem GRANT para cliente); o IP vem de cabeçalho repassado pelo proxy (se um cliente
+  conseguir forjá-lo, o limite por rede cai, mas o por e-mail e o por entrada continuam); um
+  terceiro que digite o e-mail de alguém pode gastar o limite daquela entrada (o comprovante vai,
+  no máximo, para o dono, 1×/24h).
+- Testes: `scripts/db/test_receipt_resend_request.mjs` (CI, estático: allowlist vazia + contrato de
+  ativação com mutações) e `scripts/db/test_receipt_resend_pglite.mjs` (local, PGlite).
+
+### Ativação do reenvio (PR própria, JUNTO com o consumidor de entrega)
+
+Não aplicar sem o consumidor no mesmo PR: sem ele a fila só acumula e a resposta `{"ok": true}`
+vira promessa vazia. Texto exato (nome com timestamp do dia; `<POOLS>` = os pools ativados,
+ex. `'br2027'` ou `'br2027','copafem2027'` — a lista inteira, porque a função é redefinida):
+
+```sql
+-- <timestamp>_receipt_resend_activate_<pool>[_<pool>…].sql
+begin;
+create or replace function bolao.receipt_resend_allowed_pools()
+returns text[] language sql immutable set search_path = pg_catalog
+as $$ select array[<POOLS>]::text[] $$;
+-- Prova REAPLICÁVEL: todo pool da allowlist passa pela allowlist, pela lista 2027 e pela edição
+-- e só então é recusado pela sintaxe do e-mail. Pool de 2026 (ou desconhecido) aborta a migração.
+do $verifica$
+declare p text;
+begin
+  foreach p in array bolao.receipt_resend_allowed_pools() loop
+    begin
+      perform public.request_receipt_resend(p, 'x');
+      raise exception 'RESEND_ATIVACAO_INVALIDA: % aceitou e-mail invalido', p;
+    exception when raise_exception then
+      if sqlerrm <> 'request_receipt_resend: e-mail ausente ou com sintaxe invalida' then
+        raise exception 'RESEND_ATIVACAO_INVALIDA: % (%)', p, sqlerrm;
+      end if;
+    end;
+  end loop;
+end
+$verifica$;
+commit;
+```
+
+Contrato (gate `receipt-resend-request`): o NOME diz o que ativa
+(`<timestamp>_receipt_resend_activate_<pool>[_<pool>…].sql`); só migração de ativação põe pool na
+allowlist, e só pool 2027 nomeado em alguma ativação até ali; a de ativação traz a prova acima
+(`RESEND_ATIVACAO_INVALIDA`); allowlist não vazia exige um consumidor no repositório (arquivo em
+`bolao/` que não seja teste e cite `pool2027.receipt_resend` e
+`op_pool2027_receipt_resend_recipient`). Reaplicar `20261218120000` depois da ativação devolve a
+allowlist VAZIA (falha fechado); recuperação = reaplicar a migração de ativação.
+
 ## Adiado (próximas migrações)
 
 1. **Chave/confrontos de cdb2027, lib2027, copafem2027 (lição R1).** `bolao.ties.shape text not

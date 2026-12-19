@@ -12,6 +12,19 @@
         "lib-scoring-parity",
         "copafem-scoring-parity"
       ]
+    },
+    {
+      "surface_id": "SUPABASE_MIGRATIONS",
+      "lifecycle": "one_shot",
+      "reason": "Decisao do organizador (2026-12-18): o participante pode pedir o reenvio do proprio comprovante nos pools 2027. Migracao NOVA 20261218120000_pool2027_receipt_resend_request.sql cria a RPC anon public.request_receipt_resend (resposta sempre {ok:true}; enfileira em bolao.outbox_events so {pool, entryId} para o e-mail REGISTRADO da entrada; limites por entrada, por hash do e-mail e por hash do IP), o resolvedor so service_role public.op_pool2027_receipt_resend_recipient, o log bolao.receipt_resend_requests (so hashes, RLS forcada, sem GRANT) e a allowlist bolao.receipt_resend_allowed_pools() VAZIA, provada dentro da propria migracao. Nenhuma funcao existente e redefinida; nada de 2026 e tocado.",
+      "expected_behavior_change": "Nenhuma mudanca observavel em producao enquanto a allowlist estiver vazia: a RPC nova recusa todo pool com 'request_receipt_resend: competicao invalida' antes de qualquer escrita, e nenhum e-mail e enfileirado nem enviado. A ativacao e uma migracao separada por pool, junto com o consumidor de entrega (texto em docs/bolao/2027_DB_MIGRATIONS.md).",
+      "tests_required": [
+        "receipt-resend-request",
+        "migration-idempotency",
+        "secdef-exposure",
+        "function-creation-discipline",
+        "pools-2027-separation"
+      ]
     }
   ]
 }
