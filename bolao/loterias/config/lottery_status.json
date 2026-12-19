@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T15:55:49Z",
+  "generatedAt": "2026-12-19T09:19:02Z",
   "threshold": {
     "minJackpotCents": 50000000000,
     "comparison": "strictly_greater",
@@ -16,7 +16,7 @@
       "nextDrawAt": "2026-12-20T03:59:00Z",
       "source": "https://www.powerball.com/",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-18T15:55:49Z",
+      "fetchedAt": "2026-12-19T09:19:02Z",
       "sourceHash": "9c09847b3cfc9ffe",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
@@ -25,17 +25,12 @@
     "megamillions": {
       "game": "megamillions",
       "label": "Mega Millions",
-      "advertisedAnnuityCents": 7000000000,
-      "cashValueCents": 2960000000,
-      "nextDrawDate": "2026-12-18",
-      "nextDrawAt": "2026-12-19T04:00:00Z",
-      "source": "https://www.megamillions.com/cmspages/utilservice.asmx/GetLatestDrawData",
-      "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-18T15:55:49Z",
-      "sourceHash": "ec7328aa5fe9cd44",
+      "advertisedAnnuityCents": null,
+      "cashValueCents": null,
+      "nextDrawDate": null,
       "eligible": false,
-      "state": "BELOW_THRESHOLD",
-      "error": null
+      "state": "UNKNOWN",
+      "error": "ResultadoInvalido: JACKPOT_EM_ATUALIZACAO: sorteio de 2026-12-19T04:00:00+00:00 há menos de 6h; a fonte ainda pode anunciar o jackpot de antes do sorteio"
     }
   },
   "nextPool": null,
