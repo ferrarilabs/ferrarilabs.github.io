@@ -355,6 +355,10 @@
     "bolao/loterias/scripts/test_operator_payments.py": {
       "classification": "REGISTERED_AND_EXECUTED"
     },
+    "bolao/loterias/scripts/test_operator_correct_cotas.py": {
+      "classification": "REGISTERED_AND_EXECUTED",
+      "coverage": "Correcao auditada de cotas (2026-12-20, Amanda Quaresma 2027-01-01 de 1 para 3): guarda de estado esperado (cotas e liquido), PATCH so de `cotas` com guarda otimista, idempotencia, dry-run por padrao no workflow."
+    },
     "bolao/loterias/scripts/test_outbox_precedes_provider.py": {
       "classification": "REGISTERED_AND_EXECUTED",
       "coverage": "Afirma a SEQUENCIA emit_outbox -> provedor -> settle, nao so a existencia do evento. Cobre desfecho espelhando o ledger, UNCERTAIN terminal, recusa de transporte (providerCalls=0 e obrigacao retentavel). 2 mutacoes reais pegas; a de providerCalls so foi pega depois de adicionar o cenario de RECUSA -- com o transporte sempre aceitando, contar intencao e contar efeito dao o mesmo numero."

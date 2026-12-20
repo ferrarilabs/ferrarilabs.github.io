@@ -121,6 +121,30 @@ class SupabasePaymentWriter:
             q += f"&participation_id=eq.{req['participation_id']}"
         return self._select(q)
 
+    def estado_participacao(self, participation_id: str) -> dict:
+        """Cotas atuais, liquido (soma de TODAS as transacoes, em centavos) e chaves ja gravadas."""
+        pa = self._request("GET", f"lottery_participations?participation_id=eq.{participation_id}"
+                                  "&select=participation_id,cotas")
+        if len(pa) != 1:
+            raise OperatorError(f"participacao {participation_id} nao existe (ou nao e unica)")
+        txns = self._select(f"participation_id=eq.{participation_id}&select=amount,operator_client_ref")
+        return {"cotas": pa[0]["cotas"], "liquido_cents": sum(_cents(t["amount"]) for t in txns),
+                "refs": {t["operator_client_ref"] for t in txns if t.get("operator_client_ref")}}
+
+    def atualiza_cotas(self, participation_id: str, de, para: int) -> None:
+        """So `cotas`, so desta participacao, so se ainda estiver no valor lido (guarda otimista).
+
+        Nao e campo de `lottery_payment_transactions` (que e imutavel); e o atributo da participacao
+        que a RPC publica e a divisao do premio leem. Zero ou mais de uma linha afetada = erro alto.
+        """
+        linhas = self._request(
+            "PATCH", f"lottery_participations?participation_id=eq.{participation_id}&cotas=eq.{de}",
+            {"cotas": para}, prefer="return=representation")
+        if len(linhas) != 1 or _cents(linhas[0]["cotas"]) != para * 100:
+            raise OperatorError(
+                f"cotas de {participation_id} nao foram de {de} para {para} ({len(linhas)} linha(s)) — "
+                "alguem mudou a participacao no meio; reexecute para reler o estado")
+
     def insert_transaction(self, req: dict) -> dict:
         # 1. Idempotencia ANTES de qualquer coisa. Reexecutar um dispatch depois de um erro
         #    transitorio nao pode cobrar a pessoa duas vezes.
@@ -142,7 +166,7 @@ class SupabasePaymentWriter:
             reversoes = self._select(f"reverses_transaction_id=eq.{alvo_id}&select=transaction_id")
             check_reversal_integrity(req, alvos[0] if alvos else None, reversoes)
 
-        linha = {
+        linha = {  # `cotas`/`cota_price_cents` do pedido sao da participacao, nao desta linha
             "participation_id": req["participation_id"],
             "type": req["txn_type"],
             "amount": req["amount"],

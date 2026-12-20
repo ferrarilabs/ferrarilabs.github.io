@@ -152,6 +152,8 @@ const CHECKS = [
     why: "corrigir dinheiro apagando o passado, e reexecutar um dispatch cobrando duas vezes, sao os dois modos de falha (Issue #130)" },
   { id: "powerball-operator-open-draw", group: "security", cmd: ["python3", "bolao/loterias/scripts/test_operator_open_draw.py"],
     why: "abrir sorteio no banco: nome que nao resolve grava ZERO; reexecutar o manifesto nao cria sorteio, participacao nem cobranca em dobro; referencia de pagamento nunca entra no manifesto (repo publico)" },
+  { id: "powerball-operator-correct-cotas", group: "security", cmd: ["python3", "bolao/loterias/scripts/test_operator_correct_cotas.py"],
+    why: "correcao de cotas (2026-12-20): so grava no estado exato declarado no arquivo revisado em PR, muda so `cotas` daquela participacao (PATCH com guarda) e reexecutar nao grava nada" },
   // Issue #130 — a ferramenta de reconciliacao do backfill historico. Ela nao escreve nada; o que
   // ela protege e a decisao de NAO escrever: classifica cada registro da origem e recusa importar
   // qualquer um cuja identidade dependa de adivinhacao (a unica chave entre as duas fontes e o

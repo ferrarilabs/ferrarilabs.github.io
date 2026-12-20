@@ -1,0 +1,9 @@
+{
+  "_o_que_e": "Correcao auditada de cotas, aplicada por operator_correct_cotas.py (workflow 'Loterias — Registrar pagamento (operador)', operation=correct_cotas). Amanda Quaresma pagou US$30 por Venmo em 19/12/2026 para 3 cotas da Mega da Virada (cota de US$10) e o organizador confirmou 3 cotas; o escritor da epoca gravava toda participacao com cotas 1, entao o banco ficou com cotas 1 / liquido US$30. Muda SO lottery_participations.cotas desta participacao, de 1 para 3, e so se ela estiver exatamente com cotas 1 e liquido 30.00. Sem referencia de pagamento: o repositorio e publico.",
+  "id": "2027-01-01-amanda-quaresma-cotas",
+  "draw_date": "2027-01-01",
+  "name": "Amanda Quaresma",
+  "expected": {"cotas": 1, "net_amount": 30},
+  "set_cotas": 3,
+  "reason": "US$30 = 3 cotas de US$10 (Venmo, 19/12/2026), confirmadas pelo organizador; o escritor gravava sempre cotas 1"
+}

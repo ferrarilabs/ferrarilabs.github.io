@@ -6,6 +6,37 @@ outros três bolões.
 
 ---
 
+## 2026-12-20 — Cotas múltiplas: o escritor gravava sempre `cotas = 1`
+
+**Defeito (muda dinheiro).** `operator_open_draw.py` criava toda participação com `cotas: 1` e
+nenhuma contribuição seguinte mudava isso. Quem pagou várias cotas de uma vez ficava no banco com
+cotas 1 e o valor cheio (RPC `lottery_public_open_draws`: cotas 1.0 / valor 30.0), e a divisão da
+Virada (`megasena_virada.divisao_por_cota`, `send_virada_result_email.py`) divide por cotas. Caso
+real: Amanda Quaresma, US$30 por Venmo em 19/12/2026, 3 cotas confirmadas pelo organizador, no
+sorteio de 2027-01-01. Os outros 10 participantes desse sorteio têm 1 cota / US$10.
+
+- **Preço da cota com fonte única**: `config/lottery_policy.json` → `cota.priceCents` (1000).
+- **Escritor** (`operator_payments.py`, `operator_open_draw.py`, `powerball_payment_writer.py`):
+  contribuição de N × preço vale N cotas; a participação nova já nasce com N; contribuição nova numa
+  participação existente sobe as cotas em N (PATCH só de `cotas`, com guarda otimista). Valor que
+  não é múltiplo inteiro é RECUSADO, nunca arredondado. Participação incoerente (cotas × preço ≠
+  líquido) reprova antes de qualquer escrita. Reexecutar não sobe cotas de novo; se a execução
+  anterior caiu entre gravar o dinheiro e subir as cotas, a reexecução completa. Ajuste e reversão
+  continuam sem mexer em cotas. 1 cota / US$10 continua exatamente como antes.
+- **Histórico intacto**: nada já gravado é reescrito. O manifesto de 05/12 ganhou `"cotas": 1` na
+  entrada do organizador (US$25 = 1 cota + US$15 de complemento, decisão já registrada no próprio
+  manifesto); o banco já tem esse valor. `cotas` só pode ser declarado no manifesto revisado em PR,
+  nunca pelo `add_contribution` do workflow.
+- **Correção da Amanda** (`scripts/operator_correct_cotas.py` +
+  `operations/corrections/2027-01-01-amanda-quaresma-cotas.json`): nova operação `correct_cotas` no
+  `powerball_record_payment.yml`, `apply=false` por padrão. Só grava se a participação estiver com
+  cotas 1 e líquido 30.00; muda só `cotas` (1 → 3); idempotente. **Não foi executada.**
+- Testes: `test_operator_payments.py` e `test_operator_open_draw.py` (cotas), novo
+  `test_operator_correct_cotas.py` (gate `powerball-operator-correct-cotas`), e a divisão da Virada
+  com 10 × 1 cota + Amanda com 3 = 13 cotas em `test_virada_result.py`.
+- Fora do escopo, registrado: `void_payment`/`correct_payment` não ajustam cotas; depois de uma
+  reversão a participação fica incoerente e o escritor recusa contribuição nova até uma correção.
+
 ## 2026-12-13 — Mega da Virada, parte 3: bilhetes, resultado, caixa em reais e e-mail de resultado
 
 Tudo pronto ANTES da compra (prazo 29/12; sorteio 01/01/2027 11h de Brasília, concurso 3100).
