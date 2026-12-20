@@ -16,6 +16,7 @@ Uso: python3 bolao/loterias/scripts/test_send_announcement.py
 """
 import contextlib
 import io
+import json
 import os
 import sys
 from datetime import datetime, timezone
@@ -253,6 +254,47 @@ rc2, _, ch2 = roda(["--onda", "agendada", "--apply"], banco_ag, ok, agora=dt("20
 rc3, _, ch3 = roda(["--onda", "agendada", "--apply"], banco_ag, ok, agora=dt("2026-12-20T11:00:00+00:00"))
 checa("várias rodadas agendadas no mesmo período: o lembrete sai UMA vez por pessoa",
       rc1 == rc2 == rc3 == 0 and len(ch1) == 2 and not ch2 and not ch3, f"{len(ch1)}/{len(ch2)}/{len(ch3)}")
+
+# 2026-12-20: pedidos do organizador — excluir uma pessoa de todas as ondas, saudação com o nome
+# certo, e quem já pagou (lido do banco) não recebe lembrete mesmo sem e-mail resolvido.
+os.environ["LOTERIAS_ANNOUNCEMENT_OVERRIDES"] = json.dumps({
+    "excluir": ["Bruno@example.invalid"], "nomes": {"carla@example.invalid": "Carla Certa"}})
+_res = A.dominio_reservado
+A.dominio_reservado = lambda d: d != "example.invalid"
+try:
+    aj = A.ajustes()
+    pp = A.aplica_ajustes(A.junta(FONTES), aj)
+    checa("excluído a pedido some da lista (qualquer onda)", "bruno@example.invalid" not in pp)
+    checa("nome da saudação corrigido pelo organizador", pp["carla@example.invalid"]["nome"] == "Carla Certa")
+    rc, log, ch = roda(["--onda", "convite", "--apply"], BancoFalso(), ok)
+    checa("convite também respeita a exclusão", rc == 0 and not any("bruno@" in c.decode() if isinstance(c, bytes) else "bruno@" in c for c in ch), f"rc={rc}")
+    rc, log, ch = roda(["--onda", "lembrete-15", "--apply"], BancoFalso(), ok,
+                       agora=dt("2026-12-14T15:00:00+00:00"))
+    corpos = [c.decode() if isinstance(c, bytes) else c for c in ch]
+    checa("lembrete com a saudação corrigida", any("Oi Carla," in c for c in corpos) and not any("bruno@" in c for c in corpos))
+finally:
+    os.environ.pop("LOTERIAS_ANNOUNCEMENT_OVERRIDES", None)
+    A.dominio_reservado = _res
+os.environ["LOTERIAS_ANNOUNCEMENT_OVERRIDES"] = "{nao e json"
+try:
+    try:
+        A.ajustes(); quebrou = False
+    except RuntimeError:
+        quebrou = True
+    checa("ajustes com JSON inválido: erro, não envia às cegas", quebrou)
+finally:
+    os.environ.pop("LOTERIAS_ANNOUNCEMENT_OVERRIDES", None)
+A.dominio_reservado = lambda d: d != "example.invalid"
+pp = A.junta(FONTES)
+A.dominio_reservado = _res
+checa("pagante sem e-mail resolvido mas com nome na lista de contatos NÃO suspende",
+      A.sem_contato_real(["Bruno Lima"], pp) == [])
+checa("pagante que não casa com contato nenhum suspende (e o nome aparece)",
+      A.sem_contato_real(["Fulano Novo"], pp) == ["Fulano Novo"])
+rc, log, ch = roda(["--onda", "lembrete-15", "--apply"], BancoFalso(), ok,
+                   participantes=(["Ana Souza", "Bruno Lima"], [], ["Bruno Lima"]),
+                   agora=dt("2026-12-14T15:00:00+00:00"))
+checa("quem pagou (pelo nome) não recebe o lembrete", rc == 0 and len(ch) == 1, f"rc={rc} n={len(ch)}")
 checa("todas as ondas têm texto aprovado de verdade", all(A.TEXTOS_APROVADOS[o] == A.hash_texto(o) for o in A.ONDAS))
 checa("nenhum assunto tem caractere que o EmailJS escapa (chegaria como &#x2F;)",
       all(A.assunto_seguro(A.ONDAS[o]["assunto"]) for o in A.ONDAS),

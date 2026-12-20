@@ -283,7 +283,9 @@ def contatos_futebol():
     out = []
     for l in linhas:
         for e in ((l.get("state") or {}).get("entries") or []):
-            nome = e.get("payerName") or e.get("participantName") or e.get("entryName") or ""
+            # Quem PARTICIPA, não quem pagou: o organizador pagou entradas de outras pessoas e o
+            # e-mail delas saía com "Oi Eduardo" (2026-12-20).
+            nome = e.get("participantName") or e.get("payerName") or e.get("entryName") or ""
             out.append((f"futebol:{l['id']}", nome, e.get("participantEmail")))
     return out
 
@@ -298,18 +300,75 @@ def contatos_loterias():
     return out
 
 
+def ajustes():
+    """Ajustes privados do organizador (segredo LOTERIAS_ANNOUNCEMENT_OVERRIDES, JSON), nunca no repo:
+      {"excluir": [e-mails que não recebem NENHUMA onda],
+       "nomes": {e-mail: nome usado na saudação},
+       "aliases": {nome do participante no sorteio: e-mail}}
+    Ausente = sem ajustes. JSON inválido = erro (não envio às cegas)."""
+    bruto = (os.environ.get("LOTERIAS_ANNOUNCEMENT_OVERRIDES") or "").strip()
+    if not bruto:
+        return {"excluir": set(), "nomes": {}, "aliases": {}}
+    try:
+        d = json.loads(bruto)
+    except ValueError as exc:
+        raise RuntimeError("LOTERIAS_ANNOUNCEMENT_OVERRIDES não é JSON válido — não envio") from exc
+    return {"excluir": {normaliza_email(e) for e in d.get("excluir") or []} - {None},
+            "nomes": {normaliza_email(e): n for e, n in (d.get("nomes") or {}).items() if normaliza_email(e)},
+            "aliases": {normaliza_nome(n): e for n, e in (d.get("aliases") or {}).items()}}
+
+
+def aplica_ajustes(pessoas, aj):
+    """Puro. Tira os excluídos e corrige o nome da saudação."""
+    out = {}
+    for e, p in pessoas.items():
+        if e in aj["excluir"]:
+            continue
+        out[e] = dict(p, nome=aj["nomes"].get(e, p["nome"]))
+    return out
+
+
+def nomes_no_banco():
+    """Nomes de quem JÁ pagou a Virada, lidos do BANCO (fonte de verdade). O data.js só é
+    sincronizado antes da compra: em 19/12/2026 ele tinha só o organizador e o lembrete foi para
+    quem já tinha pago."""
+    key = _sb_key()
+    req = urllib.request.Request(
+        f"{SUPABASE_URL}/rest/v1/rpc/lottery_public_open_draws", data=b"{}", method="POST",
+        headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        linhas = json.loads(r.read().decode("utf-8"))
+    nomes = [l["name"] for l in linhas if str(l.get("draw_date")) == SORTEIO and l.get("name")]
+    if not nomes:
+        raise RuntimeError(f"banco sem participantes em {SORTEIO} — lista incompleta, não envio")
+    return nomes
+
+
 def participantes_do_sorteio():
-    """(nomes, emails, sem_contato) do sorteio da Virada, a partir do data.js + segredos."""
+    """(nomes, emails, sem_email) de quem já está na Virada: banco + data.js, e-mail pelo segredo
+    de contatos ou pelos aliases do organizador. `sem_email` = nomes sem e-mail resolvido (o main
+    ainda tenta casar pelo nome com a lista de contatos antes de suspender)."""
     import send_result_email as S
     draw = next((d for lista in S.DRAWS.values() for d in lista if d.get("id") == SORTEIO), None)
     if draw is None:
         raise RuntimeError(f"sorteio {SORTEIO} não está no data.js")
     nomes = [p["name"] for p in (draw.get("participants") or []) if p.get("name")]
+    for n in nomes_no_banco():
+        if normaliza_nome(n) not in {normaliza_nome(x) for x in nomes}:
+            nomes.append(n)
     resolvidos = {normaliza_nome(p.get("name")): p.get("email")
                   for p in (S.load_participants_from_private_env(SORTEIO) or [])}
+    resolvidos.update(ajustes()["aliases"])
     emails = [resolvidos.get(normaliza_nome(n)) for n in nomes]
-    sem_contato = [n for n, e in zip(nomes, emails) if not e]
-    return nomes, [e for e in emails if e], sem_contato
+    sem_email = [n for n, e in zip(nomes, emails) if not e]
+    return nomes, [e for e in emails if e], sem_email
+
+
+def sem_contato_real(sem_email, pessoas):
+    """Puro. Dos participantes sem e-mail resolvido, os que também não casam pelo NOME com nenhum
+    contato: não dá para saber qual endereço tirar, então o lembrete é suspenso."""
+    nomes = {normaliza_nome(p["nome"]) for p in pessoas.values()}
+    return [n for n in sem_email if normaliza_nome(n) not in nomes]
 
 
 # ── ENVIO ──────────────────────────────────────────────────────────────────────────────────────
@@ -419,13 +478,19 @@ def main(argv=None):
     for o in sorted(por_origem):
         print(f"    {o:<22} {por_origem[o]}")
 
+    aj = ajustes()
+    pessoas = aplica_ajustes(pessoas, aj)
+    if aj["excluir"]:
+        print(f"  excluídos a pedido    {len(aj['excluir'])}")
     alvos = dict(pessoas)
     if onda["so_quem_nao_entrou"]:
-        nomes, emails, sem_contato = participantes_do_sorteio()
+        nomes, emails, sem_email = participantes_do_sorteio()
+        sem_contato = sem_contato_real(sem_email, pessoas)
         if sem_contato:
             # Sem o contato de quem entrou, ele receberia "você ainda não entrou". Não envio.
+            # Nomes de participantes já são públicos no site; e-mail nunca sai no log.
             print(f"  🛑 {len(sem_contato)} participante(s) do sorteio sem contato resolvido — "
-                  f"lembrete suspenso para não cobrar quem já pagou")
+                  f"lembrete suspenso para não cobrar quem já pagou: {', '.join(sem_contato)}")
             print("\n  ANNOUNCEMENT_STATUS = BLOCKED_INCOMPLETE_PARTICIPANTS")
             return 3
         dentro = ja_entraram(pessoas, nomes, emails)
