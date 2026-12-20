@@ -7,6 +7,7 @@
     {
       "name": "Eduardo Ferrari",
       "amount": 25,
+      "cotas": 1,
       "method": "Fundo próprio (organizador)",
       "paid_at": "2026-12-04T10:07:00-05:00"
     },

@@ -9,6 +9,17 @@
     "governa compra de bilhete e credito de premio de gente real."
   ],
 
+  "cota": {
+    "priceCents": 1000,
+    "_doc": [
+      "Preco de UMA cota do bolao, em centavos de dolar: US$10 (no sorteio de 2026-08-01 a cota",
+      "era US$20, gravada como cotas 1 / valor 20 -- historia fica como esta, nunca reescrita).",
+      "Fonte unica do caminho de operador (operator_payments.py e operator_open_draw.py): uma",
+      "contribuicao de N x priceCents vale N cotas; valor que nao e multiplo inteiro e RECUSADO,",
+      "nunca arredondado. Mudar o preco vale so para escritas NOVAS."
+    ]
+  },
+
   "threshold": {
     "minJackpotCents": 50000000000,
     "_doc": [

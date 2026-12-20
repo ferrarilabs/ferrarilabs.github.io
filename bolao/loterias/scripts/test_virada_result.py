@@ -271,6 +271,27 @@ def main():
         checa("R$ 10,00 por 3 cotas = R$ 3,33 por cota e 1 centavo de resto (não inventado)",
               div["porCotaCents"] == 333 and div["restoCents"] == 1
               and [x["cents"] for x in div["porParticipante"]] == [666, 333], str(div))
+        # Sorteio real de 2027-01-01 depois da correcao de cotas (2026-12-20): 10 pessoas com 1 cota
+        # e Amanda Quaresma com 3 (US$30) = 13 cotas. Antes da correcao o banco dizia 11 cotas e ela
+        # levaria 1/11 em vez de 3/13.
+        virada = [{"name": f"Participante {i}", "cotas": 1} for i in range(1, 11)]
+        virada.append({"name": "Amanda Quaresma", "cotas": 3})
+        div = V.divisao_por_cota(1300000, virada)
+        amanda = next(x for x in div["porParticipante"] if x["name"] == "Amanda Quaresma")
+        checa("Virada 2027-01-01: 13 cotas; Amanda (3 cotas) leva 3/13 do saldo e cada um dos outros 1/13",
+              div["cotas"] == 13 and div["porCotaCents"] == 100000 and div["restoCents"] == 0
+              and amanda["cents"] * 13 == 1300000 * 3
+              and all(x["cents"] == 100000 for x in div["porParticipante"] if x["name"] != "Amanda Quaresma"),
+              str(div))
+        div = V.divisao_por_cota(2517191, virada)
+        amanda = next(x for x in div["porParticipante"] if x["name"] == "Amanda Quaresma")
+        checa("Virada 2027-01-01 com saldo que nao divide: Amanda = 3 x por cota, resto < 13 centavos guardado",
+              div["porCotaCents"] == 2517191 // 13 and amanda["cents"] == 3 * (2517191 // 13)
+              and div["restoCents"] == 2517191 % 13 > 0
+              and sum(x["cents"] for x in div["porParticipante"]) + div["restoCents"] == 2517191, str(div))
+        div_bug = V.divisao_por_cota(1300000, virada[:10] + [{"name": "Amanda Quaresma", "cotas": 1}])
+        checa("controle: com o bug (cotas 1) eram 11 cotas e ela levaria 1/11 — a divisao muda de verdade",
+              div_bug["cotas"] == 11 and div_bug["porParticipante"][-1]["cents"] != amanda["cents"])
         sim = V.simula_ptax(54321, "2027-01-04", fetcher=lambda u: {"value": [
             {"cotacaoCompra": 5.43, "cotacaoVenda": 5.4321, "dataHoraCotacao": "2027-01-04 13:00"}]})
         checa("simulação PTAX: R$ 543,21 / 5,4321 = US$ 100,00 (só mostra)", sim["usdCents"] == 10000, str(sim))

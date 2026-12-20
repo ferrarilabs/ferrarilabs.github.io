@@ -13,7 +13,14 @@
 # registradas. Nem o painel de navegador nem um CLI local deixam isso.
 #
 # NAO E UM CAMINHO GENERICO DE SQL
-# Quatro operacoes, e so elas. Operacao desconhecida falha fechado no proprio script.
+# Quatro operacoes de pagamento, e so elas. Operacao desconhecida falha fechado no proprio script.
+#
+# CORRECAO DE COTAS (2026-12-20)
+# `correct_cotas` NAO recebe valor nem cota pelo formulario: recebe o CAMINHO de um arquivo de
+# correcao versionado em bolao/loterias/operations/corrections/, revisado em PR com o motivo.
+# O script (operator_correct_cotas.py) so grava se a participacao estiver exatamente no estado que
+# o arquivo declara, muda so `cotas` dessa participacao e e idempotente. Mesmo `apply` = false
+# por default.
 #
 # O PADRAO E NAO GRAVAR
 # `apply` e `false` por default: o caminho seguro e o que acontece quando ninguem pensa. Sem ele o
@@ -33,7 +40,7 @@ on:
         description: "Operacao"
         type: choice
         required: true
-        options: [record_payment, correct_payment, void_payment, list_payments]
+        options: [record_payment, correct_payment, void_payment, list_payments, correct_cotas]
       participation_id:
         description: "participation_id (uuid)"
         type: string
@@ -58,6 +65,10 @@ on:
         description: "transaction_id alvo — OBRIGATORIO em void_payment"
         type: string
         required: false
+      correction:
+        description: "correct_cotas: arquivo (ex.: bolao/loterias/operations/corrections/2027-01-01-amanda-quaresma-cotas.json)"
+        type: string
+        required: false
       apply:
         description: "Gravar de verdade (sem isto e simulacao)"
         type: boolean
@@ -80,7 +91,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Corrige cotas (arquivo versionado)
+        if: inputs.operation == 'correct_cotas'
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CORRECTION: ${{ inputs.correction }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          set -euo pipefail
+          case "$CORRECTION" in
+            bolao/loterias/operations/corrections/*.json) ;;
+            *) echo "::error::correction fora de bolao/loterias/operations/corrections/"; exit 1 ;;
+          esac
+          case "$CORRECTION" in *..*) echo "::error::caminho com '..'"; exit 1 ;; esac
+          test -f "$CORRECTION"
+          ARGS=(--correction "$CORRECTION")
+          [ "$APPLY" = "true" ] && ARGS+=(--apply)
+          python3 bolao/loterias/scripts/operator_correct_cotas.py "${ARGS[@]}"
+
       - name: Executa a operacao
+        if: inputs.operation != 'correct_cotas'
         env:
           # Escrita em `lottery_*` exige credencial privilegiada: a Issue #131 revogou TODO CRUD de
           # `anon` e `authenticated` nessas seis tabelas em producao. `service_role` nao foi tocado,
