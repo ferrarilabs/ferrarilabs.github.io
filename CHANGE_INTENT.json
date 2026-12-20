@@ -2,9 +2,9 @@
   "declarations": [
     {
       "surface_id": "NOTIFICATION_WORKFLOWS",
-      "reason": "Bug de cotas do bolao das loterias (2026-12-20): o escritor gravava toda participacao com cotas 1, e Amanda Quaresma (US$30 = 3 cotas no sorteio de 2027-01-01) ficou com cotas 1 no banco. A correcao do que ja foi gravado precisa de um caminho de operador auditado: powerball_record_payment.yml ganha a operacao correct_cotas e o input correction (caminho de um arquivo versionado em bolao/loterias/operations/corrections/).",
-      "expected_behavior_change": "Nova opcao manual (workflow_dispatch) correct_cotas que roda operator_correct_cotas.py com o arquivo de correcao; apply=false por padrao (dry-run). As quatro operacoes de pagamento existentes rodam exatamente como antes (o passo delas so ganhou `if: inputs.operation != 'correct_cotas'`). Sem cron, sem e-mail, sem gatilho novo; nenhum outro workflow muda.",
-      "tests_required": ["powerball-operator-correct-cotas", "powerball-operator-payments", "powerball-operator-open-draw"]
+      "reason": "Pedido do organizador (2026-12-20): nao mandar lembrete da Mega da Virada para quem ja pagou (em 19/12 a lista de pagantes vinha do data.js, que so tinha o organizador, e o lembrete foi para 28 enderecos), excluir uma pessoa de todos os envios e corrigir a saudacao (saia com o nome de quem pagou a entrada de futebol). O workflow passa o segredo LOTERIAS_ANNOUNCEMENT_OVERRIDES. Tambem remove as declaracoes do #963 (limpeza pos-merge).",
+      "expected_behavior_change": "Lembretes: pagantes lidos do banco (RPC lottery_public_open_draws) + data.js; pagante que nao casa com nenhum contato suspende o envio e o nome (publico) aparece no log. Excluidos do segredo nao recebem nenhuma onda; nomes do segredo substituem a saudacao. Textos aprovados, datas e prazo nao mudam.",
+      "tests_required": ["loterias-announcement"]
     }
   ]
 }
