@@ -466,6 +466,11 @@ function nextUpcomingGame() {
 function computeSeasonCutoffIso() {
   const g = nextUpcomingGame();
   if (!g) return null;
+  // Sem horário oficial não há prazo a derivar: se o próximo jogo (ou qualquer jogo até o mesmo
+  // dia) está com horário a definir, NÃO congela -- vale C.cutoffIso até a CBF detalhar a rodada.
+  // Congelar a partir de um jogo posterior com horário seria adiar o prazo para depois de jogos reais.
+  const day = brtDateKey(g.dateISO);
+  if (g.timeTbd || _schedule.some(x => x.timeTbd && x.state === "pre" && !x.postponed && brtDateKey(x.dateISO) <= day)) return null;
   const ms = new Date(g.dateISO).getTime();
   return Number.isFinite(ms) ? new Date(ms - 3600000).toISOString() : null;
 }
@@ -1067,6 +1072,11 @@ function snapshotEventsToEspnShape(matches) {
   return matches.map(m => ({
     id: m.id,
     date: m.date,
+    // Tabela BÁSICA da CBF (importador, `br2027.fixtures.v1`): jogo com data prevista e horário a
+    // definir. `date` vem só com o dia ("2027-01-27"); `dateWindow` é a janela da CBF ("27/01 ou 28/01").
+    timeTbd: m.timeTbd === true,
+    dateWindow: typeof m.dateWindow === "string" ? m.dateWindow : "",
+    round: Number.isInteger(m.round) ? m.round : null,
     competitions: [{
       date: m.date,
       status: {
@@ -2065,6 +2075,13 @@ function brtDateKey(isoStr) {
   const [dd, mm, yyyy] = s.split("/");
   return `${yyyy}-${mm}-${dd}`;
 }
+// Jogo da tabela básica (horário a definir): "1ª rodada · 27/01 ou 28/01".
+function tbdWhenStr(g) {
+  const parts = [];
+  if (g.round) parts.push(t("roundLabel").replace("{n}", g.round));
+  parts.push(g.dateWindow || new Date(g.dateISO).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" }));
+  return parts.join(" · ");
+}
 function brtLongDate(isoStr) {
   return new Date(isoStr).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
@@ -2156,9 +2173,18 @@ async function fetchScheduleFromSource() {
       // (false for both postponed and not-yet-played "pre" games, but this flag is only ever
       // consulted alongside state==="post" checks, so that ambiguity never matters in practice).
       const postponed = espnState === "post" && comp.status?.type?.completed === false;
+      // Horário a definir: o dia sozinho ("2027-01-27") seria lido como meia-noite UTC = 21h do dia
+      // ANTERIOR em Brasília -- jogo no dia errado e, pior, o prazo congelado 1h antes disso. Âncora
+      // em meio-dia de Brasília (15:00Z) só para ordenar/agrupar; nada mostra esse horário e o prazo
+      // não usa jogo sem horário (computeSeasonCutoffIso).
+      const rawDate = comp.date || ev.date || "";
+      const timeTbd = ev.timeTbd === true;
       return {
         id:        ev.id,
-        dateISO:   comp.date || ev.date || "",
+        dateISO:   timeTbd && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? `${rawDate}T15:00Z` : rawDate,
+        timeTbd,
+        dateWindow: ev.dateWindow || "",
+        round:     ev.round,
         state:     espnState,
         detail:    comp.status?.type?.shortDetail || "",
         postponed,
@@ -2726,7 +2752,10 @@ function renderHeroSemAoVivo(heroEstado, proximo) {
     // e exatamente o que o invariante do #246 proibe. O `try` abaixo garante que nenhuma falha de
     // formatacao volte a esvaziar o hero: sem data e pior que sem hero? nao -- mas hero vazio e.
     let quando = "";
-    try { quando = proximo.dateISO ? brtLongDate(proximo.dateISO) : ""; } catch (_) { quando = ""; }
+    try {
+      quando = proximo.timeTbd ? `${tbdWhenStr(proximo)} · ${t("timeTbd")}`
+        : proximo.dateISO ? brtLongDate(proximo.dateISO) : "";
+    } catch (_) { quando = ""; }
     // UMA implementacao da PROXIMA PARTIDA (#246). Antes havia duas -- esta e o card legado
     // `#nextGameCard` -- lendo o MESMO `nextUpcomingGame()`, decidindo cada uma por sua conta e
     // desenhando o mesmo confronto duas vezes na mesma tela. Escondiar uma com CSS nao resolveria:
@@ -2741,7 +2770,7 @@ function renderHeroSemAoVivo(heroEstado, proximo) {
             ${venueLineHtml(proximo)}
             ${whereToWatchHtml(proximo.id, proximo.dateISO, proximo.homeTeam, proximo.awayTeam)}
           </div>
-          ${countdownTimerHtml(new Date(proximo.dateISO).getTime() - Date.now())}
+          ${proximo.timeTbd ? "" : countdownTimerHtml(new Date(proximo.dateISO).getTime() - Date.now())}
         </div>
       </div>
       ${aviso}</div>`;
@@ -3104,9 +3133,10 @@ function renderNextGameCard() {
   if (groupLabel === "nextGamesLabel" && gamesToShow.length === 1) {
     const next    = gamesToShow[0];
     const now     = Date.now();
-    const timeStr = `${estTimeStr(next.dateISO)} · ${brtLongDate(next.dateISO)} BRT`;
+    const timeStr = next.timeTbd ? `${tbdWhenStr(next)} · ${t("timeTbd")}`
+      : `${estTimeStr(next.dateISO)} · ${brtLongDate(next.dateISO)} BRT`;
     const diffMs  = new Date(next.dateISO).getTime() - now;
-    const timerHtml = countdownTimerHtml(diffMs);
+    const timerHtml = next.timeTbd ? "" : countdownTimerHtml(diffMs);
 
     const mpKeyNext = `${next.homeTeam}|${next.awayTeam}`;
     if (!_matchProbs[mpKeyNext] && _standings.length >= 20) {
@@ -3182,7 +3212,7 @@ function renderNextGameCard() {
           <span class="today-game-time muted">${esc(t("gameStatusUnconfirmed"))}</span>
         </div>`;
       } else {
-        const timeStr = `${estTimeStr(g.dateISO)} · ${brtTimeStr(g.dateISO)}`;
+        const timeStr = g.timeTbd ? t("timeTbd") : `${estTimeStr(g.dateISO)} · ${brtTimeStr(g.dateISO)}`;
         const now     = Date.now();
         const diffMs  = new Date(g.dateISO).getTime() - now;
         // Contador em dígitos, mesmo componente exato da Copa (countdownTimerHtml() -> .count-grid)
@@ -3194,7 +3224,7 @@ function renderNextGameCard() {
         // todo kickoff já passado sem confirmação, então countdownTimerHtml() aqui nunca mais
         // recebe um diffMs negativo (#436). countdownTimerHtml() em si continua sem saber nada de
         // "post"/provedor -- só decide o WIDGET do valor que já chega correto.
-        const timerHtml = countdownTimerHtml(diffMs);
+        const timerHtml = g.timeTbd ? "" : countdownTimerHtml(diffMs);
         const mpKey = `${g.homeTeam}|${g.awayTeam}`;
         if (!_matchProbs[mpKey] && _standings.length >= 20) {
           const r = buildRatings();
@@ -3221,7 +3251,7 @@ function renderNextGameCard() {
           <div class="next-game-row">
             <div class="next-game-info-block">
               <div class="today-game-teams">${esc(g.homeTeam)} ${teamLogoImg(g.homeTeam, "team-logo")} <span class="next-game-vs">×</span> ${teamLogoImg(g.awayTeam, "team-logo")} ${esc(g.awayTeam)}</div>
-              <div class="today-game-time muted">${esc(timeStr)} BRT</div>
+              <div class="today-game-time muted">${esc(timeStr)}${g.timeTbd ? "" : " BRT"}</div>
               ${venueLineHtml(g)}
               ${whereToWatchHtml(g.id, g.dateISO, g.homeTeam, g.awayTeam)}
             </div>
@@ -3351,7 +3381,9 @@ function renderGamesSection() {
   // Group games by BRT calendar date (YYYY-MM-DD key)
   const byDate = {};
   _schedule.forEach(g => {
-    const key = brtDateKey(g.dateISO);
+    // Horário a definir: agrupa pela RODADA (a CBF dá uma janela, não um dia). "~" ordena depois
+    // de qualquer dia com jogos já marcados naquela data.
+    const key = g.timeTbd ? `${brtDateKey(g.dateISO)}~r${String(g.round || 0).padStart(2, "0")}` : brtDateKey(g.dateISO);
     if (!byDate[key]) byDate[key] = [];
     byDate[key].push(g);
   });
@@ -3366,9 +3398,11 @@ function renderGamesSection() {
   dateKeys.forEach(key => {
     // Use the first game of the date to derive a display label via proper timezone
     const refISO    = byDate[key][0].dateISO;
-    const dateLabel = new Date(refISO).toLocaleDateString("pt-BR", {
-      timeZone: "America/Sao_Paulo", weekday: "long", day: "2-digit", month: "2-digit"
-    });
+    const dateLabel = byDate[key][0].timeTbd
+      ? `${tbdWhenStr(byDate[key][0])} · ${t("timeTbd")}`
+      : new Date(refISO).toLocaleDateString("pt-BR", {
+        timeZone: "America/Sao_Paulo", weekday: "long", day: "2-digit", month: "2-digit"
+      });
     html += `<div class="game-date-header">${esc(dateLabel)}</div>`;
 
     byDate[key].forEach(g => {
@@ -3398,6 +3432,9 @@ function renderGamesSection() {
       } else if (window.BOLAO_FOOTBALL_LIVE.isFinalMatch(g)) {
         scoreOrTime = `<span class="game-card__score game-score-final">${g.homeScore ?? 0} – ${g.awayScore ?? 0}</span>`;
         statusHtml  = `<span class="game-status post">${esc(t("gameFinal"))}</span>`;
+      } else if (g.timeTbd) {
+        scoreOrTime = `<span class="game-card__score game-time muted">${esc(t("timeTbdShort"))}</span>`;
+        statusHtml  = `<span class="game-status pre">${esc(t("timeTbd"))}</span>`;
       } else {
         scoreOrTime = `<span class="game-card__score game-time">${esc(timeStrFull)} BRT</span>`;
         statusHtml  = `<span class="game-status pre">${esc(timeStr)} BRT</span>`;

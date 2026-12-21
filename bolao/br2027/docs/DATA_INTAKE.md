@@ -3,6 +3,11 @@
 Pedido do Eduardo (2026-12-03): "Como temos tempo ainda é possível sim que as tabelas não existam
 mas já deixe o framework pronto para receber quando sair."
 
+**Estado em 21/12/2026:** a CBF publicou em 19/12/2026 a **Tabela Básica** (PDF, só janelas de data,
+sem horário/estádio); os 380 jogos estão carregados com horário a definir (`dateWindow`, v0.11). Quando
+sair a tabela detalhada de uma rodada, reimportar com `kickoff` preenchido nos jogos dela: o importador
+mostra cada mudança (`~`) e o prazo só antecipa.
+
 Em 03/12/2026 a CBF ainda **não publicou a tabela detalhada** da Série A 2027 (rodadas com datas e
 horários). A página `https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/2027`
 existe, mas sem competição (`competitionId` indefinido, `phasesList` vazio). Este documento diz
@@ -57,6 +62,7 @@ arquivo JSON:
 | `date` | só quando `kickoff` é `null` (`AAAA-MM-DD`); o jogo entra com `timeTbd: true` e não conta para o prazo |
 | `home`, `away` | nome **exatamente** como em `js/data.js` (ou mapeado com `--alias`) |
 | `venue`, `city` | texto livre |
+| `dateWindow` | opcional, só com `kickoff` null: a janela da Tabela Básica da CBF (`"27/01 ou 28/01"`, `"13/03, 14/03 ou 15/03"`); tem de começar em `date`. O app mostra o jogo agrupado pela rodada com essa janela e "Horário a definir" |
 | `shape` / `legs` | omitido ou `"single"` / `1`. Qualquer outra coisa é recusada (R1) |
 
 Datas aceitas: 27/01/2027 a 01/12/2027 (1ª e 38ª rodadas do calendário oficial; datas-reserva

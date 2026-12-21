@@ -76,6 +76,7 @@ const BROWSER_SHARD_A = [
   // BR2027 (app nao publicado), flash do hero no primeiro load. Vai no shard A porque o A tinha 15
   // e o B 16; e curto (tres paginas contra rotas mockadas, relogio fixo, sem matriz de larguras).
   "br2027-hero-boot-loading",
+  "br2027-time-tbd",
 ];
 const BROWSER_SHARD_B = [
   "accessibility", "responsive-14-width", "live-prob-bars", "combo-visual", "multi-live-hero",

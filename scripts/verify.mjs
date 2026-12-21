@@ -740,6 +740,8 @@ const CHECKS = [
     why: "um jogo que terminou (Bahia 2x1 Remo, 2026-09-14) voltava a mostrar 'Em andamento' sem placar quando g.state ficava obsoleto (produtor fora da janela de rastreio, snapshot nao resincronizado) — nunca mais pode regredir a contagem regressiva para um kickoff ja passado sem confirmacao (Issue #436)", requires: "browser" },
   { id: "br2027-hero-boot-loading", group: "browser", cmd: ["node", "bolao/br2027/tests/test_hero_boot_loading.mjs"],
     why: "no primeiro load o ticker de 1 s desenhava o hero antes do calendario responder e ele afirmava 'Proxima partida ainda nao disponivel' por ~1 s; prova, com relogio fixo e calendario pendurado, que o hero diz 'Carregando' (aria-busy) ate o calendario/1a observacao/teto de 8 s, e que depois volta ao comportamento anterior", requires: "browser" },
+  { id: "br2027-time-tbd", group: "browser", cmd: ["node", "bolao/br2027/tests/test_time_tbd_schedule.mjs"],
+    why: "a tabela basica da CBF traz so a data prevista: jogo sem horario ('2027-01-27') era lido como meia-noite UTC = 21h do dia anterior em Brasilia, aparecia no dia errado e congelava o prazo em 26/01 20h; prova que o jogo aparece pela rodada com 'Horario a definir', sem contador, e que o prazo so congela a partir de horario oficial", requires: "browser" },
   { id: "snapshot-publication-guard", group: "app", cmd: ["node", "bolao/scripts/test_snapshot_publication_guard.mjs"],
     why: "commit de bot com GITHUB_TOKEN nao dispara CI; o contrato de gates afetados tem de continuar honesto e rodar ANTES do commit (Issue #316-B)" },
   { id: "br-standings-layout", group: "browser", cmd: ["node", "bolao/br2026/scripts/visual/check_standings_layout.mjs"],

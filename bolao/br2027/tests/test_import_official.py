@@ -55,8 +55,11 @@ def app_copy() -> Path:
     _TMP.append(d)
     for sub in ("js", "data"):
         (d / sub).mkdir()
-    for f in ("js/data.js", "js/config.js", "data/espn-normalized.json"):
+    for f in ("js/data.js", "js/config.js"):
         shutil.copy(APP / f, d / f)
+    # Snapshot de partida do cenário: o esboço vazio (sem calendário), fixo no teste — o app real
+    # já recebeu a tabela básica (2026-12-21) e os cenários não podem depender disso (lição R8).
+    shutil.copy(FIX / "empty_snapshot.json", d / "data/espn-normalized.json")
     return d
 
 
@@ -81,6 +84,11 @@ def write_doc(root: Path, doc) -> str:
     return str(p)
 
 
+def tree_hash_file(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+REAL_SNAPSHOT_HASH = tree_hash_file(APP / "data/espn-normalized.json")
 VALID = json.loads((FIX / "official_r1_r2.json").read_text(encoding="utf-8"))
 ESPN = str(FIX / "espn_scoreboard_20270127.json")
 
@@ -269,10 +277,31 @@ def _():
     assert rc == 0 and "tabela parcial" not in out, out
 
 
+@caso("tabela BÁSICA: `dateWindow` vai para o snapshot só em jogo sem horário")
+def _():
+    root = app_copy()
+    doc = copy.deepcopy(VALID)
+    tbd = next(m for m in doc["matches"] if m["kickoff"] is None)
+    tbd["dateWindow"] = f"{tbd['date'][8:10]}/{tbd['date'][5:7]} ou 02/02"
+    rc, out = run(root, "--source", "official", write_doc(root, doc), "--apply")
+    assert rc == 0, out
+    snap = json.loads((root / "data/espn-normalized.json").read_text(encoding="utf-8"))
+    m = next(x for x in snap["matches"] if x["id"] == f"cbf-2027-{tbd['matchNumber']:03d}")
+    assert m["timeTbd"] is True and m["dateWindow"] == tbd["dateWindow"], m
+    assert all("dateWindow" not in x for x in snap["matches"] if not x["timeTbd"])
+
+
+recusa("`dateWindow` com horário definido", lambda d: d["matches"][0].update(dateWindow="27/01 ou 28/01"),
+       "só existe com horário a definir")
+recusa("`dateWindow` fora do formato", lambda d: next(m for m in d["matches"] if m["kickoff"] is None).update(
+       dateWindow="fim de semana"), "fora do formato")
+recusa("`dateWindow` que não começa em `date`", lambda d: next(m for m in d["matches"] if m["kickoff"] is None).update(
+       dateWindow="25/12 ou 26/12"), "não começa em `date`")
+
+
 @caso("o app real do repositório não foi tocado por nenhum cenário")
 def _():
-    snap = json.loads((APP / "data/espn-normalized.json").read_text(encoding="utf-8"))
-    assert snap["matches"] == [] and snap["stale"] is True
+    assert tree_hash_file(APP / "data/espn-normalized.json") == REAL_SNAPSHOT_HASH, "um cenário gravou no app real"
 
 
 print(f"\n{OK} casos OK")
