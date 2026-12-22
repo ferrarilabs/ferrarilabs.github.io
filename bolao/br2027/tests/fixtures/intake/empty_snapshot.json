@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "competitionId": "bra.1",
+  "provider": "espn",
+  "generatedAt": "2026-12-02T00:00:00Z",
+  "sourceUpdatedAt": null,
+  "stale": true,
+  "staleReason": "temporada 2027 pendente: calendario da CBF/ESPN ainda nao publicado (esboco nao publicado, sem sync)",
+  "payloadHash": null,
+  "matches": []
+}

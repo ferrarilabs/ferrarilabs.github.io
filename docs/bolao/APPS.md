@@ -11,7 +11,7 @@ Conferido em: **2026-12-18** (revamp 2027 fase 2 e fase 1: `docs/bolao/REVAMP.md
 | Copa do Mundo 2026 | `bolao/copa2026/` | v4.191 | **arquivado** (`archived: true`; Espanha campeã, 2026-07-19) | `www.ferrarilabs.com/bolao/copa2026/` |
 | Brasileirão 2026 | `bolao/br2026/` | v1.142 | **arquivado** (encerrado 2026-12; banner "Bolão encerrado") | `www.ferrarilabs.com/bolao/br2026/` |
 | Copa do Brasil 2026 | `bolao/cdb2026/` | v3.160 | **arquivado** (final 2026-12-06; banner "Bolão encerrado") | `www.ferrarilabs.com/bolao/cdb2026/` |
-| Brasileirão 2027 | `bolao/br2027/` | v0.10 | esboço **não publicado** (`noindex`, sem link) | — |
+| Brasileirão 2027 | `bolao/br2027/` | v0.11 | esboço **não publicado** (`noindex`, sem link) | — |
 | Copa do Brasil 2027 | `bolao/cdb2027/` | v0.5.0-preview | prévia **não publicada** (`preview: true`) | — |
 | Libertadores 2027 | `bolao/lib2027/` | v0.6.0-preview | prévia **não publicada** (`preview: true`) | — |
 | Copa do Mundo Feminina 2027 | `bolao/copafem2027/` | v0.11.0-preview | prévia **não publicada** (`preview: true`) | — |

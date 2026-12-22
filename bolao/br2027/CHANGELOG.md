@@ -1,5 +1,34 @@
 # Bolão Brasileirão - 2027 — CHANGELOG
 
+## v0.11 — tabela básica da CBF carregada, horário a definir (2026-12-21)
+
+Pedido do organizador (2026-12-21): "pode carregar os jogos com horário a definir". A CBF publicou em
+19/12/2026 a **Tabela Básica** da Série A 2027 (PDF oficial, emissão 19/12): 38 rodadas × 10 jogos,
+com a janela de datas de cada rodada ("27/01 ou 28/01") e **sem** horário, estádio ou TV.
+Classificação: `DATA_ONLY` + `TOURNAMENT_SPECIFIC` (exibição do calendário do br2027).
+
+- **Dados:** os 380 jogos em `data/espn-normalized.json` via `import_official.py --source official`
+  (`provider: cbf`, ids `cbf-2027-001..380`), todos `timeTbd: true`, `date` = 1º dia da janela e
+  `dateWindow` = a janela da CBF. Conferido: cada rodada com 10 jogos e cada clube uma vez; cada
+  confronto mandante×visitante uma vez (19 mandos por clube); 1º dia de cada rodada igual ao
+  calendário da ESPN. **Erro no PDF:** o jogo 330 (Vila Nova x Novorizontino) está impresso como 34ª
+  rodada, mas é da 33ª (numeração 321–330; com ele a 33ª tem 10 jogos e a 34ª não repete clube) —
+  importado na 33ª, anotado em `source.note`.
+- **Importador:** campo opcional `dateWindow` (só com horário a definir; formato
+  "DD/MM, DD/MM ou DD/MM"; tem de começar em `date`) passa para o snapshot. Recusas novas com teste;
+  os cenários do teste partem de um snapshot vazio fixo (`fixtures/intake/empty_snapshot.json`), não
+  mais do arquivo real do app.
+- **App — defeito corrigido antes de carregar:** jogo sem horário vinha com `date` só com o dia e o app
+  fazia `new Date("2027-01-27")` = meia-noite UTC = **26/01 às 21h** em Brasília: o jogo aparecia no
+  dia anterior com horário inventado e `freezeSeasonCutoff()` congelaria o prazo em 26/01 às 20h.
+  Agora: jogo sem horário aparece agrupado pela rodada ("1ª rodada · 27/01 ou 28/01 · Horário a
+  definir"), com "A definir" no lugar do horário e sem contador regressivo (hero, próximos jogos,
+  lista); o prazo só congela a partir de horário oficial e não congela enquanto houver jogo sem
+  horário até o dia do próximo jogo. Gate novo `tests/test_time_tbd_schedule.mjs`
+  (`br2027-time-tbd`), demonstrado falhando contra o `app.js` anterior.
+- **Prazo:** inalterado, `cutoffIso` 27/01/2027 12:00 de Brasília (o importador só antecipa).
+- Pontuação e regras: **intocadas**. `audit_scoring.py` passa.
+
 ## v0.10 — revamp 2027 fase 2 (2026-12-18)
 
 Decisões do organizador de 2026-12-18 (`docs/bolao/REVAMP.md`, "Fase 2"). Classificação: `PLATFORM_SHARED` restrito à temporada 2027 (`pool_ux.js`, `season2027.css`, `bracket_view.js`/`bracket.css`, carregados só pelos apps 2027).

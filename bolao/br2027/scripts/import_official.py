@@ -152,7 +152,7 @@ def canonical_from_official(doc) -> tuple[list[dict], dict]:
             continue
         out.append({
             "idx": i, "round": m.get("round"), "matchNumber": m.get("matchNumber"),
-            "kickoff": m.get("kickoff"), "date": m.get("date"),
+            "kickoff": m.get("kickoff"), "date": m.get("date"), "dateWindow": m.get("dateWindow"),
             "home": m.get("home"), "away": m.get("away"),
             "venue": m.get("venue"), "city": m.get("city"),
             "shape": m.get("shape", "single"), "legs": m.get("legs"),
@@ -279,6 +279,16 @@ def validate(rows: list[dict], teams: list[str], aliases: dict) -> tuple[list[di
                 warnings.append(f"{tag}: só data ({r['date']}), horário a definir — não entra no prazo")
             else:
                 problems.append(f"{tag}: sem `kickoff` e sem `date` (AAAA-MM-DD)")
+        # Tabela BÁSICA da CBF: a rodada tem uma janela ("27/01 ou 28/01"), não um dia. `date` é o 1º
+        # dia da janela; `dateWindow` é o texto da CBF, só para exibição, e só vale sem horário.
+        win = r.get("dateWindow")
+        if win is not None:
+            if r.get("kickoff") is not None:
+                problems.append(f"{tag}: `dateWindow` só existe com horário a definir (`kickoff` null)")
+            elif not isinstance(win, str) or not re.fullmatch(r"\d{2}/\d{2}(?:(?:, | ou )\d{2}/\d{2})*", win):
+                problems.append(f"{tag}: `dateWindow` {win!r} fora do formato \"DD/MM, DD/MM ou DD/MM\"")
+            elif day and win[:5] != day.strftime("%d/%m"):
+                problems.append(f"{tag}: `dateWindow` {win!r} não começa em `date` ({r.get('date')})")
         if day and not (first <= day <= last):
             problems.append(f"{tag}: {day.isoformat()} fora da temporada {SEASON_FIRST_DAY}..{SEASON_LAST_DAY}")
         if r.get("espnState") not in (None, "pre"):
@@ -346,6 +356,7 @@ def to_snapshot_match(m: dict) -> dict:
         "venue": m.get("venue") or "", "city": m.get("city") or "",
         "clockSec": None, "clockStr": "", "period": None, "details": [],
         "round": m.get("round"), "timeTbd": m["kick"] is None,
+        **({"dateWindow": m["dateWindow"]} if m.get("dateWindow") and m["kick"] is None else {}),
     }
 
 
