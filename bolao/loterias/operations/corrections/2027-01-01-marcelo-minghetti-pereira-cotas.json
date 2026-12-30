@@ -1,0 +1,9 @@
+{
+  "_o_que_e": "Correcao auditada de cotas, aplicada por operator_correct_cotas.py (workflow 'Loterias — Registrar pagamento (operador)', operation=correct_cotas). Marcelo Minghetti Pereira fez dois Zelles de US$10 (10/12 e 19/12/2026); o segundo foi registrado como 2a cota da Mega da Virada em 30/12. O participante confirmou ao organizador que quer so 1 cota: o segundo Zelle foi anulado no razao por void_payment (reversao de -10.00), e o liquido voltou a US$10. Muda SO lottery_participations.cotas desta participacao, de 2 para 1, e so se ela estiver exatamente com cotas 2 e liquido 10.00. Sem referencia de pagamento: o repositorio e publico.",
+  "id": "2027-01-01-marcelo-minghetti-pereira-cotas",
+  "draw_date": "2027-01-01",
+  "name": "Marcelo Minghetti Pereira",
+  "expected": {"cotas": 2, "net_amount": 10},
+  "set_cotas": 1,
+  "reason": "Participante quer 1 cota; o 2o Zelle de US$10 (19/12/2026) foi anulado no razao e fica com o organizador para credito ou devolucao"
+}
