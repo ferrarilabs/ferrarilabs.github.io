@@ -205,6 +205,28 @@ class ResolucaoEntreSorteios(unittest.TestCase):
             os.environ.pop("POWERBALL_PRIVATE_CONTACTS_EXTRA_2", None)
             S.DRAWS = original
 
+    def test_quarto_segredo_suplementar_acrescenta_e_nunca_vence_os_anteriores(self):
+        """2026-12-30: o 4o lote (EXTRA_4) acrescenta quem faltava; quem ja tem contato num lote
+        anterior ou no segredo canonico mantem o endereco de la."""
+        original = S.DRAWS
+        S.DRAWS = {"powerball": [{"id": SORTEIO_INEXISTENTE, "gameType": "powerball",
+                                  "participants": [{"name": "Ana"}, {"name": "Novato"},
+                                                   {"name": "Tardio"}]}]}
+        os.environ["POWERBALL_PRIVATE_CONTACTS_EXTRA_3"] = json.dumps(
+            {"Novato": "novato@example.invalid"})
+        os.environ["POWERBALL_PRIVATE_CONTACTS_EXTRA_4"] = json.dumps(
+            {"Tardio": "tardio@example.invalid", "Novato": "impostor@example.invalid",
+             "Ana": "impostora@example.invalid"})
+        try:
+            segredo({SORTEIO_INEXISTENTE: {"Ana": {"email": ANA}}})
+            r = {p["name"]: p["email"] for p in S.load_participants_from_private_env(SORTEIO_INEXISTENTE)}
+            self.assertEqual(r, {"Ana": ANA, "Novato": "novato@example.invalid",
+                                 "Tardio": "tardio@example.invalid"})
+        finally:
+            os.environ.pop("POWERBALL_PRIVATE_CONTACTS_EXTRA_3", None)
+            os.environ.pop("POWERBALL_PRIVATE_CONTACTS_EXTRA_4", None)
+            S.DRAWS = original
+
     def test_fixtures_nao_usam_dominio_real(self):
         """Gate de PII sobre este proprio arquivo: ja flagrei fixture com dominio real duas vezes."""
         src = open(__file__, encoding="utf-8").read()

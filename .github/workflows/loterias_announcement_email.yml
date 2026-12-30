@@ -68,6 +68,7 @@ jobs:
           POWERBALL_PRIVATE_CONTACTS_EXTRA: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA }}
           POWERBALL_PRIVATE_CONTACTS_EXTRA_2: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_2 }}
           POWERBALL_PRIVATE_CONTACTS_EXTRA_3: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_3 }}
+          POWERBALL_PRIVATE_CONTACTS_EXTRA_4: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_4 }}
           # Chave Pix (CPF do organizador): segredo, nunca no repositorio publico nem no log.
           LOTERIAS_PIX_KEY: ${{ secrets.LOTERIAS_PIX_KEY }}
           LOTERIAS_RECEIPT_EMAIL: ${{ secrets.LOTERIAS_RECEIPT_EMAIL }}
