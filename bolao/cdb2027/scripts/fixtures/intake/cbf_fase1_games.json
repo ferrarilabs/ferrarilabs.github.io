@@ -362,5 +362,161 @@
   "hora": "20:00",
   "qtd_alteracoes_jogo": 0,
   "documentos": null
+ },
+ {
+  "id_jogo": "800015",
+  "num_jogo": "15",
+  "rodada": "1",
+  "grupo": "GRUPO 115",
+  "mandante": {
+   "id": "0",
+   "nome": "Clube Exemplo 29",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Clube Exemplo 30",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Recife - PE",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800016",
+  "num_jogo": "16",
+  "rodada": "1",
+  "grupo": "GRUPO 116",
+  "mandante": {
+   "id": "0",
+   "nome": "Clube Exemplo 31",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Clube Exemplo 32",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Recife - PE",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800017",
+  "num_jogo": "17",
+  "rodada": "1",
+  "grupo": "GRUPO 117",
+  "mandante": {
+   "id": "0",
+   "nome": "Clube Exemplo 33",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Clube Exemplo 34",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Recife - PE",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800018",
+  "num_jogo": "18",
+  "rodada": "1",
+  "grupo": "GRUPO 118",
+  "mandante": {
+   "id": "0",
+   "nome": "Clube Exemplo 35",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Clube Exemplo 36",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Recife - PE",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800019",
+  "num_jogo": "19",
+  "rodada": "1",
+  "grupo": "GRUPO 119",
+  "mandante": {
+   "id": "0",
+   "nome": "Clube Exemplo 37",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Clube Exemplo 38",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Recife - PE",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
+ },
+ {
+  "id_jogo": "800020",
+  "num_jogo": "20",
+  "rodada": "1",
+  "grupo": "GRUPO 120",
+  "mandante": {
+   "id": "0",
+   "nome": "Clube Exemplo 39",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "visitante": {
+   "id": "0",
+   "nome": "Clube Exemplo 40",
+   "url_escudo": "",
+   "gols": null,
+   "panaltis": "0"
+  },
+  "local": "Estádio Municipal - Recife - PE",
+  "campeonato": "Copa do Brasil",
+  "data": " 06/01/2027",
+  "hora": "20:00",
+  "qtd_alteracoes_jogo": 0,
+  "documentos": null
  }
 ]

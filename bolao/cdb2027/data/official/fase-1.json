@@ -1,0 +1,227 @@
+{
+  "phaseId": "fase-1",
+  "source": "https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/profissional/2027",
+  "at": "2026-12-30T00:37:27.390Z",
+  "ties": [
+    {
+      "id": "g01",
+      "sideA": "Vitória",
+      "sideB": "Porto Sport Club",
+      "kickoffs": {
+        "single": "2027-01-06T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Salvador Costa - Vitoria - ES"
+      }
+    },
+    {
+      "id": "g02",
+      "sideA": "Ji-paraná",
+      "sideB": "Galvez",
+      "kickoffs": {
+        "single": "2027-01-07T21:30:00-03:00"
+      },
+      "venues": {
+        "single": "Biancão - Ji-Parana - RO"
+      }
+    },
+    {
+      "id": "g03",
+      "sideA": "Luverdense",
+      "sideB": "Gurupi",
+      "kickoffs": {
+        "single": "2027-01-07T21:30:00-03:00"
+      },
+      "venues": {
+        "single": "Passo das Emas - Lucas do Rio Verde - MT"
+      }
+    },
+    {
+      "id": "g04",
+      "sideA": "Rondoniense",
+      "sideB": "Rio Branco",
+      "kickoffs": {
+        "single": "2027-01-06T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Cassolão - Rolim de Moura - RO"
+      }
+    },
+    {
+      "id": "g05",
+      "sideA": "Castanhal",
+      "sideB": "São Jose",
+      "kickoffs": {
+        "single": "2027-01-06T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Modelão - Castanhal - PA"
+      }
+    },
+    {
+      "id": "g06",
+      "sideA": "Icasa",
+      "sideB": "Decisão",
+      "kickoffs": {
+        "single": "2027-01-06T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Mauro Sampaio - Juazeiro do Norte - CE"
+      }
+    },
+    {
+      "id": "g07",
+      "sideA": "Cametá",
+      "sideB": "Oratório",
+      "kickoffs": {
+        "single": "2027-01-07T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Parque do Bacurau - Cameta - PA"
+      }
+    },
+    {
+      "id": "g08",
+      "sideA": "Cse",
+      "sideB": "Potiguar",
+      "kickoffs": {
+        "single": "2027-01-06T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Juca Sampaio - Palmeira dos Indios - AL"
+      }
+    },
+    {
+      "id": "g09",
+      "sideA": "AGRO ESPORTE SAF",
+      "sideB": "Baré",
+      "kickoffs": {
+        "single": "2027-01-06T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Luiz Benedito - Ouvidor - GO"
+      }
+    },
+    {
+      "id": "g10",
+      "sideA": "União Atlético Clube",
+      "sideB": "Sport Sinop",
+      "kickoffs": {
+        "single": "2027-01-05T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Mirandão - Araguaina - TO"
+      }
+    },
+    {
+      "id": "g11",
+      "sideA": "Paraná Clube",
+      "sideB": "Novo Hamburgo",
+      "kickoffs": {
+        "single": "2027-01-06T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Vila Capanema  - Curitiba - PR"
+      }
+    },
+    {
+      "id": "g12",
+      "sideA": "Capitão Poço Esporte Clube",
+      "sideB": "CAP",
+      "kickoffs": {
+        "single": "2027-01-05T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Modelão - Castanhal - PA"
+      }
+    },
+    {
+      "id": "g13",
+      "sideA": "Jequié",
+      "sideB": "North Ec Saf",
+      "kickoffs": {
+        "single": "2027-01-06T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Waldomiro Borges - Jequie - BA"
+      }
+    },
+    {
+      "id": "g14",
+      "sideA": "Capivariano",
+      "sideB": "Associacao Atletica Bataguassu",
+      "kickoffs": {
+        "single": "2027-01-05T21:30:00-03:00"
+      },
+      "venues": {
+        "single": "Carlos Colnaghi - Capivari - SP"
+      }
+    },
+    {
+      "id": "g15",
+      "sideA": "Sobradinho",
+      "sideB": "Anapolina S.A.F.",
+      "kickoffs": {
+        "single": "2027-01-07T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Augustinho Lima - Sobradinho - DF"
+      }
+    },
+    {
+      "id": "g16",
+      "sideA": "Madureira",
+      "sideB": "Serra F. C.",
+      "kickoffs": {
+        "single": "2027-01-05T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Aniceto Moscoso - Rio de Janeiro - RJ"
+      }
+    },
+    {
+      "id": "g17",
+      "sideA": "Naviraiense",
+      "sideB": "Sãojoseense",
+      "kickoffs": {
+        "single": "2027-01-06T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Virotão - Navirai - MS"
+      }
+    },
+    {
+      "id": "g18",
+      "sideA": "Bangu",
+      "sideB": "União São João de Araras",
+      "kickoffs": {
+        "single": "2027-01-06T21:30:00-03:00"
+      },
+      "venues": {
+        "single": "Moça Bonita - Rio de Janeiro - RJ"
+      }
+    },
+    {
+      "id": "g19",
+      "sideA": "URT",
+      "sideB": "Boavista SAF",
+      "kickoffs": {
+        "single": "2027-01-07T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Arena DB - Patos de Minas - MG"
+      }
+    },
+    {
+      "id": "g20",
+      "sideA": "Marcílio Dias",
+      "sideB": "Primavera",
+      "kickoffs": {
+        "single": "2027-01-05T19:30:00-03:00"
+      },
+      "venues": {
+        "single": "Hercílio Luz - Itajai - SC"
+      }
+    }
+  ]
+}

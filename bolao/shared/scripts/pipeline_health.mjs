@@ -48,7 +48,16 @@ function discoverApps() {
   for (const e of entries) {
     if (!e.isDirectory()) continue;
     if (e.name === "shared" || e.name === "scripts" || e.name === "loterias") continue;
-    if (existsSync(join(BOLAO_ROOT, e.name, "data"))) discovered.add(e.name);
+    const dataDir = join(BOLAO_ROOT, e.name, "data");
+    if (!existsSync(dataDir)) continue;
+    // 2026-12-29: os apps 2027 importados de fonte oficial (cdb2027 e lib2027, import_official.mjs)
+    // guardam em data/ SÓ a proveniência dos sorteios (data/official/<fase>.json); eles não têm feed
+    // ESPN por contrato. Um data/ que contém apenas official/ não é um pool ESPN. Qualquer outro
+    // conteúdo (o scaffold de new_bolao.mjs ou sync_espn.py) continua sendo descoberto como antes.
+    let names = [];
+    try { names = readdirSync(dataDir); } catch { /* ilegível: trata como pool e deixa o check acusar */ }
+    if (names.length === 1 && names[0] === "official") continue;
+    discovered.add(e.name);
   }
   return [...discovered];
 }

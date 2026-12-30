@@ -39,7 +39,8 @@ window.CDB2027_DATA = {
   // Para 2027 todas são INFERÊNCIA (REC 2027 não publicado).
   phases: [
     { id: "fase-1",    order: 1, name: "1ª Fase",          shape: "single",  block: "inicial",
-      dates: ["2027-01-06"], expectedTies: 14, drawRule: "penalties", status: "datas FATO [CBF-PDF]; formato INFERÊNCIA (REC 2026 Art. 12)" },
+      dates: ["2027-01-06"], expectedTies: 20, drawRule: "penalties",
+      status: "datas FATO [CBF-PDF]; 40 clubes / 20 confrontos em jogo único FATO [CBF-CDB27] (sorteio eletrônico regionalizado de 10/12/2026; REC 2026 previa 14)" },
     { id: "fase-2",    order: 2, name: "2ª Fase",          shape: "single",  block: "inicial",
       dates: ["2027-01-27"], expectedTies: 44, drawRule: "penalties", status: "datas FATO [CBF-PDF]; formato INFERÊNCIA (REC 2026 Art. 12)" },
     { id: "fase-3",    order: 3, name: "3ª Fase",          shape: "single",  block: "inicial",
@@ -96,6 +97,7 @@ window.CDB2027_DATA = {
   sources: {
     "CBF-PDF": "https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/Calendario_do_Futebol_do_Brasil_2027_Masculino_Profissional_72d490f3c6.pdf",
     "CBF-CAL": "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/a/cbf-oficializa-calendario-do-futebol-profissional-masculino-de-2027",
+    "CBF-CDB27": "https://www.cbf.com.br/futebol-brasileiro/tabelas/copa-do-brasil/profissional/2027",
     "REC-2026": "https://stcbfsiteprdimgbrs.blob.core.windows.net/img-site/cdn/REC_Copa_do_Brasil_2026_66989a5426.pdf",
     "PLANO-2027": "docs/bolao/2027_PLAN.md §1.2 (branch feat/2027-scaffold-research, PR #839)",
   },
