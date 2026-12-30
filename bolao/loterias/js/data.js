@@ -2202,7 +2202,22 @@ window.POWERBALL_DRAWS = [
 
     // BOLAO ABERTO, ainda sem ninguem. Estado valido: participantes entram progressivamente.
     participants: [
-      { name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "09/12/2026", hora: "12:10:10 PM", status: "organizador", state: "NC" }
+      { name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)", data: "09/12/2026", hora: "12:10:10 PM", status: "organizador", state: "NC" },
+      { name: "Alan Rech", cotas: 1, valor: 10, metodo: "Pix", data: "10/12/2026", hora: "6:20:00 AM", status: "verificado", state: "FL" },
+      { name: "Marcelo Barsotti", cotas: 1, valor: 10, metodo: "Pix", data: "10/12/2026", hora: "10:28:25 AM", status: "verificado", state: "ON" },
+      { name: "Thiago Locatelli", cotas: 1, valor: 10, metodo: "Zelle", data: "10/12/2026", hora: "12:05:24 PM", status: "verificado", state: "TX" },
+      { name: "Camila Ribeiro", cotas: 1, valor: 10, metodo: "Zelle", data: "10/12/2026", hora: "1:56:33 PM", status: "verificado", state: "NC" },
+      { name: "Marcelo Minghetti Pereira", cotas: 2, valor: 20, metodo: "Zelle", data: "10/12/2026", hora: "4:27:05 PM", status: "verificado", state: "NC" },
+      { name: "Gustavo Ribeiro", cotas: 1, valor: 10, metodo: "Zelle", data: "16/12/2026", hora: "6:01:33 PM", status: "verificado", state: "NC" },
+      { name: "Amanda Quaresma", cotas: 3, valor: 30, metodo: "Venmo", data: "19/12/2026", hora: "2:39:38 PM", status: "verificado", state: "NC" },
+      { name: "Gustavo Bossle", cotas: 1, valor: 10, metodo: "Zelle", data: "19/12/2026", hora: "4:18:32 PM", status: "verificado", state: "NC" },
+      { name: "Ewerton Gruba Silva", cotas: 1, valor: 10, metodo: "Zelle", data: "19/12/2026", hora: "4:39:46 PM", status: "verificado", state: "NC" },
+      { name: "Marcelo Moreira", cotas: 1, valor: 10, metodo: "Zelle", data: "19/12/2026", hora: "5:55:09 PM", status: "verificado", state: "NC" },
+      { name: "Marcus Steffenon", cotas: 1, valor: 10, metodo: "Zelle", data: "20/12/2026", hora: "11:55:24 AM", status: "verificado", state: "NC" },
+      { name: "Marcelo G de Jesus", cotas: 1, valor: 10, metodo: "Zelle", data: "25/12/2026", hora: "9:04:09 AM", status: "verificado", state: "FL" },
+      { name: "Simone Hirle da Costa", cotas: 1, valor: 10, metodo: "Venmo", data: "29/12/2026", hora: "7:18:06 AM", status: "verificado", state: "NC" },
+      { name: "Leandro Augustineli", cotas: 1, valor: 10, metodo: "Zelle", data: "29/12/2026", hora: "8:46:25 AM", status: "verificado", state: "NC" },
+      { name: "Samuel Huller", cotas: 1, valor: 10, metodo: "Zelle", data: "29/12/2026", hora: "9:36:35 AM", status: "verificado", state: "NC" }
     ],
 
     // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
@@ -2215,7 +2230,7 @@ window.POWERBALL_DRAWS = [
     },
 
     finance: {
-      totalArrecadado: 10, // 1 participante(s), soma das contribuicoes no banco
+      totalArrecadado: 190, // 16 participante(s), soma das contribuicoes no banco
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
       creditoSorteioAnterior: 0,
