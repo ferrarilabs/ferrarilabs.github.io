@@ -1,5 +1,13 @@
 # Bolão Copa do Brasil - 2027 — CHANGELOG
 
+## v0.5.1-preview — 1ª fase oficial importada (2026-12-29)
+
+- **Dados oficiais:** `data/official/fase-1.json` com os 20 confrontos da 1ª fase, importados da tabela da CBF (`import_official.mjs --phase fase-1 --source cbf-html`). São jogos únicos de 05 a 07/01/2027, com horário e estádio. O primeiro jogo é em 05/01 às 19h30, então a 1ª fase fecha antes de 06/01.
+- **Formato 2027 (FATO):** a 1ª fase tem 40 clubes e 20 confrontos, num sorteio eletrônico regionalizado feito em 10/12/2026. O REC 2026 previa 14 confrontos. `phases[fase-1].expectedTies` passou para 20, com a nova fonte `CBF-CDB27`. As demais fases continuam como INFERÊNCIA do REC 2026 e são conferidas quando cada sorteio sair. Pelo noticiário, a 2ª fase deve ter 40 confrontos (20 vencedores mais 60 clubes) e a semifinal terá sorteio próprio.
+- **Gate:** as amostras da 1ª fase (`cbf_fase1_*`) foram para 20 confrontos. O teste "o app real não foi tocado" agora compara o `data/official/` versionado, byte a byte, antes e depois dos cenários. Nenhuma regra do importador foi afrouxada.
+- Nome do clube como a CBF publica: "Vitória" é o Vitória F.C., de Vitória-ES (id CBF 20081).
+- Cache-bust: `node bolao/scripts/cachebust.mjs write --app=cdb2027`.
+
 ## v0.5.0-preview — revamp 2027 fase 2 (2026-12-18)
 
 Decisões do organizador de 2026-12-18 (`docs/bolao/REVAMP.md`, "Fase 2"). Classificação: `PLATFORM_SHARED` restrito à temporada 2027 (`pool_ux.js`, `season2027.css`, `bracket_view.js`/`bracket.css`, carregados só pelos apps 2027).

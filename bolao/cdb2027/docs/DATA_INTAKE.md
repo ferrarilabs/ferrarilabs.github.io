@@ -8,6 +8,8 @@ existe sem competição (`competitionId` indefinido, `phasesList` vazio). Faltam
 Específico 2027 (REC), os **sorteios de cada fase** (datas DESCONHECIDAS) e a **tabela com horários**
 (1ª fase em 06/01/2027 … final única em 05/12/2027).
 
+**Status 2026-12-29:** a CBF publicou a competição (`competitionId` 1260656) e a tabela da 1ª fase, com 20 confrontos, 40 clubes e jogos de 05 a 07/01/2027. Ela foi importada em `data/official/fase-1.json`, e `expectedTies` da 1ª fase passou para 20 (FATO 2027). As demais fases continuam como inferência do REC 2026. A semifinal de 2027 terá sorteio próprio, segundo o noticiário; conferir no REC 2027 antes de mexer em `blocks`.
+
 Importador: `bolao/cdb2027/scripts/import_official.mjs` (Node, sem dependências; valida com o
 próprio motor `js/engine.js`). Gate: `bolao/cdb2027/scripts/test_import_official.mjs`.
 

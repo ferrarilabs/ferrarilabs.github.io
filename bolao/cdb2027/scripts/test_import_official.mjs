@@ -14,11 +14,12 @@
  *   - horário mais tarde mantém o prazo via cutoffAt; mais cedo antecipa (R3);
  *   - recusa clube repetido, confronto a menos (expectedTies), volta sem inverter o mando, kickoff
  *     sem fuso/longe das datas oficiais, "vencedor de" inexistente, e formato desconhecido (3).
- * Cada cenário usa uma CÓPIA temporária de js/data.js + js/config.js; o app real não é tocado (R8).
+ * Cada cenário usa uma CÓPIA temporária de js/data.js + js/config.js; o app real não é tocado (R8):
+ * o data/official/ versionado (fase-1 real, 2026-12-29) sai do teste byte a byte igual.
  *
  * Run: node bolao/cdb2027/scripts/test_import_official.mjs
  */
-import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync, existsSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,6 +63,9 @@ const jogo = (num, grupo, rodada, home, away, data, hora, local) => ({ id_jogo: 
 const write = (root, name, text) => { const p = join(root, name); writeFileSync(p, text); return p; };
 
 const F1 = read(join(FIX, "cbf_fase1_page.html"));
+// Retrato do data/official/ REAL antes dos cenários (existe desde a importação da 1ª fase 2027).
+const realOfficial = () => { const d = join(APP, "data", "official"); return existsSync(d) ? readdirSync(d).sort().map(f => f + "\n" + read(join(d, f))).join("\n--\n") : null; };
+const REAL_BEFORE = realOfficial();
 const F5_GAMES = JSON.parse(read(join(FIX, "cbf_fase5_games.json")));
 
 console.log("cdb2027 — importador de sorteios/horários oficiais");
@@ -69,7 +73,7 @@ console.log("cdb2027 — importador de sorteios/horários oficiais");
 await test("dry-run padrão (página CBF real da 1ª fase): diff e linhas do admin, sem escrita (R11)", async () => {
   const root = appCopy();
   const r = await imp(root, "--phase", "fase-1", "--source", "cbf-html", join(FIX, "cbf_fase1_page.html"));
-  assert(r.code === 0 && /DRY-RUN: nada gravado/.test(r.out) && /14 confronto\(s\) single/.test(r.out), r.out);
+  assert(r.code === 0 && /DRY-RUN: nada gravado/.test(r.out) && /20 confronto\(s\) single/.test(r.out), r.out);
   assert(/g101;.*;2027-01-06T16:00:00-03:00/.test(r.out), "linha do admin");
   assert(!existsSync(off(root, "fase-1")), "dry-run gravou");
 });
@@ -81,7 +85,7 @@ await test("--apply grava fase-1.json; o motor aceita; 2º apply idempotente", a
   const D = load(root, "data.js", "CDB2027_DATA"), f = JSON.parse(read(off(root, "fase-1")));
   const s = E.registerDraw(E.emptyState(), D, "fase-1", f.ties, { at: f.at, source: f.source });
   const t = E.tiesOfPhase(s, "fase-1");
-  assert(t.length === 14 && t.every(x => x.shape === "single" && Object.keys(x.legs).join() === "single"), "forma single (R1)");
+  assert(t.length === 20 && t.every(x => x.shape === "single" && Object.keys(x.legs).join() === "single"), "forma single (R1)");
   const before = read(off(root, "fase-1"));
   r = await imp(root, "--phase", "fase-1", "--source", "cbf-html", join(FIX, "cbf_fase1_page.html"), "--apply");
   assert(r.code === 0 && /APPLY: sem mudança/.test(r.out) && read(off(root, "fase-1")) === before, r.out);
@@ -135,7 +139,7 @@ const recusaCbf = (nome, phase, mutate, esperado, code = 2) => test(`recusa: ${n
 });
 
 await recusaCbf("clube em dois confrontos (motor)", "fase-1", g => { g[1].mandante.nome = g[0].mandante.nome; }, "motor recusou");
-await recusaCbf("confronto a menos que o REC 2026 (expectedTies)", "fase-1", g => g.slice(1), "o REC 2026 prevê 14");
+await recusaCbf("confronto a menos que o REC 2026 (expectedTies)", "fase-1", g => g.slice(1), "o REC 2026 prevê 20");
 await recusaCbf("dois jogos num confronto de jogo único (R1)", "fase-1", g => [...g, { ...g[0], id_jogo: "1", num_jogo: "999", rodada: "2" }], "JOGO ÚNICO");
 await recusaCbf("ida e volta sem a volta", "fase-5", g => g.filter(x => !(x.grupo === "GRUPO 201" && x.rodada === "2")), "precisa das rodadas 1 e 2");
 await recusaCbf("volta sem inverter o mando", "fase-5", g => { const v = g.find(x => x.grupo === "GRUPO 201" && x.rodada === "2"); [v.mandante, v.visitante] = [v.visitante, v.mandante]; }, "não inverte o mando");
@@ -178,7 +182,7 @@ await test("fase desconhecida e contrato errado são recusados", async () => {
   assert(r.code === 2 && /`contract` deve ser/.test(r.out), r.out);
 });
 
-await test("o app real não foi tocado", async () => { assert(!existsSync(join(APP, "data", "official")), "data/official criado no app real"); });
+await test("o app real não foi tocado", async () => { assert(realOfficial() === REAL_BEFORE, "data/official do app real mudou durante o teste"); });
 
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);
