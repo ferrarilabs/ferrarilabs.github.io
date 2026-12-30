@@ -5,6 +5,7 @@
 - **Dados oficiais:** `data/official/fase-1.json` com os 20 confrontos da 1ª fase, importados da tabela da CBF (`import_official.mjs --phase fase-1 --source cbf-html`). São jogos únicos de 05 a 07/01/2027, com horário e estádio. O primeiro jogo é em 05/01 às 19h30, então a 1ª fase fecha antes de 06/01.
 - **Formato 2027 (FATO):** a 1ª fase tem 40 clubes e 20 confrontos, num sorteio eletrônico regionalizado feito em 10/12/2026. O REC 2026 previa 14 confrontos. `phases[fase-1].expectedTies` passou para 20, com a nova fonte `CBF-CDB27`. As demais fases continuam como INFERÊNCIA do REC 2026 e são conferidas quando cada sorteio sair. Pelo noticiário, a 2ª fase deve ter 40 confrontos (20 vencedores mais 60 clubes) e a semifinal terá sorteio próprio.
 - **Gate:** as amostras da 1ª fase (`cbf_fase1_*`) foram para 20 confrontos. O teste "o app real não foi tocado" agora compara o `data/official/` versionado, byte a byte, antes e depois dos cenários. Nenhuma regra do importador foi afrouxada.
+- **pipeline-health (`bolao/shared/scripts/pipeline_health.mjs` e o teste dele):** um `data/` que contém só `official/` (proveniência de sorteio oficial, sem feed ESPN por contrato: cdb2027 e, depois, lib2027) não é mais tratado como pool ESPN. Qualquer outro conteúdo em `data/` continua sendo descoberto e cobrado (controle negativo conferido).
 - Nome do clube como a CBF publica: "Vitória" é o Vitória F.C., de Vitória-ES (id CBF 20081).
 - Cache-bust: `node bolao/scripts/cachebust.mjs write --app=cdb2027`.
 

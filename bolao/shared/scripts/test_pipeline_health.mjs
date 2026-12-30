@@ -62,7 +62,11 @@ for (const app of ["copa2026", "br2026", "cdb2026"]) {
     const BOLAO = join(HERE, "..", "..");
     const esperado = new Set(["copa2026", "br2026", "cdb2026"]);
     for (const e of readdirSync(BOLAO, { withFileTypes: true })) {
-      if (e.isDirectory() && !["shared", "scripts", "loterias"].includes(e.name) && existsSync(join(BOLAO, e.name, "data"))) esperado.add(e.name);
+      if (!e.isDirectory() || ["shared", "scripts", "loterias"].includes(e.name) || !existsSync(join(BOLAO, e.name, "data"))) continue;
+      // data/ só com official/ = proveniência de sorteio oficial (cdb2027, lib2027), sem feed ESPN.
+      const nomes = readdirSync(join(BOLAO, e.name, "data"));
+      if (nomes.length === 1 && nomes[0] === "official") continue;
+      esperado.add(e.name);
     }
     const obtidos = (parsed.espnSnapshots || []).map((s) => s.app);
     check("CLI --json output has espnSnapshots for the 3 known apps + every discovered app, once each",
