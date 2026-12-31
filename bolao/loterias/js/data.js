@@ -2218,7 +2218,8 @@ window.POWERBALL_DRAWS = [
       { name: "Simone Hirle da Costa", cotas: 1, valor: 10, metodo: "Venmo", data: "29/12/2026", hora: "7:18:06 AM", status: "verificado", state: "NC" },
       { name: "Leandro Augustineli", cotas: 1, valor: 10, metodo: "Zelle", data: "29/12/2026", hora: "8:46:25 AM", status: "verificado", state: "NC" },
       { name: "Samuel Huller", cotas: 1, valor: 10, metodo: "Zelle", data: "29/12/2026", hora: "9:36:35 AM", status: "verificado", state: "NC" },
-      { name: "Gustavo Ferrari", cotas: 1, valor: 10, metodo: "Pix", data: "30/12/2026", hora: "7:10:49 PM", status: "verificado", state: null }
+      { name: "Gustavo Ferrari", cotas: 1, valor: 10, metodo: "Pix", data: "30/12/2026", hora: "7:10:49 PM", status: "verificado", state: null },
+      { name: "Rejane Gorete Borca de Oliveira", cotas: 1, valor: 10, metodo: "Pix", data: "30/12/2026", hora: "8:46:29 PM", status: "verificado", state: null }
     ],
 
     // Apostas simples (6 numeros, R$ 6,00) compradas pelo app da Caixa com o fundo do bolao, em
@@ -2288,7 +2289,7 @@ window.POWERBALL_DRAWS = [
     },
 
     finance: {
-      totalArrecadado: 190, // 17 participante(s), soma das contribuicoes no banco
+      totalArrecadado: 200, // 18 participante(s), soma das contribuicoes no banco
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
       creditoSorteioAnterior: 0,
