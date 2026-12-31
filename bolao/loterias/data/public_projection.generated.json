@@ -1785,6 +1785,12 @@
         "metodo": "Zelle"
       },
       {
+        "name": "Gustavo Ferrari",
+        "cotas": 1,
+        "valor": 10,
+        "metodo": "Pix"
+      },
+      {
         "name": "Gustavo Ribeiro",
         "cotas": 1,
         "valor": 10,
@@ -1810,8 +1816,8 @@
       },
       {
         "name": "Marcelo Minghetti Pereira",
-        "cotas": 2,
-        "valor": 20,
+        "cotas": 1,
+        "valor": 10,
         "metodo": "Zelle"
       },
       {
