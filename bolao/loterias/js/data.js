@@ -2207,7 +2207,7 @@ window.POWERBALL_DRAWS = [
       { name: "Marcelo Barsotti", cotas: 1, valor: 10, metodo: "Pix", data: "10/12/2026", hora: "10:28:25 AM", status: "verificado", state: "ON" },
       { name: "Thiago Locatelli", cotas: 1, valor: 10, metodo: "Zelle", data: "10/12/2026", hora: "12:05:24 PM", status: "verificado", state: "TX" },
       { name: "Camila Ribeiro", cotas: 1, valor: 10, metodo: "Zelle", data: "10/12/2026", hora: "1:56:33 PM", status: "verificado", state: "NC" },
-      { name: "Marcelo Minghetti Pereira", cotas: 2, valor: 20, metodo: "Zelle", data: "10/12/2026", hora: "4:27:05 PM", status: "verificado", state: "NC" },
+      { name: "Marcelo Minghetti Pereira", cotas: 1, valor: 10, metodo: "Zelle", data: "10/12/2026", hora: "4:27:05 PM", status: "verificado", state: "NC" },
       { name: "Gustavo Ribeiro", cotas: 1, valor: 10, metodo: "Zelle", data: "16/12/2026", hora: "6:01:33 PM", status: "verificado", state: "NC" },
       { name: "Amanda Quaresma", cotas: 3, valor: 30, metodo: "Venmo", data: "19/12/2026", hora: "2:39:38 PM", status: "verificado", state: "NC" },
       { name: "Gustavo Bossle", cotas: 1, valor: 10, metodo: "Zelle", data: "19/12/2026", hora: "4:18:32 PM", status: "verificado", state: "NC" },
@@ -2217,24 +2217,84 @@ window.POWERBALL_DRAWS = [
       { name: "Marcelo G de Jesus", cotas: 1, valor: 10, metodo: "Zelle", data: "25/12/2026", hora: "9:04:09 AM", status: "verificado", state: "FL" },
       { name: "Simone Hirle da Costa", cotas: 1, valor: 10, metodo: "Venmo", data: "29/12/2026", hora: "7:18:06 AM", status: "verificado", state: "NC" },
       { name: "Leandro Augustineli", cotas: 1, valor: 10, metodo: "Zelle", data: "29/12/2026", hora: "8:46:25 AM", status: "verificado", state: "NC" },
-      { name: "Samuel Huller", cotas: 1, valor: 10, metodo: "Zelle", data: "29/12/2026", hora: "9:36:35 AM", status: "verificado", state: "NC" }
+      { name: "Samuel Huller", cotas: 1, valor: 10, metodo: "Zelle", data: "29/12/2026", hora: "9:36:35 AM", status: "verificado", state: "NC" },
+      { name: "Gustavo Ferrari", cotas: 1, valor: 10, metodo: "Pix", data: "30/12/2026", hora: "7:10:49 PM", status: "verificado", state: null },
+      { name: "Rejane Gorete Borca de Oliveira", cotas: 1, valor: 10, metodo: "Pix", data: "30/12/2026", hora: "8:46:29 PM", status: "verificado", state: null }
     ],
 
-    // Sem bilhetes ainda. Os numeros entram depois da compra -- abrir o bolao nunca dependeu
-    // de ja existirem jogos.
+    // Apostas simples (6 numeros, R$ 6,00) compradas pelo app da Caixa com o fundo do bolao, em
+    // reais. Uma serie por compra; os numeros sao os do detalhamento da compra, na ordem exibida.
     sharedTickets: {
-      compradoPor: null,
-      dataComprovante: null,
+      compradoPor: "Eduardo Ferrari (organizador)",
+      dataComprovante: "30/12/2026 17:46 Brasília",
       valorPorTicket: 6,
-      series: []
+      series: [
+        {
+          serial: "Compra 1 (30/12/2026)", qtd: 157, jogos: "001–157", valorTotal: 942,
+          numeros: [
+            "15-21-22-34-45-51", "10-28-31-37-48-58", "04-13-24-31-37-55", "03-13-18-25-39-47",
+            "09-18-21-34-39-58", "18-22-27-36-48-59", "13-14-24-35-41-50", "09-14-16-23-45-49",
+            "05-17-21-24-33-51", "04-06-09-38-50-60", "11-26-40-50-54-55", "08-36-37-46-51-57",
+            "06-23-24-41-47-56", "14-19-44-51-57-58", "02-07-19-31-33-45", "10-18-23-28-44-46",
+            "04-20-22-23-32-50", "07-08-10-30-34-52", "10-13-29-45-56-59", "10-14-34-36-47-60",
+            "15-18-28-30-32-35", "20-35-38-43-45-48", "05-07-28-46-47-58", "14-31-38-39-51-54",
+            "11-22-24-43-46-58", "16-17-31-47-53-60", "03-08-21-29-43-44", "13-14-19-32-42-56",
+            "09-10-16-20-46-57", "01-06-13-34-43-51", "02-09-11-27-43-56", "16-18-19-43-57-59",
+            "14-15-17-22-37-39", "35-36-39-41-43-53", "12-23-33-35-55-59", "29-31-35-40-46-59",
+            "01-19-21-25-36-55", "04-23-39-48-56-57", "12-14-25-28-34-40", "07-11-34-39-42-57",
+            "03-11-23-38-49-52", "03-16-28-33-38-41", "04-08-17-44-57-59", "02-08-17-25-42-46",
+            "19-27-38-46-52-55", "07-20-25-40-51-56", "05-30-47-50-51-59", "13-15-34-38-40-59",
+            "01-03-11-35-50-56", "07-13-15-21-49-58", "12-15-30-46-56-60", "05-09-15-31-32-43",
+            "02-04-11-30-49-59", "04-05-13-32-41-46", "18-26-29-37-51-60", "07-16-21-42-48-50",
+            "05-25-26-30-38-44", "06-08-11-32-45-58", "04-12-25-27-45-53", "07-12-15-38-53-55",
+            "04-41-48-51-52-54", "05-09-12-33-42-58", "21-23-28-43-52-60", "02-19-29-30-42-51",
+            "20-29-33-48-49-60", "02-20-34-44-47-54", "17-25-32-35-57-60", "08-15-24-52-59-60",
+            "10-24-26-48-53-57", "09-28-42-47-48-59", "03-17-26-31-34-56", "06-10-11-21-35-38",
+            "01-08-14-26-46-48", "08-18-22-24-38-47", "01-02-26-28-41-45", "03-10-12-27-47-55",
+            "08-31-38-41-56-57", "12-31-44-48-50-52", "09-13-25-30-43-48", "12-22-28-29-49-57",
+            "12-17-20-23-36-51", "03-20-26-27-35-52", "01-05-08-20-56-60", "14-16-17-30-41-55",
+            "05-11-17-18-40-48", "10-11-19-25-41-59", "10-17-32-40-49-50", "08-16-37-40-42-45",
+            "08-27-28-39-50-55", "10-19-22-33-53-54", "12-21-27-32-41-48", "02-04-18-31-53-58",
+            "07-09-18-20-41-52", "01-07-09-29-36-50", "05-09-23-24-34-53", "11-13-16-44-51-53",
+            "06-13-20-28-36-53", "05-25-37-39-49-54", "08-19-23-30-40-53", "01-20-30-33-34-46",
+            "09-25-31-36-45-54", "09-17-28-52-54-56", "03-20-42-53-58-59", "06-16-22-25-33-59",
+            "06-07-17-27-40-43", "12-16-24-29-54-56", "04-10-15-42-43-55", "05-16-19-24-36-40",
+            "06-22-23-31-39-46", "10-26-43-49-51-58", "08-09-22-26-35-40", "01-10-13-22-42-52",
+            "12-16-19-26-52-58", "17-20-24-42-45-54", "02-21-40-47-52-57", "21-30-35-37-55-57",
+            "02-23-27-29-33-38", "18-27-35-42-49-51", "02-14-15-36-50-58", "07-23-26-32-54-59",
+            "03-09-15-19-37-48", "06-15-20-39-41-44", "11-28-29-32-34-37", "22-27-37-40-41-44",
+            "05-22-49-53-55-56", "14-22-29-30-43-47", "04-07-16-34-35-54", "23-25-34-41-55-58",
+            "13-27-30-54-58-60", "04-17-19-35-45-47", "03-21-45-46-50-53", "06-07-12-26-37-47",
+            "03-06-18-30-54-57", "01-14-18-32-33-53", "13-26-31-33-50-57", "01-04-33-40-44-47",
+            "01-05-15-27-54-57", "03-04-29-36-42-46", "02-03-24-28-51-55", "04-21-26-36-38-56",
+            "06-31-41-42-49-60", "01-11-12-19-39-60", "06-19-24-34-49-50", "02-05-10-35-39-44",
+            "02-06-33-37-52-56", "03-32-39-40-45-60", "27-32-36-38-42-44", "01-02-16-23-37-43",
+            "13-18-44-45-55-60", "12-18-37-43-50-54", "02-03-07-22-48-60", "05-06-14-29-45-52",
+            "01-21-24-31-44-49", "07-11-14-25-44-46", "08-32-33-47-49-55", "11-15-26-28-33-36",
+            "01-17-29-38-39-58"
+          ]
+        }
+      ]
+    },
+
+    // Compra em REAIS (livro separado; nada aqui vira dolar). Cotacao da transferencia Nubank US
+    // -> BR de 30/12/2026, que o organizador decidiu usar para todas as cotas (inclusive as pagas
+    // por Pix em reais). reaisDisponiveis = cotas x US$10 x cotacao.
+    financeBRL: {
+      reaisDisponiveis: 1080.04,
+      cotacaoUsada: 5.6844,
+      valorApostas: 942.00,
+      sobra: 138.04,
+      irRetido: null
     },
 
     finance: {
-      totalArrecadado: 190, // 16 participante(s), soma das contribuicoes no banco
+      totalArrecadado: 200, // 18 participante(s), soma das contribuicoes no banco
       // Premio do sorteio anterior + o que ficou guardado. Derivado do que esta gravado, nao
       // arbitrado aqui.
       creditoSorteioAnterior: 0,
-      valorUtilizado: 0,
+      // O dolar inteiro foi convertido em reais para a compra (ver financeBRL).
+      valorUtilizado: 190,
       valorGuardadoProximoSorteio: 0,
       ajustesPendentes: 0
     },

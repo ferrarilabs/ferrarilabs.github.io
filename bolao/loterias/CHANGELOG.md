@@ -6,6 +6,21 @@ outros três bolões.
 
 ---
 
+## 2026-12-30 — Mega da Virada: primeira compra (157 apostas) e `financeBRL`
+
+Dados apenas (`js/data.js`, sorteio `2027-01-01`). A primeira compra pelo app da Caixa (30/12, 17:46,
+157 apostas simples de R$ 6,00 = R$ 942,00) entra em `sharedTickets.series`, uma série por compra.
+Os números foram transcritos do detalhamento da compra e conferidos: 157 apostas distintas, 6
+números distintos de 1 a 60 cada, concurso 3100. O site da Caixa limitou a compra no dia, então o
+restante entra numa segunda série depois da próxima compra.
+
+`financeBRL` usa a cotação da transferência de 30/12 (5,6844), que o organizador decidiu aplicar a
+todas as cotas. `reaisDisponiveis` = 19 cotas × US$ 10 × 5,6844 = R$ 1.080,04, e `sobra` é o que
+ainda falta gastar. `finance.valorUtilizado` = US$ 190, porque o dólar inteiro vira reais.
+`validateMegaSenaReais` e a reconciliação em dólar fecham ao centavo.
+
+---
+
 ## 2026-12-20 — Cotas múltiplas: o escritor gravava sempre `cotas = 1`
 
 **Defeito (muda dinheiro).** `operator_open_draw.py` criava toda participação com `cotas: 1` e

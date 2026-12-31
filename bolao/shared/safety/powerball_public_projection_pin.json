@@ -150,10 +150,10 @@
     },
     {
       "id": "2027-01-01",
-      "participants": 16,
-      "cotas": 19,
-      "valor": 190,
-      "totalArrecadado": 190
+      "participants": 18,
+      "cotas": 20,
+      "valor": 200,
+      "totalArrecadado": 200
     }
   ],
   "cutoverAt": "2026-08-22",
