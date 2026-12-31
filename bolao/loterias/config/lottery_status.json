@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T01:54:33Z",
+  "generatedAt": "2026-12-31T10:41:21Z",
   "threshold": {
     "minJackpotCents": 50000000000,
     "comparison": "strictly_greater",
@@ -10,14 +10,14 @@
     "powerball": {
       "game": "powerball",
       "label": "Powerball",
-      "advertisedAnnuityCents": 14600000000,
-      "cashValueCents": 6130000000,
-      "nextDrawDate": "2026-12-30",
-      "nextDrawAt": "2026-12-31T03:59:00Z",
+      "advertisedAnnuityCents": 16500000000,
+      "cashValueCents": 6930000000,
+      "nextDrawDate": "2027-01-02",
+      "nextDrawAt": "2027-01-03T03:59:00Z",
       "source": "https://www.powerball.com/",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-31T01:54:33Z",
-      "sourceHash": "cfcc1b66519a20e1",
+      "fetchedAt": "2026-12-31T10:41:20Z",
+      "sourceHash": "aa9fb8bb34c3e8bb",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
       "error": null
@@ -31,7 +31,7 @@
       "nextDrawAt": "2027-01-02T04:00:00Z",
       "source": "https://www.megamillions.com/cmspages/utilservice.asmx/GetLatestDrawData",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-31T01:54:33Z",
+      "fetchedAt": "2026-12-31T10:41:21Z",
       "sourceHash": "234443e2579df524",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
@@ -57,8 +57,8 @@
   "currentDraw": {
     "id": "2027-01-01",
     "game": "megasena",
-    "lifecycleState": "OPEN",
-    "reason": "recolhendo contribuições",
+    "lifecycleState": "LOCKED",
+    "reason": "bilhetes comprados; entradas encerradas",
     "result": null
   },
   "autoPurchase": false,
