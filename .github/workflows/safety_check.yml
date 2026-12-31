@@ -104,8 +104,37 @@ jobs:
       # Somente chromium e webkit: sao os unicos motores que a suite atual abre (24 usos de
       # chromium, 1 de webkit em test_combo_visual.mjs). Instalar firefox tambem seria minuto de
       # runner gasto num navegador que nenhum gate abre.
+      #
+      # As bibliotecas de SISTEMA que o `--with-deps` instala (~200 pacotes .deb: codecs do webkit,
+      # compiladores) vinham do espelho do Ubuntu a cada execucao. Em 2026-12-31 o espelho da Azure
+      # baixava um pacote a cada 10-20 s e o passo ficou 45 min parado ate o job estourar, duas
+      # vezes no mesmo dia (PRs #990 e #995). Por isso: (1) os .deb baixados ficam num cache
+      # proprio, como o binario do navegador (sao pacotes assinados e imutaveis para a versao,
+      # nunca evidencia de execucao), e o apt passa a instalar deles sem baixar de novo; (2) cada
+      # tentativa tem teto de 10 min e ha uma segunda tentativa, porque um espelho lento costuma
+      # ser transitorio. Se as duas falharem o passo FALHA (nao ha `continue-on-error`), e o
+      # "Assert browser capability is real" abaixo continua exigindo os dois navegadores.
+      - name: Cache apt packages for Playwright system dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/apt-archives
+          key: playwright-apt-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install Playwright browsers (chromium + webkit)
-        run: npx playwright install --with-deps chromium webkit
+        timeout-minutes: 22
+        run: |
+          mkdir -p ~/.cache/apt-archives/partial
+          printf 'Dir::Cache::Archives "%s/.cache/apt-archives";\nBinary::apt::APT::Keep-Downloaded-Packages "true";\n' "$HOME" \
+            | sudo tee /etc/apt/apt.conf.d/99playwright-cache >/dev/null
+          for tentativa in 1 2; do
+            if timeout 10m npx playwright install --with-deps chromium webkit; then
+              sudo chown -R "$(id -u):$(id -g)" ~/.cache/apt-archives
+              exit 0
+            fi
+            echo "::warning::instalacao do Playwright falhou ou passou de 10 min (tentativa $tentativa)"
+          done
+          echo "::error::Playwright nao instalou em 2 tentativas"
+          exit 1
 
       # Um gate de navegador que nao roda por falta de navegador seria reportado SKIPPED pelo
       # verify.mjs — honesto, mas silencioso demais para uma regressao visual. Aqui o navegador e
