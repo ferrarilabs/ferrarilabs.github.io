@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T10:41:21Z",
+  "generatedAt": "2026-12-31T17:29:00Z",
   "threshold": {
     "minJackpotCents": 50000000000,
     "comparison": "strictly_greater",
@@ -14,10 +14,10 @@
       "cashValueCents": 6930000000,
       "nextDrawDate": "2027-01-02",
       "nextDrawAt": "2027-01-03T03:59:00Z",
-      "source": "https://www.powerball.com/",
-      "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-31T10:41:20Z",
-      "sourceHash": "aa9fb8bb34c3e8bb",
+      "source": "https://nclottery.com/powerball",
+      "verificationState": "SECONDARY_ONLY",
+      "fetchedAt": "2026-12-31T17:29:00Z",
+      "sourceHash": "bc57782589e3fffa",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
       "error": null
@@ -31,7 +31,7 @@
       "nextDrawAt": "2027-01-02T04:00:00Z",
       "source": "https://www.megamillions.com/cmspages/utilservice.asmx/GetLatestDrawData",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2026-12-31T10:41:21Z",
+      "fetchedAt": "2026-12-31T17:29:00Z",
       "sourceHash": "234443e2579df524",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
