@@ -4,7 +4,19 @@
       "surface_id": "CI_WORKFLOW",
       "reason": "Em 2026-12-31 o passo 'Install Playwright browsers' ficou 45 min parado baixando as bibliotecas de sistema (--with-deps) de um espelho Ubuntu lento, e o job estourou o tempo duas vezes no mesmo dia (PRs #990 e #995). O organizador pediu a correcao.",
       "expected_behavior_change": "Os pacotes .deb das dependencias de sistema do Playwright passam a ficar em cache (actions/cache, chave pelo package-lock como o cache do navegador), e o apt instala deles sem baixar de novo. A instalacao tem teto de 10 min por tentativa e uma segunda tentativa; se as duas falharem o passo falha. Gatilhos, comando canonico (npm run check), lista de navegadores e o passo 'Assert browser capability is real' nao mudam.",
-      "tests_required": ["safety-contract"]
+      "tests_required": [
+        "safety-contract"
+      ]
+    },
+    {
+      "surface_id": "NOTIFICATION_WORKFLOWS",
+      "reason": "O mesmo safety_check.yml esta registrado tambem como workflow do manifesto de notificacao. A mudanca e so no passo de instalacao do Playwright (ver a declaracao CI_WORKFLOW).",
+      "expected_behavior_change": "Nenhuma em notificacao: sem cron, sem e-mail, sem gatilho, sem segredo novo. So o passo de instalacao do navegador ganha cache dos .deb, teto de 10 min por tentativa e segunda tentativa.",
+      "tests_required": [
+        "cron-coverage",
+        "email-send-safety",
+        "powerball-workflow-arming"
+      ]
     }
   ]
 }
