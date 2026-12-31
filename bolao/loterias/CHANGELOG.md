@@ -6,6 +6,20 @@ outros três bolões.
 
 ---
 
+## 2026-12-31 — Mega da Virada: segunda compra (43 apostas), 200 jogos e publicação v2
+
+Dados apenas (`js/data.js`, sorteio `2027-01-01`). A segunda compra pelo app da Caixa (31/12, 11:01,
+43 apostas simples de R$ 6,00 = R$ 258,00, jogos 158 a 200) entra como a série "Compra 2". Os
+números foram transcritos do detalhamento da compra e conferidos: 200 apostas distintas no total,
+6 números distintos de 1 a 60 cada, concurso 3100. Com 21 cotas, `financeBRL.reaisDisponiveis` =
+21 × US$ 10 × 5,6844 = R$ 1.193,72 + R$ 6,28 do fundo próprio do organizador (decisão dele em 31/12)
+= R$ 1.200,00; `valorApostas` = R$ 1.200,00 e `sobra` = R$ 0,00. `finance.valorUtilizado` = US$ 210.
+Evidência pública da publicação v2 em `tickets/2027-01-01-v2/`. O comando de leitura pública do
+banco em `docs/OPERADOR_PAGAMENTOS.md` passa a procurar a chave `sb_publishable_` atual. Nenhum
+e-mail foi enviado.
+
+---
+
 ## 2026-12-30 (noite) — Mega da Virada: 20 cotas e evidência pública da publicação v1
 
 Entrou mais uma cota paga por Pix em reais, e o banco e o `data.js` passaram a ter 20 cotas.

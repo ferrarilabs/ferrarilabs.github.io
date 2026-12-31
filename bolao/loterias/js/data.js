@@ -2227,7 +2227,7 @@ window.POWERBALL_DRAWS = [
     // reais. Uma serie por compra; os numeros sao os do detalhamento da compra, na ordem exibida.
     sharedTickets: {
       compradoPor: "Eduardo Ferrari (organizador)",
-      dataComprovante: "30/12/2026 17:46 Brasília",
+      dataComprovante: "30/12/2026 17:46 e 31/12/2026 11:01 Brasília",
       valorPorTicket: 6,
       series: [
         {
@@ -2274,18 +2274,36 @@ window.POWERBALL_DRAWS = [
             "01-21-24-31-44-49", "07-11-14-25-44-46", "08-32-33-47-49-55", "11-15-26-28-33-36",
             "01-17-29-38-39-58"
           ]
+        },
+        {
+          serial: "Compra 2 (31/12/2026)", qtd: 43, jogos: "158–200", valorTotal: 258,
+          numeros: [
+            "14-20-21-27-37-59", "15-16-25-29-49-53", "24-30-32-36-39-52", "01-18-22-31-34-55",
+            "02-10-12-13-38-57", "03-04-09-30-40-51", "05-11-20-29-41-50", "06-08-23-36-48-54",
+            "07-14-24-27-33-60", "15-19-26-44-46-49", "16-21-32-47-56-58", "17-28-39-43-45-59",
+            "25-35-37-42-52-53", "01-10-24-25-32-51", "02-09-41-46-53-60", "03-05-07-37-38-59",
+            "04-12-14-20-43-49", "06-29-40-55-57-58", "08-19-21-28-35-54", "11-15-23-31-42-47",
+            "13-17-18-33-36-52", "16-26-27-34-39-48", "01-12-45-46-52-59", "02-06-14-32-54-55",
+            "03-17-36-41-49-58", "04-10-16-33-39-50", "05-21-22-26-42-60", "07-28-30-31-44-53",
+            "08-09-15-27-47-51", "11-13-20-23-35-37", "18-19-29-34-48-56", "24-25-38-40-43-57",
+            "01-04-19-28-37-38", "02-26-39-40-53-59", "03-05-08-13-48-55", "06-09-21-30-33-49",
+            "07-12-22-35-36-56", "10-15-23-29-41-54", "11-14-18-24-42-52", "16-27-31-32-46-51",
+            "17-34-43-44-50-60", "22-30-44-45-50-56", "20-25-45-47-57-58"
+          ]
         }
       ]
     },
 
     // Compra em REAIS (livro separado; nada aqui vira dolar). Cotacao da transferencia Nubank US
     // -> BR de 30/12/2026, que o organizador decidiu usar para todas as cotas (inclusive as pagas
-    // por Pix em reais). reaisDisponiveis = cotas x US$10 x cotacao.
+    // por Pix em reais). reaisDisponiveis = cotas x US$10 x cotacao (21 x 10 x 5,6844 = R$ 1.193,72)
+    // + R$ 6,28 do fundo proprio do organizador, que ele decidiu em 31/12/2026 cobrir para fechar
+    // o 200o jogo (2 compras: 157 + 43 jogos = R$ 1.200,00).
     financeBRL: {
-      reaisDisponiveis: 1136.88,
+      reaisDisponiveis: 1200.00,
       cotacaoUsada: 5.6844,
-      valorApostas: 942.00,
-      sobra: 194.88,
+      valorApostas: 1200.00,
+      sobra: 0.00,
       irRetido: null
     },
 
@@ -2295,7 +2313,7 @@ window.POWERBALL_DRAWS = [
       // arbitrado aqui.
       creditoSorteioAnterior: 0,
       // O dolar inteiro foi convertido em reais para a compra (ver financeBRL).
-      valorUtilizado: 200,
+      valorUtilizado: 210,
       valorGuardadoProximoSorteio: 0,
       ajustesPendentes: 0
     },

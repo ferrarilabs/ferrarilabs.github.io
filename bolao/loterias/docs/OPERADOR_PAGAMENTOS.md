@@ -103,7 +103,7 @@ para os sorteios abertos.
 
 ```bash
 URL=$(grep -oE 'https://[a-z0-9]+\.supabase\.co' bolao/loterias/js/config.js | head -1)
-KEY=$(grep -oE 'eyJ[A-Za-z0-9._-]+' bolao/loterias/js/config.js | head -1)
+KEY=$(grep -oE 'sb_publishable_[A-Za-z0-9_-]+' bolao/loterias/js/config.js | head -1)
 curl -s -X POST "$URL/rest/v1/rpc/lottery_public_open_draws" \
   -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{}'
 ```
