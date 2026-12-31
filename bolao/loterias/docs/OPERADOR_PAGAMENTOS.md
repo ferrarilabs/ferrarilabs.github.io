@@ -58,6 +58,8 @@ seção 2. Não invente variações do nome.
 3. Abra a PR. Espere o `npm run check` do CI passar e faça squash-merge:
    `gh pr merge N --squash --author-email <e-mail do organizador> --subject "..." --body "..."`.
 4. Rode em `main` com `-f apply=true` (sem `add_contribution`; o manifesto já tem a pessoa).
+   Na PRÓXIMA pessoa nova, tire da lista `new_participants` quem já foi gravado (a contribuição
+   dela fica). Senão a simulação recusa com `declarado novo, mas ja existe no banco`.
 5. **Contato para os e-mails de bilhete.** O envio é tudo-ou-nada: pessoa sem e-mail bloqueia o
    envio para todos.
    - O e-mail fica num segredo, nunca no repositório.
