@@ -62,6 +62,7 @@ jobs:
           POWERBALL_PRIVATE_CONTACTS_EXTRA: ${{ inputs.modo == 'enviar' && secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA || '' }}
           POWERBALL_PRIVATE_CONTACTS_EXTRA_2: ${{ inputs.modo == 'enviar' && secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_2 || '' }}
           POWERBALL_PRIVATE_CONTACTS_EXTRA_3: ${{ inputs.modo == 'enviar' && secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_3 || '' }}
+          POWERBALL_PRIVATE_CONTACTS_EXTRA_4: ${{ inputs.modo == 'enviar' && secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_4 || '' }}
           # A autorização de envio real existe SÓ nos modos preview e enviar.
           BOLAO_ALLOW_REAL_SEND: ${{ (inputs.modo == 'preview' || inputs.modo == 'enviar') && 'I UNDERSTAND' || '' }}
         run: |

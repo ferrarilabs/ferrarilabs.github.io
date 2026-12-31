@@ -2281,10 +2281,10 @@ window.POWERBALL_DRAWS = [
     // -> BR de 30/12/2026, que o organizador decidiu usar para todas as cotas (inclusive as pagas
     // por Pix em reais). reaisDisponiveis = cotas x US$10 x cotacao.
     financeBRL: {
-      reaisDisponiveis: 1080.04,
+      reaisDisponiveis: 1136.88,
       cotacaoUsada: 5.6844,
       valorApostas: 942.00,
-      sobra: 138.04,
+      sobra: 194.88,
       irRetido: null
     },
 
@@ -2294,7 +2294,7 @@ window.POWERBALL_DRAWS = [
       // arbitrado aqui.
       creditoSorteioAnterior: 0,
       // O dolar inteiro foi convertido em reais para a compra (ver financeBRL).
-      valorUtilizado: 190,
+      valorUtilizado: 200,
       valorGuardadoProximoSorteio: 0,
       ajustesPendentes: 0
     },
