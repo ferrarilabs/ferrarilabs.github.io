@@ -2229,6 +2229,10 @@ window.POWERBALL_DRAWS = [
       compradoPor: "Eduardo Ferrari (organizador)",
       dataComprovante: "30/12/2026 17:46 e 31/12/2026 11:01 Brasília",
       valorPorTicket: 6,
+      // Texto aprovado pelo organizador em 31/12/2026 ("deixa tudo bem claro"), no topo do e-mail.
+      observacao: "Como fechou a conta: 21 cotas × US$ 10 = US$ 210. Todo o dinheiro foi convertido para reais pela mesma cotação (5,6844, a da transferência de 30/12), inclusive as cotas pagas por Pix: R$ 1.193,72. Foram 200 apostas simples de 6 números, a R$ 6,00 cada, em duas compras no app da Caixa: 157 jogos em 30/12 (R$ 942,00) e 43 jogos em 31/12 (R$ 258,00), total de R$ 1.200,00. A diferença de R$ 6,28 foi paga pelo organizador do próprio bolso: ninguém deve nada a mais, e ela não muda a divisão. Qualquer prêmio é dividido pelas 21 cotas, na proporção que aparece abaixo. Não sobrou dinheiro (sobra R$ 0,00). Os 200 jogos foram conferidos um a um contra os comprovantes da Caixa das duas compras (link \"Ver comprovantes de compra\" abaixo); a lista completa está no PDF e no CSV abaixo.",
+      // Detalhamento das duas compras na Caixa, sem dado pessoal (publicação aprovada pelo organizador em 31/12/2026).
+      proofUrl: "https://www.ferrarilabs.com/bolao/loterias/tickets/2027-01-01-v2/comprovantes-caixa.pdf",
       series: [
         {
           serial: "Compra 1 (30/12/2026)", qtd: 157, jogos: "001–157", valorTotal: 942,

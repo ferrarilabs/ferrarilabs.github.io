@@ -6,6 +6,15 @@ outros três bolões.
 
 ---
 
+## 2026-12-31 (tarde) — Mega da Virada: nota de esclarecimento e comprovantes da Caixa
+
+Dados apenas. `sharedTickets.observacao` (texto aprovado pelo organizador, no topo do e-mail dos
+bilhetes) explica a conta inteira: 21 cotas convertidas pela mesma cotação, as duas compras, os
+R$ 6,28 pagos pelo organizador sem mudar a divisão e a sobra zero. `sharedTickets.proofUrl` aponta
+para `tickets/2027-01-01-v2/comprovantes-caixa.pdf`, o detalhamento das duas compras na Caixa,
+juntado num PDF só, sem metadados do navegador; as 22 páginas foram conferidas e não têm dado
+pessoal. O código de verificação dos bilhetes v2 não muda. Nenhum e-mail foi enviado.
+
 ## 2026-12-31 — Mega da Virada: segunda compra (43 apostas), 200 jogos e publicação v2
 
 Dados apenas (`js/data.js`, sorteio `2027-01-01`). A segunda compra pelo app da Caixa (31/12, 11:01,
