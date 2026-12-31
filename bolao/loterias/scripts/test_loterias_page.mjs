@@ -118,7 +118,11 @@ const ESTADOS = {
     D.drawing.paymentDeadlineIso = new Date(Date.now() + 5 * 864e5).toISOString();
     D.participants = [{ name: "Eduardo Ferrari", cotas: 1, valor: 10, metodo: "Fundo próprio (organizador)",
       data: "09/12/2026", hora: "12:10:00 PM", status: "organizador", state: "NC" }];
-    D.finance.totalArrecadado = 10;`,
+    // "Aberta" = antes da compra: sem os bilhetes e o financeBRL que o data.js real ganha na compra.
+    D.sharedTickets = { compradoPor: null, dataComprovante: null, valorPorTicket: 6, series: [] };
+    delete D.financeBRL;
+    D.finance.totalArrecadado = 10;
+    D.finance.valorUtilizado = 0;`,
   semPremio: `${ULTIMO}
     D.result = { numbers: [70, 69, 68, 67, 66], special: 1, multiplier: 1, checkedAt: "x",
       premiosGanhos: 0, jackpotHit: false, breakdown: [] };`,

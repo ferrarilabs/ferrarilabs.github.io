@@ -13,9 +13,15 @@
       "amount": 10,
       "method": "Pix",
       "paid_at": "2026-12-30T21:10:49-03:00"
+    },
+    {
+      "name": "Rejane Gorete Borca de Oliveira",
+      "amount": 10,
+      "method": "Pix",
+      "paid_at": "2026-12-30T22:46:29-03:00"
     }
   ],
   "new_participants": [
-    "Gustavo Ferrari"
+    "Rejane Gorete Borca de Oliveira"
   ]
 }

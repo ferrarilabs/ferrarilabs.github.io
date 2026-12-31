@@ -103,6 +103,14 @@ def data_js_sintetico(destino, finance_brl=True, serie_qtd=None, previous=None):
     s = R.DATA_JS.read_text(encoding="utf-8")
     i = s.index('id: "2027-01-01"')
     cabeca, bloco = s[:i], s[i:]
+    # Os bilhetes e o financeBRL REAIS (quando a compra já entrou no data.js) saem: o teste monta
+    # os seus, e misturar os dois daria uma conta que não é nem a real nem a sintética.
+    bloco, n = re.subn(r"sharedTickets: \{.*?\n    \},", "sharedTickets: {\n      compradoPor: null,\n"
+                       "      dataComprovante: null,\n      valorPorTicket: 6,\n      series: []\n    },",
+                       bloco, count=1, flags=re.S)
+    assert n == 1, "sharedTickets da Virada não encontrado no data.js"
+    bloco = re.sub(r"    financeBRL: \{.*?\n    \},\n", "", bloco, count=1, flags=re.S)
+    assert not re.search(r"^\s*financeBRL: \{", bloco, flags=re.M), "financeBRL real ficou no data.js sintético"
     serie = ("series: [{ serial: \"SYNTH-VIRADA-1\", qtd: %d, jogos: \"1–4\", valorTotal: 222, numeros: [%s] }]"
              % (serie_qtd or len(APOSTAS_TXT), ", ".join(json.dumps(t) for t in APOSTAS_TXT)))
     bloco = bloco.replace("series: []", serie, 1)
