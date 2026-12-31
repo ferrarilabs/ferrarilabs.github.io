@@ -88,6 +88,7 @@ jobs:
           POWERBALL_PRIVATE_CONTACTS_EXTRA: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA }}
           POWERBALL_PRIVATE_CONTACTS_EXTRA_2: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_2 }}
           POWERBALL_PRIVATE_CONTACTS_EXTRA_3: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_3 }}
+          POWERBALL_PRIVATE_CONTACTS_EXTRA_4: ${{ secrets.POWERBALL_PRIVATE_CONTACTS_EXTRA_4 }}
         run: python3 build_ticket_email_contacts.py --draw "$DRAW_ID" --out "$RUNNER_TEMP/contatos.json"
 
       - name: Enviar (ou simular)
