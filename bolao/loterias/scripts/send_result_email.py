@@ -258,7 +258,10 @@ SUPPLEMENTARY_CONTACTS_ENV = "POWERBALL_PRIVATE_CONTACTS_EXTRA"
 # Segredo de GitHub nao se le, so se reescreve inteiro. Cada lote novo de contatos vai num segredo
 # proprio para nao apagar os anteriores; todos so ACRESCENTAM, e o primeiro que resolve vence.
 SUPPLEMENTARY_CONTACTS_ENVS = (SUPPLEMENTARY_CONTACTS_ENV, "POWERBALL_PRIVATE_CONTACTS_EXTRA_2",
-                               "POWERBALL_PRIVATE_CONTACTS_EXTRA_3")
+                               "POWERBALL_PRIVATE_CONTACTS_EXTRA_3",
+                               # 2026-12-30: 4º lote aditivo. Os três anteriores não podem ser lidos
+                               # para acrescentar alguém sem apagar quem já está neles.
+                               "POWERBALL_PRIVATE_CONTACTS_EXTRA_4")
 
 
 def _merge_supplementary_contacts(draw_entries, draw_id):
