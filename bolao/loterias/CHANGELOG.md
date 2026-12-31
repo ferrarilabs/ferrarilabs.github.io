@@ -6,6 +6,17 @@ outros três bolões.
 
 ---
 
+## 2026-12-30 (noite) — Mega da Virada: 20 cotas e evidência pública da publicação v1
+
+Entrou mais uma cota paga por Pix em reais, e o banco e o `data.js` passaram a ter 20 cotas.
+`financeBRL.reaisDisponiveis` = 20 × US$ 10 × 5,6844 = R$ 1.136,88, `sobra` = R$ 194,88 e
+`finance.valorUtilizado` = US$ 200. Os arquivos públicos da publicação v1 dos bilhetes ficam em
+`tickets/2027-01-01-v1/` (`manifest.json`, `tickets.csv`, `tickets.pdf`) e foram gerados pelo dry-run
+de `send_ticket_publication_real.mjs`. O workflow do e-mail exige que eles existam antes de
+simular ou enviar. Nenhum e-mail foi enviado.
+
+---
+
 ## 2026-12-30 — Mega da Virada: primeira compra (157 apostas) e `financeBRL`
 
 Dados apenas (`js/data.js`, sorteio `2027-01-01`). A primeira compra pelo app da Caixa (30/12, 17:46,
