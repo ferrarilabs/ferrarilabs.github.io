@@ -346,6 +346,12 @@ Mobile sessions are subject to the same audit, testing, documentation, and cross
 consistency requirements as desktop sessions. Reduced screen size or session duration is not
 justification for skipping validation.
 
+**Registrar, anular ou corrigir pagamento/cota de um bolão de loteria** (Powerball, Mega
+Millions, Mega da Virada) a partir de qualquer dispositivo: siga
+`bolao/loterias/docs/OPERADOR_PAGAMENTOS.md`. Ele cobre depósito de pessoa existente, pessoa nova
+(`new_participants` por PR; `REJECTED … 0 participante(s)` significa isto), anulação, correção
+de cotas, conferência pública do banco e o contato de e-mail de quem entra pela primeira vez.
+
 ### Sempre ler antes de qualquer alteração
 
 1. `docs/bolao/CHANGE_SAFETY_CONTRACT.md` — o contrato permanente e o comando canônico `npm run check`
