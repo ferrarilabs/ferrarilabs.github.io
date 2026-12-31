@@ -19,9 +19,15 @@
       "amount": 10,
       "method": "Pix",
       "paid_at": "2026-12-30T22:46:29-03:00"
+    },
+    {
+      "name": "Luis Marcelo Oliveira",
+      "amount": 10,
+      "method": "Pix",
+      "paid_at": "2026-12-31T08:21:39-05:00"
     }
   ],
   "new_participants": [
-    "Rejane Gorete Borca de Oliveira"
+    "Luis Marcelo Oliveira"
   ]
 }
