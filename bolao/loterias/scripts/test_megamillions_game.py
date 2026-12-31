@@ -100,12 +100,24 @@ class FormatoDaAposta(unittest.TestCase):
             "((d.sharedTickets||{}).series||[]).flatMap(s=>(s.numeros||[]).map(n=>"
             "({id:d.id,game:d.gameType,linha:n,t:w.LOTTERY_TICKETS.parse(n)}))))))")
         self.assertEqual(cod, 0, err)
-        cfg = L.carrega_config()["games"]
+        politica = L.carrega_config()
+        cfg = politica["games"]
         linhas = json.loads(out)
         self.assertGreater(len(linhas), 100)
         for l in linhas:
-            t, g = l["t"], cfg[l["game"]]
+            t = l["t"]
             self.assertIsNotNone(t, l)
+            if l["game"] in politica["specialGames"]:
+                # Mega-Sena (Virada): só números, 6 a 20 distintos no intervalo, sem bola especial.
+                g = politica["specialGames"][l["game"]]
+                self.assertIsNone(t["code"], l)
+                self.assertIsNone(t["special"], l)
+                self.assertIsNone(t["multiplier"], l)
+                self.assertTrue(g["betSizeRange"][0] <= len(t["numbers"]) <= g["betSizeRange"][1], l)
+                self.assertEqual(len(set(t["numbers"])), len(t["numbers"]), l)
+                self.assertTrue(all(g["mainRange"][0] <= n <= g["mainRange"][1] for n in t["numbers"]), l)
+                continue
+            g = cfg[l["game"]]
             self.assertEqual(t["code"], "MB" if l["game"] == "megamillions" else "PB", l)
             self.assertEqual(len(set(t["numbers"])), 5, l)
             self.assertTrue(all(g["mainRange"][0] <= n <= g["mainRange"][1] for n in t["numbers"]), l)
