@@ -122,7 +122,9 @@ const ESTADOS = {
     D.sharedTickets = { compradoPor: null, dataComprovante: null, valorPorTicket: 6, series: [] };
     delete D.financeBRL;
     D.finance.totalArrecadado = 10;
-    D.finance.valorUtilizado = 0;`,
+    D.finance.valorUtilizado = 0;
+    // "Aberta" = antes do sorteio: sem o resultado que o data.js real ganha em 01/01/2027.
+    D.result = null;`,
   semPremio: `${ULTIMO}
     D.result = { numbers: [70, 69, 68, 67, 66], special: 1, multiplier: 1, checkedAt: "x",
       premiosGanhos: 0, jackpotHit: false, breakdown: [] };`,

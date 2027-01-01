@@ -36,6 +36,12 @@ with tempfile.TemporaryDirectory() as tmp:
     (raiz / "js").mkdir(parents=True)
     (raiz / "scripts").mkdir()
     fonte = (AQUI.parent / "js" / "data.js").read_text(encoding="utf-8")
+    # A Virada com o resultado REAL (gravado em 01/01/2027) volta a "sem resultado": o teste
+    # abre e liquida a sua própria cópia.
+    _i = fonte.find('id: "2027-01-01"')
+    if _i >= 0:
+        fonte = fonte[:_i] + re.sub(r"    result: \{.*?\n    \},\n    profit:", "    result: null,\n    profit:",
+                                    fonte[_i:], count=1, flags=re.S)
     for f in AQUI.glob("*.py"):
         shutil.copy(f, raiz / "scripts" / f.name)
     (raiz / "config").mkdir()

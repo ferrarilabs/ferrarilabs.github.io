@@ -6,6 +6,20 @@ outros três bolões.
 
 ---
 
+## 2027-01-01 — Resultado da Mega da Virada (concurso 3100)
+
+Dezenas 05 15 35 49 54 59, gravadas pelo organizador a partir do espelho da API da Caixa (o g1 não
+foi achado pelo índice; o organizador autorizou gravar com o espelho). Rateio: sena R$ 129.299.651,00
+(7 ganhadores), quina R$ 20.358,90, quadra R$ 408,78. O melhor dos nossos 200 jogos fez 3 acertos:
+nenhum prêmio. Caixa em reais: R$ 1.200,00 − R$ 1.200,00 = R$ 0,00.
+
+Com o resultado real no `data.js`, cinco testes que liam a Virada de produção como "ainda sem
+resultado" quebraram. Corrigidos sem afrouxar nada: os fixtures de `test_virada_result.py`,
+`test_open_next_draw_special.py` e o estado `viradaAberta` de `test_loterias_page.mjs` zeram o
+resultado real na cópia (como já faziam com bilhetes e `financeBRL`), e `audit_draw_model_tests.mjs`
+passa a conferir a forma do resultado da Mega-Sena (6 dezenas distintas de 1 a 60, sem bola
+especial) em vez de exigir 5 bolas brancas + especial de todo sorteio.
+
 ## 2026-12-31 (noite) — Participantes antes dos bilhetes
 
 Pedido do organizador ("bota os participantes antes dos jogos para ficar mais fácil de visualizar, é

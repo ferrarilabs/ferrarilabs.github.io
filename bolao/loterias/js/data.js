@@ -2322,7 +2322,21 @@ window.POWERBALL_DRAWS = [
       ajustesPendentes: 0
     },
 
-    result: null,
+    result: {
+      numbers: [5, 15, 35, 49, 54, 59],
+      special: null,
+      multiplier: null,
+      concurso: 3100,
+      rateio: {"6": 129299651.0, "5": 20358.9, "4": 408.78},
+      ganhadores: {"6": 7, "5": 1927, "4": 137101},
+      checkedAt: "01/01/2027 10:49 ET",
+      premiosGanhos: 0.0,
+      jackpotHit: false,
+      breakdown: [],
+      verificacao: "COLADO_PELO_ORGANIZADOR",
+      fontes: ["loteriascaixa-api", "colado-pelo-organizador"],
+      resultHash: "bf574803c89f3309"
+    },
     profit: null
   }
 ];
