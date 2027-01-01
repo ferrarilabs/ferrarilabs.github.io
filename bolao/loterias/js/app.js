@@ -1006,11 +1006,13 @@
     el.className = "lot-headline lot-headline--" + cls;
   }
 
+  // Quem está dentro vem ANTES dos jogos (pedido do Eduardo em 31/12/2026: "bota os participantes
+  // antes dos jogos para ficar mais fácil de visualizar, é assim a skin dos outros").
   function ordenaSecoes(draw) {
     var temResultado = !!(draw.result && draw.result.numbers && draw.result.numbers.length);
     var ordem = temResultado
-      ? ["lotSecResultado", "lotSecResumo", "lotSecBilhetes", "lotSecParticipantes"]
-      : ["lotSecResumo", "lotSecBilhetes", "lotSecParticipantes", "lotSecResultado"];
+      ? ["lotSecResultado", "lotSecResumo", "lotSecParticipantes", "lotSecBilhetes"]
+      : ["lotSecResumo", "lotSecParticipantes", "lotSecBilhetes", "lotSecResultado"];
     ordem.forEach(function (id, i) {
       var el = document.getElementById(id);
       if (el) el.style.order = String(i + 1);

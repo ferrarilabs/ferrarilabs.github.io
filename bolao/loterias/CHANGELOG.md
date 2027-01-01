@@ -6,6 +6,14 @@ outros três bolões.
 
 ---
 
+## 2026-12-31 (noite) — Participantes antes dos bilhetes
+
+Pedido do organizador ("bota os participantes antes dos jogos para ficar mais fácil de visualizar, é
+assim a skin dos outros"). `ordenaSecoes()` passa a pôr "Participantes" antes de "Bilhetes" em todos
+os sorteios (antes e depois do resultado), e o `index.html` segue a mesma ordem. O resultado continua
+subindo para o topo quando o sorteio tem números. Teste novo em `test_loterias_page.mjs`:
+participantes antes dos jogos em todos os estados e larguras. cache-bust da página: `?v=0561ea9c`.
+
 ## 2026-12-31 (noite) — Mega da Virada: prêmio estimado por pessoa, em reais e sem impostos
 
 Pedido do organizador ("bota o estimado do prêmio de cada um sem incluir impostos", "igual nos
