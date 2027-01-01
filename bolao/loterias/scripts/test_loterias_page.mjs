@@ -231,6 +231,8 @@ async function medir(page) {
       premiadosEsperados: esperados,
       ordemResultado: ordem("lotSecResultado"),
       ordemResumo: ordem("lotSecResumo"),
+      ordemParticipantes: ordem("lotSecParticipantes"),
+      ordemBilhetes: ordem("lotSecBilhetes"),
       relogio: vis(document.querySelector(".pb-countdown")),
       historico: document.querySelectorAll("#lotHistoryBody tr").length,
       totalSorteios: D.length,
@@ -282,6 +284,8 @@ try {
       checa(`${tag} resultado ${comResultado ? "antes" : "depois"} do resumo`,
         comResultado ? m.ordemResultado < m.ordemResumo : m.ordemResultado > m.ordemResumo,
         `resultado=${m.ordemResultado} resumo=${m.ordemResumo}`);
+      checa(`${tag} participantes antes dos jogos`, m.ordemParticipantes < m.ordemBilhetes,
+        `participantes=${m.ordemParticipantes} bilhetes=${m.ordemBilhetes}`);
       checa(`${tag} relógio só antes do sorteio`,
         m.relogio === (estado === "aberto" || estado === "comprado" || estado === "viradaAberta" || estado === "viradaComprada"), String(m.relogio));
       if (estado === "viradaAberta") {
