@@ -111,6 +111,9 @@ def data_js_sintetico(destino, finance_brl=True, serie_qtd=None, previous=None):
     assert n == 1, "sharedTickets da Virada não encontrado no data.js"
     bloco = re.sub(r"    financeBRL: \{.*?\n    \},\n", "", bloco, count=1, flags=re.S)
     assert not re.search(r"^\s*financeBRL: \{", bloco, flags=re.M), "financeBRL real ficou no data.js sintético"
+    # O resultado REAL (gravado depois do sorteio de 01/01/2027) também sai: o teste grava o seu.
+    bloco = re.sub(r"    result: \{.*?\n    \},\n    profit:", "    result: null,\n    profit:", bloco, count=1, flags=re.S)
+    assert re.search(r"^    result: null,$", bloco, flags=re.M), "resultado da Virada não ficou nulo no data.js sintético"
     serie = ("series: [{ serial: \"SYNTH-VIRADA-1\", qtd: %d, jogos: \"1–4\", valorTotal: 222, numeros: [%s] }]"
              % (serie_qtd or len(APOSTAS_TXT), ", ".join(json.dumps(t) for t in APOSTAS_TXT)))
     bloco = bloco.replace("series: []", serie, 1)
