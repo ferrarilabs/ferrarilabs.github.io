@@ -289,6 +289,13 @@ try {
           jackpot: document.getElementById("pbJackpot").textContent,
           data: document.getElementById("pbDrawDate").textContent,
           sim: !document.getElementById("lotSimulacao").hidden,
+          simBRL: !document.getElementById("lotSimulacaoBRL").hidden,
+          simBRLLinhas: document.querySelectorAll("#lotSimBRLBody tr").length,
+          simBRLValores: [...document.querySelectorAll("#lotSimBRLBody tr td:last-child")].map((e) => e.textContent),
+          simBRLCotas: [...document.querySelectorAll("#lotSimBRLBody tr td:nth-child(2)")].map((e) => Number(e.textContent)),
+          simBRLAviso: document.querySelector("#lotSimulacaoBRL .pb-disclaimer").textContent,
+          simBRLCabe: (() => { const d = document.getElementById("lotSimulacaoBRL"); d.open = true;
+            const w = d.querySelector(".pb-table-wrap"); return w.scrollWidth <= w.clientWidth; })(),
           regra: document.getElementById("lotRule").textContent,
           corrente: [...document.querySelectorAll("[data-current-balance]")].map((e) => e.textContent.replace(/\s+/g, " ").trim()),
           prazo: document.getElementById("lotPrazo").hidden ? null : document.getElementById("lotPrazo").textContent,
@@ -299,6 +306,17 @@ try {
         checa(`${tag} jackpot da Virada como piso em reais`, v.jackpot === "Mais de R$ 1 bi", v.jackpot);
         checa(`${tag} horário de Brasília`, /01\/01\/2027 11:00 Brasília/.test(v.data), v.data);
         checa(`${tag} sem simulação de imposto dos EUA`, !v.sim);
+        // Prêmio estimado em reais, sem impostos: jackpot ÷ cotas × cotas da pessoa, uma linha por pessoa.
+        const totCotas = v.simBRLCotas.reduce((a, b) => a + b, 0);
+        const reais = (t) => Number(t.replace(/[^\d,]/g, "").replace(",", "."));
+        const esperadoBRL = v.simBRLCotas.map((c) => Math.round(1e9 / totCotas * c * 100) / 100);
+        checa(`${tag} estimativa em reais sem impostos visível`, v.simBRL);
+        checa(`${tag} estimativa em reais: uma linha por pessoa`, v.simBRLLinhas === m.pessoasDados, `${v.simBRLLinhas}/${m.pessoasDados}`);
+        checa(`${tag} estimativa em reais = jackpot ÷ cotas × cotas`,
+          v.simBRLValores.every((t, i) => /^R\$ /.test(t) && Math.abs(reais(t) - esperadoBRL[i]) < 0.005), v.simBRLValores.slice(0, 2).join(" | "));
+        checa(`${tag} estimativa em reais cabe sem rolar para o lado`, v.simBRLCabe);
+        checa(`${tag} aviso diz sem impostos, piso e cotas`,
+          /Sem impostos/.test(v.simBRLAviso) && /mais de R\$ 1 bi/.test(v.simBRLAviso) && new RegExp(totCotas === 1 ? "pela 1 cota do bolão" : `pelas ${totCotas} cotas do bolão`).test(v.simBRLAviso), v.simBRLAviso.slice(0, 160));
         checa(`${tag} não diz que o resultado da Virada vem automático da fonte oficial`,
           !/sem digitação manual/.test(m.notaResultado) && /fontes públicas independentes/.test(m.notaResultado),
           m.notaResultado);
@@ -333,6 +351,7 @@ try {
           lucro: /Lucro/.test(document.getElementById("pbResultProfit").textContent),
           premioTexto: document.getElementById("pbResultProfit").textContent,
           sim: !document.getElementById("lotSimulacao").hidden,
+          simBRL: !document.getElementById("lotSimulacaoBRL").hidden,
           dolarNoBilhete: /\$\d/.test(document.getElementById("pbTicketsBody").textContent.replace(/R\$/g, "")),
           conferido: document.getElementById("pbResultChecked").textContent,
         }));
@@ -341,7 +360,12 @@ try {
         checa(`${tag} sem bola especial em bilhete nem resultado`, v.especiais === 0, String(v.especiais));
         checa(`${tag} prêmio em reais, sem 'lucro' misturando moedas`, !v.lucro && /R\$/.test(v.premioTexto), v.premioTexto);
         checa(`${tag} simulação de impostos dos EUA escondida`, !v.sim);
+        checa(`${tag} depois do resultado a estimativa em reais some (vale o rateio oficial)`, !v.simBRL);
         checa(`${tag} bilhetes sem valor em dólar`, !v.dolarNoBilhete);
+      }
+      if (estado === "aberto" || estado === "comprado") {
+        const brl = await page.evaluate(() => !document.getElementById("lotSimulacaoBRL").hidden);
+        checa(`${tag} sorteio americano não mostra a estimativa em reais`, !brl);
       }
       if (estado === "aberto") {
         checa(`${tag} nome vindo do banco é escapado`, m.xss === 0 && m.nomeXssTexto, `img=${m.xss}`);
