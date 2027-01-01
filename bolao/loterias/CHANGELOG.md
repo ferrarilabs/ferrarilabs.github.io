@@ -6,6 +6,42 @@ outros três bolões.
 
 ---
 
+## 2027-01-01 — Resultado da Mega da Virada (concurso 3100)
+
+Dezenas 05 15 35 49 54 59, gravadas pelo organizador a partir do espelho da API da Caixa (o g1 não
+foi achado pelo índice; o organizador autorizou gravar com o espelho). Rateio: sena R$ 129.299.651,00
+(7 ganhadores), quina R$ 20.358,90, quadra R$ 408,78. O melhor dos nossos 200 jogos fez 3 acertos:
+nenhum prêmio. Caixa em reais: R$ 1.200,00 − R$ 1.200,00 = R$ 0,00.
+
+Com o resultado real no `data.js`, cinco testes que liam a Virada de produção como "ainda sem
+resultado" quebraram. Corrigidos sem afrouxar nada: os fixtures de `test_virada_result.py`,
+`test_open_next_draw_special.py` e o estado `viradaAberta` de `test_loterias_page.mjs` zeram o
+resultado real na cópia (como já faziam com bilhetes e `financeBRL`), e `audit_draw_model_tests.mjs`
+passa a conferir a forma do resultado da Mega-Sena (6 dezenas distintas de 1 a 60, sem bola
+especial) em vez de exigir 5 bolas brancas + especial de todo sorteio.
+
+## 2026-12-31 (noite) — Participantes antes dos bilhetes
+
+Pedido do organizador ("bota os participantes antes dos jogos para ficar mais fácil de visualizar, é
+assim a skin dos outros"). `ordenaSecoes()` passa a pôr "Participantes" antes de "Bilhetes" em todos
+os sorteios (antes e depois do resultado), e o `index.html` segue a mesma ordem. O resultado continua
+subindo para o topo quando o sorteio tem números. Teste novo em `test_loterias_page.mjs`:
+participantes antes dos jogos em todos os estados e larguras. cache-bust da página: `?v=0561ea9c`.
+
+## 2026-12-31 (noite) — Mega da Virada: prêmio estimado por pessoa, em reais e sem impostos
+
+Pedido do organizador ("bota o estimado do prêmio de cada um sem incluir impostos", "igual nos
+outros"). A simulação dos sorteios americanos (`#lotSimulacao`) continua escondida na Mega-Sena,
+porque calcula impostos e opções de recebimento dos EUA. Entra um bloco próprio,
+`#lotSimulacaoBRL` (`renderSimulacaoBRL()` em `js/app.js`): prêmio estimado da sena ÷ cotas ×
+cotas de cada pessoa, bruto, com aviso de que supõe o bolão como único ganhador e não desconta
+imposto. Aparece só em sorteio em reais, com jackpot publicado, com participantes e antes do
+resultado; depois do resultado vale o rateio oficial. No celular a coluna "Parte do bolão" sai e,
+até 400px, os centavos também, para o valor caber sem rolar. Testes novos em
+`test_loterias_page.mjs` (visível na Virada aberta, valores = jackpot ÷ cotas × cotas, cabe em
+320/390/1280px, some depois do resultado, nunca aparece nos sorteios americanos). Só o app de
+loterias tem simulação de prêmio; nada a propagar. cache-bust da página: `?v=bd76b34b`.
+
 ## 2026-12-31 (tarde) — Mega da Virada: nota de esclarecimento e comprovantes da Caixa
 
 Dados apenas. `sharedTickets.observacao` (texto aprovado pelo organizador, no topo do e-mail dos

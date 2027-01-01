@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="../shared/css/forms.css">
 <link rel="stylesheet" href="../shared/css/responsive.css">
   <link rel="stylesheet" href="../shared/css/report.css">
-<link rel="stylesheet" href="css/styles.css?v=f845c67f">
+<link rel="stylesheet" href="css/styles.css?v=0561ea9c">
 <script>
 // Registra Service Worker para cache-busting permanente
 if ('serviceWorker' in navigator) {
@@ -138,14 +138,7 @@ if ('serviceWorker' in navigator) {
     <p class="pb-pending" id="lotResultNote">Resultado e prêmio são conferidos automaticamente na fonte oficial — sem digitação manual.</p>
   </section>
 
-  <!-- 4. BILHETES — todos concorrem pelo bolão inteiro. -->
-  <section class="card" id="lotSecBilhetes" aria-labelledby="lotBilhetesTitle">
-    <h2 class="section-title" id="lotBilhetesTitle">Bilhetes</h2>
-    <p class="pb-modal-sub" id="pbTicketsMeta"></p>
-    <div id="pbTicketsBody"></div>
-  </section>
-
-  <!-- 5. QUEM ESTÁ DENTRO — lista compacta; a simulação de jackpot fica recolhida. -->
+  <!-- 4. QUEM ESTÁ DENTRO — lista compacta; a simulação de jackpot fica recolhida. -->
   <section class="card" id="lotSecParticipantes" aria-labelledby="lotParticipantesTitle">
     <h2 class="section-title" id="lotParticipantesTitle">Participantes <span class="lot-count" id="lotParticipantesCount"></span></h2>
     <ol class="lot-people" id="pbParticipantsBody"></ol>
@@ -175,6 +168,33 @@ if ('serviceWorker' in navigator) {
         </table>
       </div>
     </details>
+    <!-- Mega-Sena (em reais): o prêmio estimado dividido pelas cotas, SEM impostos. A simulação
+         acima usa impostos e opções de recebimento dos EUA e não vale para a Mega-Sena. -->
+    <details class="lot-details" id="lotSimulacaoBRL" hidden>
+      <summary>Se ganharmos a sena: quanto cada um recebe (estimativa, sem impostos)</summary>
+      <p class="pb-disclaimer">⚠️ <strong>Aviso:</strong> Valores meramente ilustrativos. É o prêmio estimado pela Caixa para a sena (<span id="lotSimBRLBase"></span>) dividido igualmente <span id="lotSimBRLCotas"></span> do bolão, supondo que o bolão seja a <strong>única</strong> aposta a acertar as seis dezenas; se houver outros ganhadores no Brasil, o prêmio é dividido entre eles primeiro. <strong>Sem impostos:</strong> imposto de renda e qualquer outra retenção não estão descontados. O valor final do prêmio só é conhecido depois do sorteio.</p>
+      <div class="pb-table-wrap">
+        <table class="pb-table lot-sim-brl-table">
+          <caption class="sr-only">Estimativa em reais, sem impostos, por participante se o bolão acertar a sena</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nome</th>
+              <th scope="col">Cotas</th>
+              <th scope="col" class="lot-sim-brl__parte">Parte do bolão</th>
+              <th scope="col">Prêmio estimado (bruto)</th>
+            </tr>
+          </thead>
+          <tbody id="lotSimBRLBody"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- 5. BILHETES — todos concorrem pelo bolão inteiro. -->
+  <section class="card" id="lotSecBilhetes" aria-labelledby="lotBilhetesTitle">
+    <h2 class="section-title" id="lotBilhetesTitle">Bilhetes</h2>
+    <p class="pb-modal-sub" id="pbTicketsMeta"></p>
+    <div id="pbTicketsBody"></div>
   </section>
 
   <!-- 6. PRÓXIMOS BOLÕES — alimentado por config/lottery_status.json (lottery_status.py). A página
@@ -226,14 +246,14 @@ if ('serviceWorker' in navigator) {
 <!-- `js/config.js` precisa carregar: o ponto de montagem do "Reportar problema" acima resolve
      `POWERBALL_CONFIG` por NOME, e sem este script o global nao existe -- a UI falha fechada e
      nenhum botao aparece (achado da leitura de producao da ativacao, #321). -->
-<script src="js/config.js?v=f845c67f"></script>
-<script src="js/data.js?v=f845c67f"></script>
-<script src="js/live_participants.js?v=f845c67f"></script>
+<script src="js/config.js?v=0561ea9c"></script>
+<script src="js/data.js?v=0561ea9c"></script>
+<script src="js/live_participants.js?v=0561ea9c"></script>
 <!-- Formatador USD canônico compartilhado (BATCH 5) — precisa carregar ANTES de app.js. -->
 <script src="../shared/js/money.js"></script>
 <script src="../shared/js/report_safe_context.js"></script>
 <script src="../shared/js/report_ui.js"></script>
-<script src="js/app.js?v=f845c67f"></script>
+<script src="js/app.js?v=0561ea9c"></script>
 
 </body>
 </html>

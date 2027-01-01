@@ -213,6 +213,17 @@ test("bilhetes do sorteio anterior não vazam para o seguinte (serial compartilh
 test("o resultado oficial de um sorteio realizado tem forma sã e é rastreável", () => {
   for (const d of draws.filter(isResolved)) {
     const r = d.result;
+    if (d.gameType === "megasena") {
+      // Mega-Sena (Mega da Virada): seis dezenas distintas de 1 a 60, sem bola especial.
+      assert.equal(r.numbers.length, 6, `${d.id}: resultado da Mega-Sena sem 6 dezenas`);
+      assert.equal(new Set(r.numbers).size, 6, `${d.id}: dezena repetida`);
+      for (const n of r.numbers) {
+        assert.ok(Number.isInteger(n) && n >= 1 && n <= 60, `${d.id}: dezena fora de 1–60: ${n}`);
+      }
+      assert.equal(r.special, null, `${d.id}: Mega-Sena não tem bola especial`);
+      assert.ok(r.checkedAt, `${d.id}: resultado sem carimbo de conferência`);
+      continue;
+    }
     const [maxBranca, maxEspecial] = d.gameType === "megamillions" ? [70, 24] : [69, 26];
     assert.equal(r.numbers.length, 5, `${d.id}: resultado sem 5 bolas brancas`);
     assert.equal(new Set(r.numbers).size, 5, `${d.id}: bola branca repetida`);

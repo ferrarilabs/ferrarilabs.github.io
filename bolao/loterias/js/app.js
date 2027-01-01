@@ -503,6 +503,7 @@
       if (sim) sim.innerHTML = "";
       var semNinguem = document.getElementById("lotSimulacao");
       if (semNinguem) semNinguem.hidden = true;   // simular jackpot para ninguém não diz nada
+      renderSimulacaoBRL(draw, sorted, 0);
       return;
     }
 
@@ -532,6 +533,7 @@
 
     // Simulação de jackpot: as mesmas contas de sempre (calculatePrizePerParticipant), recolhidas.
     // Sem jackpot publicado não há base para simular — a tabela fica vazia e a seção diz por quê.
+    renderSimulacaoBRL(draw, sorted, cotas);
     if (!sim) return;
     var simBox = document.getElementById("lotSimulacao");
     // A simulação usa impostos e opções de recebimento dos EUA; não vale para a Mega-Sena.
@@ -551,6 +553,38 @@
         '<td data-label="Anuidade Total Bruto">' + (prize.stateKnown ? fmtUsdCompact(prize.annuityTotalBruto) : "—") + "</td>" +
         '<td data-label="Anuidade Total Líquido"><strong>' + (prize.stateKnown ? fmtUsdCompact(prize.annuityTotalNet) : "—") + "</strong></td>" +
         '<td data-label="Anuidade Média Mensal Líquida">' + (prize.stateKnown ? fmtUsdCompact(prize.annuityMonthlyNet) : "—") + "</td>" +
+        "</tr>";
+    }).join("");
+  }
+
+  // Mega-Sena (em reais): prêmio estimado da sena ÷ cotas × cotas da pessoa, SEM impostos
+  // (pedido do Eduardo em 31/12/2026: "o estimado do prêmio de cada um sem incluir impostos",
+  // "igual nos outros"). Só antes do resultado: depois dele, o que vale é o rateio oficial.
+  // "R$ 47.619.047,62" → centavos num span próprio, que o CSS esconde só em telas ≤ 360px.
+  function valorComCentavos(txt) {
+    var m = /^(.*)(,\d{2})$/.exec(txt);
+    return m ? esc(m[1]) + '<span class="lot-sim-brl__centavos">' + esc(m[2]) + "</span>" : esc(txt);
+  }
+  function renderSimulacaoBRL(draw, sorted, cotas) {
+    var box = document.getElementById("lotSimulacaoBRL");
+    var body = document.getElementById("lotSimBRLBody");
+    if (!box || !body) return;
+    var mostra = moedaDoSorteio(draw) === "BRL" && temJackpot(draw) && cotas > 0 && !sorteioLiquidado(draw);
+    box.hidden = !mostra;
+    if (!mostra) { body.innerHTML = ""; return; }
+    var base = document.getElementById("lotSimBRLBase");
+    if (base) base.textContent = fmtJackpot(draw).replace(/^Mais de /, "mais de ");
+    var nCotas = document.getElementById("lotSimBRLCotas");
+    if (nCotas) nCotas.textContent = cotas === 1 ? "pela 1 cota" : "pelas " + cotas + " cotas";
+    var porCota = draw.drawing.jackpot / cotas;
+    body.innerHTML = sorted.map(function (p) {
+      var c = p.cotas || 0;
+      var parte = (c / cotas * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+      return "<tr>" +
+        '<th scope="row" data-label="Nome">' + esc(p.name) + "</th>" +
+        '<td data-label="Cotas">' + c + "</td>" +
+        '<td class="lot-sim-brl__parte" data-label="Parte do bolão">' + parte + "</td>" +
+        '<td data-label="Prêmio estimado (bruto)"><strong>' + valorComCentavos(fmtMoney(Math.round(porCota * c * 100) / 100, "BRL")) + "</strong></td>" +
         "</tr>";
     }).join("");
   }
@@ -972,11 +1006,13 @@
     el.className = "lot-headline lot-headline--" + cls;
   }
 
+  // Quem está dentro vem ANTES dos jogos (pedido do Eduardo em 31/12/2026: "bota os participantes
+  // antes dos jogos para ficar mais fácil de visualizar, é assim a skin dos outros").
   function ordenaSecoes(draw) {
     var temResultado = !!(draw.result && draw.result.numbers && draw.result.numbers.length);
     var ordem = temResultado
-      ? ["lotSecResultado", "lotSecResumo", "lotSecBilhetes", "lotSecParticipantes"]
-      : ["lotSecResumo", "lotSecBilhetes", "lotSecParticipantes", "lotSecResultado"];
+      ? ["lotSecResultado", "lotSecResumo", "lotSecParticipantes", "lotSecBilhetes"]
+      : ["lotSecResumo", "lotSecParticipantes", "lotSecBilhetes", "lotSecResultado"];
     ordem.forEach(function (id, i) {
       var el = document.getElementById(id);
       if (el) el.style.order = String(i + 1);
