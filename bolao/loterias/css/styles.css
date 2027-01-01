@@ -303,6 +303,27 @@ table.pb-table tbody th { text-transform: none; letter-spacing: 0; font-size: .8
    preso à esquerda), em vez de virar 11 linhas por pessoa como antes. */
 table.lot-sim-table { min-width: 680px; }
 table.lot-sim-table tbody th { position: sticky; left: 0; background: var(--bg2); }
+/* Estimativa da Mega-Sena em reais: 4 colunas; o valor nunca quebra (R$ 142.857.142,86 inteiro) e o
+   nome fica preso à esquerda quando a tabela rola no celular. */
+table.lot-sim-brl-table td { white-space: nowrap; }
+table.lot-sim-brl-table tbody th { position: sticky; left: 0; background: var(--bg2); min-width: 7rem; }
+/* No celular a coluna "Parte do bolão" sai (as cotas já dizem a proporção) para o valor caber inteiro. */
+@media (max-width: 480px) {
+  table.lot-sim-brl-table .lot-sim-brl__parte { display: none; }
+  table.lot-sim-brl-table td, table.lot-sim-brl-table th { padding-left: 6px; padding-right: 6px; }
+  table.lot-sim-brl-table tbody th { min-width: 6rem; }
+  table.lot-sim-brl-table thead th { letter-spacing: 0; padding-left: 4px; padding-right: 4px; }
+}
+@media (max-width: 360px) {
+  table.lot-sim-brl-table td, table.lot-sim-brl-table tbody th { font-size: .74rem; padding-left: 4px; padding-right: 4px; }
+  table.lot-sim-brl-table tbody th { min-width: 4.5rem; }
+}
+/* Até 400px os centavos saem (o valor inteiro cabe sem rolar); até 340px a fonte aperta mais. */
+@media (max-width: 400px) { table.lot-sim-brl-table .lot-sim-brl__centavos { display: none; } }
+@media (max-width: 340px) {
+  table.lot-sim-brl-table td, table.lot-sim-brl-table tbody th { font-size: .7rem; padding-left: 3px; padding-right: 3px; }
+  table.lot-sim-brl-table td { white-space: normal; }   /* só o "R$" pode ir para a linha de cima */
+}
 
 /* Histórico */
 table.lot-history tr.is-current td, table.lot-history tr.is-current th { background: var(--bg3); }

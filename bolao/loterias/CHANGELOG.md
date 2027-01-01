@@ -6,6 +6,20 @@ outros três bolões.
 
 ---
 
+## 2026-12-31 (noite) — Mega da Virada: prêmio estimado por pessoa, em reais e sem impostos
+
+Pedido do organizador ("bota o estimado do prêmio de cada um sem incluir impostos", "igual nos
+outros"). A simulação dos sorteios americanos (`#lotSimulacao`) continua escondida na Mega-Sena,
+porque calcula impostos e opções de recebimento dos EUA. Entra um bloco próprio,
+`#lotSimulacaoBRL` (`renderSimulacaoBRL()` em `js/app.js`): prêmio estimado da sena ÷ cotas ×
+cotas de cada pessoa, bruto, com aviso de que supõe o bolão como único ganhador e não desconta
+imposto. Aparece só em sorteio em reais, com jackpot publicado, com participantes e antes do
+resultado; depois do resultado vale o rateio oficial. No celular a coluna "Parte do bolão" sai e,
+até 400px, os centavos também, para o valor caber sem rolar. Testes novos em
+`test_loterias_page.mjs` (visível na Virada aberta, valores = jackpot ÷ cotas × cotas, cabe em
+320/390/1280px, some depois do resultado, nunca aparece nos sorteios americanos). Só o app de
+loterias tem simulação de prêmio; nada a propagar. cache-bust da página: `?v=bd76b34b`.
+
 ## 2026-12-31 (tarde) — Mega da Virada: nota de esclarecimento e comprovantes da Caixa
 
 Dados apenas. `sharedTickets.observacao` (texto aprovado pelo organizador, no topo do e-mail dos
