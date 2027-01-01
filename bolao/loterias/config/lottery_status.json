@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T02:05:16Z",
+  "generatedAt": "2027-01-01T17:40:51Z",
   "threshold": {
     "minJackpotCents": 50000000000,
     "comparison": "strictly_greater",
@@ -16,7 +16,7 @@
       "nextDrawAt": "2027-01-03T03:59:00Z",
       "source": "https://www.powerball.com/",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2027-01-01T02:05:16Z",
+      "fetchedAt": "2027-01-01T17:40:50Z",
       "sourceHash": "c596db0086450689",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
@@ -31,7 +31,7 @@
       "nextDrawAt": "2027-01-02T04:00:00Z",
       "source": "https://www.megamillions.com/cmspages/utilservice.asmx/GetLatestDrawData",
       "verificationState": "PRIMARY_CONFIRMED",
-      "fetchedAt": "2027-01-01T02:05:16Z",
+      "fetchedAt": "2027-01-01T17:40:51Z",
       "sourceHash": "234443e2579df524",
       "eligible": false,
       "state": "BELOW_THRESHOLD",
@@ -52,14 +52,46 @@
         "cents": 3300
       }
     ],
-    "ledgerEntries": 80
+    "ledgerEntries": 82
   },
   "currentDraw": {
     "id": "2027-01-01",
     "game": "megasena",
-    "lifecycleState": "LOCKED",
-    "reason": "bilhetes comprados; entradas encerradas",
-    "result": null
+    "lifecycleState": "SETTLED",
+    "reason": "resultado oficial gravado e prêmio creditado",
+    "result": {
+      "numbers": [
+        5,
+        15,
+        35,
+        49,
+        54,
+        59
+      ],
+      "special": null,
+      "multiplier": null,
+      "concurso": 3100,
+      "rateio": {
+        "4": 408.78,
+        "5": 20358.9,
+        "6": 129299651
+      },
+      "ganhadores": {
+        "4": 137101,
+        "5": 1927,
+        "6": 7
+      },
+      "checkedAt": "01/01/2027 10:49 ET",
+      "premiosGanhos": 0,
+      "jackpotHit": false,
+      "breakdown": [],
+      "verificacao": "COLADO_PELO_ORGANIZADOR",
+      "fontes": [
+        "loteriascaixa-api",
+        "colado-pelo-organizador"
+      ],
+      "resultHash": "bf574803c89f3309"
+    }
   },
   "autoPurchase": false,
   "_doc": "Documento gerado; nao editar a mao. A UI e o e-mail leem daqui para que exista UMA resposta para 'ha bolao novo?'. Elegibilidade e ESTRITAMENTE > US$500M sobre a anuidade anunciada do PROXIMO sorteio."
