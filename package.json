@@ -98,6 +98,8 @@
     "test:virada-result": "python3 bolao/loterias/scripts/test_virada_result.py",
     "test:virada-result-email": "python3 bolao/loterias/scripts/test_virada_result_email.py",
     "test:virada-ticket-email": "node bolao/loterias/scripts/test_virada_ticket_email.mjs",
+    "test:email-transport": "python3 bolao/shared/scripts/test_email_transport.py",
+    "test:send-provider-node": "node bolao/loterias/scripts/email/test_send_provider.mjs",
     "test:lottery-adversarial-round2": "python3 bolao/loterias/scripts/test_adversarial_round2.py",
     "test:lottery-failure-injection": "python3 bolao/loterias/scripts/test_failure_injection.py",
     "test:lottery-jackpot-identity": "python3 bolao/loterias/scripts/test_jackpot_identity.py",

@@ -62,7 +62,7 @@ def versionados():
     return [l for l in out.split("\n") if l.endswith((".py", ".mjs", ".js"))]
 
 
-PROVEDOR = re.compile(r"api\.emailjs\.com|smtplib|sendgrid|mailgun|ses\.send_email")
+PROVEDOR = re.compile(r"api\.emailjs\.com|api\.resend\.com|smtplib|sendgrid|mailgun|ses\.send_email")
 
 # Remetentes AUTORIZADOS: cada um existe porque um evento de negocio real precisa dele.
 # Acrescentar a esta lista deve doer um pouco -- e o momento de perguntar se o caminho novo
@@ -71,6 +71,9 @@ REMETENTES = {
     "bolao/loterias/scripts/send_result_email.py":  "resultado do sorteio",
     "bolao/loterias/scripts/email/send.mjs":        "transporte do powerball",
     "bolao/loterias/scripts/send_announcement.py":  "convite e lembretes da Mega da Virada (2026-12-09)",
+    # Escolha do provedor (2027-01-01): monta a requisicao do EmailJS ou da Resend para os senders
+    # das loterias. Nao decide se pode enviar -- as travas ficam em cada sender, antes de chamar.
+    "bolao/shared/scripts/email_transport.py":      "provedor dos senders das loterias (EmailJS/Resend)",
     # Resultado da Mega da Virada 2026 (2026-12-13, workflow loterias_virada_result_email.yml, so
     # workflow_dispatch): BOLAO_ALLOW_REAL_SEND fail-closed, bloqueado em processo de teste sem
     # transporte injetado, previa so para o organizador e envio so com codigo de aprovacao.

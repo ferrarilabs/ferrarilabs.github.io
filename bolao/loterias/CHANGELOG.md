@@ -6,6 +6,16 @@ outros três bolões.
 
 ---
 
+## 2027-01-01 (noite) — Provedor de e-mail escolhível (etapa 1 da saída do EmailJS)
+
+Pedido do organizador: estudar e trocar o EmailJS (plano pago) pelo melhor caminho gratuito para o
+nosso volume. Escolha: Resend, num subdomínio só do bolão (`docs/bolao/loterias/EMAIL_PROVIDER.md`).
+Esta etapa só cria a escolha: `bolao/shared/scripts/email_transport.py` (Python) e o mesmo seletor em
+`email/send.mjs` (bilhetes), por `BOLAO_EMAIL_PROVIDER`. Sem a variável tudo continua no EmailJS com
+o corpo byte a byte de antes; nenhum workflow mudou, então nenhum envio muda. Valor desconhecido ou
+Resend sem chave falha em vez de cair para o outro provedor. Testes novos `email-transport` e
+`send-provider-node`; a sentinela de verificação passa a barrar também a Resend.
+
 ## 2027-01-01 — Resultado da Mega da Virada (concurso 3100)
 
 Dezenas 05 15 35 49 54 59, gravadas pelo organizador a partir do espelho da API da Caixa (o g1 não

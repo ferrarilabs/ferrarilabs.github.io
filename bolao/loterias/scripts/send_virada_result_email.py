@@ -67,6 +67,9 @@ EMAILJS_HEADERS = {
     "origin": "https://ferrarilabs.github.io",
     "Referer": "https://ferrarilabs.github.io/bolao/loterias/powerball/",
 }
+_EMAILJS = {"url": EMAILJS_URL, "service_id": EMAILJS_SVC, "template_id": EMAILJS_TMPL,
+            "user_id": EMAILJS_KEY, "headers": EMAILJS_HEADERS}
+import email_transport  # noqa: E402  (bolao/shared/scripts, já no sys.path)
 _ALLOW_ENV = "BOLAO_ALLOW_REAL_SEND"
 _ALLOW_TOKEN = "I UNDERSTAND"
 _TRANSPORT = None   # testes injetam aqui; produção usa urllib
@@ -241,17 +244,15 @@ def send_email(addr, subject, html_msg):
     ok, motivo = real_send_allowed()
     if not ok:
         return False, f"EMAIL_SEND_BLOCKED: {motivo}"
-    body = json.dumps({
-        "service_id": EMAILJS_SVC, "template_id": EMAILJS_TMPL, "user_id": EMAILJS_KEY,
-        "template_params": {"to_email": addr, "entry_name": subject,
-                            "receipt_code": subject, "html_message": html_msg},
-    }).encode()
+    # Provedor escolhido em bolao/shared/scripts/email_transport.py (EmailJS por padrão).
+    try:
+        url, body, headers = email_transport.build_request(addr, subject, html_msg, emailjs=_EMAILJS)
+    except email_transport.EmailConfigError as e:
+        return False, f"EMAIL_CONFIG: {e}"
     if _TRANSPORT is not None:
-        st, _ = _TRANSPORT(EMAILJS_URL, body, EMAILJS_HEADERS)
+        st, _ = _TRANSPORT(url, body, headers)
     else:
-        req = urllib.request.Request(EMAILJS_URL, data=body, headers=EMAILJS_HEADERS, method="POST")
-        with urllib.request.urlopen(req, timeout=20) as r:
-            st = r.status
+        st = email_transport.post(url, body, headers)
     return (isinstance(st, int) and 200 <= st < 300) or st == "ok", f"HTTP {st}"
 
 

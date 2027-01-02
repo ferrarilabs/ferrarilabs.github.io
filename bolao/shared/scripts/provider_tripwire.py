@@ -49,6 +49,7 @@ _HOSTS = (
     "api." + "emailjs" + ".com",
     "api." + "sendgrid" + ".com",
     "api." + "mailgun" + ".net",
+    "api." + "resend" + ".com",
 )
 
 

@@ -60,6 +60,9 @@ EMAILJS_HEADERS = {
     "Origin":  "https://ferrarilabs.github.io",
     "Referer": "https://ferrarilabs.github.io/bolao/loterias/powerball/",
 }
+_EMAILJS = {"url": EMAILJS_URL, "service_id": EMAILJS_SVC, "template_id": EMAILJS_TMPL,
+            "user_id": EMAILJS_KEY, "headers": EMAILJS_HEADERS}
+import email_transport  # noqa: E402  (bolao/shared/scripts, já no sys.path)
 
 # ── Logging Setup ────────────────────────────────────────────────────────────
 LOG_DIR = Path(__file__).parent.parent / "logs"
@@ -1061,29 +1064,17 @@ def send_email(addr, subject, html, recipient_name="", draw_id=""):
         logger.error(f"❌ {error}")
         return False, error
 
-    body = json.dumps({
-        "service_id": EMAILJS_SVC,
-        "template_id": EMAILJS_TMPL,
-        "user_id": EMAILJS_KEY,
-        "template_params": {
-            "to_email": addr,
-            "entry_name": subject,
-            "receipt_code": subject,
-            "html_message": html,
-        }
-    }).encode()
-
     try:
-        req = urllib.request.Request(EMAILJS_URL, data=body, headers=EMAILJS_HEADERS, method="POST")
-        with urllib.request.urlopen(req, timeout=20) as r:
-            status_code = r.status
-            if status_code == 200:
-                logger.info(f"✅ Email sent successfully to {_mask(addr)}")
-                return True, f"HTTP {status_code}"
-            else:
-                error = f"HTTP {status_code}"
-                logger.warning(f"⚠ Email failed with {error}")
-                return False, error
+        # Provedor escolhido em bolao/shared/scripts/email_transport.py (EmailJS por padrão; o
+        # corpo do EmailJS é byte a byte o de antes).
+        url, body, headers = email_transport.build_request(addr, subject, html, emailjs=_EMAILJS)
+        status_code = email_transport.post(url, body, headers)
+        if status_code == 200:
+            logger.info(f"✅ Email sent successfully to {_mask(addr)}")
+            return True, f"HTTP {status_code}"
+        error = f"HTTP {status_code}"
+        logger.warning(f"⚠ Email failed with {error}")
+        return False, error
     except Exception as e:
         error = str(e)
         logger.error(f"❌ Exception sending to {_mask(addr)}: {error}")
