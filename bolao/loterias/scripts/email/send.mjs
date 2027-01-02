@@ -88,6 +88,17 @@ export async function sendEmailJob(job, { publicKey, serviceId, templateId, html
     };
   }
 
+  // Provedor: BOLAO_EMAIL_PROVIDER=resend usa a Resend (RESEND_API_KEY + BOLAO_EMAIL_FROM); sem a
+  // variável, o EmailJS de sempre, com o corpo idêntico. Mesma regra de
+  // bolao/shared/scripts/email_transport.py: valor desconhecido ou configuração faltando FALHA,
+  // nunca cai em silêncio para o outro provedor.
+  const provider = String(process.env.BOLAO_EMAIL_PROVIDER || "emailjs").trim().toLowerCase();
+  if (provider === "resend") return sendViaResend(job, { htmlMessage, subject, fetchImpl });
+  if (provider !== "emailjs") {
+    return { ok: false, providerStatus: null, providerMessageId: null,
+      error: `BOLAO_EMAIL_PROVIDER=${provider} desconhecido (use emailjs ou resend)`, expectedSubject: subject };
+  }
+
   const body = {
     service_id: serviceId,
     template_id: templateId,
@@ -118,6 +129,42 @@ export async function sendEmailJob(job, { publicKey, serviceId, templateId, html
       error: res.ok ? null : `EmailJS ${res.status}: ${text}`,
       expectedSubject: subject,
       providerSubjectParameters: ["entry_name", "receipt_code", "email_subject"],
+    };
+  } catch (err) {
+    return { ok: false, providerStatus: null, providerMessageId: null, error: String(err && err.message || err), expectedSubject: subject };
+  }
+}
+
+const RESEND_URL = "https://api.resend.com/emails";
+
+async function sendViaResend(job, { htmlMessage, subject, fetchImpl }) {
+  const key = String(process.env.RESEND_API_KEY || "").trim();
+  const from = String(process.env.BOLAO_EMAIL_FROM || "").trim();
+  if (!key || !from) {
+    return { ok: false, providerStatus: null, providerMessageId: null,
+      error: "resend exige RESEND_API_KEY e BOLAO_EMAIL_FROM", expectedSubject: subject };
+  }
+  const msg = { from, to: [job.recipient], subject, html: htmlMessage };
+  const replyTo = String(process.env.BOLAO_EMAIL_REPLY_TO || "").trim();
+  if (replyTo) msg.reply_to = replyTo;
+  try {
+    const res = await fetchImpl(RESEND_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json",
+        "User-Agent": "ferrarilabs-bolao-mailer" },
+      body: JSON.stringify(msg),
+    });
+    const text = await res.text();
+    let id = null;
+    try { id = JSON.parse(text).id || null; } catch { id = null; /* corpo sem JSON: fica sem id */ }
+    return {
+      ok: res.ok,
+      providerStatus: res.status,
+      providerMessageId: res.ok ? (id ? `resend-${id}` : `resend-${Date.now()}`) : null,
+      // A chave nunca entra na mensagem de erro; o corpo da Resend não a ecoa.
+      error: res.ok ? null : `Resend ${res.status}: ${text.slice(0, 300)}`,
+      expectedSubject: subject,
+      providerSubjectParameters: ["subject"],
     };
   } catch (err) {
     return { ok: false, providerStatus: null, providerMessageId: null, error: String(err && err.message || err), expectedSubject: subject };
